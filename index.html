@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中貿國際 P15 | 全球外銷市調與客戶追蹤平台 V2.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; }
+    #map { height: 480px; width: 100%; border-radius: 0.75rem; z-index: 1; }
+    .tab-active { background-color: #1e3a8a; color: #ffffff; }
+    .tab-inactive { background-color: #f1f5f9; color: #334155; }
+    .tab-inactive:hover { background-color: #e2e8f0; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
+        <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與客戶追蹤平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V2.0 協作版</span></h1>
+      </div>
+      <div class="flex items-center gap-2 w-full md:w-96">
+        <input id="globalSearch" type="text" placeholder="全站搜尋：客戶、鋼種(CR/EG/ES)、CBAM..."
+          class="w-full px-3 py-1.5 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
+        <button onclick="clearSearch()" class="px-3 py-1.5 text-xs bg-blue-800 hover:bg-blue-700 rounded-lg whitespace-nowrap">清除</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 草稿與發布狀態列（與中鋼追蹤總表相同機制） -->
+  <div id="publishBar" class="hidden bg-amber-100 border-b border-amber-300 text-amber-950 px-4 py-2.5 sticky top-[60px] z-20">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 text-xs">
+      <div class="flex items-center gap-2 font-semibold">
+        <span class="inline-block w-2 h-2 rounded-full bg-amber-600 animate-ping"></span>
+        <span>本機草稿已修改，尚未寫回 GitHub（重整或換裝置將無法看到最新變更）</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="discardDraft()" class="px-2.5 py-1 bg-white border border-amber-400 rounded hover:bg-amber-50">還原為線上版</button>
+        <button onclick="openPublishModal()" class="px-3 py-1 bg-blue-900 text-white font-bold rounded hover:bg-blue-800 shadow-sm">儲存並發布至 GitHub</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主內容區 -->
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- 區域快速篩選 & 功能分頁 -->
+    <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500 mr-1">負責市場：</span>
+        <button onclick="setRegionFilter('ALL')" data-region="ALL" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-active">全部市場</button>
+        <button onclick="setRegionFilter('北美')" data-region="北美" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">北美 (美/加)</button>
+        <button onclick="setRegionFilter('歐洲')" data-region="歐洲" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">歐洲 (德/歐陸)</button>
+        <button onclick="setRegionFilter('英國')" data-region="英國" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">英國</button>
+        <button onclick="setRegionFilter('韓國')" data-region="韓國" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">韓國</button>
+        <button onclick="setRegionFilter('印度')" data-region="印度" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">印度</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 border-t md:border-t-0 pt-3 md:pt-0 w-full md:w-auto">
+        <button onclick="switchView('customers')" id="nav-customers" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-900">B-1 客戶概況</button>
+        <button onclick="switchView('tracker')" id="nav-tracker" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-4 拜訪追蹤總表</button>
+        <button onclick="switchView('map')" id="nav-map" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-5 客戶分布地圖</button>
+        <button onclick="switchView('quota')" id="nav-quota" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">C-2 配額與關稅</button>
+      </div>
+    </div>
+
+    <!-- 視圖 1: B-1 客戶概況列表 -->
+    <section id="view-customers" class="space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">客戶與通路一覽</h2>
+          <span id="customerCount" class="text-xs text-slate-500"></span>
+        </div>
+        <button onclick="openAddCustomerModal()" class="px-3.5 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold shadow-sm">+ 新增客戶 / 拜訪重點</button>
+      </div>
+      <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 視圖 2: B-4 客戶拜訪追蹤總表 -->
+    <section id="view-tracker" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">B-4 | 跨市場客戶追蹤總表 (Follow-up Tracker)</h2>
+          <p class="text-xs text-slate-500">可直接新增事項或切換進度狀態，完成後點擊上方「儲存並發布」寫回 GitHub</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="statusFilter" onchange="renderTrackers()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            <option value="ALL">全部狀態</option>
+            <option value="待處理">待處理</option>
+            <option value="進行中">進行中</option>
+            <option value="已完成">已完成</option>
+          </select>
+          <button onclick="openAddTrackerModal()" class="px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold">+ 新增事項</button>
+          <button onclick="exportTrackerToWord()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-medium">↓ 匯出 Word</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
+              <th class="py-3 px-4">區域 / 客戶</th>
+              <th class="py-3 px-4">議題分類</th>
+              <th class="py-3 px-4">主要事項與規格說明</th>
+              <th class="py-3 px-4">責任單位 / 窗口</th>
+              <th class="py-3 px-4">進度狀態（可直接切換）</th>
+            </tr>
+          </thead>
+          <tbody id="trackerTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 視圖 3: B-5 客戶分布地圖 -->
+    <section id="view-map" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">B-5 | 全球客戶與服務中心據點地圖</h2>
+            <p class="text-xs text-slate-500">金色標記：貿易商 / 通路商 ｜ 藍色標記：加工中心 / 終端客戶</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="focusMapRegion('NA')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位北美</button>
+            <button onclick="focusMapRegion('EU')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位歐洲</button>
+            <button onclick="focusMapRegion('ASIA')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位韓/印</button>
+          </div>
+        </div>
+        <div id="map"></div>
+      </div>
+    </section>
+
+    <!-- 視圖 4: C-2 配額與關稅監控 -->
+    <section id="view-quota" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-bold text-slate-800">C-2 | 主要外銷市場配額與貿易救濟監控</h2>
+        <p class="text-xs text-slate-500 mt-1">供接單前評估通關風險、配額餘額與船期安排</p>
+        <div id="quotaContainer" class="mt-4 space-y-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal 1: 客戶詳情與編輯 -->
+  <div id="customerModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="p-5 border-b border-slate-200 flex justify-between items-start sticky top-0 bg-white z-10">
+        <div>
+          <span id="modalBadge" class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800"></span>
+          <h3 id="modalTitle" class="text-xl font-bold text-slate-900 mt-1"></h3>
+          <p id="modalSub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('customerModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+      <div id="modalBody" class="p-5 space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: 新增客戶表單 -->
+  <div id="addCustomerModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-base font-bold text-slate-900">+ 新增客戶與拜訪重點</h3>
+        <button onclick="closeModal('addCustomerModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">負責市場</label>
+            <select id="nc-region" class="w-full border rounded-lg p-2">
+              <option value="北美">北美</option>
+              <option value="歐洲">歐洲</option>
+              <option value="英國">英國</option>
+              <option value="韓國">韓國</option>
+              <option value="印度">印度</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">國家</label>
+            <input id="nc-country" type="text" placeholder="如：美國、德國" class="w-full border rounded-lg p-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">客戶名稱 *</label>
+            <input id="nc-name" type="text" placeholder="公司全名或簡稱" class="w-full border rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">客戶屬性</label>
+            <select id="nc-type" class="w-full border rounded-lg p-2">
+              <option value="加工中心/終端">加工中心/終端</option>
+              <option value="貿易商">貿易商</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">地址（選填）</label>
+          <input id="nc-address" type="text" placeholder="城市與國家" class="w-full border rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">採購規模與需求概況</label>
+          <textarea id="nc-demand" rows="2" placeholder="年採購量、主力鋼種（CR/EG/ES）..." class="w-full border rounded-lg p-2"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">最新會議／拜訪重點 *</label>
+          <textarea id="nc-summary" rows="3" placeholder="輸入本次會談結論、規格需求或價格動態..." class="w-full border rounded-lg p-2"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('addCustomerModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button>
+        <button onclick="saveNewCustomer()" class="px-4 py-1.5 text-xs bg-blue-900 text-white font-semibold rounded-lg">暫存至草稿</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: 新增追蹤事項表單 -->
+  <div id="addTrackerModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-base font-bold text-slate-900">+ 新增追蹤事項</h3>
+        <button onclick="closeModal('addTrackerModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">市場別</label>
+            <select id="nt-region" class="w-full border rounded-lg p-2">
+              <option value="北美">北美</option>
+              <option value="歐洲">歐洲</option>
+              <option value="英國">英國</option>
+              <option value="韓國">韓國</option>
+              <option value="印度">印度</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">客戶名稱 *</label>
+            <input id="nt-customer" type="text" placeholder="輸入客戶名稱" class="w-full border rounded-lg p-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">議題分類</label>
+            <select id="nt-category" class="w-full border rounded-lg p-2">
+              <option value="商機/詢價">商機/詢價</option>
+              <option value="產品規格">產品規格</option>
+              <option value="CBAM/低碳">CBAM/低碳</option>
+              <option value="貿易救濟/配額">貿易救濟/配額</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">責任單位 / 窗口</label>
+            <input id="nt-pic" type="text" value="中貿 P15" class="w-full border rounded-lg p-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">事項主旨 *</label>
+          <input id="nt-title" type="text" placeholder="如：DC01 冷軋試樣尺寸評估" class="w-full border rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">詳細說明</label>
+          <textarea id="nt-detail" rows="3" placeholder="具體厚寬規格、交期或報價條件..." class="w-full border rounded-lg p-2"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('addTrackerModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button>
+        <button onclick="saveNewTracker()" class="px-4 py-1.5 text-xs bg-blue-900 text-white font-semibold rounded-lg">暫存至草稿</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: GitHub API 儲存並發布設定 -->
+  <div id="publishModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-base font-bold text-slate-900">儲存並發布至 GitHub</h3>
+        <button onclick="closeModal('publishModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        系統將透過 GitHub API 直接把最新資料寫回您的 <code class="bg-slate-100 px-1 rounded">data.json</code> 並觸發網站自動部署。授權碼僅保留在當次瀏覽器分頁記憶體中，不會上傳至網路。
+      </p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">GitHub 帳號名稱 (Owner)</label>
+          <input id="gh-owner" type="text" placeholder="例如：vincentchang-tw" class="w-full border rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">儲存庫名稱 (Repository)</label>
+          <input id="gh-repo" type="text" placeholder="例如：p15-market-tracker" class="w-full border rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">GitHub Personal Access Token (授權碼)</label>
+          <input id="gh-token" type="password" placeholder="github_pat_xxxxxxxxxxxx" class="w-full border rounded-lg p-2" />
+        </div>
+      </div>
+      <div id="publishStatus" class="text-xs font-semibold text-blue-800"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('publishModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button>
+        <button onclick="pushToGitHub()" id="btnPush" class="px-4 py-1.5 text-xs bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg">確認寫回並發布</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DRAFT_KEY = "p15_market_tracker_draft_v2";
+    let DB = { customers: [], trackers: [], quotas: [] };
+    let currentRegion = "ALL";
+    let currentSearch = "";
+    let mapInstance = null;
+    let markersLayer = null;
+
+    // 1. 載入資料（優先檢查本機草稿，否則向同目錄讀取 data.json）
+    async function loadDatabase() {
+      const savedDraft = localStorage.getItem(DRAFT_KEY);
+      if (savedDraft) {
+        DB = JSON.parse(savedDraft);
+        document.getElementById("publishBar").classList.remove("hidden");
+        refreshAllViews();
+        return;
+      }
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("無法讀取 data.json");
+        DB = await res.json();
+        refreshAllViews();
+      } catch (err) {
+        alert("讀取 data.json 失敗！請確認您已將網站上傳至 GitHub Pages，且同資料夾內有 data.json 檔案。");
+      }
+    }
+
+    function markAsDraft() {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(DB));
+      document.getElementById("publishBar").classList.remove("hidden");
+      refreshAllViews();
+    }
+
+    function discardDraft() {
+      if (!confirm("確定要放棄尚未發布的本機修改，還原為 GitHub 線上版本嗎？")) return;
+      localStorage.removeItem(DRAFT_KEY);
+      document.getElementById("publishBar").classList.add("hidden");
+      loadDatabase();
+    }
+
+    // 2. 篩選與搜尋邏輯
+    function setRegionFilter(region) {
+      currentRegion = region;
+      document.querySelectorAll(".region-btn").forEach(btn => {
+        btn.className = btn.dataset.region === region
+          ? "region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-active"
+          : "region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive";
+      });
+      refreshAllViews();
+    }
+
+    document.getElementById("globalSearch").addEventListener("input", (e) => {
+      currentSearch = e.target.value.trim().toLowerCase();
+      refreshAllViews();
+    });
+
+    function clearSearch() {
+      document.getElementById("globalSearch").value = "";
+      currentSearch = "";
+      refreshAllViews();
+    }
+
+    function matchKeywords(textBlob) {
+      if (!currentSearch) return true;
+      return currentSearch.split(/\s+/).every(kw => textBlob.toLowerCase().includes(kw));
+    }
+
+    function refreshAllViews() {
+      renderCustomers();
+      renderTrackers();
+      renderQuotas();
+      updateMapMarkers();
+    }
+
+    function switchView(viewName) {
+      ["customers", "tracker", "map", "quota"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add("hidden");
+        const nav = document.getElementById(`nav-${v}`);
+        nav.classList.remove("bg-blue-100", "text-blue-900");
+        nav.classList.add("text-slate-600");
+      });
+      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+      const activeNav = document.getElementById(`nav-${viewName}`);
+      activeNav.classList.add("bg-blue-100", "text-blue-900");
+      activeNav.classList.remove("text-slate-600");
+
+      if (viewName === "map") {
+        initMap();
+        setTimeout(() => mapInstance.invalidateSize(), 150);
+      }
+    }
+
+    // 3. 渲染各分頁畫面
+    function renderCustomers() {
+      const grid = document.getElementById("customerGrid");
+      const filtered = DB.customers.filter(c => {
+        const regionOk = currentRegion === "ALL" || c.region === currentRegion;
+        const blob = `${c.region} ${c.country} ${c.name} ${c.type} ${c.annualDemand} ${c.latestSummary}`;
+        return regionOk && matchKeywords(blob);
+      });
+      document.getElementById("customerCount").innerText = `共 ${filtered.length} 家客戶`;
+      grid.innerHTML = filtered.map(c => `
+        <div onclick="openCustomerModal('${c.id}')" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:border-blue-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${c.region} • ${c.country}</span>
+              <span class="text-xs font-medium px-2 py-0.5 rounded ${c.type === '貿易商' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700'}">${c.type}</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mt-2">${c.name}</h3>
+            <p class="text-xs text-slate-400 mt-0.5">最近拜訪：${c.visitDate || "未記錄"}</p>
+            <p class="text-xs text-slate-600 mt-3 line-clamp-3 leading-relaxed">${c.latestSummary}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs text-blue-800 font-semibold">
+            <span>點擊查看完整資料</span>
+            <span>&rarr;</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTrackers() {
+      const tbody = document.getElementById("trackerTableBody");
+      const statusVal = document.getElementById("statusFilter").value;
+      const filtered = DB.trackers.filter(t => {
+        const regionOk = currentRegion === "ALL" || t.region === currentRegion;
+        const statusOk = statusVal === "ALL" || t.status === statusVal;
+        const blob = `${t.region} ${t.customer} ${t.category} ${t.title} ${t.detail} ${t.pic}`;
+        return regionOk && statusOk && matchKeywords(blob);
+      });
+
+      tbody.innerHTML = filtered.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 align-top">
+            <div class="text-xs text-slate-400">${t.region}</div>
+            <div class="font-bold text-slate-800">${t.customer}</div>
+          </td>
+          <td class="py-3 px-4 align-top">
+            <span class="text-xs font-medium px-2 py-1 rounded bg-slate-100 text-slate-700 whitespace-nowrap">${t.category}</span>
+          </td>
+          <td class="py-3 px-4 align-top">
+            <div class="font-semibold text-slate-900">${t.title}</div>
+            <div class="text-xs text-slate-600 mt-1 leading-relaxed">${t.detail}</div>
+          </td>
+          <td class="py-3 px-4 align-top text-xs text-slate-700 whitespace-nowrap">${t.pic}</td>
+          <td class="py-3 px-4 align-top whitespace-nowrap">
+            <select onchange="changeTrackerStatus('${t.id}', this.value)" class="text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-300 bg-white">
+              <option value="待處理" ${t.status === '待處理' ? 'selected' : ''}>🟡 待處理</option>
+              <option value="進行中" ${t.status === '進行中' ? 'selected' : ''}>🔵 進行中</option>
+              <option value="已完成" ${t.status === '已完成' ? 'selected' : ''}>🟢 已完成</option>
+            </select>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderQuotas() {
+      const container = document.getElementById("quotaContainer");
+      container.innerHTML = (DB.quotas || []).map(q => `
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-100 px-4 py-3 flex flex-wrap justify-between items-center gap-2">
+            <h3 class="font-bold text-slate-800 text-sm">${q.market}</h3>
+            <span class="text-xs text-slate-500">統計基準日：${q.updatedAt}</span>
+          </div>
+          <div class="p-4">
+            <p class="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg mb-3">${q.note}</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-2 px-3">類別</th>
+                    <th class="py-2 px-3">產品名稱</th>
+                    <th class="py-2 px-3">核配量</th>
+                    <th class="py-2 px-3">已使用比例</th>
+                    <th class="py-2 px-3">剩餘狀態</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${q.rows.map(r => `
+                    <tr>
+                      <td class="py-2 px-3 font-bold">${r.cat}</td>
+                      <td class="py-2 px-3">${r.name}</td>
+                      <td class="py-2 px-3">${r.quota}</td>
+                      <td class="py-2 px-3 font-semibold">${r.used}</td>
+                      <td class="py-2 px-3">${r.remain}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 4. 線上表單新增與狀態修改
+    function openCustomerModal(id) {
+      const c = DB.customers.find(item => item.id === id);
+      if (!c) return;
+      document.getElementById("modalBadge").innerText = `${c.region} • ${c.country} • ${c.type}`;
+      document.getElementById("modalTitle").innerText = c.name;
+      document.getElementById("modalSub").innerText = `地址：${c.address || "未提供"} ｜ 最近拜訪：${c.visitDate || "未記錄"}`;
+      document.getElementById("modalBody").innerHTML = `
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+          <div class="text-xs font-bold text-blue-900 mb-1">最新會議與拜訪重點</div>
+          <p class="text-slate-800 leading-relaxed">${c.latestSummary}</p>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-slate-500 mb-1">採購與營運規模</div>
+          <p class="text-slate-700 leading-relaxed">${c.annualDemand || "尚無資料"}</p>
+        </div>
+        ${(c.orders && c.orders.length) ? `
+          <div>
+            <div class="text-xs font-bold text-slate-500 mb-2">歷年供貨實績 (MT)</div>
+            <table class="w-full text-left border-collapse border border-slate-200 text-xs">
+              <thead><tr class="bg-slate-100"><th class="p-2 border">鋼種</th><th class="p-2 border text-right">2024</th><th class="p-2 border text-right">2025</th><th class="p-2 border text-right">2026</th></tr></thead>
+              <tbody>${c.orders.map(o => `<tr><td class="p-2 border font-semibold">${o.product}</td><td class="p-2 border text-right">${o.y2024.toLocaleString()}</td><td class="p-2 border text-right">${o.y2025.toLocaleString()}</td><td class="p-2 border text-right font-bold text-blue-900">${o.y2026.toLocaleString()}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+        ` : ""}
+      `;
+      openModal("customerModal");
+    }
+
+    function openAddCustomerModal() { openModal("addCustomerModal"); }
+    function saveNewCustomer() {
+      const name = document.getElementById("nc-name").value.trim();
+      const summary = document.getElementById("nc-summary").value.trim();
+      if (!name || !summary) return alert("請填寫客戶名稱與拜訪重點！");
+      DB.customers.unshift({
+        id: "CUST-" + Date.now(),
+        region: document.getElementById("nc-region").value,
+        country: document.getElementById("nc-country").value.trim() || "未指定",
+        name: name,
+        type: document.getElementById("nc-type").value,
+        lat: 25.0,
+        lng: 121.0,
+        address: document.getElementById("nc-address").value.trim(),
+        visitDate: new Date().toISOString().slice(0, 10),
+        annualDemand: document.getElementById("nc-demand").value.trim(),
+        latestSummary: summary,
+        contacts: [],
+        orders: []
+      });
+      closeModal("addCustomerModal");
+      markAsDraft();
+    }
+
+    function openAddTrackerModal() { openModal("addTrackerModal"); }
+    function saveNewTracker() {
+      const customer = document.getElementById("nt-customer").value.trim();
+      const title = document.getElementById("nt-title").value.trim();
+      if (!customer || !title) return alert("請填寫客戶名稱與事項主旨！");
+      DB.trackers.unshift({
+        id: "TRK-" + Date.now(),
+        region: document.getElementById("nt-region").value,
+        customer: customer,
+        category: document.getElementById("nt-category").value,
+        title: title,
+        detail: document.getElementById("nt-detail").value.trim(),
+        pic: document.getElementById("nt-pic").value.trim(),
+        status: "待處理"
+      });
+      closeModal("addTrackerModal");
+      markAsDraft();
+    }
+
+    function changeTrackerStatus(id, newStatus) {
+      const item = DB.trackers.find(t => t.id === id);
+      if (item) {
+        item.status = newStatus;
+        markAsDraft();
+      }
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    // 5. GitHub API 一鍵寫回發布機制
+    function openPublishModal() {
+      const host = window.location.hostname;
+      if (host.endsWith(".github.io")) {
+        document.getElementById("gh-owner").value = host.split(".")[0];
+        const pathParts = window.location.pathname.split("/").filter(Boolean);
+        if (pathParts.length > 0) document.getElementById("gh-repo").value = pathParts[0];
+      }
+      document.getElementById("gh-token").value = sessionStorage.getItem("gh_temp_token") || "";
+      document.getElementById("publishStatus").innerText = "";
+      openModal("publishModal");
+    }
+
+    async function pushToGitHub() {
+      const owner = document.getElementById("gh-owner").value.trim();
+      const repo = document.getElementById("gh-repo").value.trim();
+      const token = document.getElementById("gh-token").value.trim();
+      const statusEl = document.getElementById("publishStatus");
+      const btn = document.getElementById("btnPush");
+
+      if (!owner || !repo || !token) return alert("請完整填寫 GitHub 帳號、儲存庫名稱與授權碼！");
+      sessionStorage.setItem("gh_temp_token", token);
+      btn.disabled = true;
+      statusEl.innerText = "正在連線 GitHub 取得檔案版本資訊...";
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
+        const getRes = await fetch(apiUrl, {
+          headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
+        });
+        if (!getRes.ok) throw new Error("找不到 data.json 或授權碼權限不足（請確認 Token 具備 Contents Read & Write 權限）");
+        const fileMeta = await getRes.json();
+
+        DB.lastUpdated = new Date().toISOString().slice(0, 10);
+        const jsonStr = JSON.stringify(DB, null, 2);
+        const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
+
+        statusEl.innerText = "正在寫入最新資料並觸發自動部署...";
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: `Update market data via web UI (${DB.lastUpdated})`,
+            content: base64Content,
+            sha: fileMeta.sha
+          })
+        });
+
+        if (!putRes.ok) throw new Error("寫入失敗，請檢查授權碼是否過期。");
+
+        localStorage.removeItem(DRAFT_KEY);
+        document.getElementById("publishBar").classList.add("hidden");
+        statusEl.innerText = "✅ 發布成功！GitHub Pages 約需 1 分鐘完成重新部署。";
+        setTimeout(() => closeModal("publishModal"), 1800);
+      } catch (err) {
+        statusEl.innerText = "❌ 錯誤：" + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // 6. 地圖與 Word 匯出
+    function initMap() {
+      if (mapInstance) return;
+      mapInstance = L.map("map").setView([35.0, 20.0], 2);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(mapInstance);
+      markersLayer = L.layerGroup().addTo(mapInstance);
+      updateMapMarkers();
+    }
+
+    function updateMapMarkers() {
+      if (!markersLayer) return;
+      markersLayer.clearLayers();
+      DB.customers.forEach(c => {
+        if (currentRegion !== "ALL" && c.region !== currentRegion) return;
+        const color = c.type === "貿易商" ? "#d97706" : "#1d4ed8";
+        L.circleMarker([c.lat || 25, c.lng || 121], {
+          radius: 9, fillColor: color, color: "#ffffff", weight: 2, fillOpacity: 0.9
+        }).bindPopup(`<b>${c.name}</b><br>${c.address || ""}`).addTo(markersLayer);
+      });
+    }
+
+    function focusMapRegion(code) {
+      if (!mapInstance) return;
+      if (code === "NA") mapInstance.setView([42.0, -98.0], 4);
+      if (code === "EU") mapInstance.setView([51.5, 4.5], 5);
+      if (code === "ASIA") mapInstance.setView([26.0, 102.0], 4);
+    }
+
+    function exportTrackerToWord() {
+      const tableHtml = document.querySelector("#view-tracker table").outerHTML;
+      const docContent = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body><h2>中貿國際 P15 客戶追蹤事項討論清單</h2>${tableHtml}</body></html>`;
+      const blob = new Blob(['\ufeff', docContent], { type: 'application/msword' });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `P15_客戶追蹤討論清單_${new Date().toISOString().slice(0,10)}.doc`;
+      a.click();
+    }
+
+    loadDatabase();
+  </script>
+</body>
+</html>
