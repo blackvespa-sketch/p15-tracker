@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 全球外銷市調與客戶追蹤平台 V2.1</title>
+  <title>中貿國際 P15 | 全球外銷市調與接單戰情平台 V2.3</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -13,6 +13,9 @@
     .tab-active { background-color: #1e3a8a; color: #ffffff; }
     .tab-inactive { background-color: #f1f5f9; color: #334155; }
     .tab-inactive:hover { background-color: #e2e8f0; }
+    .prod-active { background-color: #0f766e; color: #ffffff; border-color: #0f766e; }
+    .prod-inactive { background-color: #ffffff; color: #334155; border-color: #cbd5e1; }
+    .prod-inactive:hover { background-color: #f8fafc; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800">
@@ -22,7 +25,7 @@
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-5">
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
-        <h2 class="text-lg font-bold text-slate-900">中貿國際外銷市調資訊平台</h2>
+        <h2 class="text-lg font-bold text-slate-900">中貿國際外銷市調與接單平台</h2>
         <p class="text-xs text-slate-500">內部專用系統，請輸入存取密碼以檢視資料</p>
       </div>
       <form onsubmit="handleLogin(event)" class="space-y-3">
@@ -44,18 +47,17 @@
     </div>
   </div>
 
-  <!-- 主應用程式容器（未登入前隱藏） -->
+  <!-- 主應用程式容器 -->
   <div id="appContainer" class="hidden">
-    <!-- 頂部導覽列 -->
     <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與客戶追蹤平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V2.1</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與接單戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V2.3 全品項版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
-            <input id="globalSearch" type="text" placeholder="全站搜尋：客戶、鋼種(CR/EG/ES)、CBAM..."
+            <input id="globalSearch" type="text" placeholder="全站搜尋：客戶、國家、鋼種(CR/ES/EG)..."
               class="w-full px-3 py-1.5 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
             <button onclick="clearSearch()" class="px-2.5 py-1.5 text-xs bg-blue-800 hover:bg-blue-700 rounded-lg whitespace-nowrap">清除</button>
           </div>
@@ -80,9 +82,7 @@
       </div>
     </div>
 
-    <!-- 主內容區 -->
     <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-
       <!-- 區域快速篩選 & 功能分頁 -->
       <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center gap-2">
@@ -93,21 +93,58 @@
           <button onclick="setRegionFilter('英國')" data-region="英國" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">英國</button>
           <button onclick="setRegionFilter('韓國')" data-region="韓國" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">韓國</button>
           <button onclick="setRegionFilter('印度')" data-region="印度" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">印度</button>
+          <button onclick="setRegionFilter('中南美')" data-region="中南美" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">中南美 / 墨印</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 border-t md:border-t-0 pt-3 md:pt-0 w-full md:w-auto">
-          <button onclick="switchView('customers')" id="nav-customers" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-900">B-1 客戶概況</button>
+          <button onclick="switchView('orders')" id="nav-orders" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-900">B-2 遠國接單進度</button>
+          <button onclick="switchView('customers')" id="nav-customers" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-1 客戶概況</button>
           <button onclick="switchView('tracker')" id="nav-tracker" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-4 拜訪追蹤總表</button>
           <button onclick="switchView('map')" id="nav-map" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-5 客戶分布地圖</button>
           <button onclick="switchView('quota')" id="nav-quota" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">C-2 配額與關稅</button>
         </div>
       </div>
 
+      <!-- 視圖 0: B-2 遠國即時接單進度 (CR / ES / EG) -->
+      <section id="view-orders" class="space-y-5">
+        <!-- 鋼種選擇列 -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-600 mr-1">選擇鋼種品項：</span>
+            <button onclick="setProductTab('CR')" id="ptab-CR" class="prod-btn px-4 py-1.5 rounded-lg text-xs font-bold border prod-active">冷軋 (CR)</button>
+            <button onclick="setProductTab('ES')" id="ptab-ES" class="prod-btn px-4 py-1.5 rounded-lg text-xs font-bold border prod-inactive">電磁鋼 (ES)</button>
+            <button onclick="setProductTab('EG')" id="ptab-EG" class="prod-btn px-4 py-1.5 rounded-lg text-xs font-bold border prod-inactive">電鍍鋅 (EG)</button>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 cursor-pointer">
+            <input id="onlyActiveOrders" type="checkbox" onchange="renderOrdersView()" class="rounded text-blue-900" />
+            <span>隱藏全期 0 噸客戶</span>
+          </label>
+        </div>
+
+        <!-- KPI 總覽卡片 -->
+        <div id="orderSummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        <!-- 客戶別跨季接單明細表 -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 border-b border-slate-200 bg-slate-50">
+            <h2 id="orderTableTitle" class="text-base font-bold text-slate-800">B-2 | P15 遠國冷軋 (CR) 客戶別跨季接單明細（單位：MT）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">資料基準日：2026-12-01（已依資安規範自動隱藏個別成交單價）</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs md:text-sm">
+              <thead id="orderTableHead"></thead>
+              <tbody id="orderTableBody" class="divide-y divide-slate-200"></tbody>
+              <tfoot id="orderTableFoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- 視圖 1: B-1 客戶概況列表 -->
-      <section id="view-customers" class="space-y-4">
+      <section id="view-customers" class="hidden space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-800">客戶與通路一覽</h2>
+            <h2 class="text-base font-bold text-slate-800">重點客戶與通路一覽</h2>
             <span id="customerCount" class="text-xs text-slate-500"></span>
           </div>
           <button onclick="openAddCustomerModal()" class="px-3.5 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold shadow-sm">+ 新增客戶 / 拜訪重點</button>
@@ -133,7 +170,6 @@
             <button onclick="exportTrackerToWord()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-medium">↓ 匯出 Word</button>
           </div>
         </div>
-
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
@@ -171,16 +207,15 @@
       <!-- 視圖 4: C-2 配額與關稅監控 -->
       <section id="view-quota" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-base font-bold text-slate-800">C-2 | 主要外銷市場配額與貿易救濟監控</h2>
-          <p class="text-xs text-slate-500 mt-1">供接單前評估通關風險、配額餘額與船期安排</p>
+          <h2 class="text-base font-bold text-slate-800">C-2 | 主要外銷市場配額與額度結算監控</h2>
+          <p class="text-xs text-slate-500 mt-1">供接單前評估通關風險、歐盟尚可接單額度與船期安排</p>
           <div id="quotaContainer" class="mt-4 space-y-6"></div>
         </div>
       </section>
-
     </main>
   </div>
 
-  <!-- Modal 1: 客戶詳情與編輯 -->
+  <!-- Modal 1: 客戶詳情 -->
   <div id="customerModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
       <div class="p-5 border-b border-slate-200 flex justify-between items-start sticky top-0 bg-white z-10">
@@ -212,6 +247,7 @@
               <option value="英國">英國</option>
               <option value="韓國">韓國</option>
               <option value="印度">印度</option>
+              <option value="中南美">中南美</option>
             </select>
           </div>
           <div>
@@ -269,6 +305,7 @@
               <option value="英國">英國</option>
               <option value="韓國">韓國</option>
               <option value="印度">印度</option>
+              <option value="中南美">中南美</option>
             </select>
           </div>
           <div>
@@ -343,22 +380,122 @@
     // ==========================================
     // 0. 網站登入密碼設定（要改密碼只需修改下面這一行！）
     // ==========================================
-    const SITE_PASSWORD = "CSGT2027!"; // 👈 【修改密碼請改這裡】把雙引號內的文字換成你要的密碼
+    const SITE_PASSWORD = "CSGT2027!"; // 👈 【修改密碼請改這裡】
 
-    const AUTH_KEY = "p15_auth_expiry_v21";
-    const DRAFT_KEY = "p15_market_tracker_draft_v2";
-    let DB = { customers: [], trackers: [], quotas: [] };
+    // 內建最新 Excel 轉檔資料庫（含 CR 冷軋、ES 電磁鋼、EG 電鍍鋅）
+    const DEFAULT_DB = {
+      "lastUpdated": "2026-12-01",
+      "orderSummary": {
+        "updatedAt": "2026-12-01",
+        "CR": {
+          "name": "冷軋 (CR)",
+          "q4_2026": { "planned": 76800, "confirmed": 79837, "diff": 3037, "rate": "103.95%" },
+          "q1_2027": { "planned": 75700, "confirmed": 1400, "diff": -74300, "rate": "1.85%" },
+          "note": "歐盟冷軋尚可接單總額度 24,198 MT（含中鴻轉讓 13,783 MT 與自由額度 5,738 MT）。"
+        },
+        "ES": {
+          "name": "電磁鋼 (ES)",
+          "q4_2026": { "planned": 15400, "confirmed": 7070, "diff": -8330, "rate": "45.91%" },
+          "q1_2027": { "planned": 15400, "confirmed": 0, "diff": -15400, "rate": "0.00%" },
+          "note": "主力集中於歐洲 Ardemagni（Q4 2,140 MT）及墨印 Metallia（Q4 4,930 MT）。"
+        },
+        "EG": {
+          "name": "電鍍鋅 (EG)",
+          "q4_2026": { "planned": 0, "confirmed": 0, "diff": 0, "rate": "-" },
+          "q1_2027": { "planned": 0, "confirmed": 0, "diff": 0, "rate": "-" },
+          "note": "歐洲 Duferco 2026 Q1 接單 60 MT、Q3 接單 460 MT；韓國 Younsan Metal、盛新持續追蹤中。"
+        },
+        "euQuotaStatus": {
+          "cscQuota": 109035, "booked": 104358, "cscRemaining": 4677,
+          "chungHungTransfer": 13783, "freePoolAvailable": 5738, "netAvailable": 24198
+        }
+      },
+      "crOrders": [
+        { "region": "歐洲", "subRegion": "歐洲", "customer": "Duferco", "q2_2026": 10000, "q3_2026": 10525, "q4_2026": 30000, "nov_2026": 10000, "dec_2026": 20000, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "歐洲", "subRegion": "歐洲", "customer": "Cargill", "q2_2026": 0, "q3_2026": 0, "q4_2026": 5500, "nov_2026": 500, "dec_2026": 5000, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "歐洲", "subRegion": "歐洲", "customer": "Thyssen", "q2_2026": 0, "q3_2026": 0, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "歐洲", "subRegion": "歐洲", "customer": "Salzgitter", "q2_2026": 0, "q3_2026": 0, "q4_2026": 10000, "nov_2026": 5000, "dec_2026": 5000, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "英國", "subRegion": "英國", "customer": "本音", "q2_2026": 5330, "q3_2026": 11270, "q4_2026": 3855, "nov_2026": 0, "dec_2026": 3855, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "英國", "subRegion": "英國", "customer": "Salzgitter", "q2_2026": 3485, "q3_2026": 940, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "英國", "subRegion": "英國", "customer": "Metallia", "q2_2026": 0, "q3_2026": 450, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "美國", "customer": "Metallia", "q2_2026": 1105, "q3_2026": 9080, "q4_2026": 10490, "nov_2026": 4100, "dec_2026": 3390, "jan_2027": 3000, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "美國", "customer": "Salzgitter", "q2_2026": 960, "q3_2026": 200, "q4_2026": 1970, "nov_2026": 780, "dec_2026": 690, "jan_2027": 500, "q1_2027": 1400 },
+        { "region": "北美", "subRegion": "美國", "customer": "Steelforce", "q2_2026": 7550, "q3_2026": 5200, "q4_2026": 2300, "nov_2026": 0, "dec_2026": 0, "jan_2027": 2300, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "美國", "customer": "JFE SHOJI", "q2_2026": 500, "q3_2026": 0, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "美國", "customer": "METALONE", "q2_2026": 180, "q3_2026": 0, "q4_2026": 400, "nov_2026": 120, "dec_2026": 280, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "美國", "customer": "本音", "q2_2026": 0, "q3_2026": 760, "q4_2026": 180, "nov_2026": 0, "dec_2026": 0, "jan_2027": 180, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "美國", "customer": "住友", "q2_2026": 260, "q3_2026": 60, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "美國", "customer": "賜恩", "q2_2026": 1375, "q3_2026": 1290, "q4_2026": 940, "nov_2026": 360, "dec_2026": 580, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "美國", "customer": "三井", "q2_2026": 140, "q3_2026": 140, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "美國", "customer": "Hyundai", "q2_2026": 1060, "q3_2026": 200, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "美國", "customer": "伊藤忠丸紅", "q2_2026": 0, "q3_2026": 0, "q4_2026": 205, "nov_2026": 0, "dec_2026": 0, "jan_2027": 205, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "美國", "customer": "HANWA", "q2_2026": 0, "q3_2026": 160, "q4_2026": 240, "nov_2026": 0, "dec_2026": 0, "jan_2027": 240, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "加拿大", "customer": "Salzgitter", "q2_2026": 5000, "q3_2026": 4200, "q4_2026": 2590, "nov_2026": 1400, "dec_2026": 1190, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "加拿大", "customer": "超亞", "q2_2026": 0, "q3_2026": 0, "q4_2026": 5790, "nov_2026": 0, "dec_2026": 5790, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "北美", "subRegion": "加拿大", "customer": "Thyssen", "q2_2026": 0, "q3_2026": 0, "q4_2026": 1555, "nov_2026": 0, "dec_2026": 1555, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "中南美", "subRegion": "巴西", "customer": "杭州熱聯", "q2_2026": 25000, "q3_2026": 5000, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "中南美", "subRegion": "墨西哥", "customer": "Truper", "q2_2026": 2415, "q3_2026": 0, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "中南美", "subRegion": "墨西哥", "customer": "ASC(墨西哥)", "q2_2026": 205, "q3_2026": 0, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "中南美", "subRegion": "墨西哥", "customer": "POSCO", "q2_2026": 0, "q3_2026": 0, "q4_2026": 120, "nov_2026": 0, "dec_2026": 120, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "中南美", "subRegion": "墨西哥", "customer": "SW(墨西哥)", "q2_2026": 0, "q3_2026": 715, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "印度", "subRegion": "其他", "customer": "毅承 (印度)", "q2_2026": 0, "q3_2026": 0, "q4_2026": 105, "nov_2026": 105, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "韓國", "subRegion": "其他", "customer": "賀鐵 (韓國)", "q2_2026": 0, "q3_2026": 0, "q4_2026": 450, "nov_2026": 0, "dec_2026": 450, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "其他", "subRegion": "其他", "customer": "CARGILL (BALMER)", "q2_2026": 0, "q3_2026": 0, "q4_2026": 3000, "nov_2026": 3000, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "其他", "subRegion": "其他", "customer": "Meghna", "q2_2026": 0, "q3_2026": 255, "q4_2026": 147, "nov_2026": 0, "dec_2026": 147, "jan_2027": 0, "q1_2027": 0 },
+        { "region": "其他", "subRegion": "其他", "customer": "API", "q2_2026": 80, "q3_2026": 40, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 }
+      ],
+      "esOrders": [
+        { "region": "歐洲", "subRegion": "歐洲", "customer": "Ardemagni", "q1_2026": 18390, "q2_2026": 11190, "q3_2026": 150, "q4_2026": 2140, "q1_2027": 0 },
+        { "region": "中南美", "subRegion": "墨西哥 / 印度", "customer": "Metallia", "q1_2026": 11520, "q2_2026": 8075, "q3_2026": 7615, "q4_2026": 4930, "q1_2027": 0 },
+        { "region": "中南美", "subRegion": "墨西哥 / 印度", "customer": "TSP", "q1_2026": 30, "q2_2026": 15, "q3_2026": 0, "q4_2026": 0, "q1_2027": 0 },
+        { "region": "中南美", "subRegion": "墨西哥 / 印度", "customer": "三井 (SCHUMAKER)", "q1_2026": 0, "q2_2026": 40, "q3_2026": 0, "q4_2026": 0, "q1_2027": 0 }
+      ],
+      "egOrders": [
+        { "region": "歐洲", "subRegion": "歐洲", "customer": "Duferco", "q1_2026": 60, "q2_2026": 0, "q3_2026": 460, "q4_2026": 0, "q1_2027": 0 },
+        { "region": "韓國", "subRegion": "韓國", "customer": "Younsan Metal", "q1_2026": 0, "q2_2026": 0, "q3_2026": 0, "q4_2026": 0, "q1_2027": 0 },
+        { "region": "韓國", "subRegion": "韓國", "customer": "盛新", "q1_2026": 0, "q2_2026": 0, "q3_2026": 0, "q4_2026": 0, "q1_2027": 0 }
+      ],
+      "customers": [
+        { "id": "CUST-EU-01", "region": "歐洲", "country": "德國 / 瑞士", "name": "Duferco (歐陸核心貿易商)", "type": "貿易商", "lat": 51.2985, "lng": 6.8492, "address": "Eutelis-Platz 2, D-40878 Ratingen, Germany", "visitDate": "2026-11-13", "annualDemand": "2026 Q4 冷軋確認接單 30,000 MT（11月 10,000 MT、12月 20,000 MT），3月船期另洽談 15,000 MT；另採購電鍍鋅 (EG)。", "latestSummary": "風險控管嚴謹，採購前將價格、配額、AD 20.7% 與 CBAM 納入 DDP 試算；肯定中鋼品質與交期。", "contacts": [], "orders": [{ "product": "冷軋 (CR) 歐洲", "y2024": 150565, "y2025": 47955, "y2026": 50525 }, { "product": "電鍍鋅 (EG)", "y2024": 150, "y2025": 550, "y2026": 520 }] },
+        { "id": "CUST-EU-02", "region": "歐洲", "country": "德國", "name": "Carl Spaeter HQ", "type": "加工中心/終端", "lat": 51.4344, "lng": 6.7623, "address": "Philosophenweg 17, 47051 Duisburg, Germany", "visitDate": "2026-11-12", "annualDemand": "年採購約 180 萬噸（含長條、扁平材、不鏽鋼及鋁），透過 Duferco 與中鋼合作逾 20 年。", "latestSummary": "表達低碳冷熱軋（RC60）、汽車用鋼及電磁鋼片合作意願；要求提供經第三方查驗之 CBAM Actual Value。", "contacts": [], "orders": [{ "product": "冷軋 (CR)", "y2024": 26450, "y2025": 20115, "y2026": 24245 }] },
+        { "id": "CUST-EU-03", "region": "歐洲", "country": "義大利 / 歐洲", "name": "Ardemagni (電磁鋼主力)", "type": "加工中心/終端", "lat": 45.4642, "lng": 9.1900, "address": "Milan / Northern Italy", "visitDate": "2026-12-01", "annualDemand": "歐洲非方向性電磁鋼片 (ES) 核心客戶，2026 Q1 18,390 MT、Q2 11,190 MT、Q4 2,140 MT。", "latestSummary": "持續追蹤歐洲馬達與變壓器用電磁鋼片季度需求與歐盟配額消化進度。", "contacts": [], "orders": [{ "product": "電磁鋼 (ES)", "y2024": 35000, "y2025": 32000, "y2026": 31870 }] },
+        { "id": "CUST-UK-01", "region": "英國", "country": "英國", "name": "Upton Steel", "type": "加工中心/終端", "lat": 52.6881, "lng": -1.2858, "address": "Shaw Lane, Markfield, Leicestershire LE67 9PU, UK", "visitDate": "2026-11-16", "annualDemand": "年供應約 12 萬噸，進口比例達 99%，AI 資料中心機櫃為第一大冷軋用途。", "latestSummary": "資料中心機櫃用 DC01 冷軋需求每月約 500 噸，中鋼可切入常備尺寸補庫及 RC 低碳機櫃專案。", "contacts": [], "orders": [{ "product": "冷軋 (CR)", "y2024": 2860, "y2025": 9500, "y2026": 10200 }] },
+        { "id": "CUST-NA-01", "region": "北美", "country": "美國 / 墨印", "name": "Metallia (美國 CR / 墨印 ES)", "type": "貿易商", "lat": 40.758, "lng": -73.9855, "address": "New York / US East Coast, USA", "visitDate": "2026-12-01", "annualDemand": "美國冷軋 Q4 接單 10,490 MT（含 1 月船期 3,000 MT）；另經營墨西哥與印度電磁鋼 (ES)，2026 Q1-Q4 累計 ES 達 32,140 MT。", "latestSummary": "橫跨北美冷軋與墨印電磁鋼雙線主力通路商，下單動能穩定。", "contacts": [], "orders": [{ "product": "冷軋 (CR) 美國", "y2024": 15000, "y2025": 18200, "y2026": 20675 }, { "product": "電磁鋼 (ES) 墨印", "y2024": 28000, "y2025": 30500, "y2026": 32140 }] },
+        { "id": "CUST-NA-02", "region": "北美", "country": "美國 / 加拿大", "name": "Salzgitter (美加)", "type": "貿易商", "lat": 49.1489, "lng": -123.0125, "address": "North America", "visitDate": "2026-12-01", "annualDemand": "2026 Q4 美國 1,970 MT、加拿大 2,590 MT；2027 Q1 美國 2 月船期率先確認 1,400 MT。", "latestSummary": "跨美加兩地穩定拉貨，2027 Q1 率先開出 2 月船期冷軋訂單。", "contacts": [], "orders": [{ "product": "冷軋 (CR) 美加合計", "y2024": 12000, "y2025": 13500, "y2026": 15280 }] }
+      ],
+      "trackers": [
+        { "id": "TRK-01", "region": "歐洲", "customer": "歐盟冷軋額度控管", "category": "貿易救濟/配額", "title": "歐盟尚可接單額度 24,198 MT 分配與 3 月船期推進", "detail": "中鋼額度剩餘 4,677 MT + 中鴻轉讓 13,783 MT + 可申請自由額度 5,738 MT = 24,198 MT；3 月船期意向含 Duferco 15,000 MT 及 Salzgitter 5,000 MT。", "pic": "中貿 P15 / 中鋼 C54", "status": "進行中" },
+        { "id": "TRK-02", "region": "北美", "customer": "Salzgitter (美國)", "category": "商機/詢價", "title": "2027 Q1 美國 2 月船期 1,400 MT 後續跟單", "detail": "2027 Q1 美國市場已開出首筆 1,400 MT 訂單，持續追蹤 Metallia、Steelforce 等主力客戶 2-4 月船期補庫進度。", "pic": "中貿 P15", "status": "進行中" },
+        { "id": "TRK-03", "region": "歐洲", "customer": "Ardemagni / Metallia (ES)", "category": "商機/詢價", "title": "2027 Q1 電磁鋼 (ES) 15,400 MT 規劃量接單推進", "detail": "2026 Q4 ES 確認 7,070 MT（達成率 45.91%），持續追蹤歐洲與墨印客戶 Q1 補庫詢單。", "pic": "中貿 P15", "status": "待處理" },
+        { "id": "TRK-04", "region": "韓國", "customer": "Younsan Metal / 盛新 (EG)", "category": "商機/詢價", "title": "韓國電鍍鋅 (EG) 客戶開發與規格對接", "detail": "追蹤韓國客戶 EG 規格需求與報價競爭力評估。", "pic": "中貿 P15", "status": "待處理" }
+      ],
+      "quotas": [
+        {
+          "market": "歐盟冷軋額度即時結算（2026-12-01 更新）",
+          "updatedAt": "2026-12-01",
+          "note": "本表同步自《歐盟接單》工作表，結算尚可接單額度為 24,198 MT；3 月船期目前已有 20,000 MT 意向需求排隊。",
+          "rows": [
+            { "cat": "中鋼原額度", "name": "中鋼核配總額度", "quota": "109,035 MT", "used": "已入單 104,358 MT", "remain": "剩餘 4,677 MT" },
+            { "cat": "中鴻轉讓", "name": "集團內部額度調度", "quota": "13,783 MT", "used": "未使用", "remain": "+13,783 MT" },
+            { "cat": "自由額度", "name": "可申請自由額度", "quota": "5,738 MT", "used": "未使用", "remain": "+5,738 MT" },
+            { "cat": "結算可用", "name": "歐盟冷軋尚可接單總額度", "quota": "24,198 MT", "used": "3月意向 20,000 MT", "remain": "淨空間 4,198 MT" }
+          ]
+        }
+      ]
+    };
+
+    const AUTH_KEY = "p15_auth_expiry_v23";
+    const DRAFT_KEY = "p15_market_tracker_draft_v23";
+    let DB = JSON.parse(JSON.stringify(DEFAULT_DB));
     let currentRegion = "ALL";
+    let currentProductTab = "CR";
     let currentSearch = "";
     let mapInstance = null;
     let markersLayer = null;
 
-    // 登入驗證邏輯
     function checkAuth() {
       const expiry = localStorage.getItem(AUTH_KEY);
-      if (expiry && Date.now() < parseInt(expiry, 10)) {
-        unlockApp();
-      }
+      if (expiry && Date.now() < parseInt(expiry, 10)) unlockApp();
     }
 
     function handleLogin(e) {
@@ -369,10 +506,7 @@
 
       if (inputVal === SITE_PASSWORD) {
         errEl.classList.add("hidden");
-        if (remember) {
-          const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-          localStorage.setItem(AUTH_KEY, (Date.now() + sevenDaysMs).toString());
-        }
+        if (remember) localStorage.setItem(AUTH_KEY, (Date.now() + 7 * 24 * 60 * 60 * 1000).toString());
         unlockApp();
       } else {
         errEl.classList.remove("hidden");
@@ -394,7 +528,6 @@
       document.getElementById("loginPasswordInput").value = "";
     }
 
-    // 1. 載入資料
     async function loadDatabase() {
       const savedDraft = localStorage.getItem(DRAFT_KEY);
       if (savedDraft) {
@@ -405,12 +538,12 @@
       }
       try {
         const res = await fetch(`./data.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error("無法讀取 data.json");
-        DB = await res.json();
-        refreshAllViews();
-      } catch (err) {
-        alert("讀取 data.json 失敗！請確認同資料夾內有 data.json 檔案。");
-      }
+        if (res.ok) {
+          const remoteData = await res.json();
+          if (remoteData.esOrders) DB = remoteData;
+        }
+      } catch (err) {}
+      refreshAllViews();
     }
 
     function markAsDraft() {
@@ -420,13 +553,13 @@
     }
 
     function discardDraft() {
-      if (!confirm("確定要放棄尚未發布的本機修改，還原為 GitHub 線上版本嗎？")) return;
+      if (!confirm("確定要放棄尚未發布的本機修改嗎？")) return;
       localStorage.removeItem(DRAFT_KEY);
       document.getElementById("publishBar").classList.add("hidden");
+      DB = JSON.parse(JSON.stringify(DEFAULT_DB));
       loadDatabase();
     }
 
-    // 2. 篩選與搜尋邏輯
     function setRegionFilter(region) {
       currentRegion = region;
       document.querySelectorAll(".region-btn").forEach(btn => {
@@ -435,6 +568,17 @@
           : "region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive";
       });
       refreshAllViews();
+    }
+
+    function setProductTab(prod) {
+      currentProductTab = prod;
+      ["CR", "ES", "EG"].forEach(p => {
+        const btn = document.getElementById(`ptab-${p}`);
+        btn.className = p === prod
+          ? "prod-btn px-4 py-1.5 rounded-lg text-xs font-bold border prod-active"
+          : "prod-btn px-4 py-1.5 rounded-lg text-xs font-bold border prod-inactive";
+      });
+      renderOrdersView();
     }
 
     document.getElementById("globalSearch").addEventListener("input", (e) => {
@@ -454,6 +598,7 @@
     }
 
     function refreshAllViews() {
+      renderOrdersView();
       renderCustomers();
       renderTrackers();
       renderQuotas();
@@ -461,7 +606,7 @@
     }
 
     function switchView(viewName) {
-      ["customers", "tracker", "map", "quota"].forEach(v => {
+      ["orders", "customers", "tracker", "map", "quota"].forEach(v => {
         document.getElementById(`view-${v}`).classList.add("hidden");
         const nav = document.getElementById(`nav-${v}`);
         nav.classList.remove("bg-blue-100", "text-blue-900");
@@ -478,15 +623,178 @@
       }
     }
 
-    // 3. 渲染各分頁畫面
+    // 渲染 B-2 遠國接單進度（支援 CR / ES / EG 動態切換）
+    function renderOrdersView() {
+      const container = document.getElementById("orderSummaryCards");
+      const s = DB.orderSummary;
+      const pInfo = s[currentProductTab];
+      const titleMap = {
+        CR: "B-2 | P15 遠國冷軋 (CR) 客戶別跨季接單明細（單位：MT）",
+        ES: "B-2 | P15 遠國電磁鋼 (ES) 客戶別跨季接單明細（單位：MT）",
+        EG: "B-2 | P15 遠國電鍍鋅 (EG) 客戶別跨季接單明細（單位：MT）"
+      };
+      document.getElementById("orderTableTitle").innerText = titleMap[currentProductTab];
+
+      if (pInfo) {
+        const diffColor = pInfo.q4_2026.diff >= 0 ? "text-emerald-700" : "text-amber-700";
+        const diffSign = pInfo.q4_2026.diff > 0 ? "+" : "";
+        container.innerHTML = `
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded">2026 Q4 ${pInfo.name} 總結</span>
+              <span class="text-xs text-slate-400">更新：${s.updatedAt}</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-slate-900">${pInfo.q4_2026.confirmed.toLocaleString()}</span>
+              <span class="text-xs text-slate-500">MT / 規劃 ${pInfo.q4_2026.planned.toLocaleString()} MT</span>
+            </div>
+            <div class="mt-2 text-xs font-semibold ${diffColor}">
+              達成率 ${pInfo.q4_2026.rate}（差異 ${diffSign}${pInfo.q4_2026.diff.toLocaleString()} MT）
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-emerald-900 bg-emerald-50 px-2.5 py-0.5 rounded">2027 Q1 ${pInfo.name} 進度</span>
+              <span class="text-xs text-slate-400">2-4月船期</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-slate-900">${pInfo.q1_2027.confirmed.toLocaleString()}</span>
+              <span class="text-xs text-slate-500">MT / 規劃 ${pInfo.q1_2027.planned.toLocaleString()} MT</span>
+            </div>
+            <div class="mt-2 text-xs text-slate-600">
+              達成率 ${pInfo.q1_2027.rate}（待接空間 ${Math.abs(pInfo.q1_2027.diff).toLocaleString()} MT）
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-teal-900 bg-teal-50 px-2.5 py-0.5 rounded">${pInfo.name} 重點備註</span>
+              <span class="text-xs text-slate-400">市場動態</span>
+            </div>
+            <p class="mt-3 text-xs text-slate-700 leading-relaxed font-medium">
+              ${pInfo.note}
+            </p>
+          </div>
+        `;
+      }
+
+      const thead = document.getElementById("orderTableHead");
+      const tbody = document.getElementById("orderTableBody");
+      const tfoot = document.getElementById("orderTableFoot");
+      const onlyActive = document.getElementById("onlyActiveOrders").checked;
+      const fmt = (n) => (n && n > 0) ? n.toLocaleString() : "-";
+
+      if (currentProductTab === "CR") {
+        thead.innerHTML = `
+          <tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
+            <th class="py-3 px-4">負責市場 / 國別</th>
+            <th class="py-3 px-4">客戶名稱</th>
+            <th class="py-3 px-3 text-right">2026 Q2</th>
+            <th class="py-3 px-3 text-right">2026 Q3</th>
+            <th class="py-3 px-3 text-right bg-blue-50/70">2026 Q4 合計</th>
+            <th class="py-3 px-3 text-right text-slate-500">11月</th>
+            <th class="py-3 px-3 text-right text-slate-500">12月</th>
+            <th class="py-3 px-3 text-right text-slate-500">1月</th>
+            <th class="py-3 px-4 text-right bg-emerald-50/70 font-bold text-emerald-950">2027 Q1 已確認</th>
+          </tr>
+        `;
+        const filtered = (DB.crOrders || []).filter(r => {
+          const regionOk = currentRegion === "ALL" || r.region === currentRegion;
+          const hasVol = (r.q2_2026 + r.q3_2026 + r.q4_2026 + r.q1_2027) > 0;
+          const blob = `${r.region} ${r.subRegion} ${r.customer} CR 冷軋`;
+          return regionOk && (!onlyActive || hasVol) && matchKeywords(blob);
+        });
+
+        let sQ2 = 0, sQ3 = 0, sQ4 = 0, sNov = 0, sDec = 0, sJan = 0, sQ1 = 0;
+        tbody.innerHTML = filtered.map(r => {
+          sQ2 += r.q2_2026; sQ3 += r.q3_2026; sQ4 += r.q4_2026;
+          sNov += r.nov_2026; sDec += r.dec_2026; sJan += r.jan_2027; sQ1 += r.q1_2027;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4"><span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${r.region}</span> <span class="text-xs text-slate-500 ml-1">${r.subRegion}</span></td>
+              <td class="py-2.5 px-4 font-bold text-slate-900">${r.customer}</td>
+              <td class="py-2.5 px-3 text-right text-slate-600">${fmt(r.q2_2026)}</td>
+              <td class="py-2.5 px-3 text-right text-slate-600">${fmt(r.q3_2026)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-blue-900 bg-blue-50/40">${fmt(r.q4_2026)}</td>
+              <td class="py-2.5 px-3 text-right text-slate-500">${fmt(r.nov_2026)}</td>
+              <td class="py-2.5 px-3 text-right text-slate-500">${fmt(r.dec_2026)}</td>
+              <td class="py-2.5 px-3 text-right text-slate-500">${fmt(r.jan_2027)}</td>
+              <td class="py-2.5 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">${fmt(r.q1_2027)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="2" class="py-3 px-4">篩選範圍合計（${filtered.length} 家客戶）</td>
+            <td class="py-3 px-3 text-right">${sQ2.toLocaleString()}</td>
+            <td class="py-3 px-3 text-right">${sQ3.toLocaleString()}</td>
+            <td class="py-3 px-3 text-right text-blue-950">${sQ4.toLocaleString()}</td>
+            <td class="py-3 px-3 text-right text-slate-600">${sNov.toLocaleString()}</td>
+            <td class="py-3 px-3 text-right text-slate-600">${sDec.toLocaleString()}</td>
+            <td class="py-3 px-3 text-right text-slate-600">${sJan.toLocaleString()}</td>
+            <td class="py-3 px-4 text-right text-emerald-900">${sQ1.toLocaleString()}</td>
+          </tr>
+        `;
+      } else {
+        // ES 與 EG 跨季視圖（涵蓋 2026 Q1 - 2027 Q1）
+        const list = currentProductTab === "ES" ? (DB.esOrders || []) : (DB.egOrders || []);
+        thead.innerHTML = `
+          <tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
+            <th class="py-3 px-4">負責市場 / 國別</th>
+            <th class="py-3 px-4">客戶名稱</th>
+            <th class="py-3 px-3 text-right">2026 Q1</th>
+            <th class="py-3 px-3 text-right">2026 Q2</th>
+            <th class="py-3 px-3 text-right">2026 Q3</th>
+            <th class="py-3 px-3 text-right bg-blue-50/70">2026 Q4 合計</th>
+            <th class="py-3 px-4 text-right bg-emerald-50/70 font-bold text-emerald-950">2027 Q1 已確認</th>
+          </tr>
+        `;
+        const filtered = list.filter(r => {
+          const regionOk = currentRegion === "ALL" || r.region === currentRegion;
+          const hasVol = (r.q1_2026 + r.q2_2026 + r.q3_2026 + r.q4_2026 + r.q1_2027) > 0;
+          const blob = `${r.region} ${r.subRegion} ${r.customer} ${currentProductTab}`;
+          return regionOk && (!onlyActive || hasVol) && matchKeywords(blob);
+        });
+
+        let sQ1_26 = 0, sQ2 = 0, sQ3 = 0, sQ4 = 0, sQ1_27 = 0;
+        tbody.innerHTML = filtered.map(r => {
+          sQ1_26 += r.q1_2026; sQ2 += r.q2_2026; sQ3 += r.q3_2026; sQ4 += r.q4_2026; sQ1_27 += r.q1_2027;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4"><span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${r.region}</span> <span class="text-xs text-slate-500 ml-1">${r.subRegion}</span></td>
+              <td class="py-2.5 px-4 font-bold text-slate-900">${r.customer}</td>
+              <td class="py-2.5 px-3 text-right text-slate-600">${fmt(r.q1_2026)}</td>
+              <td class="py-2.5 px-3 text-right text-slate-600">${fmt(r.q2_2026)}</td>
+              <td class="py-2.5 px-3 text-right text-slate-600">${fmt(r.q3_2026)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-blue-900 bg-blue-50/40">${fmt(r.q4_2026)}</td>
+              <td class="py-2.5 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">${fmt(r.q1_2027)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="2" class="py-3 px-4">篩選範圍合計（${filtered.length} 家客戶）</td>
+            <td class="py-3 px-3 text-right">${sQ1_26.toLocaleString()}</td>
+            <td class="py-3 px-3 text-right">${sQ2.toLocaleString()}</td>
+            <td class="py-3 px-3 text-right">${sQ3.toLocaleString()}</td>
+            <td class="py-3 px-3 text-right text-blue-950">${sQ4.toLocaleString()}</td>
+            <td class="py-3 px-4 text-right text-emerald-900">${sQ1_27.toLocaleString()}</td>
+          </tr>
+        `;
+      }
+    }
+
     function renderCustomers() {
       const grid = document.getElementById("customerGrid");
-      const filtered = DB.customers.filter(c => {
+      const filtered = (DB.customers || []).filter(c => {
         const regionOk = currentRegion === "ALL" || c.region === currentRegion;
         const blob = `${c.region} ${c.country} ${c.name} ${c.type} ${c.annualDemand} ${c.latestSummary}`;
         return regionOk && matchKeywords(blob);
       });
-      document.getElementById("customerCount").innerText = `共 ${filtered.length} 家客戶`;
+      document.getElementById("customerCount").innerText = `共 ${filtered.length} 家重點建檔客戶`;
       grid.innerHTML = filtered.map(c => `
         <div onclick="openCustomerModal('${c.id}')" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:border-blue-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between">
           <div>
@@ -495,7 +803,7 @@
               <span class="text-xs font-medium px-2 py-0.5 rounded ${c.type === '貿易商' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700'}">${c.type}</span>
             </div>
             <h3 class="text-lg font-bold text-slate-900 mt-2">${c.name}</h3>
-            <p class="text-xs text-slate-400 mt-0.5">最近拜訪：${c.visitDate || "未記錄"}</p>
+            <p class="text-xs text-slate-400 mt-0.5">最近更新：${c.visitDate || "未記錄"}</p>
             <p class="text-xs text-slate-600 mt-3 line-clamp-3 leading-relaxed">${c.latestSummary}</p>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs text-blue-800 font-semibold">
@@ -509,7 +817,7 @@
     function renderTrackers() {
       const tbody = document.getElementById("trackerTableBody");
       const statusVal = document.getElementById("statusFilter").value;
-      const filtered = DB.trackers.filter(t => {
+      const filtered = (DB.trackers || []).filter(t => {
         const regionOk = currentRegion === "ALL" || t.region === currentRegion;
         const statusOk = statusVal === "ALL" || t.status === statusVal;
         const blob = `${t.region} ${t.customer} ${t.category} ${t.title} ${t.detail} ${t.pic}`;
@@ -580,20 +888,19 @@
       `).join("");
     }
 
-    // 4. 線上表單新增與狀態修改
     function openCustomerModal(id) {
       const c = DB.customers.find(item => item.id === id);
       if (!c) return;
       document.getElementById("modalBadge").innerText = `${c.region} • ${c.country} • ${c.type}`;
       document.getElementById("modalTitle").innerText = c.name;
-      document.getElementById("modalSub").innerText = `地址：${c.address || "未提供"} ｜ 最近拜訪：${c.visitDate || "未記錄"}`;
+      document.getElementById("modalSub").innerText = `地址：${c.address || "未提供"} ｜ 最近更新：${c.visitDate || "未記錄"}`;
       document.getElementById("modalBody").innerHTML = `
         <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
-          <div class="text-xs font-bold text-blue-900 mb-1">最新會議與拜訪重點</div>
+          <div class="text-xs font-bold text-blue-900 mb-1">最新會議與業務動態</div>
           <p class="text-slate-800 leading-relaxed">${c.latestSummary}</p>
         </div>
         <div>
-          <div class="text-xs font-bold text-slate-500 mb-1">採購與營運規模</div>
+          <div class="text-xs font-bold text-slate-500 mb-1">採購與接單規模</div>
           <p class="text-slate-700 leading-relaxed">${c.annualDemand || "尚無資料"}</p>
         </div>
         ${(c.orders && c.orders.length) ? `
@@ -671,7 +978,6 @@
       el.classList.remove("flex");
     }
 
-    // 5. GitHub API 一鍵寫回發布機制
     function openPublishModal() {
       const host = window.location.hostname;
       if (host.endsWith(".github.io")) {
@@ -717,7 +1023,7 @@
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            message: `Update market data via web UI (${DB.lastUpdated})`,
+            message: `Update CR/ES/EG market data via web UI (${DB.lastUpdated})`,
             content: base64Content,
             sha: fileMeta.sha
           })
@@ -736,7 +1042,6 @@
       }
     }
 
-    // 6. 地圖與 Word 匯出
     function initMap() {
       if (mapInstance) return;
       mapInstance = L.map("map").setView([35.0, 20.0], 2);
@@ -750,7 +1055,7 @@
     function updateMapMarkers() {
       if (!markersLayer) return;
       markersLayer.clearLayers();
-      DB.customers.forEach(c => {
+      (DB.customers || []).forEach(c => {
         if (currentRegion !== "ALL" && c.region !== currentRegion) return;
         const color = c.type === "貿易商" ? "#d97706" : "#1d4ed8";
         L.circleMarker([c.lat || 25, c.lng || 121], {
@@ -776,7 +1081,6 @@
       a.click();
     }
 
-    // 啟動檢查登入狀態
     checkAuth();
   </script>
 </body>
