@@ -2,6 +2,21 @@
   "lastUpdated": "2026-12-01",
   "customers": [
     {
+      "id": "CUST-1796107225603",
+      "region": "北美",
+      "country": "美國",
+      "name": "Metallia",
+      "type": "貿易商",
+      "lat": 25,
+      "lng": 121,
+      "address": "美國紐約",
+      "visitDate": "2026-12-01",
+      "annualDemand": "test",
+      "latestSummary": "test",
+      "contacts": [],
+      "orders": []
+    },
+    {
       "id": "CUST-NA-01",
       "region": "北美",
       "country": "加拿大 / 美國",
@@ -14,11 +29,26 @@
       "annualDemand": "年加工量約 15 萬噸，主力為冷軋 (CR) 與電鍍鋅 (EG)，供應建築與家電零件。",
       "latestSummary": "客戶關注美加關稅與 232 條款豁免額度，對中鋼冷軋品質與交期穩定度給予高度肯定，2027 Q1 擬增加高強度冷軋詢單。",
       "contacts": [
-        { "name": "Michael Vance", "title": "VP of Purchasing", "email": "m.vance@example-na.com", "phone": "+1 604-555-0192" }
+        {
+          "name": "Michael Vance",
+          "title": "VP of Purchasing",
+          "email": "m.vance@example-na.com",
+          "phone": "+1 604-555-0192"
+        }
       ],
       "orders": [
-        { "product": "冷軋 (CR)", "y2024": 18500, "y2025": 16200, "y2026": 14800 },
-        { "product": "電鍍鋅 (EG)", "y2024": 3200, "y2025": 2800, "y2026": 3100 }
+        {
+          "product": "冷軋 (CR)",
+          "y2024": 18500,
+          "y2025": 16200,
+          "y2026": 14800
+        },
+        {
+          "product": "電鍍鋅 (EG)",
+          "y2024": 3200,
+          "y2025": 2800,
+          "y2026": 3100
+        }
       ]
     },
     {
@@ -34,12 +64,32 @@
       "annualDemand": "年採購約 180 萬噸（含扁平材、長條及鋁），總庫存約 28-30 萬噸；透過 Duferco 與中鋼合作逾 20 年。",
       "latestSummary": "肯定中鋼長期供貨品質，表達低碳冷熱軋（RC60）、汽車用鋼及電磁鋼片（ES）合作意願；要求提供經第三方查驗之 CBAM Actual Value。",
       "contacts": [
-        { "name": "Thorsten Zips", "title": "CEO", "email": "t.zips@spaeter.de", "phone": "+49 203 2818-434" },
-        { "name": "Mark Heumann", "title": "Director Procurement", "email": "m.heumann@spaeter.de", "phone": "+49 203 2818-319" }
+        {
+          "name": "Thorsten Zips",
+          "title": "CEO",
+          "email": "t.zips@spaeter.de",
+          "phone": "+49 203 2818-434"
+        },
+        {
+          "name": "Mark Heumann",
+          "title": "Director Procurement",
+          "email": "m.heumann@spaeter.de",
+          "phone": "+49 203 2818-319"
+        }
       ],
       "orders": [
-        { "product": "冷軋 (CR)", "y2024": 26450, "y2025": 20115, "y2026": 24245 },
-        { "product": "熱軋 (HR)", "y2024": 21778, "y2025": 12660, "y2026": 6092 }
+        {
+          "product": "冷軋 (CR)",
+          "y2024": 26450,
+          "y2025": 20115,
+          "y2026": 24245
+        },
+        {
+          "product": "熱軋 (HR)",
+          "y2024": 21778,
+          "y2025": 12660,
+          "y2026": 6092
+        }
       ]
     },
     {
@@ -55,10 +105,20 @@
       "annualDemand": "年供應約 12 萬噸，進口比例達 99%，專攻多尺寸備庫與小批量快速配送，AI 資料中心機櫃為第一大冷軋用途。",
       "latestSummary": "資料中心機櫃用 DC01 冷軋需求每月約 500 噸，目前多由日本製鐵供應；中鋼可切入常備尺寸補庫及 RC 低碳機櫃專案。",
       "contacts": [
-        { "name": "Ollie Freckingham", "title": "Sales Director", "email": "ollie.freckingham@uptonsteel.com", "phone": "+44 01530 242116" }
+        {
+          "name": "Ollie Freckingham",
+          "title": "Sales Director",
+          "email": "ollie.freckingham@uptonsteel.com",
+          "phone": "+44 01530 242116"
+        }
       ],
       "orders": [
-        { "product": "冷軋 (CR) 經 Belmont", "y2024": 8200, "y2025": 9500, "y2026": 10200 }
+        {
+          "product": "冷軋 (CR) 經 Belmont",
+          "y2024": 8200,
+          "y2025": 9500,
+          "y2026": 10200
+        }
       ]
     }
   ],
@@ -90,9 +150,27 @@
       "updatedAt": "2026-11-12",
       "note": "辦理個案時須核對歐盟海關最新即時剩餘額度；4A 鍍面已超額，Cat.2 冷軋與 Cat.3B 電磁鋼尚有充裕空間。",
       "rows": [
-        { "cat": "Cat. 2", "name": "非合金及其他合金冷軋板捲 (CR)", "quota": "33,586 MT", "used": "0.05%", "remain": "56,651 MT (含結轉)" },
-        { "cat": "Cat. 3B", "name": "非方向性電磁鋼片 (ES)", "quota": "5,166 MT", "used": "13.19%", "remain": "4,678 MT" },
-        { "cat": "Cat. 4A", "name": "金屬塗層鋼片 (EG/GI)", "quota": "33,783 MT", "used": "101.51%", "remain": "-509 MT (已滿)" }
+        {
+          "cat": "Cat. 2",
+          "name": "非合金及其他合金冷軋板捲 (CR)",
+          "quota": "33,586 MT",
+          "used": "0.05%",
+          "remain": "56,651 MT (含結轉)"
+        },
+        {
+          "cat": "Cat. 3B",
+          "name": "非方向性電磁鋼片 (ES)",
+          "quota": "5,166 MT",
+          "used": "13.19%",
+          "remain": "4,678 MT"
+        },
+        {
+          "cat": "Cat. 4A",
+          "name": "金屬塗層鋼片 (EG/GI)",
+          "quota": "33,783 MT",
+          "used": "101.51%",
+          "remain": "-509 MT (已滿)"
+        }
       ]
     },
     {
@@ -100,8 +178,20 @@
       "updatedAt": "2026-11-03",
       "note": "台灣在英國無單獨國家配額，冷軋板捲目前不在英國鋼鐵防衛措施管制範圍內（免配額）。",
       "rows": [
-        { "cat": "CR 冷軋", "name": "冷軋鋼板捲 (Cold-rolled sheet)", "quota": "不受限", "used": "-", "remain": "豁免防衛稅配額" },
-        { "cat": "Cat. 4", "name": "金屬塗層鋼片 (Metallic coated)", "quota": "100,116 MT/年", "used": "共用池先到先得", "remain": "配額外關稅 50%" }
+        {
+          "cat": "CR 冷軋",
+          "name": "冷軋鋼板捲 (Cold-rolled sheet)",
+          "quota": "不受限",
+          "used": "-",
+          "remain": "豁免防衛稅配額"
+        },
+        {
+          "cat": "Cat. 4",
+          "name": "金屬塗層鋼片 (Metallic coated)",
+          "quota": "100,116 MT/年",
+          "used": "共用池先到先得",
+          "remain": "配額外關稅 50%"
+        }
       ]
     }
   ]
