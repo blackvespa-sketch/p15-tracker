@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 全球外銷市調與客戶追蹤平台 V2.0</title>
+  <title>中貿國際 P15 | 全球外銷市調與客戶追蹤平台 V2.1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -17,133 +17,168 @@
 </head>
 <body class="bg-slate-50 text-slate-800">
 
-  <!-- 頂部導覽列 -->
-  <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div>
-        <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-        <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與客戶追蹤平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V2.0 協作版</span></h1>
+  <!-- 登入密碼鎖遮罩層 -->
+  <div id="loginOverlay" class="fixed inset-0 bg-slate-900/95 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+      <div class="text-center space-y-1">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
+        <h2 class="text-lg font-bold text-slate-900">中貿國際外銷市調資訊平台</h2>
+        <p class="text-xs text-slate-500">內部專用系統，請輸入存取密碼以檢視資料</p>
       </div>
-      <div class="flex items-center gap-2 w-full md:w-96">
-        <input id="globalSearch" type="text" placeholder="全站搜尋：客戶、鋼種(CR/EG/ES)、CBAM..."
-          class="w-full px-3 py-1.5 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
-        <button onclick="clearSearch()" class="px-3 py-1.5 text-xs bg-blue-800 hover:bg-blue-700 rounded-lg whitespace-nowrap">清除</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- 草稿與發布狀態列（與中鋼追蹤總表相同機制） -->
-  <div id="publishBar" class="hidden bg-amber-100 border-b border-amber-300 text-amber-950 px-4 py-2.5 sticky top-[60px] z-20">
-    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 text-xs">
-      <div class="flex items-center gap-2 font-semibold">
-        <span class="inline-block w-2 h-2 rounded-full bg-amber-600 animate-ping"></span>
-        <span>本機草稿已修改，尚未寫回 GitHub（重整或換裝置將無法看到最新變更）</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="discardDraft()" class="px-2.5 py-1 bg-white border border-amber-400 rounded hover:bg-amber-50">還原為線上版</button>
-        <button onclick="openPublishModal()" class="px-3 py-1 bg-blue-900 text-white font-bold rounded hover:bg-blue-800 shadow-sm">儲存並發布至 GitHub</button>
-      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-3">
+        <div>
+          <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" required
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-600">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="rememberMeCheckbox" type="checkbox" checked class="rounded border-slate-300 text-blue-900" />
+            <span>在此裝置記住登入狀態（7天）</span>
+          </label>
+        </div>
+        <div id="loginErrorMsg" class="hidden text-xs text-red-600 font-semibold text-center">密碼錯誤，請重新輸入！</div>
+        <button type="submit" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-sm shadow transition">
+          解鎖進入平台
+        </button>
+      </form>
     </div>
   </div>
 
-  <!-- 主內容區 -->
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-
-    <!-- 區域快速篩選 & 功能分頁 -->
-    <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-semibold text-slate-500 mr-1">負責市場：</span>
-        <button onclick="setRegionFilter('ALL')" data-region="ALL" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-active">全部市場</button>
-        <button onclick="setRegionFilter('北美')" data-region="北美" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">北美 (美/加)</button>
-        <button onclick="setRegionFilter('歐洲')" data-region="歐洲" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">歐洲 (德/歐陸)</button>
-        <button onclick="setRegionFilter('英國')" data-region="英國" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">英國</button>
-        <button onclick="setRegionFilter('韓國')" data-region="韓國" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">韓國</button>
-        <button onclick="setRegionFilter('印度')" data-region="印度" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">印度</button>
+  <!-- 主應用程式容器（未登入前隱藏） -->
+  <div id="appContainer" class="hidden">
+    <!-- 頂部導覽列 -->
+    <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與客戶追蹤平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V2.1</span></h1>
+        </div>
+        <div class="flex items-center gap-2 w-full md:w-auto">
+          <div class="flex items-center gap-1.5 w-full md:w-80">
+            <input id="globalSearch" type="text" placeholder="全站搜尋：客戶、鋼種(CR/EG/ES)、CBAM..."
+              class="w-full px-3 py-1.5 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <button onclick="clearSearch()" class="px-2.5 py-1.5 text-xs bg-blue-800 hover:bg-blue-700 rounded-lg whitespace-nowrap">清除</button>
+          </div>
+          <button onclick="logoutSystem()" title="鎖定畫面" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg whitespace-nowrap border border-slate-700">
+            🔒 鎖定
+          </button>
+        </div>
       </div>
+    </header>
 
-      <div class="flex flex-wrap items-center gap-2 border-t md:border-t-0 pt-3 md:pt-0 w-full md:w-auto">
-        <button onclick="switchView('customers')" id="nav-customers" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-900">B-1 客戶概況</button>
-        <button onclick="switchView('tracker')" id="nav-tracker" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-4 拜訪追蹤總表</button>
-        <button onclick="switchView('map')" id="nav-map" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-5 客戶分布地圖</button>
-        <button onclick="switchView('quota')" id="nav-quota" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">C-2 配額與關稅</button>
+    <!-- 草稿與發布狀態列 -->
+    <div id="publishBar" class="hidden bg-amber-100 border-b border-amber-300 text-amber-950 px-4 py-2.5 sticky top-[60px] z-20">
+      <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 text-xs">
+        <div class="flex items-center gap-2 font-semibold">
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-600 animate-ping"></span>
+          <span>本機草稿已修改，尚未寫回 GitHub（重整或換裝置將無法看到最新變更）</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="discardDraft()" class="px-2.5 py-1 bg-white border border-amber-400 rounded hover:bg-amber-50">還原為線上版</button>
+          <button onclick="openPublishModal()" class="px-3 py-1 bg-blue-900 text-white font-bold rounded hover:bg-blue-800 shadow-sm">儲存並發布至 GitHub</button>
+        </div>
       </div>
     </div>
 
-    <!-- 視圖 1: B-1 客戶概況列表 -->
-    <section id="view-customers" class="space-y-4">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <div>
-          <h2 class="text-base font-bold text-slate-800">客戶與通路一覽</h2>
-          <span id="customerCount" class="text-xs text-slate-500"></span>
-        </div>
-        <button onclick="openAddCustomerModal()" class="px-3.5 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold shadow-sm">+ 新增客戶 / 拜訪重點</button>
-      </div>
-      <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
+    <!-- 主內容區 -->
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- 視圖 2: B-4 客戶拜訪追蹤總表 -->
-    <section id="view-tracker" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
-        <div>
-          <h2 class="text-base font-bold text-slate-800">B-4 | 跨市場客戶追蹤總表 (Follow-up Tracker)</h2>
-          <p class="text-xs text-slate-500">可直接新增事項或切換進度狀態，完成後點擊上方「儲存並發布」寫回 GitHub</p>
-        </div>
+      <!-- 區域快速篩選 & 功能分頁 -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center gap-2">
-          <select id="statusFilter" onchange="renderTrackers()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
-            <option value="ALL">全部狀態</option>
-            <option value="待處理">待處理</option>
-            <option value="進行中">進行中</option>
-            <option value="已完成">已完成</option>
-          </select>
-          <button onclick="openAddTrackerModal()" class="px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold">+ 新增事項</button>
-          <button onclick="exportTrackerToWord()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-medium">↓ 匯出 Word</button>
+          <span class="text-xs font-semibold text-slate-500 mr-1">負責市場：</span>
+          <button onclick="setRegionFilter('ALL')" data-region="ALL" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-active">全部市場</button>
+          <button onclick="setRegionFilter('北美')" data-region="北美" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">北美 (美/加)</button>
+          <button onclick="setRegionFilter('歐洲')" data-region="歐洲" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">歐洲 (德/歐陸)</button>
+          <button onclick="setRegionFilter('英國')" data-region="英國" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">英國</button>
+          <button onclick="setRegionFilter('韓國')" data-region="韓國" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">韓國</button>
+          <button onclick="setRegionFilter('印度')" data-region="印度" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">印度</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 border-t md:border-t-0 pt-3 md:pt-0 w-full md:w-auto">
+          <button onclick="switchView('customers')" id="nav-customers" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-900">B-1 客戶概況</button>
+          <button onclick="switchView('tracker')" id="nav-tracker" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-4 拜訪追蹤總表</button>
+          <button onclick="switchView('map')" id="nav-map" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-5 客戶分布地圖</button>
+          <button onclick="switchView('quota')" id="nav-quota" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">C-2 配額與關稅</button>
         </div>
       </div>
 
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
-              <th class="py-3 px-4">區域 / 客戶</th>
-              <th class="py-3 px-4">議題分類</th>
-              <th class="py-3 px-4">主要事項與規格說明</th>
-              <th class="py-3 px-4">責任單位 / 窗口</th>
-              <th class="py-3 px-4">進度狀態（可直接切換）</th>
-            </tr>
-          </thead>
-          <tbody id="trackerTableBody" class="divide-y divide-slate-200"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 視圖 3: B-5 客戶分布地圖 -->
-    <section id="view-map" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+      <!-- 視圖 1: B-1 客戶概況列表 -->
+      <section id="view-customers" class="space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-800">B-5 | 全球客戶與服務中心據點地圖</h2>
-            <p class="text-xs text-slate-500">金色標記：貿易商 / 通路商 ｜ 藍色標記：加工中心 / 終端客戶</p>
+            <h2 class="text-base font-bold text-slate-800">客戶與通路一覽</h2>
+            <span id="customerCount" class="text-xs text-slate-500"></span>
           </div>
-          <div class="flex gap-2">
-            <button onclick="focusMapRegion('NA')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位北美</button>
-            <button onclick="focusMapRegion('EU')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位歐洲</button>
-            <button onclick="focusMapRegion('ASIA')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位韓/印</button>
+          <button onclick="openAddCustomerModal()" class="px-3.5 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold shadow-sm">+ 新增客戶 / 拜訪重點</button>
+        </div>
+        <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- 視圖 2: B-4 客戶拜訪追蹤總表 -->
+      <section id="view-tracker" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">B-4 | 跨市場客戶追蹤總表 (Follow-up Tracker)</h2>
+            <p class="text-xs text-slate-500">可直接新增事項或切換進度狀態，完成後點擊上方「儲存並發布」寫回 GitHub</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="statusFilter" onchange="renderTrackers()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+              <option value="ALL">全部狀態</option>
+              <option value="待處理">待處理</option>
+              <option value="進行中">進行中</option>
+              <option value="已完成">已完成</option>
+            </select>
+            <button onclick="openAddTrackerModal()" class="px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold">+ 新增事項</button>
+            <button onclick="exportTrackerToWord()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-medium">↓ 匯出 Word</button>
           </div>
         </div>
-        <div id="map"></div>
-      </div>
-    </section>
 
-    <!-- 視圖 4: C-2 配額與關稅監控 -->
-    <section id="view-quota" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <h2 class="text-base font-bold text-slate-800">C-2 | 主要外銷市場配額與貿易救濟監控</h2>
-        <p class="text-xs text-slate-500 mt-1">供接單前評估通關風險、配額餘額與船期安排</p>
-        <div id="quotaContainer" class="mt-4 space-y-6"></div>
-      </div>
-    </section>
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
+                <th class="py-3 px-4">區域 / 客戶</th>
+                <th class="py-3 px-4">議題分類</th>
+                <th class="py-3 px-4">主要事項與規格說明</th>
+                <th class="py-3 px-4">責任單位 / 窗口</th>
+                <th class="py-3 px-4">進度狀態（可直接切換）</th>
+              </tr>
+            </thead>
+            <tbody id="trackerTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
 
-  </main>
+      <!-- 視圖 3: B-5 客戶分布地圖 -->
+      <section id="view-map" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">B-5 | 全球客戶與服務中心據點地圖</h2>
+              <p class="text-xs text-slate-500">金色標記：貿易商 / 通路商 ｜ 藍色標記：加工中心 / 終端客戶</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="focusMapRegion('NA')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位北美</button>
+              <button onclick="focusMapRegion('EU')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位歐洲</button>
+              <button onclick="focusMapRegion('ASIA')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位韓/印</button>
+            </div>
+          </div>
+          <div id="map"></div>
+        </div>
+      </section>
+
+      <!-- 視圖 4: C-2 配額與關稅監控 -->
+      <section id="view-quota" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <h2 class="text-base font-bold text-slate-800">C-2 | 主要外銷市場配額與貿易救濟監控</h2>
+          <p class="text-xs text-slate-500 mt-1">供接單前評估通關風險、配額餘額與船期安排</p>
+          <div id="quotaContainer" class="mt-4 space-y-6"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <!-- Modal 1: 客戶詳情與編輯 -->
   <div id="customerModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
@@ -289,7 +324,7 @@
         </div>
         <div>
           <label class="block font-semibold mb-1">儲存庫名稱 (Repository)</label>
-          <input id="gh-repo" type="text" placeholder="例如：p15-market-tracker" class="w-full border rounded-lg p-2" />
+          <input id="gh-repo" type="text" placeholder="例如：p15-tracker" class="w-full border rounded-lg p-2" />
         </div>
         <div>
           <label class="block font-semibold mb-1">GitHub Personal Access Token (授權碼)</label>
@@ -305,6 +340,12 @@
   </div>
 
   <script>
+    // ==========================================
+    // 0. 網站登入密碼設定（要改密碼只需修改下面這一行！）
+    // ==========================================
+    const SITE_PASSWORD = "CSGT2027!"; // 👈 【修改密碼請改這裡】把雙引號內的文字換成你要的密碼
+
+    const AUTH_KEY = "p15_auth_expiry_v21";
     const DRAFT_KEY = "p15_market_tracker_draft_v2";
     let DB = { customers: [], trackers: [], quotas: [] };
     let currentRegion = "ALL";
@@ -312,7 +353,48 @@
     let mapInstance = null;
     let markersLayer = null;
 
-    // 1. 載入資料（優先檢查本機草稿，否則向同目錄讀取 data.json）
+    // 登入驗證邏輯
+    function checkAuth() {
+      const expiry = localStorage.getItem(AUTH_KEY);
+      if (expiry && Date.now() < parseInt(expiry, 10)) {
+        unlockApp();
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const inputVal = document.getElementById("loginPasswordInput").value;
+      const remember = document.getElementById("rememberMeCheckbox").checked;
+      const errEl = document.getElementById("loginErrorMsg");
+
+      if (inputVal === SITE_PASSWORD) {
+        errEl.classList.add("hidden");
+        if (remember) {
+          const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+          localStorage.setItem(AUTH_KEY, (Date.now() + sevenDaysMs).toString());
+        }
+        unlockApp();
+      } else {
+        errEl.classList.remove("hidden");
+        document.getElementById("loginPasswordInput").value = "";
+        document.getElementById("loginPasswordInput").focus();
+      }
+    }
+
+    function unlockApp() {
+      document.getElementById("loginOverlay").classList.add("hidden");
+      document.getElementById("appContainer").classList.remove("hidden");
+      loadDatabase();
+    }
+
+    function logoutSystem() {
+      localStorage.removeItem(AUTH_KEY);
+      document.getElementById("appContainer").classList.add("hidden");
+      document.getElementById("loginOverlay").classList.remove("hidden");
+      document.getElementById("loginPasswordInput").value = "";
+    }
+
+    // 1. 載入資料
     async function loadDatabase() {
       const savedDraft = localStorage.getItem(DRAFT_KEY);
       if (savedDraft) {
@@ -327,7 +409,7 @@
         DB = await res.json();
         refreshAllViews();
       } catch (err) {
-        alert("讀取 data.json 失敗！請確認您已將網站上傳至 GitHub Pages，且同資料夾內有 data.json 檔案。");
+        alert("讀取 data.json 失敗！請確認同資料夾內有 data.json 檔案。");
       }
     }
 
@@ -619,7 +701,7 @@
         const getRes = await fetch(apiUrl, {
           headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
         });
-        if (!getRes.ok) throw new Error("找不到 data.json 或授權碼權限不足（請確認 Token 具備 Contents Read & Write 權限）");
+        if (!getRes.ok) throw new Error("找不到 data.json 或授權碼權限不足");
         const fileMeta = await getRes.json();
 
         DB.lastUpdated = new Date().toISOString().slice(0, 10);
@@ -694,7 +776,8 @@
       a.click();
     }
 
-    loadDatabase();
+    // 啟動檢查登入狀態
+    checkAuth();
   </script>
 </body>
 </html>
