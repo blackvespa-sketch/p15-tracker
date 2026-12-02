@@ -1,11 +1,8 @@
-
-// =========================================================
-// 主系統控制、密碼鎖、資料庫讀取 (data/db.json) 與 GitHub 發布
-// =========================================================
-const SITE_PASSWORD = "CSGT2027!"; // 👈 【修改密碼請改這裡】
+// js/app.js - V4.1 平台主控模組（支援出差拜訪 + 客戶來訪雙向時間軸與自動整併）
+const SITE_PASSWORD = "CSGT2027!";
 const DATA_PATH = "data/db.json";
 const AUTH_KEY = "p15_auth_expiry_v40";
-const DRAFT_KEY = "p15_market_tracker_draft_v40";
+const DRAFT_KEY = "p15_market_tracker_draft_v41";
 
 let DB = { orderSummary: {}, crOrders: [], esOrders: [], egOrders: [], customers: [], trackers: [], quotas: [] };
 let currentRegion = "ALL";
@@ -37,7 +34,7 @@ function handleLogin(e) {
 function unlockApp() {
   document.getElementById("loginOverlay").classList.add("hidden");
   document.getElementById("appContainer").classList.remove("hidden");
-  initCrCalculator();
+  initPricingEngine();
   loadDatabase();
 }
 
@@ -47,10 +44,26 @@ function logoutSystem() {
   document.getElementById("loginOverlay").classList.remove("hidden");
 }
 
+// 確保舊版 db.json 客戶資料無縫升級為 interactions 時間軸結構
+function normalizeCustomerData() {
+  (DB.customers || []).forEach(c => {
+    if (!Array.isArray(c.interactions)) {
+      c.interactions = c.latestSummary ? [{
+        date: c.visitDate || "2026-10-01",
+        mode: "✈️ 出差拜訪",
+        location: c.country || c.region,
+        participants: "中貿 P15",
+        summary: c.latestSummary
+      }] : [];
+    }
+  });
+}
+
 async function loadDatabase() {
   const savedDraft = localStorage.getItem(DRAFT_KEY);
   if (savedDraft) {
     DB = JSON.parse(savedDraft);
+    normalizeCustomerData();
     document.getElementById("publishBar").classList.remove("hidden");
     refreshAllViews();
     return;
@@ -59,11 +72,12 @@ async function loadDatabase() {
     const res = await fetch(`./${DATA_PATH}?t=${Date.now()}`);
     if (res.ok) {
       DB = await res.json();
-      document.getElementById("dataTimestampHint").innerText = `資料來源：${DATA_PATH}（最後更新：${DB.lastUpdated || "2026-12-02"}）`;
+      normalizeCustomerData();
+      document.getElementById("dataTimestampHint").innerText = `資料來源：${DATA_PATH}（最後更新：${DB.lastUpdated || "2026-12-01"}）`;
       refreshAllViews();
     }
   } catch (err) {
-    console.warn("讀取外部 data/db.json 失敗", err);
+    console.warn("讀取 data/db.json 失敗", err);
   }
 }
 
@@ -211,9 +225,145 @@ function renderOrdersView() {
 
 function renderCustomers() {
   const grid = document.getElementById("customerGrid");
-  const filtered = (DB.customers || []).filter(c => (currentRegion === "ALL" || c.region === currentRegion) && matchKeywords(`${c.region} ${c.country} ${c.name} ${c.latestSummary}`));
-  document.getElementById("customerCount").innerText = `共 ${filtered.length} 家重點建檔客戶`;
-  grid.innerHTML = filtered.map(c => `<div onclick="openCustomerModal('${c.id}')" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:border-blue-500 cursor-pointer flex flex-col justify-between"><div><div class="flex justify-between items-center gap-2"><span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100">${c.region} • ${c.country}</span><span class="text-xs px-2 py-0.5 rounded ${c.type === '貿易商' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700'}">${c.type}</span></div><h3 class="text-lg font-bold mt-2">${c.name}</h3><p class="text-xs text-slate-400 mt-0.5">更新：${c.visitDate || "未記錄"}</p><p class="text-xs text-slate-600 mt-3 line-clamp-3">${c.latestSummary}</p></div><div class="mt-4 pt-3 border-t text-xs text-blue-800 font-semibold flex justify-between"><span>查看詳情</span><span>&rarr;</span></div></div>`).join("");
+  const modeFilter = document.getElementById("interactionModeFilter") ? document.getElementById("interactionModeFilter").value : "ALL";
+  const filtered = (DB.customers || []).filter(c => {
+    const regionOk = currentRegion === "ALL" || c.region === currentRegion;
+    const historyBlob = (c.interactions || []).map(i => `${i.date} ${i.mode} ${i.location} ${i.summary}`).join(" ");
+    const modeOk = modeFilter === "ALL" || (c.interactions || []).some(i => i.mode === modeFilter);
+    return regionOk && modeOk && matchKeywords(`${c.region} ${c.country} ${c.name} ${c.latestSummary} ${historyBlob}`);
+  });
+
+  document.getElementById("customerCount").innerText = `（共 ${filtered.length} 家客戶）`;
+  grid.innerHTML = filtered.map(c => {
+    const latest = (c.interactions && c.interactions.length) ? c.interactions[0] : null;
+    const modeBadge = latest ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-800">${latest.mode}</span>` : "";
+    const countText = (c.interactions && c.interactions.length > 1) ? `（累計 ${c.interactions.length} 筆紀要）` : "";
+    return `
+      <div onclick="openCustomerModal('${c.id}')" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:border-blue-500 cursor-pointer flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100">${c.region} • ${c.country}</span>
+            <span class="text-xs px-2 py-0.5 rounded ${c.type === '貿易商' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700'}">${c.type}</span>
+          </div>
+          <h3 class="text-lg font-bold mt-2">${c.name}</h3>
+          <div class="flex items-center gap-2 mt-1">${modeBadge}<span class="text-xs text-slate-400">${latest ? latest.date : (c.visitDate || "未記錄")} ${countText}</span></div>
+          <p class="text-xs text-slate-600 mt-3 line-clamp-3">${latest ? latest.summary : c.latestSummary}</p>
+        </div>
+        <div class="mt-4 pt-3 border-t text-xs text-blue-800 font-semibold flex justify-between"><span>查看完整互動時間軸與接單</span><span>&rarr;</span></div>
+      </div>`;
+  }).join("");
+}
+
+function openCustomerModal(id) {
+  const c = DB.customers.find(item => item.id === id);
+  if (!c) return;
+  document.getElementById("modalBadge").innerText = `${c.region} • ${c.country} • ${c.type}`;
+  document.getElementById("modalTitle").innerText = c.name;
+  document.getElementById("modalSub").innerText = `地址：${c.address || "未提供"} ｜ 採購規模：${c.annualDemand || "尚無資料"}`;
+
+  // 自動比對 B-2 即時接單表中的該客戶噸數
+  const kw = c.name.split(" ")[0].toLowerCase();
+  const matchOrders = [];
+  ["CR", "ES", "EG"].forEach(prod => {
+    const list = prod === "CR" ? DB.crOrders : prod === "ES" ? DB.esOrders : DB.egOrders;
+    (list || []).filter(o => o.customer.toLowerCase().includes(kw)).forEach(o => {
+      matchOrders.push({ prod, ...o });
+    });
+  });
+
+  const liveOrdersHtml = matchOrders.length ? `
+    <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200">
+      <div class="text-xs font-bold text-emerald-950 mb-2">📊 B-2 遠國即時接單進度連動 (MT)</div>
+      <table class="w-full text-left border-collapse border border-emerald-200 text-xs bg-white">
+        <thead><tr class="bg-emerald-100/70"><th class="p-2 border">鋼種</th><th class="p-2 border">客戶系統名</th><th class="p-2 border text-right">26Q3</th><th class="p-2 border text-right">26Q4</th><th class="p-2 border text-right font-bold">27Q1 已確認</th></tr></thead>
+        <tbody>${matchOrders.map(o => `<tr><td class="p-2 border font-bold">${o.prod}</td><td class="p-2 border">${o.customer}</td><td class="p-2 border text-right">${(o.q3_2026||0).toLocaleString()}</td><td class="p-2 border text-right">${(o.q4_2026||0).toLocaleString()}</td><td class="p-2 border text-right font-bold text-emerald-800">${(o.q1_2027||0).toLocaleString()}</td></tr>`).join("")}</tbody>
+      </table>
+    </div>` : "";
+
+  const timelineHtml = (c.interactions && c.interactions.length) ? `
+    <div>
+      <div class="text-xs font-bold text-slate-700 mb-2">🗓️ 雙向互動時間軸（出差拜訪 ／ 客戶來訪 ／ 會議紀錄）</div>
+      <div class="space-y-3 border-l-2 border-blue-200 pl-4 ml-1">
+        ${c.interactions.map(item => `
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 relative">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-1.5">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-900">${item.mode}</span>
+              <span class="text-xs text-slate-500 font-semibold">${item.date} ｜ 地點：${item.location || "-"} ｜ 與會：${item.participants || "-"}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${item.summary}</p>
+          </div>
+        `).join("")}
+      </div>
+    </div>` : `<div class="bg-blue-50 p-4 rounded-xl"><p class="text-xs">${c.latestSummary || "尚無紀錄"}</p></div>`;
+
+  document.getElementById("modalBody").innerHTML = `${liveOrdersHtml}${timelineHtml}`;
+  openModal("customerModal");
+}
+
+// 整併出差報告 / 客戶來訪會議紀錄匯入引擎
+function processReportImport() {
+  const raw = document.getElementById("reportImportJson").value.trim();
+  if (!raw) return alert("請貼上整併資料包！");
+  try {
+    const payload = JSON.parse(raw);
+    let updatedCust = 0, addedCust = 0, addedTrk = 0;
+
+    (payload.interactions || []).forEach(entry => {
+      const existing = DB.customers.find(c => c.name.toLowerCase().includes(entry.customerName.toLowerCase()) || entry.customerName.toLowerCase().includes(c.name.toLowerCase()));
+      const record = {
+        date: entry.date || new Date().toISOString().slice(0, 10),
+        mode: entry.mode || "✈️ 出差拜訪",
+        location: entry.location || "",
+        participants: entry.participants || "中貿 P15",
+        summary: entry.summary
+      };
+      if (existing) {
+        existing.interactions.unshift(record);
+        existing.latestSummary = record.summary;
+        existing.visitDate = record.date;
+        if (entry.annualDemand) existing.annualDemand = entry.annualDemand;
+        updatedCust++;
+      } else {
+        DB.customers.unshift({
+          id: "CUST-" + Date.now() + Math.floor(Math.random() * 100),
+          region: entry.region || "北美",
+          country: entry.country || "美國",
+          name: entry.customerName,
+          type: entry.type || "加工中心/終端",
+          lat: entry.lat || 34.05,
+          lng: entry.lng || -118.24,
+          address: entry.address || entry.location || "",
+          visitDate: record.date,
+          annualDemand: entry.annualDemand || "",
+          latestSummary: record.summary,
+          interactions: [record],
+          orders: []
+        });
+        addedCust++;
+      }
+    });
+
+    (payload.trackers || []).forEach(t => {
+      DB.trackers.unshift({
+        id: "TRK-" + Date.now() + Math.floor(Math.random() * 100),
+        region: t.region || "北美",
+        customer: t.customer,
+        category: t.category || "商機/詢價",
+        title: t.title,
+        detail: t.detail || "",
+        pic: t.pic || "中貿 P15",
+        status: "待處理"
+      });
+      addedTrk++;
+    });
+
+    document.getElementById("reportImportJson").value = "";
+    closeModal("importReportModal");
+    markAsDraft();
+    alert(`整併完成！更新 ${updatedCust} 家現有客戶、新增 ${addedCust} 家客戶，並同步寫入 ${addedTrk} 筆 B-4 追蹤事項。請記得點擊上方「儲存並發布至 GitHub」。`);
+  } catch (err) {
+    alert("資料格式解析失敗，請確認貼上的是完整的 JSON 內容：" + err.message);
+  }
 }
 
 function renderTrackers() {
@@ -227,21 +377,20 @@ function renderQuotas() {
   document.getElementById("quotaContainer").innerHTML = (DB.quotas || []).map(q => `<div class="border rounded-xl overflow-hidden"><div class="bg-slate-100 px-4 py-3 flex justify-between items-center"><h3 class="font-bold text-sm">${q.market}</h3><span class="text-xs text-slate-500">基準日：${q.updatedAt}</span></div><div class="p-4"><p class="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg mb-3">${q.note}</p><table class="w-full text-left text-xs border-collapse"><thead><tr class="border-b text-slate-500"><th class="py-2 px-3">類別</th><th class="py-2 px-3">項目</th><th class="py-2 px-3">核配量</th><th class="py-2 px-3">使用狀態</th><th class="py-2 px-3">剩餘</th></tr></thead><tbody class="divide-y">${q.rows.map(r => `<tr><td class="py-2 px-3 font-bold">${r.cat}</td><td class="py-2 px-3">${r.name}</td><td class="py-2 px-3">${r.quota}</td><td class="py-2 px-3">${r.used}</td><td class="py-2 px-3 font-semibold">${r.remain}</td></tr>`).join("")}</tbody></table></div></div>`).join("");
 }
 
-function openCustomerModal(id) {
-  const c = DB.customers.find(item => item.id === id);
-  if (!c) return;
-  document.getElementById("modalBadge").innerText = `${c.region} • ${c.country} • ${c.type}`;
-  document.getElementById("modalTitle").innerText = c.name;
-  document.getElementById("modalSub").innerText = `地址：${c.address || "未提供"} ｜ 更新：${c.visitDate || "未記錄"}`;
-  document.getElementById("modalBody").innerHTML = `<div class="bg-blue-50 p-4 rounded-xl border border-blue-100"><div class="text-xs font-bold text-blue-900 mb-1">最新業務動態</div><p>${c.latestSummary}</p></div><div><div class="text-xs font-bold text-slate-500 mb-1">採購與接單規模</div><p>${c.annualDemand || "尚無資料"}</p></div>${(c.orders && c.orders.length) ? `<div><div class="text-xs font-bold text-slate-500 mb-2">歷年供貨實績 (MT)</div><table class="w-full text-left border-collapse border text-xs"><thead><tr class="bg-slate-100"><th class="p-2 border">鋼種</th><th class="p-2 border text-right">2024</th><th class="p-2 border text-right">2025</th><th class="p-2 border text-right">2026</th></tr></thead><tbody>${c.orders.map(o => `<tr><td class="p-2 border font-semibold">${o.product}</td><td class="p-2 border text-right">${o.y2024.toLocaleString()}</td><td class="p-2 border text-right">${o.y2025.toLocaleString()}</td><td class="p-2 border text-right font-bold text-blue-900">${o.y2026.toLocaleString()}</td></tr>`).join("")}</tbody></table></div>` : ""}`;
-  openModal("customerModal");
-}
-
 function saveNewCustomer() {
   const name = document.getElementById("nc-name").value.trim();
   const summary = document.getElementById("nc-summary").value.trim();
   if (!name || !summary) return alert("請填寫客戶名稱與拜訪重點！");
-  DB.customers.unshift({ id: "CUST-" + Date.now(), region: document.getElementById("nc-region").value, country: document.getElementById("nc-country").value.trim() || "未指定", name, type: document.getElementById("nc-type").value, lat: 25.0, lng: 121.0, address: document.getElementById("nc-address").value.trim(), visitDate: new Date().toISOString().slice(0, 10), annualDemand: document.getElementById("nc-demand").value.trim(), latestSummary: summary, orders: [] });
+  const today = new Date().toISOString().slice(0, 10);
+  DB.customers.unshift({
+    id: "CUST-" + Date.now(), region: document.getElementById("nc-region").value,
+    country: document.getElementById("nc-country").value.trim() || "未指定", name,
+    type: document.getElementById("nc-type").value, lat: 25.0, lng: 121.0,
+    address: document.getElementById("nc-address").value.trim(), visitDate: today,
+    annualDemand: document.getElementById("nc-demand").value.trim(), latestSummary: summary,
+    interactions: [{ date: today, mode: "🏢 客戶來訪", location: "台灣/線上", participants: "中貿 P15", summary }],
+    orders: []
+  });
   closeModal("addCustomerModal");
   markAsDraft();
 }
@@ -281,51 +430,43 @@ async function pushToGitHub() {
   const token = document.getElementById("gh-token").value.trim();
   const statusEl = document.getElementById("publishStatus");
   const btn = document.getElementById("btnPush");
-
   if (!owner || !repo || !token) {
     statusEl.className = "text-xs font-semibold text-red-600";
     statusEl.innerText = "請完整填寫 GitHub 帳號、儲存庫名稱與 Token！";
     return;
   }
-
   sessionStorage.setItem("gh_temp_token", token);
   btn.disabled = true;
   statusEl.className = "text-xs font-semibold text-blue-800";
   statusEl.innerText = "⏳ 正在連線 GitHub 取得檔案版本資訊...";
-
   const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${DATA_PATH}`;
   const headers = { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
-
   try {
     let sha = null;
     const getRes = await fetch(apiUrl, { headers });
-    if (getRes.ok) sha = (await getRes.json()).sha;
-
+    if (getRes.ok) { const fileData = await getRes.json(); sha = fileData.sha; }
     DB.lastUpdated = new Date().toISOString().slice(0, 10);
     const base64Content = btoa(unescape(encodeURIComponent(JSON.stringify(DB, null, 2))));
-    const putBody = { message: `Update ${DATA_PATH} (${DB.lastUpdated})`, content: base64Content };
+    statusEl.innerText = "⏳ 正在寫入更新至 data/db.json...";
+    const putBody = { message: `Update ${DATA_PATH} via P15 Web Portal (${DB.lastUpdated})`, content: base64Content };
     if (sha) putBody.sha = sha;
-
     const putRes = await fetch(apiUrl, { method: "PUT", headers, body: JSON.stringify(putBody) });
-    if (!putRes.ok) throw new Error((await putRes.json()).message || "寫入失敗");
-
+    if (!putRes.ok) { const errData = await putRes.json(); throw new Error(errData.message || "寫入失敗"); }
     localStorage.removeItem(DRAFT_KEY);
     document.getElementById("publishBar").classList.add("hidden");
     statusEl.className = "text-xs font-semibold text-emerald-700";
-    statusEl.innerText = "✅ 已成功寫回 data/db.json！";
+    statusEl.innerText = "✅ 已成功寫回 data/db.json！GitHub Pages 約 1~2 分鐘後完成同步。";
     setTimeout(() => closeModal("publishModal"), 1800);
   } catch (err) {
     statusEl.className = "text-xs font-semibold text-red-600";
     statusEl.innerText = `❌ 發布失敗：${err.message}`;
-  } finally {
-    btn.disabled = false;
-  }
+  } finally { btn.disabled = false; }
 }
 
 function initMap() {
   if (mapInstance) return;
   mapInstance = L.map("map").setView([25, 10], 2);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(mapInstance);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap contributors" }).addTo(mapInstance);
   markersLayer = L.layerGroup().addTo(mapInstance);
   updateMapMarkers();
 }
@@ -333,11 +474,14 @@ function initMap() {
 function updateMapMarkers() {
   if (!markersLayer) return;
   markersLayer.clearLayers();
-  (DB.customers || []).filter(c => (currentRegion === "ALL" || c.region === currentRegion) && matchKeywords(`${c.region} ${c.country} ${c.name}`)).forEach(c => {
+  const filtered = (DB.customers || []).filter(c => (currentRegion === "ALL" || c.region === currentRegion) && matchKeywords(`${c.region} ${c.country} ${c.name} ${c.latestSummary}`));
+  filtered.forEach(c => {
     if (!c.lat || !c.lng) return;
-    L.circleMarker([c.lat, c.lng], {
-      radius: 8, fillColor: c.type === "貿易商" ? "#d97706" : "#1d4ed8", color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.9
-    }).bindPopup(`<b>${c.name}</b><br/>${c.region} • ${c.country}<br/>${c.latestSummary}`).addTo(markersLayer);
+    const isTrader = c.type === "貿易商";
+    const latest = (c.interactions && c.interactions.length) ? c.interactions[0] : null;
+    const marker = L.circleMarker([c.lat, c.lng], { radius: 8, fillColor: isTrader ? "#d97706" : "#1d4ed8", color: "#ffffff", weight: 2, opacity: 1, fillOpacity: 0.9 });
+    marker.bindPopup(`<div style="font-size:12px; min-width:190px;"><div style="font-weight:bold; color:#1e3a8a;">${c.name}</div><div style="color:#64748b; margin-bottom:4px;">${c.region} • ${c.country} (${latest ? latest.mode : c.type})</div><div>${latest ? latest.summary : c.latestSummary}</div></div>`);
+    marker.addTo(markersLayer);
   });
 }
 
@@ -350,13 +494,15 @@ function focusMapRegion(area) {
 
 function exportTrackerToWord() {
   const statusVal = document.getElementById("statusFilter").value;
-  const filtered = (DB.trackers || []).filter(t => (currentRegion === "ALL" || t.region === currentRegion) && (statusVal === "ALL" || t.status === statusVal));
-  const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'></head><body style="font-family:'Microsoft JhengHei';"><h2>中貿國際 P15 | 客戶追蹤總表 (${new Date().toISOString().slice(0,10)})</h2><table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;"><tr><th>市場</th><th>客戶</th><th>分類</th><th>事項說明</th><th>窗口</th><th>狀態</th></tr>${filtered.map(t=>`<tr><td>${t.region}</td><td>${t.customer}</td><td>${t.category}</td><td><b>${t.title}</b><br/>${t.detail||""}</td><td>${t.pic}</td><td>${t.status}</td></tr>`).join("")}</table></body></html>`;
+  const filtered = (DB.trackers || []).filter(t => (currentRegion === "ALL" || t.region === currentRegion) && (statusVal === "ALL" || t.status === statusVal) && matchKeywords(`${t.region} ${t.customer} ${t.title} ${t.detail}`));
+  let html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>P15 客戶追蹤總表</title></head><body style="font-family: 'Microsoft JhengHei', sans-serif;"><h2>中貿國際 P15 | 跨市場客戶追蹤總表 (${new Date().toISOString().slice(0, 10)})</h2><table border="1" cellspacing="0" cellpadding="6" style="border-collapse: collapse; width: 100%; font-size: 10pt;"><tr style="background-color: #f1f5f9;"><th>市場</th><th>客戶名稱</th><th>議題分類</th><th>事項主旨與說明</th><th>責任窗口</th><th>狀態</th></tr>${filtered.map(t => `<tr><td>${t.region}</td><td><b>${t.customer}</b></td><td>${t.category}</td><td><b>${t.title}</b><br/>${t.detail || ""}</td><td>${t.pic}</td><td>${t.status}</td></tr>`).join("")}</table></body></html>`;
   const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `P15_客戶追蹤總表_${new Date().toISOString().slice(0,10)}.doc`;
+  a.href = url;
+  a.download = `P15_客戶追蹤總表_${new Date().toISOString().slice(0, 10)}.doc`;
   a.click();
+  URL.revokeObjectURL(url);
 }
 
 checkAuth();
