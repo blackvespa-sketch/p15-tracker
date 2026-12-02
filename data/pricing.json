@@ -3,89 +3,391 @@
     "title": "D-4 外銷美、加、墨冷軋鋼捲(不含汽車料)加價表",
     "effectiveDate": "2026-12-02",
     "currency": "USD/MT",
-    "note": "請依實際 D-4 附價表填入或核對各項金額（0 代表無加價或待填入）"
+    "note": "請核對各牌號 UE (非外露) 與 GP (一般用) 美金附價數值，修改後儲存即可即時生效"
   },
   "sizeGeneral": [
-    { "minT": 0.30, "maxT": 0.3999, "label": "1.1 一般尺寸級距：0.3 ≤ T < 0.4 mm", "extra": 37 },
-    { "minT": 0.40, "maxT": 0.4999, "label": "1.1 一般尺寸級距：0.4 ≤ T < 0.5 mm", "extra": 20 },
-    { "minT": 0.50, "maxT": 9.9999, "label": "1.1 一般尺寸級距：0.5 ≤ T (標準基準)", "extra": 0 }
+    {
+      "minT": 0.3,
+      "maxT": 0.4,
+      "label": "0.3 ≤ T < 0.4 mm",
+      "extra": 37
+    },
+    {
+      "minT": 0.4,
+      "maxT": 0.5,
+      "label": "0.4 ≤ T < 0.5 mm",
+      "extra": 20
+    },
+    {
+      "minT": 0.5,
+      "maxT": 99.0,
+      "label": "0.5 ≤ T (標準基準)",
+      "extra": 0
+    }
   ],
   "sizeHighCarbon": [
-    { "minT": 0.30, "maxT": 0.3199, "label": "1.2 中高碳細分級距：0.30 ≤ T < 0.32 mm", "extra": 69 },
-    { "minT": 0.32, "maxT": 0.3499, "label": "1.2 中高碳細分級距：0.32 ≤ T < 0.35 mm", "extra": 61 },
-    { "minT": 0.35, "maxT": 0.3999, "label": "1.2 中高碳細分級距：0.35 ≤ T < 0.40 mm", "extra": 58 },
-    { "minT": 0.40, "maxT": 0.4499, "label": "1.2 中高碳細分級距：0.40 ≤ T < 0.45 mm", "extra": 55 },
-    { "minT": 0.45, "maxT": 0.4999, "label": "1.2 中高碳細分級距：0.45 ≤ T < 0.50 mm", "extra": 52 },
-    { "minT": 0.50, "maxT": 0.5499, "label": "1.2 中高碳細分級距：0.50 ≤ T < 0.55 mm", "extra": 48 },
-    { "minT": 0.55, "maxT": 0.5999, "label": "1.2 中高碳細分級距：0.55 ≤ T < 0.60 mm", "extra": 44 },
-    { "minT": 0.60, "maxT": 9.9999, "label": "1.2 中高碳細分級距：0.60 ≤ T", "extra": 0 }
+    {
+      "minT": 0.3,
+      "maxT": 0.32,
+      "label": "0.30 ≤ T < 0.32 mm",
+      "extra": 69
+    },
+    {
+      "minT": 0.32,
+      "maxT": 0.35,
+      "label": "0.32 ≤ T < 0.35 mm",
+      "extra": 61
+    },
+    {
+      "minT": 0.35,
+      "maxT": 0.4,
+      "label": "0.35 ≤ T < 0.40 mm",
+      "extra": 58
+    },
+    {
+      "minT": 0.4,
+      "maxT": 0.45,
+      "label": "0.40 ≤ T < 0.45 mm",
+      "extra": 55
+    },
+    {
+      "minT": 0.45,
+      "maxT": 0.5,
+      "label": "0.45 ≤ T < 0.50 mm",
+      "extra": 52
+    },
+    {
+      "minT": 0.5,
+      "maxT": 0.55,
+      "label": "0.50 ≤ T < 0.55 mm",
+      "extra": 48
+    },
+    {
+      "minT": 0.55,
+      "maxT": 0.6,
+      "label": "0.55 ≤ T < 0.60 mm",
+      "extra": 44
+    },
+    {
+      "minT": 0.6,
+      "maxT": 99.0,
+      "label": "0.60 ≤ T",
+      "extra": 35
+    }
   ],
   "grades": {
-    "ASTM_CS": { "group": "一般商用級", "name": "ASTM A1008 CS TYPE A/B/C", "cat": "CQ", "UE": 0, "GP": 15, "GE": 0 },
-    "ASTM_DS": { "group": "沖壓級 DQ", "name": "ASTM A1008 DS TYPE A/B", "cat": "DQ", "UE": 10, "GP": 25, "GE": 45 },
-    "ASTM_DDS": { "group": "深沖級 DDQ", "name": "ASTM A1008 DDS (含鈦鋼)", "cat": "DDQ_TI", "UE": 25, "GP": 40, "GE": 60 },
-    "ASTM_DDS_MOD": { "group": "深沖級 DDQ", "name": "ASTM A1008 DDS MOD.", "cat": "DDQ_TI", "UE": 30, "GP": 45, "GE": 65 },
-    "ASTM_EDDS": { "group": "超深沖 EDDQ", "name": "ASTM A1008 EDDS (含鈦鋼)", "cat": "DDQ_TI", "UE": 40, "GP": 55, "GE": 75 },
-    "ASTM_DDS_B": { "group": "深沖級(含硼)", "name": "ASTM A1008 DDS / EDDS (含硼鋼 D3BF~D5BF)", "cat": "DDQ_B", "UE": 20, "GP": 35, "GE": 55 },
-    "HSLAS_50": { "group": "高強度鋼 HSLAS", "name": "ASTM A1008 HSLAS Gr. 50", "cat": "HSLAS50", "UE": 50, "GP": 65, "GE": 0 },
-    "HSLAS_55": { "group": "高強度鋼 HSLAS", "name": "ASTM A1008 HSLAS Gr. 55", "cat": "HSLAS55", "UE": 55, "GP": 70, "GE": 0 },
-    "HSLAS_60": { "group": "高強度鋼 HSLAS", "name": "ASTM A1008 HSLAS Gr. 60", "cat": "HSLAS60", "UE": 65, "GP": 80, "GE": 0 },
-    "HSLASF_50": { "group": "高強度鋼 HSLAS-F", "name": "ASTM A1008 HSLAS-F Gr. 50", "cat": "HSLAS50", "UE": 55, "GP": 70, "GE": 0 },
-    "HSLASF_60": { "group": "高強度鋼 HSLAS-F", "name": "ASTM A1008 HSLAS-F Gr. 60", "cat": "HSLAS60", "UE": 70, "GP": 85, "GE": 0 },
-    "SS_33": { "group": "結構鋼 SS", "name": "ASTM A1008 SS GRADE 33", "cat": "SS33", "UE": 10, "GP": 25, "GE": 0 },
-    "JIS_SPCC_CQ1": { "group": "一般商用級", "name": "JIS SPCC (CQ1)", "cat": "CQ", "UE": 0, "GP": 15, "GE": 0 },
-    "JIS_SPCC_CQS": { "group": "一般商用級", "name": "JIS SPCC (CQS)", "cat": "CQ", "UE": 5, "GP": 20, "GE": 0 },
-    "JIS_SPCC_CQ2": { "group": "一般商用級", "name": "JIS SPCC (CQ2)", "cat": "CQ", "UE": 10, "GP": 25, "GE": 0 },
-    "JIS_SPCCT_CQ1": { "group": "一般商用級", "name": "JIS SPCCT (CQ1)", "cat": "CQ", "UE": 5, "GP": 20, "GE": 0 },
-    "JIS_SPCCT_CQS": { "group": "一般商用級", "name": "JIS SPCCT (CQS)", "cat": "CQ", "UE": 10, "GP": 25, "GE": 0 },
-    "JIS_SPCCT_CQ2": { "group": "一般商用級", "name": "JIS SPCCT (CQ2)", "cat": "CQ", "UE": 15, "GP": 30, "GE": 0 },
-    "SPFC_340": { "group": "高強度鋼 SPFC", "name": "JIS G3135 SPFC340 (CSC CF 340R)", "cat": "SPFC340", "UE": 45, "GP": 60, "GE": 80 },
-    "SPFC_370": { "group": "高強度鋼 SPFC", "name": "JIS G3135 SPFC370 (CSC CF 370R)", "cat": "SPFC370", "UE": 50, "GP": 65, "GE": 85 },
-    "SPFC_390": { "group": "高強度鋼 SPFC", "name": "JIS G3135 SPFC390 (CSC CF 390R)", "cat": "SPFC390", "UE": 55, "GP": 70, "GE": 90 },
-    "SPFC_440": { "group": "高強度鋼 SPFC", "name": "JIS G3135 SPFC440 (CSC CF 440R)", "cat": "SPFC440", "UE": 65, "GP": 80, "GE": 0 },
-    "CSC_SL250Y": { "group": "滑軌料 SL 系列", "name": "CSC SL250Y", "cat": "SL250", "UE": 35, "GP": 50, "GE": 0 },
-    "CSC_SL330Y": { "group": "滑軌料 SL 系列", "name": "CSC SL330Y", "cat": "SL330", "UE": 45, "GP": 60, "GE": 0 },
-    "CSC_SL380Y": { "group": "滑軌料 SL 系列", "name": "CSC SL380Y", "cat": "SL380", "UE": 55, "GP": 70, "GE": 0 },
-    "CSC_SL420Y": { "group": "滑軌料 SL 系列", "name": "CSC SL420Y", "cat": "SL420", "UE": 65, "GP": 80, "GE": 0 },
-    "SAE_340XF": { "group": "高強度鋼 SAE", "name": "SAE J2340 340XF", "cat": "HSLAS50", "UE": 50, "GP": 65, "GE": 0 },
-    "SAE_420XF": { "group": "高強度鋼 SAE", "name": "SAE J2340 420XF", "cat": "HSLAS60", "UE": 65, "GP": 80, "GE": 0 },
-    "SAE_1006": { "group": "碳鋼 SAE 系列", "name": "SAE 1006", "cat": "CQ", "UE": 0, "GP": 15, "GE": 0 },
-    "SAE_1008": { "group": "碳鋼 SAE 系列", "name": "SAE 1008", "cat": "CQ", "UE": 0, "GP": 15, "GE": 0 },
-    "SAE_1010": { "group": "碳鋼 SAE 系列", "name": "SAE 1010", "cat": "CQ", "UE": 5, "GP": 20, "GE": 0 },
-    "SAE_1012": { "group": "碳鋼 SAE 系列", "name": "SAE 1012", "cat": "CQ", "UE": 10, "GP": 25, "GE": 0 },
-    "SAE_1017": { "group": "碳鋼 SAE 系列", "name": "SAE 1017", "cat": "CQ", "UE": 15, "GP": 30, "GE": 0 },
-    "SAE_1020M": { "group": "碳鋼 SAE 系列", "name": "SAE 1020M", "cat": "CQ", "UE": 20, "GP": 35, "GE": 0 },
-    "SAE_1035": { "group": "中高碳鋼", "name": "SAE 1035", "cat": "S45CM", "UE": 35, "GP": 50, "GE": 0 },
-    "SAE_1045": { "group": "中高碳鋼", "name": "SAE 1045", "cat": "S45CM", "UE": 45, "GP": 60, "GE": 0 },
-    "SAE_1055": { "group": "中高碳鋼", "name": "SAE 1055", "cat": "S50CM", "UE": 55, "GP": 70, "GE": 0 },
-    "SAE_050XLF": { "group": "高強度鋼 SAE", "name": "SAE/AISI 050XLF", "cat": "HSLAS50", "UE": 50, "GP": 65, "GE": 0 },
-    "S45CM": { "group": "中高碳鋼", "name": "S45CM / SAE 1045M", "cat": "S45CM", "UE": 45, "GP": 60, "GE": 0 },
-    "S50CM": { "group": "中高碳鋼", "name": "S50CM / SAE 1050M", "cat": "S50CM", "UE": 50, "GP": 65, "GE": 0 },
-    "S60CM": { "group": "中高碳鋼", "name": "S60CM", "cat": "S60CM", "UE": 60, "GP": 75, "GE": 0 },
-    "SPP": { "group": "搪瓷鋼", "name": "SPP (搪瓷鋼片)", "cat": "SPP", "UE": 40, "GP": 55, "GE": 0 },
-    "EN_DC01": { "group": "2.2 EN 規格", "name": "EN 10130 DC01", "cat": "CQ", "UE": 10, "GP": 25, "GE": 0 },
-    "EN_DC03": { "group": "2.2 EN 規格", "name": "EN 10130 DC03", "cat": "DQ", "UE": 20, "GP": 35, "GE": 55 },
-    "EN_DC04": { "group": "2.2 EN 規格", "name": "EN 10130 DC04", "cat": "DDQ_TI", "UE": 35, "GP": 50, "GE": 70 },
-    "EN_DC05": { "group": "2.2 EN 規格", "name": "EN 10130 DC05", "cat": "DDQ_TI", "UE": 50, "GP": 65, "GE": 85 },
-    "EN_DC06": { "group": "2.2 EN 規格", "name": "EN 10130 DC06 (IF)", "cat": "DDQ_TI", "UE": 65, "GP": 80, "GE": 100 },
-    "EN_DC07": { "group": "2.2 EN 規格", "name": "EN 10130 DC07 (IF)", "cat": "DDQ_TI", "UE": 80, "GP": 95, "GE": 115 }
+    "ASTM_CS": {
+      "name": "ASTM A1008 CS TYPE A/B/C",
+      "cat": "CQ",
+      "UE": 0,
+      "GP": 10
+    },
+    "ASTM_DS": {
+      "name": "ASTM A1008 DS TYPE A/B",
+      "cat": "DQ",
+      "UE": 15,
+      "GP": 25
+    },
+    "ASTM_DDS": {
+      "name": "ASTM A1008 DDS",
+      "cat": "DDQ_TI",
+      "UE": 30,
+      "GP": 40
+    },
+    "ASTM_DDS_MOD": {
+      "name": "ASTM A1008 DDS MOD.",
+      "cat": "DDQ_TI",
+      "UE": 35,
+      "GP": 45
+    },
+    "ASTM_EDDS": {
+      "name": "ASTM A1008 EDDS",
+      "cat": "DDQ_TI",
+      "UE": 45,
+      "GP": 55
+    },
+    "HSLAS50": {
+      "name": "ASTM A1008 HSLAS Gr. 50",
+      "cat": "HSLAS50",
+      "UE": 30,
+      "GP": 40
+    },
+    "HSLAS55": {
+      "name": "ASTM A1008 HSLAS Gr. 55",
+      "cat": "HSLAS55",
+      "UE": 35,
+      "GP": 45
+    },
+    "HSLAS60": {
+      "name": "ASTM A1008 HSLAS Gr. 60",
+      "cat": "HSLAS60",
+      "UE": 45,
+      "GP": 55
+    },
+    "HSLASF50": {
+      "name": "ASTM A1008 HSLAS-F Gr. 50",
+      "cat": "HSLAS50",
+      "UE": 35,
+      "GP": 45
+    },
+    "HSLASF60": {
+      "name": "ASTM A1008 HSLAS-F Gr. 60",
+      "cat": "HSLAS60",
+      "UE": 50,
+      "GP": 60
+    },
+    "SS33": {
+      "name": "ASTM A1008 SS GRADE 33",
+      "cat": "SS33",
+      "UE": 10,
+      "GP": 20
+    },
+    "SPCC_CQ1": {
+      "name": "JIS SPCC (CQ1)",
+      "cat": "CQ",
+      "UE": 0,
+      "GP": 10
+    },
+    "SPCC_CQS": {
+      "name": "JIS SPCC (CQS)",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SPCC_CQ2": {
+      "name": "JIS SPCC (CQ2)",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SPCCT_CQ1": {
+      "name": "JIS SPCCT (CQ1)",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SPCCT_CQS": {
+      "name": "JIS SPCCT (CQS)",
+      "cat": "CQ",
+      "UE": 10,
+      "GP": 20
+    },
+    "SPCCT_CQ2": {
+      "name": "JIS SPCCT (CQ2)",
+      "cat": "CQ",
+      "UE": 10,
+      "GP": 20
+    },
+    "SPFC340": {
+      "name": "JIS G3135 SPFC340 (CSC CF 340R)",
+      "cat": "SPFC340",
+      "UE": 30,
+      "GP": 40
+    },
+    "SPFC370": {
+      "name": "JIS G3135 SPFC370 (CSC CF 370R)",
+      "cat": "SPFC370",
+      "UE": 35,
+      "GP": 45
+    },
+    "SPFC390": {
+      "name": "JIS G3135 SPFC390 (CSC CF 390R)",
+      "cat": "SPFC390",
+      "UE": 40,
+      "GP": 50
+    },
+    "SPFC440": {
+      "name": "JIS G3135 SPFC440 (CSC CF 440R)",
+      "cat": "SPFC440",
+      "UE": 50,
+      "GP": 60
+    },
+    "SL250Y": {
+      "name": "CSC SL250Y",
+      "cat": "SL250",
+      "UE": 25,
+      "GP": 35
+    },
+    "SL330Y": {
+      "name": "CSC SL330Y",
+      "cat": "SL330",
+      "UE": 35,
+      "GP": 45
+    },
+    "SL380Y": {
+      "name": "CSC SL380Y",
+      "cat": "SL380",
+      "UE": 45,
+      "GP": 55
+    },
+    "SL420Y": {
+      "name": "CSC SL420Y",
+      "cat": "SL420",
+      "UE": 55,
+      "GP": 65
+    },
+    "J2340_340XF": {
+      "name": "SAE J2340 340XF",
+      "cat": "HSLAS50",
+      "UE": 35,
+      "GP": 45
+    },
+    "J2340_420XF": {
+      "name": "SAE J2340 420XF",
+      "cat": "HSLAS60",
+      "UE": 50,
+      "GP": 60
+    },
+    "SAE1006": {
+      "name": "SAE 1006",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SAE1008": {
+      "name": "SAE 1008",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SAE1010": {
+      "name": "SAE 1010",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SAE1012": {
+      "name": "SAE 1012",
+      "cat": "CQ",
+      "UE": 10,
+      "GP": 20
+    },
+    "SAE1017": {
+      "name": "SAE 1017",
+      "cat": "CQ",
+      "UE": 15,
+      "GP": 25
+    },
+    "SAE1020M": {
+      "name": "SAE 1020M",
+      "cat": "CQ",
+      "UE": 20,
+      "GP": 30
+    },
+    "SAE1035": {
+      "name": "SAE 1035",
+      "cat": "S45CM",
+      "UE": 35,
+      "GP": 45
+    },
+    "SAE1045": {
+      "name": "SAE 1045",
+      "cat": "S45CM",
+      "UE": 45,
+      "GP": 55
+    },
+    "SAE1055": {
+      "name": "SAE 1055",
+      "cat": "S50CM",
+      "UE": 55,
+      "GP": 65
+    },
+    "SAE050XLF": {
+      "name": "SAE/AISI 050XLF",
+      "cat": "HSLAS50",
+      "UE": 35,
+      "GP": 45
+    },
+    "S45CM": {
+      "name": "S45CM / SAE 1045M",
+      "cat": "S45CM",
+      "UE": 50,
+      "GP": 60
+    },
+    "S50CM": {
+      "name": "S50CM / SAE 1050M",
+      "cat": "S50CM",
+      "UE": 55,
+      "GP": 65
+    },
+    "S60CM": {
+      "name": "S60CM",
+      "cat": "S60CM",
+      "UE": 65,
+      "GP": 75
+    },
+    "SPP": {
+      "name": "SPP (搪瓷鋼片)",
+      "cat": "SPP",
+      "UE": 40,
+      "GP": 50
+    },
+    "DC01": {
+      "name": "EN 10130 DC01",
+      "cat": "CQ",
+      "UE": 10,
+      "GP": 20
+    },
+    "DC03": {
+      "name": "EN 10130 DC03",
+      "cat": "DQ",
+      "UE": 20,
+      "GP": 30
+    },
+    "DC04": {
+      "name": "EN 10130 DC04",
+      "cat": "DDQ_TI",
+      "UE": 35,
+      "GP": 45
+    },
+    "DC05": {
+      "name": "EN 10130 DC05",
+      "cat": "DDQ_TI",
+      "UE": 45,
+      "GP": 55
+    },
+    "DC06": {
+      "name": "EN 10130 DC06 (IF)",
+      "cat": "DDQ_TI",
+      "UE": 55,
+      "GP": 65
+    },
+    "DC07": {
+      "name": "EN 10130 DC07 (IF)",
+      "cat": "DDQ_TI",
+      "UE": 65,
+      "GP": 75
+    }
   },
-  "qtyDiscounts": [
-    { "minQty": 1001, "maxQty": 999999, "label": "WT ≥ 1,001 MT", "discount": -3 },
-    { "minQty": 250, "maxQty": 1000, "label": "250 ≤ WT ≤ 1,000 MT", "discount": 0 },
-    { "minQty": 0, "maxQty": 249.99, "label": "未達減價門檻 (< 250 MT)", "discount": 0 }
+  "qtyDiscount": [
+    {
+      "minQty": 1001,
+      "label": "WT ≥ 1,001 MT",
+      "discount": -3
+    },
+    {
+      "minQty": 250,
+      "label": "250 ≤ WT ≤ 1,000 MT",
+      "discount": -2
+    },
+    {
+      "minQty": 0,
+      "label": "WT < 250 MT",
+      "discount": 0
+    }
   ],
   "processExtras": {
-    "R20": 15,
-    "R25": 10,
+    "R20": 25,
+    "R25": 15,
     "R29": 10,
-    "Cut Edge": 15,
+    "Cut Edge": 10,
     "ID (Full Hard)": -15,
     "2D/4D Hardness": 10,
-    "SD Hardness": 10,
-    "Thickness 1/4 JIS Table A": 20,
-    "ASCF": 15,
-    "包裝碼 5PB68": 10,
-    "包裝碼 5PB37": 10
+    "SD Hardness": 5,
+    "1/4 JIS Table A": 15,
+    "ASCF": 10,
+    "表面品級 GE": 20,
+    "包裝碼 5PB68": 5,
+    "包裝碼 5PB37": 5
   }
 }
