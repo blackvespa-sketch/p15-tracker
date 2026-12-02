@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 全球外銷市調與接單戰情平台 V2.4</title>
+  <title>中貿國際 P15 | 全球外銷市調與報價試算平台 V3.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -25,7 +25,7 @@
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-5">
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
-        <h2 class="text-lg font-bold text-slate-900">中貿國際外銷市調與接單平台</h2>
+        <h2 class="text-lg font-bold text-slate-900">中貿國際外銷市調與報價平台</h2>
         <p class="text-xs text-slate-500">內部專用系統，請輸入存取密碼以檢視資料</p>
       </div>
       <form onsubmit="handleLogin(event)" class="space-y-3">
@@ -47,7 +47,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與接單戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V2.4 模組化架構</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與報價試算平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V3.0</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -75,7 +75,7 @@
     </div>
 
     <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-      <!-- 區域快速篩選 & 功能分頁 -->
+      <!-- 區域快速篩選 & 依序排列功能分頁 (A -> B -> C) -->
       <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-semibold text-slate-500 mr-1">負責市場：</span>
@@ -89,16 +89,288 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 border-t md:border-t-0 pt-3 md:pt-0 w-full md:w-auto">
-          <button onclick="switchView('orders')" id="nav-orders" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-900">B-2 遠國接單進度</button>
+          <button onclick="switchView('calc')" id="nav-calc" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-900">A-1 美加冷軋試算</button>
           <button onclick="switchView('customers')" id="nav-customers" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-1 客戶概況</button>
+          <button onclick="switchView('orders')" id="nav-orders" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-2 遠國接單進度</button>
           <button onclick="switchView('tracker')" id="nav-tracker" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-4 拜訪追蹤總表</button>
           <button onclick="switchView('map')" id="nav-map" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-5 客戶分布地圖</button>
           <button onclick="switchView('quota')" id="nav-quota" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">C-2 配額與關稅</button>
         </div>
       </div>
 
-      <!-- 視圖 0: B-2 遠國即時接單進度 -->
-      <section id="view-orders" class="space-y-5">
+      <!-- ========================================================= -->
+      <!-- 視圖 A-1: 美加墨冷軋詢單產製檢核與價格試算器 (D-4 結構)     -->
+      <!-- ========================================================= -->
+      <section id="view-calc" class="space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-900 text-white">D-4 規範</span>
+              <h2 class="text-base font-bold text-slate-900">A-1 | 外銷美、加、墨冷軋鋼捲（不含汽車料）詢單檢核與試算器</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">支援 Gauge / Inch 自動換算 mm、產線能力檢核與 FOB / CFR 報價試算（試算數字僅留存本機記憶體，絕不上傳 GitHub）</p>
+          </div>
+          <button onclick="resetCalculator()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">清空重算</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- 左側輸入與規格選單 (7欄) -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- 區塊 1: 單位自動換算與尺寸檢核 -->
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+              <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center justify-between">
+                <span>1. 尺寸輸入與美規單位自動換算（Gauge / Inch &rarr; mm）</span>
+                <span class="text-xs font-normal text-blue-700">1 inch = 25.4 mm</span>
+              </h3>
+
+              <!-- 厚度換算列 -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">美規 Gauge 快選</label>
+                  <select id="calc-gauge" onchange="onGaugeChange()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white">
+                    <option value="">-- 手動輸入厚/英吋 --</option>
+                    <option value="4.552">7 Ga. (0.1793" / 4.55 mm)</option>
+                    <option value="4.176">8 Ga. (0.1644" / 4.18 mm)</option>
+                    <option value="3.797">9 Ga. (0.1495" / 3.80 mm)</option>
+                    <option value="3.416">10 Ga. (0.1345" / 3.42 mm)</option>
+                    <option value="3.038">11 Ga. (0.1196" / 3.04 mm)</option>
+                    <option value="2.657">12 Ga. (0.1046" / 2.66 mm)</option>
+                    <option value="2.278">13 Ga. (0.0897" / 2.28 mm)</option>
+                    <option value="1.897">14 Ga. (0.0747" / 1.90 mm)</option>
+                    <option value="1.709">15 Ga. (0.0673" / 1.71 mm)</option>
+                    <option value="1.519">16 Ga. (0.0598" / 1.52 mm)</option>
+                    <option value="1.367">17 Ga. (0.0538" / 1.37 mm)</option>
+                    <option value="1.214">18 Ga. (0.0478" / 1.21 mm)</option>
+                    <option value="1.062">19 Ga. (0.0418" / 1.06 mm)</option>
+                    <option value="0.912">20 Ga. (0.0359" / 0.91 mm)</option>
+                    <option value="0.836">21 Ga. (0.0329" / 0.84 mm)</option>
+                    <option value="0.759">22 Ga. (0.0299" / 0.76 mm)</option>
+                    <option value="0.683">23 Ga. (0.0269" / 0.68 mm)</option>
+                    <option value="0.607">24 Ga. (0.0239" / 0.61 mm)</option>
+                    <option value="0.531">25 Ga. (0.0209" / 0.53 mm)</option>
+                    <option value="0.455">26 Ga. (0.0179" / 0.46 mm)</option>
+                    <option value="0.417">27 Ga. (0.0164" / 0.42 mm)</option>
+                    <option value="0.378">28 Ga. (0.0149" / 0.38 mm)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">厚度 (Inch 英吋)</label>
+                  <input id="calc-thick-in" type="number" step="0.0001" placeholder="例：0.0598" oninput="onThickInchInput()"
+                    class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-blue-900 mb-1">厚度 (mm 基準) *</label>
+                  <input id="calc-thick-mm" type="number" step="0.001" value="1.50" oninput="onThickMmInput()"
+                    class="w-full border-2 border-blue-400 rounded-lg p-2 text-xs font-bold bg-white text-blue-950" />
+                </div>
+              </div>
+
+              <!-- 寬度換算列 -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">常用美規寬度</label>
+                  <select id="calc-width-preset" onchange="onWidthPresetChange()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white">
+                    <option value="">-- 手動輸入寬度 --</option>
+                    <option value="914.4">36" (914.4 mm)</option>
+                    <option value="1000">1,000 mm (39.37")</option>
+                    <option value="1219.2" selected>48" (1,219.2 mm)</option>
+                    <option value="1250">1,250 mm (49.21")</option>
+                    <option value="1524">60" (1,524.0 mm)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">寬度 (Inch 英吋)</label>
+                  <input id="calc-width-in" type="number" step="0.01" value="48.00" oninput="onWidthInchInput()"
+                    class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-blue-900 mb-1">寬度 (mm 基準) *</label>
+                  <input id="calc-width-mm" type="number" step="0.1" value="1219.2" oninput="onWidthMmInput()"
+                    class="w-full border-2 border-blue-400 rounded-lg p-2 text-xs font-bold bg-white text-blue-950" />
+                </div>
+              </div>
+
+              <!-- 產製能力紅綠燈提示框 -->
+              <div id="capabilityAlert" class="p-3.5 rounded-xl border text-xs leading-relaxed"></div>
+            </div>
+
+            <!-- 區塊 2: D-4 材質、數量級距與製程附加項目 -->
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+              <h3 class="text-sm font-bold text-slate-800 border-b pb-2">2. D-4 材質規格、大項次數量與製程條件</h3>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="sm:col-span-2">
+                  <label class="block font-bold text-slate-700 mb-1">材質牌號（2.1 一般規格 / 2.2 EN 規格）</label>
+                  <select id="calc-grade" onchange="recalculatePrice()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+                    <optgroup label="2.1 ASTM 系列">
+                      <option value="ASTM A1008 CS TYPE A/B/C">ASTM A1008 CS TYPE A/B/C</option>
+                      <option value="ASTM A1008 DS TYPE A/B">ASTM A1008 DS TYPE A/B</option>
+                      <option value="ASTM A1008 DDS">ASTM A1008 DDS</option>
+                      <option value="ASTM A1008 DDS MOD.">ASTM A1008 DDS MOD.</option>
+                      <option value="ASTM A1008 EDDS">ASTM A1008 EDDS</option>
+                      <option value="ASTM A1008 HSLAS Gr. 50">ASTM A1008 HSLAS Gr. 50</option>
+                      <option value="ASTM A1008 HSLAS Gr. 55">ASTM A1008 HSLAS Gr. 55</option>
+                      <option value="ASTM A1008 HSLAS Gr. 60">ASTM A1008 HSLAS Gr. 60</option>
+                      <option value="ASTM A1008 HSLAS-F Gr. 50">ASTM A1008 HSLAS-F Gr. 50</option>
+                      <option value="ASTM A1008 HSLAS-F Gr. 60">ASTM A1008 HSLAS-F Gr. 60</option>
+                      <option value="ASTM A1008 SS GRADE 33">ASTM A1008 SS GRADE 33</option>
+                    </optgroup>
+                    <optgroup label="2.1 JIS / CSC / SAE 系列">
+                      <option value="JIS SPCC (CQ1/CQ2/COS)">JIS SPCC (CQ1 / CQ2 / COS)</option>
+                      <option value="JIS SPCCT (CQ1/CQ2/COS)">JIS SPCCT (CQ1 / CQ2 / COS)</option>
+                      <option value="JIS G3135 SPFC340/370/390/440">JIS G3135 SPFC340 ~ SPFC440</option>
+                      <option value="CSC SL250Y/330Y/380Y/420Y">CSC SL250Y ~ SL420Y</option>
+                      <option value="SAE J2340 340XF / 420XF">SAE J2340 340XF / 420XF</option>
+                      <option value="SAE 1006 / 1008 / 1010 / 1012">SAE 1006 / 1008 / 1010 / 1012</option>
+                      <option value="SAE 1017 / 1020M / 1035 / 1045 / 1055">SAE 1017 / 1020M / 1035 / 1045 / 1055</option>
+                      <option value="S45CM / S50CM / S60CM (中高碳)">S45CM / S50CM / S60CM (適用 1.2 細分尺寸表)</option>
+                      <option value="SPP / Supplier 01 / Supplier 03">SPP / Supplier 01 / Supplier 03</option>
+                    </optgroup>
+                    <optgroup label="2.2 EN 規格">
+                      <option value="DC01">DC01</option>
+                      <option value="DC03">DC03</option>
+                      <option value="DC04">DC04</option>
+                      <option value="DC05">DC05</option>
+                      <option value="DC06(IF)">DC06(IF)</option>
+                      <option value="DC07(IF)">DC07(IF)</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">表面用途分類</label>
+                  <select id="calc-surface" onchange="recalculatePrice()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+                    <option value="UE">非外露用 (UE)</option>
+                    <option value="GP">一般用 (GP)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- 數量級距與製程條件勾選 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">3. 大項次數量 (MT) — 自動判定減價級距</label>
+                  <input id="calc-qty" type="number" value="300" min="1" oninput="recalculatePrice()"
+                    class="w-full border border-slate-300 rounded-lg p-2 bg-white" />
+                  <p id="qtyTierHint" class="text-[11px] text-slate-500 mt-1"></p>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">4. 製程 / 硬度 / 包裝特殊要求</label>
+                  <div class="grid grid-cols-2 gap-1.5 bg-slate-50 p-2.5 rounded-lg border border-slate-200 max-h-32 overflow-y-auto">
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="Cut Edge" onchange="recalculatePrice()"> Cut Edge</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="ID (Full Hard)" onchange="recalculatePrice()"> ID (Full Hard)</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="2D/4D Hardness" onchange="recalculatePrice()"> 2D/4D Hardness</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="SD Hardness" onchange="recalculatePrice()"> SD Hardness</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="1/4 JIS Table A" onchange="recalculatePrice()"> 1/4 JIS Table A</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="ASCF" onchange="recalculatePrice()"> ASCF</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="表面品級 GE" onchange="recalculatePrice()"> 表面品級 GE</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="R20/R25/R29" onchange="recalculatePrice()"> R20/R25/R29</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="包裝碼 5PB68" onchange="recalculatePrice()"> 包裝碼 5PB68</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="包裝碼 5PB37" onchange="recalculatePrice()"> 包裝碼 5PB37</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側報價試算明細表 (5欄) -->
+          <div class="lg:col-span-5">
+            <div class="bg-white p-5 rounded-xl shadow-sm border-2 border-blue-900/20 space-y-4 sticky top-20">
+              <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="text-sm font-bold text-blue-950">3. 報價試算明細（USD / MT）</h3>
+                <span class="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-semibold">本機即時運算・不存檔</span>
+              </div>
+
+              <div class="space-y-2.5 text-xs">
+                <div class="flex justify-between items-center">
+                  <label class="font-bold text-slate-700">基價 Base Price (FOB)</label>
+                  <input id="p-base" type="number" value="0" step="1" oninput="recalculatePrice()"
+                    class="w-28 text-right border-2 border-blue-400 rounded-lg px-2.5 py-1.5 font-bold text-blue-950" />
+                </div>
+
+                <div class="flex justify-between items-center">
+                  <div>
+                    <div class="font-semibold text-slate-700">1. 尺寸加價</div>
+                    <div id="tier-thick-label" class="text-[11px] text-slate-400">級距：0.5 ≤ T</div>
+                  </div>
+                  <input id="p-size" type="number" value="0" step="1" oninput="recalculatePrice()"
+                    class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5" />
+                </div>
+
+                <div class="flex justify-between items-center">
+                  <div>
+                    <div class="font-semibold text-slate-700">2. 材質加價</div>
+                    <div id="tier-grade-label" class="text-[11px] text-slate-400">ASTM A1008 CS (UE)</div>
+                  </div>
+                  <input id="p-grade" type="number" value="0" step="1" oninput="recalculatePrice()"
+                    class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5" />
+                </div>
+
+                <div class="flex justify-between items-center">
+                  <div>
+                    <div class="font-semibold text-slate-700">3. 大項次數量減價</div>
+                    <div id="tier-qty-label" class="text-[11px] text-slate-400">250 ≤ WT ≤ 1000</div>
+                  </div>
+                  <input id="p-qty-disc" type="number" value="0" step="1" oninput="recalculatePrice()"
+                    class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 text-emerald-700 font-semibold" />
+                </div>
+
+                <div class="flex justify-between items-center">
+                  <div>
+                    <div class="font-semibold text-slate-700">4. 製程 / 表面 / 包裝加價</div>
+                    <div id="tier-proc-label" class="text-[11px] text-slate-400">無特殊勾選</div>
+                  </div>
+                  <input id="p-proc" type="number" value="0" step="1" oninput="recalculatePrice()"
+                    class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5" />
+                </div>
+
+                <div class="border-t pt-2.5 flex justify-between items-center bg-blue-50 p-3 rounded-xl">
+                  <span class="font-bold text-blue-950 text-sm">預估 FOB 報價 (USD/MT)</span>
+                  <span id="total-fob" class="text-xl font-extrabold text-blue-950">$0</span>
+                </div>
+
+                <div class="flex justify-between items-center pt-1">
+                  <label class="font-semibold text-slate-700">+ 預估海運費 (Ocean Freight)</label>
+                  <input id="p-freight" type="number" value="0" step="1" oninput="recalculatePrice()"
+                    class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5" />
+                </div>
+
+                <div class="flex justify-between items-center bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                  <span class="font-bold text-emerald-950 text-sm">預估 CFR 報價 (USD/MT)</span>
+                  <span id="total-cfr" class="text-xl font-extrabold text-emerald-800">$0</span>
+                </div>
+
+                <div class="text-[11px] text-slate-500 pt-1 flex justify-between">
+                  <span id="total-tons-summary">總試算量：300 MT</span>
+                  <span id="total-amount-summary">預估總金額：$0</span>
+                </div>
+              </div>
+
+              <button onclick="copyQuoteSummary()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
+                📋 複製報價試算摘要（方便貼入信件）
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 視圖 B-1: 客戶概況列表                                     -->
+      <!-- ========================================================= -->
+      <section id="view-customers" class="hidden space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">重點客戶與通路一覽</h2>
+            <span id="customerCount" class="text-xs text-slate-500"></span>
+          </div>
+          <button onclick="openModal('addCustomerModal')" class="px-3.5 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold shadow-sm">+ 新增客戶 / 拜訪重點</button>
+        </div>
+        <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 視圖 B-2: 遠國即時接單進度                                  -->
+      <!-- ========================================================= -->
+      <section id="view-orders" class="hidden space-y-5">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-bold text-slate-600 mr-1">選擇鋼種品項：</span>
@@ -127,19 +399,9 @@
         </div>
       </section>
 
-      <!-- 視圖 1: B-1 客戶概況列表 -->
-      <section id="view-customers" class="hidden space-y-4">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <h2 class="text-base font-bold text-slate-800">重點客戶與通路一覽</h2>
-            <span id="customerCount" class="text-xs text-slate-500"></span>
-          </div>
-          <button onclick="openModal('addCustomerModal')" class="px-3.5 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold shadow-sm">+ 新增客戶 / 拜訪重點</button>
-        </div>
-        <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </section>
-
-      <!-- 視圖 2: B-4 客戶拜訪追蹤總表 -->
+      <!-- ========================================================= -->
+      <!-- 視圖 B-4: 客戶拜訪追蹤總表                                  -->
+      <!-- ========================================================= -->
       <section id="view-tracker" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
           <div>
@@ -173,7 +435,9 @@
         </div>
       </section>
 
-      <!-- 視圖 3: B-5 客戶分布地圖 -->
+      <!-- ========================================================= -->
+      <!-- 視圖 B-5: 客戶分布地圖                                     -->
+      <!-- ========================================================= -->
       <section id="view-map" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
@@ -191,7 +455,9 @@
         </div>
       </section>
 
-      <!-- 視圖 4: C-2 配額與關稅監控 -->
+      <!-- ========================================================= -->
+      <!-- 視圖 C-2: 配額與關稅監控                                   -->
+      <!-- ========================================================= -->
       <section id="view-quota" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <h2 class="text-base font-bold text-slate-800">C-2 | 主要外銷市場配額與額度結算監控</h2>
@@ -291,10 +557,10 @@
     // 0. 網站登入密碼設定（要改密碼只需修改下面這一行！）
     // ==========================================
     const SITE_PASSWORD = "CSGT2027!"; // 👈 【修改密碼請改這裡】
-    const DATA_PATH = "data/db.json";  // 指向獨立資料夾路徑
+    const DATA_PATH = "data/db.json";
 
-    const AUTH_KEY = "p15_auth_expiry_v24";
-    const DRAFT_KEY = "p15_market_tracker_draft_v24";
+    const AUTH_KEY = "p15_auth_expiry_v30";
+    const DRAFT_KEY = "p15_market_tracker_draft_v30";
     let DB = { orderSummary: {}, crOrders: [], esOrders: [], egOrders: [], customers: [], trackers: [], quotas: [] };
     let currentRegion = "ALL";
     let currentProductTab = "CR";
@@ -302,6 +568,165 @@
     let mapInstance = null;
     let markersLayer = null;
 
+    // ==========================================
+    // 1. 美加冷軋單位換算與 D-4 產製檢核引擎
+    // ==========================================
+    function onGaugeChange() {
+      const mmVal = parseFloat(document.getElementById("calc-gauge").value);
+      if (!isNaN(mmVal)) {
+        document.getElementById("calc-thick-mm").value = mmVal.toFixed(3);
+        document.getElementById("calc-thick-in").value = (mmVal / 25.4).toFixed(4);
+        recalculatePrice();
+      }
+    }
+
+    function onThickInchInput() {
+      document.getElementById("calc-gauge").value = "";
+      const inVal = parseFloat(document.getElementById("calc-thick-in").value);
+      if (!isNaN(inVal)) {
+        document.getElementById("calc-thick-mm").value = (inVal * 25.4).toFixed(3);
+      }
+      recalculatePrice();
+    }
+
+    function onThickMmInput() {
+      document.getElementById("calc-gauge").value = "";
+      const mmVal = parseFloat(document.getElementById("calc-thick-mm").value);
+      if (!isNaN(mmVal)) {
+        document.getElementById("calc-thick-in").value = (mmVal / 25.4).toFixed(4);
+      }
+      recalculatePrice();
+    }
+
+    function onWidthPresetChange() {
+      const mmVal = parseFloat(document.getElementById("calc-width-preset").value);
+      if (!isNaN(mmVal)) {
+        document.getElementById("calc-width-mm").value = mmVal.toFixed(1);
+        document.getElementById("calc-width-in").value = (mmVal / 25.4).toFixed(2);
+        recalculatePrice();
+      }
+    }
+
+    function onWidthInchInput() {
+      document.getElementById("calc-width-preset").value = "";
+      const inVal = parseFloat(document.getElementById("calc-width-in").value);
+      if (!isNaN(inVal)) {
+        document.getElementById("calc-width-mm").value = (inVal * 25.4).toFixed(1);
+      }
+      recalculatePrice();
+    }
+
+    function onWidthMmInput() {
+      document.getElementById("calc-width-preset").value = "";
+      const mmVal = parseFloat(document.getElementById("calc-width-mm").value);
+      if (!isNaN(mmVal)) {
+        document.getElementById("calc-width-in").value = (mmVal / 25.4).toFixed(2);
+      }
+      recalculatePrice();
+    }
+
+    function recalculatePrice() {
+      const thickMm = parseFloat(document.getElementById("calc-thick-mm").value) || 0;
+      const widthMm = parseFloat(document.getElementById("calc-width-mm").value) || 0;
+      const grade = document.getElementById("calc-grade").value;
+      const surface = document.getElementById("calc-surface").value;
+      const qty = parseFloat(document.getElementById("calc-qty").value) || 0;
+
+      // 判定 D-4 厚度級距
+      let thickTier = "";
+      if (grade.includes("S45CM")) {
+        if (thickMm >= 0.30 && thickMm < 0.32) thickTier = "1.2 細分級距：0.30 ≤ T < 0.32 mm";
+        else if (thickMm >= 0.32 && thickMm < 0.35) thickTier = "1.2 細分級距：0.32 ≤ T < 0.35 mm";
+        else if (thickMm >= 0.35 && thickMm < 0.40) thickTier = "1.2 細分級距：0.35 ≤ T < 0.40 mm";
+        else if (thickMm >= 0.40 && thickMm < 0.45) thickTier = "1.2 細分級距：0.40 ≤ T < 0.45 mm";
+        else if (thickMm >= 0.45 && thickMm < 0.50) thickTier = "1.2 細分級距：0.45 ≤ T < 0.50 mm";
+        else if (thickMm >= 0.50 && thickMm < 0.55) thickTier = "1.2 細分級距：0.50 ≤ T < 0.55 mm";
+        else if (thickMm >= 0.55 && thickMm < 0.60) thickTier = "1.2 細分級距：0.55 ≤ T < 0.60 mm";
+        else thickTier = "1.2 細分級距：0.60 ≤ T";
+      } else {
+        if (thickMm > 0 && thickMm < 0.3) thickTier = "低於常規薄端 (< 0.30 mm)";
+        else if (thickMm >= 0.3 && thickMm < 0.4) thickTier = "1.1 一般尺寸級距：0.3 ≤ T < 0.4 mm";
+        else if (thickMm >= 0.4 && thickMm < 0.5) thickTier = "1.1 一般尺寸級距：0.4 ≤ T < 0.5 mm";
+        else thickTier = "1.1 一般尺寸級距：0.5 ≤ T (標準基準)";
+      }
+
+      // 產製紅綠燈檢核
+      const alertBox = document.getElementById("capabilityAlert");
+      if (thickMm <= 0 || widthMm <= 0) {
+        alertBox.className = "p-3.5 rounded-xl border bg-slate-100 border-slate-300 text-slate-700 text-xs";
+        alertBox.innerHTML = "請輸入有效的厚度與寬度數值。";
+      } else if (thickMm > 2.0 && widthMm > 1250) {
+        alertBox.className = "p-3.5 rounded-xl border bg-red-50 border-red-300 text-red-900 text-xs";
+        alertBox.innerHTML = `🔴 <b>超出常規產製範圍警告：</b>厚度 ${thickMm.toFixed(2)} mm (> 2.0mm 需走 BA 製程) 且寬度 ${widthMm.toFixed(1)} mm (> 1,250mm 上限)。建議與技術部門確認或建議客戶改為 1,250mm 寬度。`;
+      } else if (widthMm >= 1250) {
+        alertBox.className = "p-3.5 rounded-xl border bg-amber-50 border-amber-300 text-amber-950 text-xs";
+        alertBox.innerHTML = `🟡 <b>寬幅提醒（≥ 1,250 mm）：</b>目前換算為 <b>${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm</b>（${thickTier}）。寬度達 1,250 mm 以上（如 60" = 1,524 mm）請留意寬幅加價及部分退火線寬度上限。`;
+      } else {
+        alertBox.className = "p-3.5 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-xs";
+        alertBox.innerHTML = `🟢 <b>標準可供範圍：</b>換算公制尺寸為 <b>${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm</b> ｜ 適用 <b>${thickTier}</b>。`;
+      }
+
+      // 判定大項次數量減價級距
+      let qtyTier = "未達減價門檻 (< 250 MT)";
+      if (qty >= 1001) qtyTier = "適用減價級距：WT ≥ 1,001 MT";
+      else if (qty >= 250) qtyTier = "適用減價級距：250 ≤ WT ≤ 1,000 MT";
+      document.getElementById("qtyTierHint").innerText = qtyTier;
+
+      // 更新右側明細標籤
+      document.getElementById("tier-thick-label").innerText = thickTier;
+      document.getElementById("tier-grade-label").innerText = `${grade} (${surface})`;
+      document.getElementById("tier-qty-label").innerText = qtyTier;
+
+      const checkedProcs = Array.from(document.querySelectorAll(".proc-chk:checked")).map(c => c.value);
+      document.getElementById("tier-proc-label").innerText = checkedProcs.length ? checkedProcs.join("、") : "無特殊勾選";
+
+      // 金額加總計算
+      const base = parseFloat(document.getElementById("p-base").value) || 0;
+      const sizeExtra = parseFloat(document.getElementById("p-size").value) || 0;
+      const gradeExtra = parseFloat(document.getElementById("p-grade").value) || 0;
+      const qtyDisc = parseFloat(document.getElementById("p-qty-disc").value) || 0; // 可輸入負數如 -3
+      const procExtra = parseFloat(document.getElementById("p-proc").value) || 0;
+      const freight = parseFloat(document.getElementById("p-freight").value) || 0;
+
+      const fobTotal = base + sizeExtra + gradeExtra + qtyDisc + procExtra;
+      const cfrTotal = fobTotal + freight;
+
+      document.getElementById("total-fob").innerText = `$${fobTotal.toLocaleString()}`;
+      document.getElementById("total-cfr").innerText = `$${cfrTotal.toLocaleString()}`;
+      document.getElementById("total-tons-summary").innerText = `總試算量：${qty.toLocaleString()} MT`;
+      document.getElementById("total-amount-summary").innerText = `預估總金額：$${(cfrTotal * qty).toLocaleString()}`;
+    }
+
+    function resetCalculator() {
+      document.getElementById("calc-gauge").value = "";
+      document.getElementById("calc-thick-mm").value = "1.50";
+      onThickMmInput();
+      document.getElementById("calc-width-preset").value = "1219.2";
+      onWidthPresetChange();
+      document.getElementById("calc-qty").value = "300";
+      document.querySelectorAll(".proc-chk").forEach(c => c.checked = false);
+      ["p-base", "p-size", "p-grade", "p-qty-disc", "p-proc", "p-freight"].forEach(id => document.getElementById(id).value = "0");
+      recalculatePrice();
+    }
+
+    function copyQuoteSummary() {
+      const thickMm = document.getElementById("calc-thick-mm").value;
+      const thickIn = document.getElementById("calc-thick-in").value;
+      const widthMm = document.getElementById("calc-width-mm").value;
+      const widthIn = document.getElementById("calc-width-in").value;
+      const grade = document.getElementById("calc-grade").value;
+      const surface = document.getElementById("calc-surface").value;
+      const qty = document.getElementById("calc-qty").value;
+      const fob = document.getElementById("total-fob").innerText;
+      const cfr = document.getElementById("total-cfr").innerText;
+
+      const text = `【美加冷軋詢單試算摘要】\n材質規格：${grade} (${surface})\n尺寸規格：${thickMm} mm (${thickIn}") × ${widthMm} mm (${widthIn}")\n詢單數量：${qty} MT\n預估 FOB 報價：${fob} / MT\n預估 CFR 報價：${cfr} / MT`;
+      navigator.clipboard.writeText(text).then(() => alert("已複製報價試算摘要至剪貼簿！"));
+    }
+
+    // ==========================================
+    // 2. 登入驗證與資料庫讀取 (data/db.json)
+    // ==========================================
     function checkAuth() {
       const expiry = localStorage.getItem(AUTH_KEY);
       if (expiry && Date.now() < parseInt(expiry, 10)) unlockApp();
@@ -325,6 +750,7 @@
     function unlockApp() {
       document.getElementById("loginOverlay").classList.add("hidden");
       document.getElementById("appContainer").classList.remove("hidden");
+      onThickMmInput();
       loadDatabase();
     }
 
@@ -344,12 +770,13 @@
       }
       try {
         const res = await fetch(`./${DATA_PATH}?t=${Date.now()}`);
-        if (!res.ok) throw new Error("無法讀取 data/db.json");
-        DB = await res.json();
-        document.getElementById("dataTimestampHint").innerText = `資料來源：${DATA_PATH}（最後更新：${DB.lastUpdated || "2026-12-01"}）`;
-        refreshAllViews();
+        if (res.ok) {
+          DB = await res.json();
+          document.getElementById("dataTimestampHint").innerText = `資料來源：${DATA_PATH}（最後更新：${DB.lastUpdated || "2026-12-01"}）`;
+          refreshAllViews();
+        }
       } catch (err) {
-        alert("尚未建立 data/db.json 檔案！請依照教學在 GitHub 建立 data/db.json 後重新整理。");
+        console.warn("讀取外部 data/db.json 失敗", err);
       }
     }
 
@@ -411,7 +838,7 @@
     }
 
     function switchView(viewName) {
-      ["orders", "customers", "tracker", "map", "quota"].forEach(v => {
+      ["calc", "customers", "orders", "tracker", "map", "quota"].forEach(v => {
         document.getElementById(`view-${v}`).classList.add("hidden");
         const nav = document.getElementById(`nav-${v}`);
         nav.classList.remove("bg-blue-100", "text-blue-900");
