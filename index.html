@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 全球外銷市調與報價試算平台 V3.2</title>
+  <title>中貿國際 P15 | 全球外銷市調與報價試算平台 V4.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -47,7 +47,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與報價試算平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V3.2 獨立牌號附價版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與報價試算平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V4.0 模組自動查表版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -75,7 +75,7 @@
     </div>
 
     <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-      <!-- 區域快速篩選 & 依序排列功能分頁 (A -> B -> C) -->
+      <!-- 區域快速篩選 & 功能分頁 -->
       <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-semibold text-slate-500 mr-1">負責市場：</span>
@@ -98,103 +98,40 @@
         </div>
       </div>
 
-      <!-- ========================================================= -->
-      <!-- 視圖 A-1: 美加墨冷軋詢單產製檢核與價格試算器 (D-4 + 115/4Q) -->
-      <!-- ========================================================= -->
+      <!-- 視圖 A-1: 美加墨冷軋詢單試算器 -->
       <section id="view-calc" class="space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-900 text-white">115/4Q 接單範圍 + D-4 獨立牌號附價</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-900 text-white">115/4Q 接單範圍 + D-4 自動查表</span>
               <h2 class="text-base font-bold text-slate-900">A-1 | 外銷美、加、墨冷軋鋼捲（不含汽車料）詢單檢核與試算器</h2>
             </div>
-            <p class="text-xs text-slate-500 mt-1">所有牌號依 D-4 附價級距完全拆細（含 SL250Y / 330Y / 380Y / 420Y 獨立判定），自動檢核 BA / CAL 產製範圍</p>
+            <p class="text-xs text-slate-500 mt-1">切換牌號或尺寸時自動從 data/pricing.json 帶入尺寸與規格附價（仍可手動微調覆蓋）</p>
           </div>
           <button onclick="resetCalculator()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">清空重算</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- 左側輸入與規格選單 (7欄) -->
           <div class="lg:col-span-7 space-y-5">
-            <!-- 區塊 1: 材質、檢驗等級與表面條件 -->
+            <!-- 1. 材質與表面 -->
             <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
               <h3 class="text-sm font-bold text-slate-800 border-b pb-2">1. 獨立材質牌號、檢驗等級與表面粗糙度</h3>
-
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
                 <div class="sm:col-span-6">
-                  <label class="block font-bold text-slate-700 mb-1">材質牌號（已依附價級距拆細）</label>
-                  <select id="calc-grade" onchange="recalculatePrice()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
-                    <optgroup label="一般商用級 (CQ1 / CQS / CQ2)">
-                      <option value="CQ|ASTM_CS|ASTM A1008 CS Type A/B/C|D-4 2.1 一般商用級基準">ASTM A1008 CS Type A/B/C</option>
-                      <option value="CQ|SPCC_CQ1|JIS SPCC-SD (CQ1 商用級)|D-4 2.1 一般商用級 (CQ1)">JIS SPCC-SD (CQ1)</option>
-                      <option value="CQ|SPCC_CQS|JIS SPCC-SD (CQS 折彎級)|D-4 2.1 商用折彎級 (CQS 獨立附價)">JIS SPCC-SD (CQS)</option>
-                      <option value="CQ|SPCC_CQ2|JIS SPCC-SD (CQ2 軟質商用)|D-4 2.1 軟質商用級 (CQ2 獨立附價)">JIS SPCC-SD (CQ2)</option>
-                      <option value="CQ|DC01|EN 10130 DC01|D-4 2.2 EN 規格 DC01 獨立附價">EN 10130 DC01</option>
-                      <option value="CQ|SAE1006_1008|SAE 1006 / SAE 1008|D-4 2.1 低碳 SAE 1006/1008 級距">SAE 1006 / SAE 1008</option>
-                      <option value="CQ|SAE1010_1012|SAE 1010 / SAE 1012|D-4 2.1 SAE 1010/1012 獨立附價">SAE 1010 / SAE 1012</option>
-                    </optgroup>
-                    <optgroup label="沖壓級 DQ (D2-F)">
-                      <option value="DQ|ASTM_DS|ASTM A1008 DS Type A/B|D-4 2.1 沖壓級 DS 獨立附價">ASTM A1008 DS Type A/B</option>
-                      <option value="DQ|SPCD|JIS SPCD-SD (DQ)|D-4 2.1 沖壓級 SPCD 獨立附價">JIS SPCD-SD (DQ)</option>
-                      <option value="DQ|JSC270D|JIS JSC270D|D-4 2.1 JSC270D 獨立附價">JIS JSC270D</option>
-                      <option value="DQ|DC03|EN 10130 DC03|D-4 2.2 EN 規格 DC03 獨立附價">EN 10130 DC03</option>
-                    </optgroup>
-                    <optgroup label="深沖 / 超深沖級 DDQ / EDDQ / SEDDQ">
-                      <option value="DDQ_TI|ASTM_DDS|ASTM A1008 DDS (含鈦鋼)|D-4 2.1 深沖級 DDS 獨立附價">ASTM A1008 DDS (含鈦鋼)</option>
-                      <option value="DDQ_TI|ASTM_EDDS|ASTM A1008 EDDS (含鈦鋼)|D-4 2.1 超深沖級 EDDS 獨立附價">ASTM A1008 EDDS (含鈦鋼)</option>
-                      <option value="DDQ_B|ASTM_DDS_B|ASTM A1008 DDS (含硼鋼 D3BF)|D-4 2.1 含硼深沖 DDS 獨立附價">ASTM A1008 DDS (含硼鋼 D3BF)</option>
-                      <option value="DDQ_B|ASTM_EDDS_B|ASTM A1008 EDDS (含硼鋼 D4BF/D5BF)|D-4 2.1 含硼超深沖 EDDS 獨立附價">ASTM A1008 EDDS (含硼鋼 D4BF/D5BF)</option>
-                      <option value="DDQ_TI|DC04|EN 10130 DC04 (含鈦)|D-4 2.2 EN 規格 DC04 獨立附價">EN 10130 DC04</option>
-                      <option value="DDQ_TI|DC05|EN 10130 DC05 (含鈦)|D-4 2.2 EN 規格 DC05 獨立附價">EN 10130 DC05</option>
-                      <option value="DDQ_TI|DC06|EN 10130 DC06 (含鈦)|D-4 2.2 EN 規格 DC06 獨立附價">EN 10130 DC06</option>
-                      <option value="DDQ_TI|SPCE|JIS SPCE-SD (DDQ)|D-4 2.1 深沖級 SPCE 獨立附價">JIS SPCE-SD (DDQ)</option>
-                      <option value="DDQ_TI|SPCF|JIS SPCF-SD (EDDQ)|D-4 2.1 超深沖級 SPCF 獨立附價">JIS SPCF-SD (EDDQ)</option>
-                      <option value="DDQ_TI|SPCG|JIS SPCG-SD (SEDDQ)|D-4 2.1 特超深沖級 SPCG 獨立附價">JIS SPCG-SD (SEDDQ)</option>
-                    </optgroup>
-                    <optgroup label="滑軌料 (CSC SL 系列 — 各級獨立附價)">
-                      <option value="SL250|SL250Y|CSC SL250Y (滑軌料 250級)|D-4 滑軌料 SL250Y 專屬附價">CSC SL250Y</option>
-                      <option value="SL330|SL330Y|CSC SL330Y (滑軌料 330級)|D-4 滑軌料 SL330Y 專屬附價">CSC SL330Y</option>
-                      <option value="SL380|SL380Y|CSC SL380Y (滑軌料 380級)|D-4 滑軌料 SL380Y 專屬附價">CSC SL380Y</option>
-                      <option value="SL420|SL420Y|CSC SL420Y (滑軌料 420級)|D-4 滑軌料 SL420Y 專屬附價">CSC SL420Y</option>
-                    </optgroup>
-                    <optgroup label="高強度低合金鋼 HSLAS / LA / SPFC / SS">
-                      <option value="HSLAS45|HSLAS45|ASTM A1008 HSLAS / HSLAS-F Gr.45|D-4 2.1 HSLAS Gr.45 獨立附價">ASTM A1008 HSLAS / HSLAS-F Gr.45</option>
-                      <option value="HSLAS50|HSLAS50|ASTM A1008 HSLAS / HSLAS-F Gr.50|D-4 2.1 HSLAS Gr.50 獨立附價">ASTM A1008 HSLAS / HSLAS-F Gr.50</option>
-                      <option value="HSLAS55|HSLAS55|ASTM A1008 HSLAS / HSLAS-F Gr.55|D-4 2.1 HSLAS Gr.55 獨立附價">ASTM A1008 HSLAS / HSLAS-F Gr.55</option>
-                      <option value="HSLAS60|HSLAS60|ASTM A1008 HSLAS / HSLAS-F Gr.60|D-4 2.1 HSLAS Gr.60 獨立附價">ASTM A1008 HSLAS / HSLAS-F Gr.60</option>
-                      <option value="HSLAS45|HC260LA|EN 10268 HC260LA|D-4 2.2 EN HC260LA 獨立附價">EN 10268 HC260LA</option>
-                      <option value="HSLAS50|HC300LA|EN 10268 HC300LA|D-4 2.2 EN HC300LA 獨立附價">EN 10268 HC300LA</option>
-                      <option value="HSLAS50|HC340LA|EN 10268 HC340LA / CR340LA|D-4 2.2 EN HC340LA 獨立附價">EN 10268 HC340LA / CR340LA</option>
-                      <option value="HSLAS55|HC380LA|EN 10268 HC380LA|D-4 2.2 EN HC380LA 獨立附價">EN 10268 HC380LA</option>
-                      <option value="HSLAS60|HC420LA|EN 10268 HC420LA / CR420LA|D-4 2.2 EN HC420LA 獨立附價">EN 10268 HC420LA / CR420LA</option>
-                      <option value="SPFC340|SPFC340|JIS G3135 SPFC340 (CSC CF340R)|D-4 2.1 SPFC340 獨立附價">JIS G3135 SPFC340 (CSC CF340R)</option>
-                      <option value="SPFC370|SPFC370|JIS G3135 SPFC370|D-4 2.1 SPFC370 獨立附價">JIS G3135 SPFC370</option>
-                      <option value="SPFC390|SPFC390|JIS G3135 SPFC390|D-4 2.1 SPFC390 獨立附價">JIS G3135 SPFC390</option>
-                      <option value="SPFC440|SPFC440|JIS G3135 SPFC440|D-4 2.1 SPFC440 獨立附價">JIS G3135 SPFC440</option>
-                      <option value="SS33|SS33|ASTM A1008 SS Grade 33|D-4 2.1 結構鋼 SS Gr.33 獨立附價">ASTM A1008 SS Grade 33</option>
-                      <option value="SS40|SS40|ASTM A1008 SS Grade 40|D-4 2.1 結構鋼 SS Gr.40 獨立附價">ASTM A1008 SS Grade 40</option>
-                    </optgroup>
-                    <optgroup label="中高碳鋼 / 搪瓷鋼">
-                      <option value="S45CM|S45CM|S45CM (中碳鋼)|D-4 中碳鋼 S45CM 獨立附價 + 1.2 細分厚規">S45CM (中碳鋼)</option>
-                      <option value="S50CM|S50CM|S50CM (中碳鋼)|D-4 中碳鋼 S50CM 獨立附價 + 1.2 細分厚規">S50CM (中碳鋼)</option>
-                      <option value="S60CM|S60CM|S60CM (高碳鋼)|D-4 高碳鋼 S60CM 獨立附價 + 1.2 細分厚規">S60CM (高碳鋼)</option>
-                      <option value="SPP|SPP|SPP (搪瓷鋼片)|D-4 搪瓷鋼 SPP 獨立附價">SPP (搪瓷鋼片)</option>
-                    </optgroup>
-                  </select>
+                  <label class="block font-bold text-slate-700 mb-1">材質牌號（自動對應 D-4 附價）</label>
+                  <select id="calc-grade" onchange="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white"></select>
                 </div>
-
                 <div class="sm:col-span-3">
                   <label class="block font-bold text-slate-700 mb-1">檢驗等級</label>
-                  <select id="calc-surface" onchange="recalculatePrice()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+                  <select id="calc-surface" onchange="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
                     <option value="UE">5600 (UE 非外露)</option>
                     <option value="GP">4600 (GP 一般用)</option>
                     <option value="GE">3600 (GE 外露用)</option>
                   </select>
                 </div>
-
                 <div class="sm:col-span-3">
                   <label class="block font-bold text-slate-700 mb-1">表面粗糙度</label>
-                  <select id="calc-roughness" onchange="recalculatePrice()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+                  <select id="calc-roughness" onchange="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
                     <option value="35">Code 35 (鈍面板)</option>
                     <option value="25">Code 25 (亮面板)</option>
                     <option value="20">Code 20 (超亮面)</option>
@@ -203,14 +140,12 @@
               </div>
             </div>
 
-            <!-- 區塊 2: 單位自動換算與尺寸檢核 -->
+            <!-- 2. 尺寸輸入與換算 -->
             <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
               <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center justify-between">
                 <span>2. 尺寸輸入與美規單位自動換算（Gauge / Inch &rarr; mm）</span>
                 <span class="text-xs font-normal text-blue-700">1 inch = 25.4 mm</span>
               </h3>
-
-              <!-- 厚度換算列 -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">美規 Gauge 快選</label>
@@ -242,17 +177,14 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">厚度 (Inch 英吋)</label>
-                  <input id="calc-thick-in" type="number" step="0.0001" placeholder="例：0.0598" oninput="onThickInchInput()"
-                    class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
+                  <input id="calc-thick-in" type="number" step="0.0001" oninput="onThickInchInput()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-blue-900 mb-1">厚度 (mm 基準) *</label>
-                  <input id="calc-thick-mm" type="number" step="0.001" value="1.50" oninput="onThickMmInput()"
-                    class="w-full border-2 border-blue-400 rounded-lg p-2 text-xs font-bold bg-white text-blue-950" />
+                  <input id="calc-thick-mm" type="number" step="0.001" value="1.50" oninput="onThickMmInput()" class="w-full border-2 border-blue-400 rounded-lg p-2 text-xs font-bold bg-white text-blue-950" />
                 </div>
               </div>
 
-              <!-- 寬度換算列 -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">常用美規寬度</label>
@@ -269,146 +201,117 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">寬度 (Inch 英吋)</label>
-                  <input id="calc-width-in" type="number" step="0.01" value="48.00" oninput="onWidthInchInput()"
-                    class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
+                  <input id="calc-width-in" type="number" step="0.01" value="48.00" oninput="onWidthInchInput()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-blue-900 mb-1">寬度 (mm 基準) *</label>
-                  <input id="calc-width-mm" type="number" step="0.1" value="1219.2" oninput="onWidthMmInput()"
-                    class="w-full border-2 border-blue-400 rounded-lg p-2 text-xs font-bold bg-white text-blue-950" />
+                  <input id="calc-width-mm" type="number" step="0.1" value="1219.2" oninput="onWidthMmInput()" class="w-full border-2 border-blue-400 rounded-lg p-2 text-xs font-bold bg-white text-blue-950" />
                 </div>
               </div>
 
-              <!-- 產製能力紅綠燈提示框 -->
               <div id="capabilityAlert" class="p-4 rounded-xl border text-xs leading-relaxed"></div>
-
-              <!-- 鋼捲單重 (Label WT) 與內徑規範提示 -->
               <div id="coilRuleBox" class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 space-y-1"></div>
             </div>
 
-            <!-- 區塊 3: D-4 數量級距與製程附加項目 -->
+            <!-- 3. 數量與製程 -->
             <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
               <h3 class="text-sm font-bold text-slate-800 border-b pb-2">3. D-4 大項次數量與製程 / 包裝特殊要求</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label class="block font-bold text-slate-700 mb-1">大項次數量 (MT) — 自動判定減價級距</label>
-                  <input id="calc-qty" type="number" value="300" min="1" oninput="recalculatePrice()"
-                    class="w-full border border-slate-300 rounded-lg p-2 bg-white" />
+                  <label class="block font-bold text-slate-700 mb-1">大項次數量 (MT)</label>
+                  <input id="calc-qty" type="number" value="300" min="1" oninput="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white" />
                   <p id="qtyTierHint" class="text-[11px] text-slate-500 mt-1"></p>
                 </div>
                 <div>
-                  <label class="block font-bold text-slate-700 mb-1">製程 / 硬度 / 包裝特殊要求</label>
+                  <label class="block font-bold text-slate-700 mb-1">製程 / 硬度 / 包裝要求</label>
                   <div class="grid grid-cols-2 gap-1.5 bg-slate-50 p-2.5 rounded-lg border border-slate-200 max-h-32 overflow-y-auto">
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="Cut Edge" onchange="recalculatePrice()"> Cut Edge (切邊)</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="ID (Full Hard)" onchange="recalculatePrice()"> ID (Full Hard)</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="2D/4D Hardness" onchange="recalculatePrice()"> 2D/4D Hardness</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="SD Hardness" onchange="recalculatePrice()"> SD Hardness</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="1/4 JIS Table A" onchange="recalculatePrice()"> 1/4 JIS Table A</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="ASCF" onchange="recalculatePrice()"> ASCF</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="R20/R25/R29" onchange="recalculatePrice()"> R20/R25/R29</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="包裝碼 5PB68" onchange="recalculatePrice()"> 包裝碼 5PB68</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="包裝碼 5PB37" onchange="recalculatePrice()"> 包裝碼 5PB37</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="平坦度 B 表" onchange="recalculatePrice()"> 平坦度 B 表</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="Cut Edge" onchange="recalculatePrice(true)"> Cut Edge (切邊)</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="ID (Full Hard)" onchange="recalculatePrice(true)"> ID (Full Hard)</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="2D/4D Hardness" onchange="recalculatePrice(true)"> 2D/4D Hardness</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="SD Hardness" onchange="recalculatePrice(true)"> SD Hardness</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="Thickness 1/4 JIS Table A" onchange="recalculatePrice(true)"> 1/4 JIS Table A</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="ASCF" onchange="recalculatePrice(true)"> ASCF</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="R29" onchange="recalculatePrice(true)"> R29</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="包裝碼 5PB68" onchange="recalculatePrice(true)"> 包裝碼 5PB68</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="包裝碼 5PB37" onchange="recalculatePrice(true)"> 包裝碼 5PB37</label>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 右側報價試算明細表 (5欄) -->
+          <!-- 右側報價試算明細 -->
           <div class="lg:col-span-5">
             <div class="bg-white p-5 rounded-xl shadow-sm border-2 border-blue-900/20 space-y-4 sticky top-20">
               <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="text-sm font-bold text-blue-950">4. 報價試算明細（USD / MT）</h3>
-                <span class="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-semibold">本機即時運算・不存檔</span>
+                <span class="text-[11px] bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded font-semibold">自動帶入・可手動微調</span>
               </div>
-
               <div class="space-y-2.5 text-xs">
                 <div class="flex justify-between items-center">
                   <label class="font-bold text-slate-700">基價 Base Price (FOB)</label>
-                  <input id="p-base" type="number" value="0" step="1" oninput="recalculatePrice()"
-                    class="w-28 text-right border-2 border-blue-400 rounded-lg px-2.5 py-1.5 font-bold text-blue-950" />
+                  <input id="p-base" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border-2 border-blue-400 rounded-lg px-2.5 py-1.5 font-bold text-blue-950" />
                 </div>
-
                 <div class="flex justify-between items-center gap-2">
                   <div>
                     <div class="font-semibold text-slate-700">1. 尺寸加價</div>
                     <div id="tier-thick-label" class="text-[11px] text-slate-500">級距：0.5 ≤ T</div>
                   </div>
-                  <input id="p-size" type="number" value="0" step="1" oninput="recalculatePrice()"
-                    class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0" />
+                  <input id="p-size" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0" />
                 </div>
-
                 <div class="flex justify-between items-center gap-2">
                   <div>
-                    <div class="font-semibold text-slate-700">2. 材質與表面附價（獨立級距）</div>
+                    <div class="font-semibold text-slate-700">2. 材質與表面附價</div>
                     <div id="tier-grade-label" class="text-[11px] text-blue-800 font-medium">ASTM A1008 CS (UE)</div>
                   </div>
-                  <input id="p-grade" type="number" value="0" step="1" oninput="recalculatePrice()"
-                    class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0" />
+                  <input id="p-grade" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0" />
                 </div>
-
                 <div class="flex justify-between items-center gap-2">
                   <div>
                     <div class="font-semibold text-slate-700">3. 大項次數量減價</div>
                     <div id="tier-qty-label" class="text-[11px] text-slate-500">250 ≤ WT ≤ 1000</div>
                   </div>
-                  <input id="p-qty-disc" type="number" value="0" step="1" oninput="recalculatePrice()"
-                    class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 text-emerald-700 font-semibold shrink-0" />
+                  <input id="p-qty-disc" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 text-emerald-700 font-semibold shrink-0" />
                 </div>
-
                 <div class="flex justify-between items-center gap-2">
                   <div>
                     <div class="font-semibold text-slate-700">4. 製程 / 切邊 / 包裝加價</div>
                     <div id="tier-proc-label" class="text-[11px] text-slate-500">無特殊勾選</div>
                   </div>
-                  <input id="p-proc" type="number" value="0" step="1" oninput="recalculatePrice()"
-                    class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0" />
+                  <input id="p-proc" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0" />
                 </div>
-
                 <div class="border-t pt-2.5 flex justify-between items-center bg-blue-50 p-3 rounded-xl">
                   <span class="font-bold text-blue-950 text-sm">預估 FOB 報價 (USD/MT)</span>
                   <span id="total-fob" class="text-xl font-extrabold text-blue-950">$0</span>
                 </div>
-
                 <div class="flex justify-between items-center pt-1">
                   <label class="font-semibold text-slate-700">+ 預估海運費 (Ocean Freight)</label>
-                  <input id="p-freight" type="number" value="0" step="1" oninput="recalculatePrice()"
-                    class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5" />
+                  <input id="p-freight" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5" />
                 </div>
-
                 <div class="flex justify-between items-center bg-emerald-50 p-3 rounded-xl border border-emerald-200">
                   <span class="font-bold text-emerald-950 text-sm">預估 CFR 報價 (USD/MT)</span>
                   <span id="total-cfr" class="text-xl font-extrabold text-emerald-800">$0</span>
                 </div>
-
                 <div class="text-[11px] text-slate-500 pt-1 flex justify-between">
                   <span id="total-tons-summary">總試算量：300 MT</span>
                   <span id="total-amount-summary">預估總金額：$0</span>
                 </div>
               </div>
-
-              <button onclick="copyQuoteSummary()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
-                📋 複製報價與產製檢核摘要（貼入信件）
-              </button>
+              <button onclick="copyQuoteSummary()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">📋 複製報價與產製檢核摘要</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 視圖 B-1: 客戶概況列表 -->
+      <!-- 其餘視圖 B-1 ~ C-2 -->
       <section id="view-customers" class="hidden space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <h2 class="text-base font-bold text-slate-800">重點客戶與通路一覽</h2>
-            <span id="customerCount" class="text-xs text-slate-500"></span>
-          </div>
+          <div><h2 class="text-base font-bold text-slate-800">重點客戶與通路一覽</h2><span id="customerCount" class="text-xs text-slate-500"></span></div>
           <button onclick="openModal('addCustomerModal')" class="px-3.5 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold shadow-sm">+ 新增客戶 / 拜訪重點</button>
         </div>
         <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- 視圖 B-2: 遠國即時接單進度 -->
       <section id="view-orders" class="hidden space-y-5">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
@@ -438,19 +341,12 @@
         </div>
       </section>
 
-      <!-- 視圖 B-4: 客戶拜訪追蹤總表 -->
       <section id="view-tracker" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-800">B-4 | 跨市場客戶追蹤總表 (Follow-up Tracker)</h2>
-            <p class="text-xs text-slate-500">可直接新增事項或切換進度狀態，完成後點擊上方「儲存並發布」寫回 data/db.json</p>
-          </div>
+          <div><h2 class="text-base font-bold text-slate-800">B-4 | 跨市場客戶追蹤總表 (Follow-up Tracker)</h2></div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="statusFilter" onchange="renderTrackers()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
-              <option value="ALL">全部狀態</option>
-              <option value="待處理">待處理</option>
-              <option value="進行中">進行中</option>
-              <option value="已完成">已完成</option>
+              <option value="ALL">全部狀態</option><option value="待處理">待處理</option><option value="進行中">進行中</option><option value="已完成">已完成</option>
             </select>
             <button onclick="openModal('addTrackerModal')" class="px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold">+ 新增事項</button>
             <button onclick="exportTrackerToWord()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-medium">↓ 匯出 Word</button>
@@ -458,28 +354,16 @@
         </div>
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
-                <th class="py-3 px-4">區域 / 客戶</th>
-                <th class="py-3 px-4">議題分類</th>
-                <th class="py-3 px-4">主要事項與規格說明</th>
-                <th class="py-3 px-4">責任單位 / 窗口</th>
-                <th class="py-3 px-4">進度狀態</th>
-              </tr>
-            </thead>
+            <thead><tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200"><th class="py-3 px-4">區域 / 客戶</th><th class="py-3 px-4">議題分類</th><th class="py-3 px-4">主要事項與規格說明</th><th class="py-3 px-4">責任單位</th><th class="py-3 px-4">進度狀態</th></tr></thead>
             <tbody id="trackerTableBody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- 視圖 B-5: 客戶分布地圖 -->
       <section id="view-map" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
-            <div>
-              <h2 class="text-base font-bold text-slate-800">B-5 | 全球客戶與服務中心據點地圖</h2>
-              <p class="text-xs text-slate-500">金色標記：貿易商 ｜ 藍色標記：加工中心 / 終端客戶</p>
-            </div>
+            <div><h2 class="text-base font-bold text-slate-800">B-5 | 全球客戶與服務中心據點地圖</h2></div>
             <div class="flex gap-2">
               <button onclick="focusMapRegion('NA')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位北美</button>
               <button onclick="focusMapRegion('EU')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位歐洲</button>
@@ -490,7 +374,6 @@
         </div>
       </section>
 
-      <!-- 視圖 C-2: 配額與關稅監控 -->
       <section id="view-quota" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <h2 class="text-base font-bold text-slate-800">C-2 | 主要外銷市場配額與額度結算監控</h2>
@@ -504,11 +387,7 @@
   <div id="customerModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
       <div class="p-5 border-b border-slate-200 flex justify-between items-start sticky top-0 bg-white z-10">
-        <div>
-          <span id="modalBadge" class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800"></span>
-          <h3 id="modalTitle" class="text-xl font-bold text-slate-900 mt-1"></h3>
-          <p id="modalSub" class="text-xs text-slate-500 mt-0.5"></p>
-        </div>
+        <div><span id="modalBadge" class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800"></span><h3 id="modalTitle" class="text-xl font-bold text-slate-900 mt-1"></h3><p id="modalSub" class="text-xs text-slate-500 mt-0.5"></p></div>
         <button onclick="closeModal('customerModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
       </div>
       <div id="modalBody" class="p-5 space-y-4 text-sm"></div>
@@ -517,10 +396,7 @@
 
   <div id="addCustomerModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-base font-bold text-slate-900">+ 新增客戶與拜訪重點</h3>
-        <button onclick="closeModal('addCustomerModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
-      </div>
+      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-base font-bold text-slate-900">+ 新增客戶與拜訪重點</h3><button onclick="closeModal('addCustomerModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button></div>
       <div class="space-y-3 text-xs">
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block font-semibold mb-1">負責市場</label><select id="nc-region" class="w-full border rounded-lg p-2"><option value="北美">北美</option><option value="歐洲">歐洲</option><option value="英國">英國</option><option value="韓國">韓國</option><option value="印度">印度</option><option value="中南美">中南美</option></select></div>
@@ -534,19 +410,13 @@
         <div><label class="block font-semibold mb-1">採購規模概況</label><textarea id="nc-demand" rows="2" class="w-full border rounded-lg p-2"></textarea></div>
         <div><label class="block font-semibold mb-1">最新會議重點 *</label><textarea id="nc-summary" rows="3" class="w-full border rounded-lg p-2"></textarea></div>
       </div>
-      <div class="flex justify-end gap-2 pt-2 border-t">
-        <button onclick="closeModal('addCustomerModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button>
-        <button onclick="saveNewCustomer()" class="px-4 py-1.5 text-xs bg-blue-900 text-white font-semibold rounded-lg">暫存至草稿</button>
-      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('addCustomerModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button><button onclick="saveNewCustomer()" class="px-4 py-1.5 text-xs bg-blue-900 text-white font-semibold rounded-lg">暫存至草稿</button></div>
     </div>
   </div>
 
   <div id="addTrackerModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-base font-bold text-slate-900">+ 新增追蹤事項</h3>
-        <button onclick="closeModal('addTrackerModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
-      </div>
+      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-base font-bold text-slate-900">+ 新增追蹤事項</h3><button onclick="closeModal('addTrackerModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button></div>
       <div class="space-y-3 text-xs">
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block font-semibold mb-1">市場別</label><select id="nt-region" class="w-full border rounded-lg p-2"><option value="北美">北美</option><option value="歐洲">歐洲</option><option value="英國">英國</option><option value="韓國">韓國</option><option value="印度">印度</option><option value="中南美">中南美</option></select></div>
@@ -559,802 +429,25 @@
         <div><label class="block font-semibold mb-1">事項主旨 *</label><input id="nt-title" type="text" class="w-full border rounded-lg p-2" /></div>
         <div><label class="block font-semibold mb-1">詳細說明</label><textarea id="nt-detail" rows="3" class="w-full border rounded-lg p-2"></textarea></div>
       </div>
-      <div class="flex justify-end gap-2 pt-2 border-t">
-        <button onclick="closeModal('addTrackerModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button>
-        <button onclick="saveNewTracker()" class="px-4 py-1.5 text-xs bg-blue-900 text-white font-semibold rounded-lg">暫存至草稿</button>
-      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('addTrackerModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button><button onclick="saveNewTracker()" class="px-4 py-1.5 text-xs bg-blue-900 text-white font-semibold rounded-lg">暫存至草稿</button></div>
     </div>
   </div>
 
   <div id="publishModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-base font-bold text-slate-900">儲存並發布至 data/db.json</h3>
-        <button onclick="closeModal('publishModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
-      </div>
+      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-base font-bold text-slate-900">儲存並發布至 data/db.json</h3><button onclick="closeModal('publishModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button></div>
       <div class="space-y-3 text-xs">
         <div><label class="block font-semibold mb-1">GitHub 帳號 (Owner)</label><input id="gh-owner" type="text" class="w-full border rounded-lg p-2" /></div>
         <div><label class="block font-semibold mb-1">儲存庫名稱 (Repo)</label><input id="gh-repo" type="text" class="w-full border rounded-lg p-2" /></div>
         <div><label class="block font-semibold mb-1">GitHub Token</label><input id="gh-token" type="password" class="w-full border rounded-lg p-2" /></div>
       </div>
       <div id="publishStatus" class="text-xs font-semibold text-blue-800"></div>
-      <div class="flex justify-end gap-2 pt-2 border-t">
-        <button onclick="closeModal('publishModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button>
-        <button onclick="pushToGitHub()" id="btnPush" class="px-4 py-1.5 text-xs bg-blue-900 text-white font-bold rounded-lg">確認寫回並發布</button>
-      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('publishModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button><button onclick="pushToGitHub()" id="btnPush" class="px-4 py-1.5 text-xs bg-blue-900 text-white font-bold rounded-lg">確認寫回並發布</button></div>
     </div>
   </div>
 
-  <script>
-    // ==========================================
-    // 0. 網站登入密碼設定（要改密碼只需修改下面這一行！）
-    // ==========================================
-    const SITE_PASSWORD = "CSGT2027!"; // 👈 【修改密碼請改這裡】
-    const DATA_PATH = "data/db.json";
-
-    const AUTH_KEY = "p15_auth_expiry_v32";
-    const DRAFT_KEY = "p15_market_tracker_draft_v32";
-    let DB = { orderSummary: {}, crOrders: [], esOrders: [], egOrders: [], customers: [], trackers: [], quotas: [] };
-    let currentRegion = "ALL";
-    let currentProductTab = "CR";
-    let currentSearch = "";
-    let mapInstance = null;
-    let markersLayer = null;
-
-    // ==========================================
-    // 1. 單位換算與《115/4Q CR 產品接單範圍》精確檢核引擎
-    // ==========================================
-    function onGaugeChange() {
-      const mmVal = parseFloat(document.getElementById("calc-gauge").value);
-      if (!isNaN(mmVal)) {
-        document.getElementById("calc-thick-mm").value = mmVal.toFixed(3);
-        document.getElementById("calc-thick-in").value = (mmVal / 25.4).toFixed(4);
-        recalculatePrice();
-      }
-    }
-
-    function onThickInchInput() {
-      document.getElementById("calc-gauge").value = "";
-      const inVal = parseFloat(document.getElementById("calc-thick-in").value);
-      if (!isNaN(inVal)) document.getElementById("calc-thick-mm").value = (inVal * 25.4).toFixed(3);
-      recalculatePrice();
-    }
-
-    function onThickMmInput() {
-      document.getElementById("calc-gauge").value = "";
-      const mmVal = parseFloat(document.getElementById("calc-thick-mm").value);
-      if (!isNaN(mmVal)) document.getElementById("calc-thick-in").value = (mmVal / 25.4).toFixed(4);
-      recalculatePrice();
-    }
-
-    function onWidthPresetChange() {
-      const mmVal = parseFloat(document.getElementById("calc-width-preset").value);
-      if (!isNaN(mmVal)) {
-        document.getElementById("calc-width-mm").value = mmVal.toFixed(1);
-        document.getElementById("calc-width-in").value = (mmVal / 25.4).toFixed(2);
-        recalculatePrice();
-      }
-    }
-
-    function onWidthInchInput() {
-      document.getElementById("calc-width-preset").value = "";
-      const inVal = parseFloat(document.getElementById("calc-width-in").value);
-      if (!isNaN(inVal)) document.getElementById("calc-width-mm").value = (inVal * 25.4).toFixed(1);
-      recalculatePrice();
-    }
-
-    function onWidthMmInput() {
-      document.getElementById("calc-width-preset").value = "";
-      const mmVal = parseFloat(document.getElementById("calc-width-mm").value);
-      if (!isNaN(mmVal)) document.getElementById("calc-width-in").value = (mmVal / 25.4).toFixed(2);
-      recalculatePrice();
-    }
-
-    // 依據 115/4Q CR 接單範圍表判定產製狀態（支援各獨立牌號）
-    function evaluateProductionCapability(cat, gradeCode, surface, rough, t, w) {
-      if (t <= 0 || w <= 0) {
-        return { status: "GRAY", title: "請輸入有效尺寸", msg: "請輸入大於 0 的厚度與寬度數值。", process: "-" };
-      }
-
-      // 1. 亮面板 (Code 25 / Code 20)
-      if (rough === "25" || rough === "20") {
-        if (cat === "S45CM" || cat === "S50CM" || cat === "S60CM") {
-          if (cat === "S60CM") {
-            return { status: "WARN", title: "高碳亮面板需專案確認", msg: "中高碳亮面板接單表以 S45CM / S50CM Mod. 為主，S60CM 亮面請與廠內確認退火與平整度上限。", process: "CR-BA (專案)" };
-          }
-          if (t >= 0.40 && t <= 0.49 && w >= 890 && w <= 914) return { status: "GREEN", title: `${gradeCode} BA 亮面板可供`, msg: `符合 ${gradeCode} 亮面板接單範圍（890~914mm）。`, process: "CR-BA" };
-          if (t >= 0.50 && t <= 0.99 && w >= 890 && w <= 1000) return { status: "GREEN", title: `${gradeCode} BA 亮面板可供`, msg: `符合 ${gradeCode} 亮面板接單範圍（890~1000mm）。`, process: "CR-BA" };
-          if (t >= 1.00 && t <= 2.50 && w >= 850 && w <= 1219) {
-            if (cat === "S45CM" && w > 1000) {
-              return { status: "RED", title: "S45CM 亮面板寬度上限 1,000mm", msg: "寬度 1000~1219mm 僅限 S50CM Mod.（且硬度限 ≤85HRB 或 ≥95HRB），S45CM 上限為 1,000mm。", process: "不可接" };
-            }
-            if (t > 2.00 && w > 1000) {
-              return { status: "RED", title: "超過 2.0mm 寬度上限 1,000mm", msg: "S50CM Mod. 厚度 >2.0~2.50mm 時，寬度上限縮減為 1,000mm。", process: "不可接" };
-            }
-            return { status: "WARN", title: "S50CM Mod. BA 亮面板條件可供", msg: "寬度 1000~1219mm 限 S50CM Mod. 且硬度限制 ≤85HRB 或 ≥95HRB。", process: "CR-BA" };
-          }
-          return { status: "RED", title: `超出 ${gradeCode} 亮面板接單範圍`, msg: `中高碳亮面板厚度上限 2.50mm，寬度依厚度限制於 850~1,219mm（目前 ${t}×${w}mm）。`, process: "不可接" };
-        }
-
-        // 滑軌料 SL250Y / SL330Y / SL380Y / SL420Y 各自獨立檢核
-        if (cat === "SL250" || cat === "SL330" || cat === "SL380" || cat === "SL420") {
-          const isLowYield = (cat === "SL250" || cat === "SL330");
-          const maxCalW = isLowYield ? 1219 : 1150;
-          if (t >= 0.60 && t <= 2.00 && w >= 914 && w <= maxCalW) {
-            return { status: "GREEN", title: `${gradeCode} CAL 亮面板可供`, msg: `${gradeCode} 亮面板標準範圍（0.60~2.00mm × 914~${maxCalW}mm）。`, process: "CR-CAL" };
-          }
-          if (isLowYield && t >= 2.01 && t <= 3.00 && w >= 850 && w <= 1260) {
-            let stepLimit = 1260;
-            if (t > 2.70) stepLimit = 950;
-            else if (t > 2.50) stepLimit = 1070;
-            else if (t > 2.30) stepLimit = 1160;
-            if (w <= stepLimit) {
-              return { status: "WARN", title: `${gradeCode} BA 厚規亮面板可供`, msg: `${gradeCode} 走 BA 製程，目前厚度 ${t.toFixed(2)}mm 對應寬度上限為 ${stepLimit}mm。`, process: "CR-BA" };
-            }
-            return { status: "RED", title: `超出 ${gradeCode} 厚規寬度上限`, msg: `${gradeCode} 厚度 ${t.toFixed(2)}mm 時寬度上限為 ${stepLimit}mm（目前 ${w}mm）。`, process: "不可接" };
-          }
-          return { status: "RED", title: `超出 ${gradeCode} 亮面板接單範圍`, msg: `${gradeCode} 亮面板厚度上限 ${isLowYield ? "3.00mm (BA)" : "2.00mm (CAL)"}，寬度上限 ${maxCalW}mm（目前 ${t}×${w}mm）。`, process: "不可接" };
-        }
-
-        // 一般亮面板
-        const maxT = rough === "20" ? 1.60 : 2.00;
-        const minW = t >= 0.41 ? 780 : 850;
-        const maxW = t === 0.40 ? 1219 : 1250;
-        if (t >= 0.30 && t <= maxT && w >= minW && w <= maxW) {
-          const cleanNote = t > 1.6 ? " 注意：T > 1.6mm 不保證清潔度。" : "";
-          return { status: "GREEN", title: `${gradeCode} 亮面板 (Code ${rough}) 可供`, msg: `符合 BA/CAL 亮面板接單範圍（厚度 0.30~${maxT}mm，寬度 ${minW}~${maxW}mm）。${cleanNote}`, process: "CR-BA / CAL" };
-        }
-        return { status: "RED", title: `超出亮面板 (Code ${rough}) 接單範圍`, msg: `一般亮面板厚度上限 ${maxT}mm、寬度上限 1,250mm（目前 ${t.toFixed(2)}×${w.toFixed(0)}mm）。`, process: "不可接" };
-      }
-
-      // 2. 鈍面板 (Code 35) 依各別鋼種與檢驗等級 (UE 5600 / GP 4600 / GE 3600) 判定
-      if (cat === "CQ") {
-        if (surface === "UE") {
-          if (t >= 0.20 && t < 0.25 && w >= 850 && w <= 1000) return { status: "WARN", title: "BA 超薄規可供（限季量）", msg: "SPCC-SD 0.20~0.25(不含)mm × 850~1000mm 走 BA 製程，每季限接 500 噸。", process: "CR-BA" };
-          if (t >= 0.25 && t < 0.30 && w >= 850 && w <= 1075) return { status: "GREEN", title: "BA 薄規可供", msg: "BA 製程 CQ1/CQ2（寬度 850~1075mm）。", process: "CR-BA" };
-          if (t >= 0.30 && t <= 0.34 && w >= 850 && w <= 1100) return { status: "GREEN", title: "BA 薄規可供", msg: "BA 製程寬度 850~1100mm。", process: "CR-BA" };
-          if (t >= 0.35 && t < 0.40 && w >= 850 && w <= 1219) return { status: "GREEN", title: "BA 薄規可供", msg: "BA 製程寬度 850~1219mm。", process: "CR-BA" };
-          if (t >= 0.40 && t <= 0.49 && w >= 760 && w <= 1250) return { status: "GREEN", title: "BA / CAL 可供", msg: "CAL 寬度 850~1250mm；若走 BA (SPCC-SD) 寬度可下修至 760mm。", process: "CR-CAL / BA" };
-          if (t >= 0.50 && t <= 0.59 && w >= 760 && w <= 1410) return { status: "GREEN", title: "CAL 寬幅可供", msg: "CAL 製程寬度 850~1410mm（≤1250mm 亦可走 BA）。", process: "CR-CAL" };
-          if (t >= 0.60 && t <= 0.69 && w >= 760 && w <= 1630) return { status: "GREEN", title: "CAL 寬幅可供", msg: "CAL 製程寬度 850~1630mm。", process: "CR-CAL" };
-          if (t >= 0.70 && t <= 0.79 && w >= 760 && w <= 1776) return { status: "WARN", title: "CAL 超寬板可供（留意排程）", msg: "CAL 寬度 850~1776mm（≥1700mm 需搭配 ≥1650mm 訂單且集中排程 ≥10 捲）。", process: "CR-CAL" };
-          if (t >= 0.80 && t <= 1.60 && w >= 760 && w <= 1830) return { status: "GREEN", title: "CAL 主力全幅可供", msg: `CAL 製程寬度 850~1830mm（${w >= 1700 ? "超寬板 ≥1700mm 需集中排程 ≥10 捲" : "常規寬度"}）。`, process: "CR-CAL" };
-          if (t > 1.60 && t <= 2.00 && w >= 760 && w <= 1676) return { status: "GREEN", title: "CAL 中厚規可供", msg: "CAL 製程寬度 850~1676mm。", process: "CR-CAL" };
-          if (t > 2.00 && t <= 2.30 && w >= 945 && w <= 1300) return { status: "GREEN", title: "CAL 厚規可供", msg: "CAL 製程 2.01~2.30mm 寬度 945~1300mm（若走 BA 則為 760~1250mm）。", process: "CR-CAL / BA" };
-          if (t > 2.00 && t <= 3.20 && w >= 760 && w <= 1250) return { status: "WARN", title: "僅限 BA 厚規製程可供", msg: "超過 2.00mm（最厚 3.20mm）且寬度 ≤1250mm 須走 BA 製程（寬度下修至 760mm）。", process: "CR-BA" };
-          return { status: "RED", title: "超出 5600(UE) 商用級接單範圍", msg: `目前 ${t.toFixed(2)}×${w.toFixed(0)}mm 超出規範（例如 >2.30mm 寬度上限為 1,250mm；0.8~1.6mm 寬度上限為 1,830mm）。`, process: "不可接" };
-        }
-        if (surface === "GP") {
-          const maxCalW = gradeCode === "SPCC_CQS" ? 1250 : 1350;
-          if (t >= 0.30 && t <= 0.39 && w >= 850 && w <= 1000) return { status: "GREEN", title: "BA 4600(GP) 可供", msg: "BA 製程 0.30~0.39mm × 850~1000mm。", process: "CR-BA" };
-          if (t >= 0.40 && t <= 0.50 && w >= 780 && w <= 1250) return { status: "GREEN", title: "BA 4600(GP) 可供", msg: "BA 製程寬度 780~1250mm（0.40mm 限 850~1219mm）。", process: "CR-BA" };
-          if (t >= 0.50 && t <= 1.60 && w >= 850 && w <= maxCalW) {
-            const note4620 = (t >= 1.2 || w >= 1250) ? " ⚠️ 厚度 ≥1.2mm 或寬度 ≥1250mm，檢驗等級將轉為 4620（亮點較明顯）。" : "";
-            return { status: "WARN", title: `CAL 4600(GP) 可供 (${gradeCode})`, msg: `CAL 4600(GP) 此牌號寬度上限 ${maxCalW}mm。${note4620}`, process: "CR-CAL" };
-          }
-          if (t > 1.60 && t <= 3.20 && w >= 780 && w <= 1260) return { status: "GREEN", title: "BA 4600(GP) 厚規可供", msg: "BA 製程 0.51~3.20mm × 780~1260mm。", process: "CR-BA" };
-          return { status: "RED", title: "超出 4600(GP) 接單範圍", msg: `CAL 4600(GP) 厚度限 0.50~1.60mm、此牌號寬度上限 ${maxCalW}mm；BA 寬度上限 1,260mm。`, process: "不可接" };
-        }
-        if (surface === "GE") {
-          return { status: "RED", title: "一般商用級不接 3600(GE)", msg: "根據 115/4Q 接單範圍表，3600(GE) 外露級僅開放 DQ (SPCD/DC03) 以上深沖鋼種，CQ 級不適用。", process: "不可接" };
-        }
-      }
-
-      if (cat === "DQ") {
-        if (t >= 0.41 && t <= 0.49 && w >= 780 && w <= 1250) return { status: "GREEN", title: `${gradeCode} DQ 級可供`, msg: "CAL 850~1250mm / BA 780~1250mm。", process: "CR-CAL / BA" };
-        if (t >= 0.50 && t <= 0.59 && w >= 850 && w <= (surface === "GE" ? 1525 : 1410)) return { status: "GREEN", title: `${gradeCode} CAL 可供`, msg: `寬度上限 ${surface === "GE" ? 1525 : 1410}mm。`, process: "CR-CAL" };
-        if (t >= 0.60 && t <= 0.69 && w >= 850 && w <= (surface === "UE" ? 1630 : surface === "GE" ? 1575 : 1524)) return { status: "GREEN", title: `${gradeCode} CAL 可供`, msg: "符合 0.60~0.69mm 寬度範圍。", process: "CR-CAL" };
-        if (t >= 0.70 && t <= 2.00 && w >= 850 && w <= (surface === "UE" ? 1830 : 1676)) return { status: "GREEN", title: `${gradeCode} CAL 可供`, msg: `檢驗等級 ${surface} 寬度上限 ${surface === "UE" ? "1,830mm (0.8~1.6mm)" : "1,676mm"}。`, process: "CR-CAL" };
-        if (t > 2.00 && t <= 3.20 && surface !== "GE" && w >= 780 && w <= 1250) return { status: "WARN", title: "僅限 BA DQ 厚規可供", msg: "超過 2.00mm（最厚 3.20mm）須走 BA 製程，寬度 780~1250mm。", process: "CR-BA" };
-        return { status: "RED", title: `超出 ${gradeCode} 接單範圍`, msg: `目前 ${t.toFixed(2)}×${w.toFixed(0)}mm (${surface}) 超出 DQ 級尺寸限制。`, process: "不可接" };
-      }
-
-      if (cat === "DDQ_TI" || cat === "DDQ_B") {
-        const isBoron = cat === "DDQ_B";
-        if (t >= 0.41 && t <= 0.50 && w >= 850 && w <= 1250) return { status: "GREEN", title: `${gradeCode} CAL 可供`, msg: "寬度 850~1250mm。", process: "CR-CAL" };
-        if (t >= 0.51 && t <= 0.59 && w >= 850 && w <= (surface === "GE" ? 1325 : 1350)) return { status: "GREEN", title: `${gradeCode} CAL 可供`, msg: "符合 0.51~0.59mm 寬度範圍。", process: "CR-CAL" };
-        if (t >= 0.60 && t <= 0.69 && w >= 850 && w <= (surface === "UE" ? 1500 : 1400)) return { status: "GREEN", title: `${gradeCode} CAL 可供`, msg: "符合 0.60~0.69mm 寬度範圍。", process: "CR-CAL" };
-        if (t >= 0.70 && t <= 2.00) {
-          const maxW = surface !== "UE" ? 1676 : (isBoron ? 1676 : (t >= 0.80 && t <= 1.60 ? 1830 : 1776));
-          if (w >= 850 && w <= maxW) return { status: "GREEN", title: `${gradeCode} (${isBoron ? "含硼" : "含鈦"}) CAL 可供`, msg: `寬度上限 ${maxW}mm（註：T<1.0mm 加硼鋼寬度上限 1,676mm）。`, process: "CR-CAL" };
-        }
-        if (t > 2.00 && t <= 3.20 && surface !== "GE" && w >= 780 && w <= 1250) return { status: "WARN", title: `${gradeCode} BA 深沖厚規可供`, msg: "2.00~3.20mm 走 BA 製程（寬度 780~1250mm，成品切邊上限 1,245mm）。", process: "CR-BA" };
-        return { status: "RED", title: `超出 ${gradeCode} 深沖級接單範圍`, msg: `目前 ${t.toFixed(2)}×${w.toFixed(0)}mm (${surface}) 超出深沖級尺寸規範。`, process: "不可接" };
-      }
-
-      if (cat.startsWith("HSLAS") || cat.startsWith("SPFC") || cat.startsWith("SS")) {
-        const minW = cat.startsWith("SPFC") ? 914 : 850;
-        let maxW = 1505;
-        if (cat === "HSLAS45") maxW = 1550;
-        if (cat === "HSLAS55") maxW = 1420;
-        if (cat === "HSLAS60") maxW = 1350;
-        if (cat === "SPFC340") maxW = t <= 1.60 ? 1676 : 1524;
-        if (cat === "SPFC370" || cat === "SPFC390") maxW = 1450;
-        if (cat === "SPFC440") maxW = 1400;
-        if (surface === "GP" && cat === "HSLAS50") maxW = (t >= 1.01 && t <= 1.40) ? 1510 : 1450;
-
-        if (t >= 0.70 && t <= 2.00 && w >= minW && w <= maxW) {
-          return { status: "GREEN", title: `${gradeCode} 高強度鋼 CAL 可供`, msg: `符合 ${gradeCode} 接單範圍（厚度 0.70~2.00mm，寬度 ${minW}~${maxW}mm；0.7~0.8mm 走 3CAL 製程）。`, process: "CR-CAL (3CAL)" };
-        }
-        return { status: "RED", title: `超出 ${gradeCode} 接單範圍`, msg: `${gradeCode} 厚度限 0.70~2.00mm，寬度 ${minW}~${maxW}mm（目前 ${t.toFixed(2)}×${w.toFixed(0)}mm）。`, process: "不可接" };
-      }
-
-      // 滑軌料鈍面板 (Code 35)
-      if (cat === "SL250" || cat === "SL330" || cat === "SL380" || cat === "SL420") {
-        const isLowYield = (cat === "SL250" || cat === "SL330");
-        const maxW = isLowYield ? 1350 : 1250;
-        if (t >= 0.60 && t <= 2.50 && w >= 850 && w <= maxW) {
-          return { status: "GREEN", title: `${gradeCode} 鈍面板可供`, msg: `${gradeCode} 鈍面板範圍（厚度 0.60~2.50mm，寬度 850~${maxW}mm）。`, process: "CR-CAL / BA" };
-        }
-        return { status: "RED", title: `超出 ${gradeCode} 鈍面板接單範圍`, msg: `${gradeCode} 鈍面板厚度限 0.60~2.50mm，寬度上限 ${maxW}mm（目前 ${t.toFixed(2)}×${w.toFixed(0)}mm）。`, process: "不可接" };
-      }
-
-      // 中高碳鋼鈍面板 & 搪瓷鋼
-      if (cat === "S45CM" || cat === "S50CM" || cat === "S60CM") {
-        if (t >= 0.30 && t <= 2.50 && w >= 850 && w <= 1250) {
-          return { status: "GREEN", title: `${gradeCode} BA 鈍面板可供`, msg: `${gradeCode} 適用 D-4 第 1.2 節細分厚度加價級距（BA 製程）。`, process: "CR-BA" };
-        }
-        return { status: "RED", title: `超出 ${gradeCode} 接單範圍`, msg: `${gradeCode} 厚度限 0.30~2.50mm，寬度 850~1,250mm。`, process: "不可接" };
-      }
-
-      if (cat === "SPP") {
-        if (t >= 0.50 && t <= 2.00 && w >= 850 && w <= 1524) {
-          return { status: "GREEN", title: "SPP 搪瓷鋼片可供", msg: "建議採內徑 ID 610mm 且 Min. WT ≥ 10t 以防絞痕。", process: "CR-CAL / BA" };
-        }
-        return { status: "RED", title: "超出 SPP 搪瓷鋼接單範圍", msg: "SPP 厚度限 0.50~2.00mm，寬度 850~1,524mm。", process: "不可接" };
-      }
-
-      return { status: "WARN", title: "特殊規格需人工核對", msg: `尺寸 ${t.toFixed(2)}×${w.toFixed(0)}mm 請對照 115/4Q 接單範圍表細項確認。`, process: "待確認" };
-    }
-
-    function recalculatePrice() {
-      const thickMm = parseFloat(document.getElementById("calc-thick-mm").value) || 0;
-      const widthMm = parseFloat(document.getElementById("calc-width-mm").value) || 0;
-      const gradeVal = document.getElementById("calc-grade").value;
-      const [cat, gradeCode, gradeName, extraRuleDesc] = gradeVal.split("|");
-      const surface = document.getElementById("calc-surface").value;
-      const rough = document.getElementById("calc-roughness").value;
-      const qty = parseFloat(document.getElementById("calc-qty").value) || 0;
-
-      // 判定 D-4 厚度加價級距
-      let thickTier = "";
-      if (cat === "S45CM" || cat === "S50CM" || cat === "S60CM") {
-        if (thickMm >= 0.30 && thickMm < 0.32) thickTier = "1.2 細分級距：0.30 ≤ T < 0.32 mm";
-        else if (thickMm >= 0.32 && thickMm < 0.35) thickTier = "1.2 細分級距：0.32 ≤ T < 0.35 mm";
-        else if (thickMm >= 0.35 && thickMm < 0.40) thickTier = "1.2 細分級距：0.35 ≤ T < 0.40 mm";
-        else if (thickMm >= 0.40 && thickMm < 0.45) thickTier = "1.2 細分級距：0.40 ≤ T < 0.45 mm";
-        else if (thickMm >= 0.45 && thickMm < 0.50) thickTier = "1.2 細分級距：0.45 ≤ T < 0.50 mm";
-        else if (thickMm >= 0.50 && thickMm < 0.55) thickTier = "1.2 細分級距：0.50 ≤ T < 0.55 mm";
-        else if (thickMm >= 0.55 && thickMm < 0.60) thickTier = "1.2 細分級距：0.55 ≤ T < 0.60 mm";
-        else thickTier = "1.2 細分級距：0.60 ≤ T";
-      } else {
-        if (thickMm > 0 && thickMm < 0.3) thickTier = "低於常規薄端 (< 0.30 mm)";
-        else if (thickMm >= 0.3 && thickMm < 0.4) thickTier = "1.1 一般尺寸級距：0.3 ≤ T < 0.4 mm";
-        else if (thickMm >= 0.4 && thickMm < 0.5) thickTier = "1.1 一般尺寸級距：0.4 ≤ T < 0.5 mm";
-        else thickTier = "1.1 一般尺寸級距：0.5 ≤ T (標準基準)";
-      }
-
-      // 執行 115/4Q 產製能力紅綠燈檢核
-      const cap = evaluateProductionCapability(cat, gradeCode, surface, rough, thickMm, widthMm);
-      const alertBox = document.getElementById("capabilityAlert");
-      if (cap.status === "GREEN") {
-        alertBox.className = "p-4 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-xs leading-relaxed";
-        alertBox.innerHTML = `<div class="font-bold text-sm mb-1">🟢 ${cap.title}（建議路徑：${cap.process}）</div><div>換算公制：<b>${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm</b> ｜ ${cap.msg}</div>`;
-      } else if (cap.status === "WARN") {
-        alertBox.className = "p-4 rounded-xl border bg-amber-50 border-amber-300 text-amber-950 text-xs leading-relaxed";
-        alertBox.innerHTML = `<div class="font-bold text-sm mb-1">🟡 ${cap.title}（建議路徑：${cap.process}）</div><div>換算公制：<b>${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm</b> ｜ ${cap.msg}</div>`;
-      } else if (cap.status === "RED") {
-        alertBox.className = "p-4 rounded-xl border bg-red-50 border-red-300 text-red-900 text-xs leading-relaxed";
-        alertBox.innerHTML = `<div class="font-bold text-sm mb-1">🔴 ${cap.title}</div><div>${cap.msg}</div>`;
-      } else {
-        alertBox.className = "p-4 rounded-xl border bg-slate-100 border-slate-300 text-slate-700 text-xs";
-        alertBox.innerHTML = cap.msg;
-      }
-
-      // 鋼捲單重 (Label WT) 與內徑規範 (第7-8頁)
-      let wtRule = "";
-      if (widthMm < 914) wtRule = "單重上限之最小值 ≥ 10t；單重下限之最大值 ≤ 5t（上限減下限 ≥ 3t）";
-      else if (widthMm < 1219) wtRule = "單重上限之最小值 ≥ 11t；單重下限之最大值 ≤ 6t（上限減下限 ≥ 3t）";
-      else if (widthMm < 1350) wtRule = "單重上限之最小值 ≥ 12t；單重下限之最大值 ≤ 7t（上限減下限 ≥ 3t）";
-      else wtRule = "單重上限之最小值 ≥ 13t；單重下限之最大值 ≤ 8t（上限減下限 ≥ 3t）";
-
-      const isHighStrength = cat.startsWith("HSLAS") || cat.startsWith("SPFC") || cat === "SL380" || cat === "SL420";
-      const idRule = (rough === "35" && thickMm >= 0.60 && !isHighStrength)
-        ? "可接內徑 610 mm（大片料如 SPP/電梯/帷幕牆建議訂 ID 610mm 且 Min. WT ≥ 10t 以防絞痕）"
-        : "建議採鋼捲內徑 508 mm（亮面板、高強度鋼/高強滑軌料及 <0.6mm 鈍面板）";
-
-      document.getElementById("coilRuleBox").innerHTML = `
-        <div><b>📦 鋼捲單重 (Label WT) 規範：</b>${wtRule}</div>
-        <div><b>⭕ 建議鋼捲內徑 (ID)：</b>${idRule}</div>
-      `;
-
-      // 判定大項次數量減價級距
-      let qtyTier = "未達減價門檻 (< 250 MT)";
-      if (qty >= 1001) qtyTier = "適用減價級距：WT ≥ 1,001 MT";
-      else if (qty >= 250) qtyTier = "適用減價級距：250 ≤ WT ≤ 1,000 MT";
-      document.getElementById("qtyTierHint").innerText = qtyTier;
-
-      // 更新右側明細標籤（精準顯示獨立牌號附價對應）
-      document.getElementById("tier-thick-label").innerText = thickTier;
-      document.getElementById("tier-grade-label").innerText = `${gradeName}｜${extraRuleDesc} (${surface} / Code ${rough})`;
-      document.getElementById("tier-qty-label").innerText = qtyTier;
-
-      const checkedProcs = Array.from(document.querySelectorAll(".proc-chk:checked")).map(c => c.value);
-      document.getElementById("tier-proc-label").innerText = checkedProcs.length ? checkedProcs.join("、") : "無特殊勾選";
-
-      // 金額加總計算
-      const base = parseFloat(document.getElementById("p-base").value) || 0;
-      const sizeExtra = parseFloat(document.getElementById("p-size").value) || 0;
-      const gradeExtra = parseFloat(document.getElementById("p-grade").value) || 0;
-      const qtyDisc = parseFloat(document.getElementById("p-qty-disc").value) || 0;
-      const procExtra = parseFloat(document.getElementById("p-proc").value) || 0;
-      const freight = parseFloat(document.getElementById("p-freight").value) || 0;
-
-      const fobTotal = base + sizeExtra + gradeExtra + qtyDisc + procExtra;
-      const cfrTotal = fobTotal + freight;
-
-      document.getElementById("total-fob").innerText = `$${fobTotal.toLocaleString()}`;
-      document.getElementById("total-cfr").innerText = `$${cfrTotal.toLocaleString()}`;
-      document.getElementById("total-tons-summary").innerText = `總試算量：${qty.toLocaleString()} MT`;
-      document.getElementById("total-amount-summary").innerText = `預估總金額：$${(cfrTotal * qty).toLocaleString()}`;
-    }
-
-    function resetCalculator() {
-      document.getElementById("calc-gauge").value = "";
-      document.getElementById("calc-thick-mm").value = "1.50";
-      onThickMmInput();
-      document.getElementById("calc-width-preset").value = "1219.2";
-      onWidthPresetChange();
-      document.getElementById("calc-qty").value = "300";
-      document.querySelectorAll(".proc-chk").forEach(c => c.checked = false);
-      ["p-base", "p-size", "p-grade", "p-qty-disc", "p-proc", "p-freight"].forEach(id => document.getElementById(id).value = "0");
-      recalculatePrice();
-    }
-
-    function copyQuoteSummary() {
-      const thickMm = document.getElementById("calc-thick-mm").value;
-      const thickIn = document.getElementById("calc-thick-in").value;
-      const widthMm = document.getElementById("calc-width-mm").value;
-      const widthIn = document.getElementById("calc-width-in").value;
-      const parts = document.getElementById("calc-grade").value.split("|");
-      const gradeName = parts[2];
-      const surface = document.getElementById("calc-surface").value;
-      const rough = document.getElementById("calc-roughness").value;
-      const qty = document.getElementById("calc-qty").value;
-      const fob = document.getElementById("total-fob").innerText;
-      const cfr = document.getElementById("total-cfr").innerText;
-
-      const text = `【美加冷軋詢單試算與產製檢核】\n材質規格：${gradeName} (${surface} / Code ${rough})\n尺寸規格：${thickMm} mm (${thickIn}") × ${widthMm} mm (${widthIn}")\n詢單數量：${qty} MT\n預估 FOB 報價：${fob} / MT\n預估 CFR 報價：${cfr} / MT`;
-      navigator.clipboard.writeText(text).then(() => alert("已複製報價與產製檢核摘要至剪貼簿！"));
-    }
-
-    // ==========================================
-    // 2. 登入驗證與資料庫讀取 (data/db.json)
-    // ==========================================
-    function checkAuth() {
-      const expiry = localStorage.getItem(AUTH_KEY);
-      if (expiry && Date.now() < parseInt(expiry, 10)) unlockApp();
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const inputVal = document.getElementById("loginPasswordInput").value;
-      const remember = document.getElementById("rememberMeCheckbox").checked;
-      const errEl = document.getElementById("loginErrorMsg");
-      if (inputVal === SITE_PASSWORD) {
-        errEl.classList.add("hidden");
-        if (remember) localStorage.setItem(AUTH_KEY, (Date.now() + 7 * 24 * 60 * 60 * 1000).toString());
-        unlockApp();
-      } else {
-        errEl.classList.remove("hidden");
-        document.getElementById("loginPasswordInput").value = "";
-      }
-    }
-
-    function unlockApp() {
-      document.getElementById("loginOverlay").classList.add("hidden");
-      document.getElementById("appContainer").classList.remove("hidden");
-      onThickMmInput();
-      loadDatabase();
-    }
-
-    function logoutSystem() {
-      localStorage.removeItem(AUTH_KEY);
-      document.getElementById("appContainer").classList.add("hidden");
-      document.getElementById("loginOverlay").classList.remove("hidden");
-    }
-
-    async function loadDatabase() {
-      const savedDraft = localStorage.getItem(DRAFT_KEY);
-      if (savedDraft) {
-        DB = JSON.parse(savedDraft);
-        document.getElementById("publishBar").classList.remove("hidden");
-        refreshAllViews();
-        return;
-      }
-      try {
-        const res = await fetch(`./${DATA_PATH}?t=${Date.now()}`);
-        if (res.ok) {
-          DB = await res.json();
-          document.getElementById("dataTimestampHint").innerText = `資料來源：${DATA_PATH}（最後更新：${DB.lastUpdated || "2026-12-01"}）`;
-          refreshAllViews();
-        }
-      } catch (err) {
-        console.warn("讀取外部 data/db.json 失敗", err);
-      }
-    }
-
-    function markAsDraft() {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(DB));
-      document.getElementById("publishBar").classList.remove("hidden");
-      refreshAllViews();
-    }
-
-    function discardDraft() {
-      if (!confirm("確定要放棄本機草稿並還原為線上版嗎？")) return;
-      localStorage.removeItem(DRAFT_KEY);
-      document.getElementById("publishBar").classList.add("hidden");
-      loadDatabase();
-    }
-
-    function setRegionFilter(region) {
-      currentRegion = region;
-      document.querySelectorAll(".region-btn").forEach(btn => {
-        btn.className = btn.dataset.region === region
-          ? "region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-active"
-          : "region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive";
-      });
-      refreshAllViews();
-    }
-
-    function setProductTab(prod) {
-      currentProductTab = prod;
-      ["CR", "ES", "EG"].forEach(p => {
-        document.getElementById(`ptab-${p}`).className = p === prod
-          ? "prod-btn px-4 py-1.5 rounded-lg text-xs font-bold border prod-active"
-          : "prod-btn px-4 py-1.5 rounded-lg text-xs font-bold border prod-inactive";
-      });
-      renderOrdersView();
-    }
-
-    document.getElementById("globalSearch").addEventListener("input", (e) => {
-      currentSearch = e.target.value.trim().toLowerCase();
-      refreshAllViews();
-    });
-
-    function clearSearch() {
-      document.getElementById("globalSearch").value = "";
-      currentSearch = "";
-      refreshAllViews();
-    }
-
-    function matchKeywords(textBlob) {
-      if (!currentSearch) return true;
-      return currentSearch.split(/\s+/).every(kw => textBlob.toLowerCase().includes(kw));
-    }
-
-    function refreshAllViews() {
-      renderOrdersView();
-      renderCustomers();
-      renderTrackers();
-      renderQuotas();
-      updateMapMarkers();
-    }
-
-    function switchView(viewName) {
-      ["calc", "customers", "orders", "tracker", "map", "quota"].forEach(v => {
-        document.getElementById(`view-${v}`).classList.add("hidden");
-        const nav = document.getElementById(`nav-${v}`);
-        nav.classList.remove("bg-blue-100", "text-blue-900");
-        nav.classList.add("text-slate-600");
-      });
-      document.getElementById(`view-${viewName}`).classList.remove("hidden");
-      const activeNav = document.getElementById(`nav-${viewName}`);
-      activeNav.classList.add("bg-blue-100", "text-blue-900");
-      activeNav.classList.remove("text-slate-600");
-      if (viewName === "map") {
-        initMap();
-        setTimeout(() => mapInstance.invalidateSize(), 150);
-      }
-    }
-
-    function renderOrdersView() {
-      const container = document.getElementById("orderSummaryCards");
-      const s = DB.orderSummary || {};
-      const pInfo = s[currentProductTab];
-      const titleMap = {
-        CR: "B-2 | P15 遠國冷軋 (CR) 客戶別跨季接單明細（單位：MT）",
-        ES: "B-2 | P15 遠國電磁鋼 (ES) 客戶別跨季接單明細（單位：MT）",
-        EG: "B-2 | P15 遠國電鍍鋅 (EG) 客戶別跨季接單明細（單位：MT）"
-      };
-      document.getElementById("orderTableTitle").innerText = titleMap[currentProductTab];
-
-      if (pInfo) {
-        const diffColor = pInfo.q4_2026.diff >= 0 ? "text-emerald-700" : "text-amber-700";
-        const diffSign = pInfo.q4_2026.diff > 0 ? "+" : "";
-        container.innerHTML = `
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <div class="flex justify-between items-center"><span class="text-xs font-bold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded">2026 Q4 ${pInfo.name} 總結</span><span class="text-xs text-slate-400">更新：${s.updatedAt}</span></div>
-            <div class="mt-3 flex items-baseline gap-2"><span class="text-2xl font-extrabold text-slate-900">${pInfo.q4_2026.confirmed.toLocaleString()}</span><span class="text-xs text-slate-500">MT / 規劃 ${pInfo.q4_2026.planned.toLocaleString()} MT</span></div>
-            <div class="mt-2 text-xs font-semibold ${diffColor}">達成率 ${pInfo.q4_2026.rate}（差異 ${diffSign}${pInfo.q4_2026.diff.toLocaleString()} MT）</div>
-          </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <div class="flex justify-between items-center"><span class="text-xs font-bold text-emerald-900 bg-emerald-50 px-2.5 py-0.5 rounded">2027 Q1 ${pInfo.name} 進度</span><span class="text-xs text-slate-400">2-4月船期</span></div>
-            <div class="mt-3 flex items-baseline gap-2"><span class="text-2xl font-extrabold text-slate-900">${pInfo.q1_2027.confirmed.toLocaleString()}</span><span class="text-xs text-slate-500">MT / 規劃 ${pInfo.q1_2027.planned.toLocaleString()} MT</span></div>
-            <div class="mt-2 text-xs text-slate-600">達成率 ${pInfo.q1_2027.rate}（待接空間 ${Math.abs(pInfo.q1_2027.diff).toLocaleString()} MT）</div>
-          </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <div class="flex justify-between items-center"><span class="text-xs font-bold text-teal-900 bg-teal-50 px-2.5 py-0.5 rounded">${pInfo.name} 重點備註</span><span class="text-xs text-slate-400">市場動態</span></div>
-            <p class="mt-3 text-xs text-slate-700 leading-relaxed font-medium">${pInfo.note}</p>
-          </div>
-        `;
-      }
-
-      const thead = document.getElementById("orderTableHead");
-      const tbody = document.getElementById("orderTableBody");
-      const tfoot = document.getElementById("orderTableFoot");
-      const onlyActive = document.getElementById("onlyActiveOrders").checked;
-      const fmt = (n) => (n && n > 0) ? n.toLocaleString() : "-";
-
-      if (currentProductTab === "CR") {
-        thead.innerHTML = `<tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200"><th class="py-3 px-4">市場 / 國別</th><th class="py-3 px-4">客戶名稱</th><th class="py-3 px-3 text-right">2026 Q2</th><th class="py-3 px-3 text-right">2026 Q3</th><th class="py-3 px-3 text-right bg-blue-50/70">2026 Q4 合計</th><th class="py-3 px-3 text-right text-slate-500">11月</th><th class="py-3 px-3 text-right text-slate-500">12月</th><th class="py-3 px-3 text-right text-slate-500">1月</th><th class="py-3 px-4 text-right bg-emerald-50/70 font-bold text-emerald-950">2027 Q1 已確認</th></tr>`;
-        const filtered = (DB.crOrders || []).filter(r => {
-          const regionOk = currentRegion === "ALL" || r.region === currentRegion;
-          const hasVol = (r.q2_2026 + r.q3_2026 + r.q4_2026 + r.q1_2027) > 0;
-          return regionOk && (!onlyActive || hasVol) && matchKeywords(`${r.region} ${r.subRegion} ${r.customer} CR`);
-        });
-        let sQ2 = 0, sQ3 = 0, sQ4 = 0, sNov = 0, sDec = 0, sJan = 0, sQ1 = 0;
-        tbody.innerHTML = filtered.map(r => {
-          sQ2 += r.q2_2026; sQ3 += r.q3_2026; sQ4 += r.q4_2026; sNov += r.nov_2026; sDec += r.dec_2026; sJan += r.jan_2027; sQ1 += r.q1_2027;
-          return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-4"><span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100">${r.region}</span> <span class="text-xs text-slate-500 ml-1">${r.subRegion}</span></td><td class="py-2.5 px-4 font-bold">${r.customer}</td><td class="py-2.5 px-3 text-right">${fmt(r.q2_2026)}</td><td class="py-2.5 px-3 text-right">${fmt(r.q3_2026)}</td><td class="py-2.5 px-3 text-right font-bold text-blue-900 bg-blue-50/40">${fmt(r.q4_2026)}</td><td class="py-2.5 px-3 text-right text-slate-500">${fmt(r.nov_2026)}</td><td class="py-2.5 px-3 text-right text-slate-500">${fmt(r.dec_2026)}</td><td class="py-2.5 px-3 text-right text-slate-500">${fmt(r.jan_2027)}</td><td class="py-2.5 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">${fmt(r.q1_2027)}</td></tr>`;
-        }).join("");
-        tfoot.innerHTML = `<tr><td colspan="2" class="py-3 px-4">合計（${filtered.length} 家）</td><td class="py-3 px-3 text-right">${sQ2.toLocaleString()}</td><td class="py-3 px-3 text-right">${sQ3.toLocaleString()}</td><td class="py-3 px-3 text-right text-blue-950">${sQ4.toLocaleString()}</td><td class="py-3 px-3 text-right">${sNov.toLocaleString()}</td><td class="py-3 px-3 text-right">${sDec.toLocaleString()}</td><td class="py-3 px-3 text-right">${sJan.toLocaleString()}</td><td class="py-3 px-4 text-right text-emerald-900">${sQ1.toLocaleString()}</td></tr>`;
-      } else {
-        const list = currentProductTab === "ES" ? (DB.esOrders || []) : (DB.egOrders || []);
-        thead.innerHTML = `<tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200"><th class="py-3 px-4">市場 / 國別</th><th class="py-3 px-4">客戶名稱</th><th class="py-3 px-3 text-right">2026 Q1</th><th class="py-3 px-3 text-right">2026 Q2</th><th class="py-3 px-3 text-right">2026 Q3</th><th class="py-3 px-3 text-right bg-blue-50/70">2026 Q4 合計</th><th class="py-3 px-4 text-right bg-emerald-50/70 font-bold text-emerald-950">2027 Q1 已確認</th></tr>`;
-        const filtered = list.filter(r => {
-          const regionOk = currentRegion === "ALL" || r.region === currentRegion;
-          const hasVol = (r.q1_2026 + r.q2_2026 + r.q3_2026 + r.q4_2026 + r.q1_2027) > 0;
-          return regionOk && (!onlyActive || hasVol) && matchKeywords(`${r.region} ${r.subRegion} ${r.customer} ${currentProductTab}`);
-        });
-        let sQ1_26 = 0, sQ2 = 0, sQ3 = 0, sQ4 = 0, sQ1_27 = 0;
-        tbody.innerHTML = filtered.map(r => {
-          sQ1_26 += r.q1_2026; sQ2 += r.q2_2026; sQ3 += r.q3_2026; sQ4 += r.q4_2026; sQ1_27 += r.q1_2027;
-          return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-4"><span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100">${r.region}</span> <span class="text-xs text-slate-500 ml-1">${r.subRegion}</span></td><td class="py-2.5 px-4 font-bold">${r.customer}</td><td class="py-2.5 px-3 text-right">${fmt(r.q1_2026)}</td><td class="py-2.5 px-3 text-right">${fmt(r.q2_2026)}</td><td class="py-2.5 px-3 text-right">${fmt(r.q3_2026)}</td><td class="py-2.5 px-3 text-right font-bold text-blue-900 bg-blue-50/40">${fmt(r.q4_2026)}</td><td class="py-2.5 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">${fmt(r.q1_2027)}</td></tr>`;
-        }).join("");
-        tfoot.innerHTML = `<tr><td colspan="2" class="py-3 px-4">合計（${filtered.length} 家）</td><td class="py-3 px-3 text-right">${sQ1_26.toLocaleString()}</td><td class="py-3 px-3 text-right">${sQ2.toLocaleString()}</td><td class="py-3 px-3 text-right">${sQ3.toLocaleString()}</td><td class="py-3 px-3 text-right text-blue-950">${sQ4.toLocaleString()}</td><td class="py-3 px-4 text-right text-emerald-900">${sQ1_27.toLocaleString()}</td></tr>`;
-      }
-    }
-
-    function renderCustomers() {
-      const grid = document.getElementById("customerGrid");
-      const filtered = (DB.customers || []).filter(c => (currentRegion === "ALL" || c.region === currentRegion) && matchKeywords(`${c.region} ${c.country} ${c.name} ${c.latestSummary}`));
-      document.getElementById("customerCount").innerText = `共 ${filtered.length} 家重點建檔客戶`;
-      grid.innerHTML = filtered.map(c => `<div onclick="openCustomerModal('${c.id}')" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:border-blue-500 cursor-pointer flex flex-col justify-between"><div><div class="flex justify-between items-center gap-2"><span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100">${c.region} • ${c.country}</span><span class="text-xs px-2 py-0.5 rounded ${c.type === '貿易商' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700'}">${c.type}</span></div><h3 class="text-lg font-bold mt-2">${c.name}</h3><p class="text-xs text-slate-400 mt-0.5">更新：${c.visitDate || "未記錄"}</p><p class="text-xs text-slate-600 mt-3 line-clamp-3">${c.latestSummary}</p></div><div class="mt-4 pt-3 border-t text-xs text-blue-800 font-semibold flex justify-between"><span>查看詳情</span><span>&rarr;</span></div></div>`).join("");
-    }
-
-    function renderTrackers() {
-      const tbody = document.getElementById("trackerTableBody");
-      const statusVal = document.getElementById("statusFilter").value;
-      const filtered = (DB.trackers || []).filter(t => (currentRegion === "ALL" || t.region === currentRegion) && (statusVal === "ALL" || t.status === statusVal) && matchKeywords(`${t.region} ${t.customer} ${t.title} ${t.detail}`));
-      tbody.innerHTML = filtered.map(t => `<tr class="hover:bg-slate-50"><td class="py-3 px-4 align-top"><div class="text-xs text-slate-400">${t.region}</div><div class="font-bold">${t.customer}</div></td><td class="py-3 px-4 align-top"><span class="text-xs px-2 py-1 rounded bg-slate-100">${t.category}</span></td><td class="py-3 px-4 align-top"><div class="font-semibold">${t.title}</div><div class="text-xs text-slate-600 mt-1">${t.detail}</div></td><td class="py-3 px-4 align-top text-xs">${t.pic}</td><td class="py-3 px-4 align-top"><select onchange="changeTrackerStatus('${t.id}', this.value)" class="text-xs font-semibold px-2.5 py-1 rounded-lg border bg-white"><option value="待處理" ${t.status === '待處理' ? 'selected' : ''}>🟡 待處理</option><option value="進行中" ${t.status === '進行中' ? 'selected' : ''}>🔵 進行中</option><option value="已完成" ${t.status === '已完成' ? 'selected' : ''}>🟢 已完成</option></select></td></tr>`).join("");
-    }
-
-    function renderQuotas() {
-      document.getElementById("quotaContainer").innerHTML = (DB.quotas || []).map(q => `<div class="border rounded-xl overflow-hidden"><div class="bg-slate-100 px-4 py-3 flex justify-between items-center"><h3 class="font-bold text-sm">${q.market}</h3><span class="text-xs text-slate-500">基準日：${q.updatedAt}</span></div><div class="p-4"><p class="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg mb-3">${q.note}</p><table class="w-full text-left text-xs border-collapse"><thead><tr class="border-b text-slate-500"><th class="py-2 px-3">類別</th><th class="py-2 px-3">項目</th><th class="py-2 px-3">核配量</th><th class="py-2 px-3">使用狀態</th><th class="py-2 px-3">剩餘</th></tr></thead><tbody class="divide-y">${q.rows.map(r => `<tr><td class="py-2 px-3 font-bold">${r.cat}</td><td class="py-2 px-3">${r.name}</td><td class="py-2 px-3">${r.quota}</td><td class="py-2 px-3">${r.used}</td><td class="py-2 px-3 font-semibold">${r.remain}</td></tr>`).join("")}</tbody></table></div></div>`).join("");
-    }
-
-    function openCustomerModal(id) {
-      const c = DB.customers.find(item => item.id === id);
-      if (!c) return;
-      document.getElementById("modalBadge").innerText = `${c.region} • ${c.country} • ${c.type}`;
-      document.getElementById("modalTitle").innerText = c.name;
-      document.getElementById("modalSub").innerText = `地址：${c.address || "未提供"} ｜ 更新：${c.visitDate || "未記錄"}`;
-      document.getElementById("modalBody").innerHTML = `<div class="bg-blue-50 p-4 rounded-xl border border-blue-100"><div class="text-xs font-bold text-blue-900 mb-1">最新業務動態</div><p>${c.latestSummary}</p></div><div><div class="text-xs font-bold text-slate-500 mb-1">採購與接單規模</div><p>${c.annualDemand || "尚無資料"}</p></div>${(c.orders && c.orders.length) ? `<div><div class="text-xs font-bold text-slate-500 mb-2">歷年供貨實績 (MT)</div><table class="w-full text-left border-collapse border text-xs"><thead><tr class="bg-slate-100"><th class="p-2 border">鋼種</th><th class="p-2 border text-right">2024</th><th class="p-2 border text-right">2025</th><th class="p-2 border text-right">2026</th></tr></thead><tbody>${c.orders.map(o => `<tr><td class="p-2 border font-semibold">${o.product}</td><td class="p-2 border text-right">${o.y2024.toLocaleString()}</td><td class="p-2 border text-right">${o.y2025.toLocaleString()}</td><td class="p-2 border text-right font-bold text-blue-900">${o.y2026.toLocaleString()}</td></tr>`).join("")}</tbody></table></div>` : ""}`;
-      openModal("customerModal");
-    }
-
-    function saveNewCustomer() {
-      const name = document.getElementById("nc-name").value.trim();
-      const summary = document.getElementById("nc-summary").value.trim();
-      if (!name || !summary) return alert("請填寫客戶名稱與拜訪重點！");
-      DB.customers.unshift({ id: "CUST-" + Date.now(), region: document.getElementById("nc-region").value, country: document.getElementById("nc-country").value.trim() || "未指定", name, type: document.getElementById("nc-type").value, lat: 25.0, lng: 121.0, address: document.getElementById("nc-address").value.trim(), visitDate: new Date().toISOString().slice(0, 10), annualDemand: document.getElementById("nc-demand").value.trim(), latestSummary: summary, orders: [] });
-      closeModal("addCustomerModal");
-      markAsDraft();
-    }
-
-    function saveNewTracker() {
-      const customer = document.getElementById("nt-customer").value.trim();
-      const title = document.getElementById("nt-title").value.trim();
-      if (!customer || !title) return alert("請填寫客戶名稱與事項主旨！");
-      DB.trackers.unshift({ id: "TRK-" + Date.now(), region: document.getElementById("nt-region").value, customer, category: document.getElementById("nt-category").value, title, detail: document.getElementById("nt-detail").value.trim(), pic: document.getElementById("nt-pic").value.trim(), status: "待處理" });
-      closeModal("addTrackerModal");
-      markAsDraft();
-    }
-
-    function changeTrackerStatus(id, newStatus) {
-      const item = DB.trackers.find(t => t.id === id);
-      if (item) { item.status = newStatus; markAsDraft(); }
-    }
-
-    function openModal(id) { const el = document.getElementById(id); el.classList.remove("hidden"); el.classList.add("flex"); }
-    function closeModal(id) { const el = document.getElementById(id); el.classList.add("hidden"); el.classList.remove("flex"); }
-
-    function openPublishModal() {
-      const host = window.location.hostname;
-      if (host.endsWith(".github.io")) {
-        document.getElementById("gh-owner").value = host.split(".")[0];
-        const pathParts = window.location.pathname.split("/").filter(Boolean);
-        if (pathParts.length > 0) document.getElementById("gh-repo").value = pathParts[0];
-      }
-      document.getElementById("gh-token").value = sessionStorage.getItem("gh_temp_token") || "";
-      document.getElementById("publishStatus").innerText = "";
-      openModal("publishModal");
-    }
-
-    async function pushToGitHub() {
-      const owner = document.getElementById("gh-owner").value.trim();
-      const repo = document.getElementById("gh-repo").value.trim();
-      const token = document.getElementById("gh-token").value.trim();
-      const statusEl = document.getElementById("publishStatus");
-      const btn = document.getElementById("btnPush");
-
-      if (!owner || !repo || !token) {
-        statusEl.className = "text-xs font-semibold text-red-600";
-        statusEl.innerText = "請完整填寫 GitHub 帳號、儲存庫名稱與 Token！";
-        return;
-      }
-
-      sessionStorage.setItem("gh_temp_token", token);
-      btn.disabled = true;
-      statusEl.className = "text-xs font-semibold text-blue-800";
-      statusEl.innerText = "⏳ 正在連線 GitHub 取得檔案版本資訊...";
-
-      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${DATA_PATH}`;
-      const headers = {
-        "Authorization": `Bearer ${token}`,
-        "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json"
-      };
-
-      try {
-        let sha = null;
-        const getRes = await fetch(apiUrl, { headers });
-        if (getRes.ok) {
-          const fileData = await getRes.json();
-          sha = fileData.sha;
-        }
-
-        DB.lastUpdated = new Date().toISOString().slice(0, 10);
-        const jsonString = JSON.stringify(DB, null, 2);
-        const base64Content = btoa(unescape(encodeURIComponent(jsonString)));
-
-        statusEl.innerText = "⏳ 正在寫入更新至 data/db.json...";
-        const putBody = {
-          message: `Update ${DATA_PATH} via P15 Web Portal (${DB.lastUpdated})`,
-          content: base64Content
-        };
-        if (sha) putBody.sha = sha;
-
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers,
-          body: JSON.stringify(putBody)
-        });
-
-        if (!putRes.ok) {
-          const errData = await putRes.json();
-          throw new Error(errData.message || "寫入失敗");
-        }
-
-        localStorage.removeItem(DRAFT_KEY);
-        document.getElementById("publishBar").classList.add("hidden");
-        statusEl.className = "text-xs font-semibold text-emerald-700";
-        statusEl.innerText = "✅ 已成功寫回 data/db.json！GitHub Pages 約 1~2 分鐘後完成同步。";
-        setTimeout(() => closeModal("publishModal"), 1800);
-      } catch (err) {
-        statusEl.className = "text-xs font-semibold text-red-600";
-        statusEl.innerText = `❌ 發布失敗：${err.message}`;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    // ==========================================
-    // 3. 客戶分布地圖 (B-5 Leaflet)
-    // ==========================================
-    function initMap() {
-      if (mapInstance) return;
-      mapInstance = L.map("map").setView([25, 10], 2);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap contributors"
-      }).addTo(mapInstance);
-      markersLayer = L.layerGroup().addTo(mapInstance);
-      updateMapMarkers();
-    }
-
-    function updateMapMarkers() {
-      if (!markersLayer) return;
-      markersLayer.clearLayers();
-      const filtered = (DB.customers || []).filter(c =>
-        (currentRegion === "ALL" || c.region === currentRegion) &&
-        matchKeywords(`${c.region} ${c.country} ${c.name} ${c.latestSummary}`)
-      );
-
-      filtered.forEach(c => {
-        if (!c.lat || !c.lng) return;
-        const isTrader = c.type === "貿易商";
-        const marker = L.circleMarker([c.lat, c.lng], {
-          radius: 8,
-          fillColor: isTrader ? "#d97706" : "#1d4ed8",
-          color: "#ffffff",
-          weight: 2,
-          opacity: 1,
-          fillOpacity: 0.9
-        });
-        marker.bindPopup(`
-          <div style="font-size:12px; min-width:180px;">
-            <div style="font-weight:bold; color:#1e3a8a;">${c.name}</div>
-            <div style="color:#64748b; margin-bottom:4px;">${c.region} • ${c.country} (${c.type})</div>
-            <div>${c.latestSummary}</div>
-          </div>
-        `);
-        marker.addTo(markersLayer);
-      });
-    }
-
-    function focusMapRegion(area) {
-      if (!mapInstance) initMap();
-      if (area === "NA") mapInstance.setView([38, -98], 4);
-      else if (area === "EU") mapInstance.setView([50, 10], 4);
-      else if (area === "ASIA") mapInstance.setView([28, 102], 4);
-    }
-
-    // ==========================================
-    // 4. 匯出追蹤總表為 Word (.doc)
-    // ==========================================
-    function exportTrackerToWord() {
-      const statusVal = document.getElementById("statusFilter").value;
-      const filtered = (DB.trackers || []).filter(t =>
-        (currentRegion === "ALL" || t.region === currentRegion) &&
-        (statusVal === "ALL" || t.status === statusVal) &&
-        matchKeywords(`${t.region} ${t.customer} ${t.title} ${t.detail}`)
-      );
-
-      let html = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-        <head><meta charset='utf-8'><title>P15 客戶追蹤總表</title></head>
-        <body style="font-family: 'Microsoft JhengHei', sans-serif;">
-          <h2>中貿國際 P15 | 跨市場客戶追蹤總表 (${new Date().toISOString().slice(0, 10)})</h2>
-          <table border="1" cellspacing="0" cellpadding="6" style="border-collapse: collapse; width: 100%; font-size: 10pt;">
-            <tr style="background-color: #f1f5f9;">
-              <th>市場</th><th>客戶名稱</th><th>議題分類</th><th>事項主旨與說明</th><th>責任窗口</th><th>狀態</th>
-            </tr>
-            ${filtered.map(t => `
-              <tr>
-                <td>${t.region}</td>
-                <td><b>${t.customer}</b></td>
-                <td>${t.category}</td>
-                <td><b>${t.title}</b><br/>${t.detail || ""}</td>
-                <td>${t.pic}</td>
-                <td>${t.status}</td>
-              </tr>
-            `).join("")}
-          </table>
-        </body></html>
-      `;
-
-      const blob = new Blob(["\ufeff", html], { type: "application/msword" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `P15_客戶追蹤總表_${new Date().toISOString().slice(0, 10)}.doc`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    // 啟動檢查登入狀態
-    checkAuth();
-  </script>
+  <!-- 載入拆分後的獨立模組 -->
+  <script src="./js/calc-cr.js"></script>
+  <script src="./js/app.js"></script>
 </body>
 </html>
