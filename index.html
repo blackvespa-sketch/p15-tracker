@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 全球外銷市調與報價試算平台 V3.0</title>
+  <title>中貿國際 P15 | 全球外銷市調與報價試算平台 V3.1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -47,7 +47,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與報價試算平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V3.0</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與報價試算平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V3.1 完整接單範圍版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -99,16 +99,16 @@
       </div>
 
       <!-- ========================================================= -->
-      <!-- 視圖 A-1: 美加墨冷軋詢單產製檢核與價格試算器 (D-4 結構)     -->
+      <!-- 視圖 A-1: 美加墨冷軋詢單產製檢核與價格試算器 (D-4 + 115/4Q) -->
       <!-- ========================================================= -->
       <section id="view-calc" class="space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-900 text-white">D-4 規範</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-900 text-white">115/4Q 接單範圍 + D-4 加價結構</span>
               <h2 class="text-base font-bold text-slate-900">A-1 | 外銷美、加、墨冷軋鋼捲（不含汽車料）詢單檢核與試算器</h2>
             </div>
-            <p class="text-xs text-slate-500 mt-1">支援 Gauge / Inch 自動換算 mm、產線能力檢核與 FOB / CFR 報價試算（試算數字僅留存本機記憶體，絕不上傳 GitHub）</p>
+            <p class="text-xs text-slate-500 mt-1">整合 BA / CAL 產製範圍表（UE/GP/GE、粗糙度、Label WT 單重與內徑規範）及 Gauge / Inch 自動換算</p>
           </div>
           <button onclick="resetCalculator()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">清空重算</button>
         </div>
@@ -116,10 +116,72 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <!-- 左側輸入與規格選單 (7欄) -->
           <div class="lg:col-span-7 space-y-5">
-            <!-- 區塊 1: 單位自動換算與尺寸檢核 -->
+            <!-- 區塊 1: 材質、檢驗等級與表面條件 -->
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+              <h3 class="text-sm font-bold text-slate-800 border-b pb-2">1. 材質牌號、檢驗等級與表面粗糙度</h3>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+                <div class="sm:col-span-6">
+                  <label class="block font-bold text-slate-700 mb-1">材質牌號（D-4 2.1 一般 / 2.2 EN 規格）</label>
+                  <select id="calc-grade" onchange="recalculatePrice()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+                    <optgroup label="一般商用級 (CQ1 / CQS / CQ2)">
+                      <option value="CQ|ASTM A1008 CS TYPE A/B/C">ASTM A1008 CS TYPE A/B/C</option>
+                      <option value="CQ|JIS SPCC-SD (CQ1/CQ2/CQS)">JIS SPCC-SD (CQ1 / CQ2 / CQS)</option>
+                      <option value="CQ|EN 10130 DC01">EN 10130 DC01</option>
+                      <option value="CQ|SAE 1006 / 1008 / 1010 / 1012">SAE 1006 / 1008 / 1010 / 1012</option>
+                    </optgroup>
+                    <optgroup label="沖壓級 DQ (D2-F)">
+                      <option value="DQ|ASTM A1008 DS TYPE A/B">ASTM A1008 DS TYPE A/B</option>
+                      <option value="DQ|JIS SPCD-SD / JSC270D">JIS SPCD-SD / JSC270D</option>
+                      <option value="DQ|EN 10130 DC03">EN 10130 DC03</option>
+                    </optgroup>
+                    <optgroup label="深沖 / 超深沖級 DDQ / EDDQ / SEDDQ">
+                      <option value="DDQ_TI|ASTM A1008 DDS / EDDS (含鈦鋼)">ASTM A1008 DDS / EDDS (含鈦鋼)</option>
+                      <option value="DDQ_B|ASTM A1008 DDS / EDDS (含硼鋼 D3BF~D5BF)">ASTM A1008 DDS / EDDS (含硼鋼)</option>
+                      <option value="DDQ_TI|EN 10130 DC04 / DC05 / DC06 (含鈦)">EN 10130 DC04 / DC05 / DC06</option>
+                      <option value="DDQ_TI|JIS SPCE-SD / SPCF-SD / SPCG-SD">JIS SPCE-SD / SPCF-SD / SPCG-SD</option>
+                    </optgroup>
+                    <optgroup label="高強度低合金鋼 HSLAS / LA / SPFC">
+                      <option value="HSLAS50|ASTM A1008 HSLAS / HSLAS-F Gr.50">ASTM A1008 HSLAS / HSLAS-F Gr.50</option>
+                      <option value="HSLAS60|ASTM A1008 HSLAS / HSLAS-F Gr.60">ASTM A1008 HSLAS / HSLAS-F Gr.60</option>
+                      <option value="HSLAS50|EN HC300LA / HC340LA / CR340LA">EN HC300LA / HC340LA / CR340LA</option>
+                      <option value="HSLAS60|EN HC380LA / HC420LA / CR420LA">EN HC380LA / HC420LA / CR420LA</option>
+                      <option value="SPFC340|JIS G3135 SPFC340 (CSC CF340R)">JIS G3135 SPFC340 (CSC CF340R)</option>
+                      <option value="SPFC440|JIS G3135 SPFC370 / SPFC390 / SPFC440">JIS G3135 SPFC370 / SPFC390 / SPFC440</option>
+                      <option value="SL_Y|CSC SL250Y / SL330Y / SL380Y / SL420Y">CSC SL250Y ~ SL420Y (滑軌料)</option>
+                      <option value="SS33|ASTM A1008 SS GRADE 33">ASTM A1008 SS GRADE 33</option>
+                    </optgroup>
+                    <optgroup label="中高碳鋼 / 搪瓷鋼 / 其他">
+                      <option value="S45CM|S45CM / S50CM / S60CM (中高碳)">S45CM / S50CM / S60CM (中高碳)</option>
+                      <option value="SPP|SPP (搪瓷鋼片)">SPP (搪瓷鋼片)</option>
+                    </optgroup>
+                  </select>
+                </div>
+
+                <div class="sm:col-span-3">
+                  <label class="block font-bold text-slate-700 mb-1">檢驗等級</label>
+                  <select id="calc-surface" onchange="recalculatePrice()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+                    <option value="UE">5600 (UE 非外露)</option>
+                    <option value="GP">4600 (GP 一般用)</option>
+                    <option value="GE">3600 (GE 外露用)</option>
+                  </select>
+                </div>
+
+                <div class="sm:col-span-3">
+                  <label class="block font-bold text-slate-700 mb-1">表面粗糙度</label>
+                  <select id="calc-roughness" onchange="recalculatePrice()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+                    <option value="35">Code 35 (鈍面板)</option>
+                    <option value="25">Code 25 (亮面板)</option>
+                    <option value="20">Code 20 (超亮面)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 區塊 2: 單位自動換算與尺寸檢核 -->
             <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
               <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center justify-between">
-                <span>1. 尺寸輸入與美規單位自動換算（Gauge / Inch &rarr; mm）</span>
+                <span>2. 尺寸輸入與美規單位自動換算（Gauge / Inch &rarr; mm）</span>
                 <span class="text-xs font-normal text-blue-700">1 inch = 25.4 mm</span>
               </h3>
 
@@ -176,6 +238,8 @@
                     <option value="1219.2" selected>48" (1,219.2 mm)</option>
                     <option value="1250">1,250 mm (49.21")</option>
                     <option value="1524">60" (1,524.0 mm)</option>
+                    <option value="1676">66" (1,676.0 mm)</option>
+                    <option value="1828.8">72" (1,828.8 mm)</option>
                   </select>
                 </div>
                 <div>
@@ -191,81 +255,35 @@
               </div>
 
               <!-- 產製能力紅綠燈提示框 -->
-              <div id="capabilityAlert" class="p-3.5 rounded-xl border text-xs leading-relaxed"></div>
+              <div id="capabilityAlert" class="p-4 rounded-xl border text-xs leading-relaxed"></div>
+
+              <!-- 鋼捲單重 (Label WT) 與內徑規範提示 -->
+              <div id="coilRuleBox" class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 space-y-1"></div>
             </div>
 
-            <!-- 區塊 2: D-4 材質、數量級距與製程附加項目 -->
+            <!-- 區塊 3: D-4 數量級距與製程附加項目 -->
             <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
-              <h3 class="text-sm font-bold text-slate-800 border-b pb-2">2. D-4 材質規格、大項次數量與製程條件</h3>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div class="sm:col-span-2">
-                  <label class="block font-bold text-slate-700 mb-1">材質牌號（2.1 一般規格 / 2.2 EN 規格）</label>
-                  <select id="calc-grade" onchange="recalculatePrice()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
-                    <optgroup label="2.1 ASTM 系列">
-                      <option value="ASTM A1008 CS TYPE A/B/C">ASTM A1008 CS TYPE A/B/C</option>
-                      <option value="ASTM A1008 DS TYPE A/B">ASTM A1008 DS TYPE A/B</option>
-                      <option value="ASTM A1008 DDS">ASTM A1008 DDS</option>
-                      <option value="ASTM A1008 DDS MOD.">ASTM A1008 DDS MOD.</option>
-                      <option value="ASTM A1008 EDDS">ASTM A1008 EDDS</option>
-                      <option value="ASTM A1008 HSLAS Gr. 50">ASTM A1008 HSLAS Gr. 50</option>
-                      <option value="ASTM A1008 HSLAS Gr. 55">ASTM A1008 HSLAS Gr. 55</option>
-                      <option value="ASTM A1008 HSLAS Gr. 60">ASTM A1008 HSLAS Gr. 60</option>
-                      <option value="ASTM A1008 HSLAS-F Gr. 50">ASTM A1008 HSLAS-F Gr. 50</option>
-                      <option value="ASTM A1008 HSLAS-F Gr. 60">ASTM A1008 HSLAS-F Gr. 60</option>
-                      <option value="ASTM A1008 SS GRADE 33">ASTM A1008 SS GRADE 33</option>
-                    </optgroup>
-                    <optgroup label="2.1 JIS / CSC / SAE 系列">
-                      <option value="JIS SPCC (CQ1/CQ2/COS)">JIS SPCC (CQ1 / CQ2 / COS)</option>
-                      <option value="JIS SPCCT (CQ1/CQ2/COS)">JIS SPCCT (CQ1 / CQ2 / COS)</option>
-                      <option value="JIS G3135 SPFC340/370/390/440">JIS G3135 SPFC340 ~ SPFC440</option>
-                      <option value="CSC SL250Y/330Y/380Y/420Y">CSC SL250Y ~ SL420Y</option>
-                      <option value="SAE J2340 340XF / 420XF">SAE J2340 340XF / 420XF</option>
-                      <option value="SAE 1006 / 1008 / 1010 / 1012">SAE 1006 / 1008 / 1010 / 1012</option>
-                      <option value="SAE 1017 / 1020M / 1035 / 1045 / 1055">SAE 1017 / 1020M / 1035 / 1045 / 1055</option>
-                      <option value="S45CM / S50CM / S60CM (中高碳)">S45CM / S50CM / S60CM (適用 1.2 細分尺寸表)</option>
-                      <option value="SPP / Supplier 01 / Supplier 03">SPP / Supplier 01 / Supplier 03</option>
-                    </optgroup>
-                    <optgroup label="2.2 EN 規格">
-                      <option value="DC01">DC01</option>
-                      <option value="DC03">DC03</option>
-                      <option value="DC04">DC04</option>
-                      <option value="DC05">DC05</option>
-                      <option value="DC06(IF)">DC06(IF)</option>
-                      <option value="DC07(IF)">DC07(IF)</option>
-                    </optgroup>
-                  </select>
-                </div>
+              <h3 class="text-sm font-bold text-slate-800 border-b pb-2">3. D-4 大項次數量與製程 / 包裝特殊要求</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label class="block font-bold text-slate-700 mb-1">表面用途分類</label>
-                  <select id="calc-surface" onchange="recalculatePrice()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
-                    <option value="UE">非外露用 (UE)</option>
-                    <option value="GP">一般用 (GP)</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- 數量級距與製程條件勾選 -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">3. 大項次數量 (MT) — 自動判定減價級距</label>
+                  <label class="block font-bold text-slate-700 mb-1">大項次數量 (MT) — 自動判定減價級距</label>
                   <input id="calc-qty" type="number" value="300" min="1" oninput="recalculatePrice()"
                     class="w-full border border-slate-300 rounded-lg p-2 bg-white" />
                   <p id="qtyTierHint" class="text-[11px] text-slate-500 mt-1"></p>
                 </div>
                 <div>
-                  <label class="block font-bold text-slate-700 mb-1">4. 製程 / 硬度 / 包裝特殊要求</label>
+                  <label class="block font-bold text-slate-700 mb-1">製程 / 硬度 / 包裝特殊要求</label>
                   <div class="grid grid-cols-2 gap-1.5 bg-slate-50 p-2.5 rounded-lg border border-slate-200 max-h-32 overflow-y-auto">
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="Cut Edge" onchange="recalculatePrice()"> Cut Edge</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="Cut Edge" onchange="recalculatePrice()"> Cut Edge (切邊)</label>
                     <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="ID (Full Hard)" onchange="recalculatePrice()"> ID (Full Hard)</label>
                     <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="2D/4D Hardness" onchange="recalculatePrice()"> 2D/4D Hardness</label>
                     <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="SD Hardness" onchange="recalculatePrice()"> SD Hardness</label>
                     <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="1/4 JIS Table A" onchange="recalculatePrice()"> 1/4 JIS Table A</label>
                     <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="ASCF" onchange="recalculatePrice()"> ASCF</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="表面品級 GE" onchange="recalculatePrice()"> 表面品級 GE</label>
                     <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="R20/R25/R29" onchange="recalculatePrice()"> R20/R25/R29</label>
                     <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="包裝碼 5PB68" onchange="recalculatePrice()"> 包裝碼 5PB68</label>
                     <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="包裝碼 5PB37" onchange="recalculatePrice()"> 包裝碼 5PB37</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="平坦度 B 表" onchange="recalculatePrice()"> 平坦度 B 表</label>
                   </div>
                 </div>
               </div>
@@ -276,7 +294,7 @@
           <div class="lg:col-span-5">
             <div class="bg-white p-5 rounded-xl shadow-sm border-2 border-blue-900/20 space-y-4 sticky top-20">
               <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="text-sm font-bold text-blue-950">3. 報價試算明細（USD / MT）</h3>
+                <h3 class="text-sm font-bold text-blue-950">4. 報價試算明細（USD / MT）</h3>
                 <span class="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-semibold">本機即時運算・不存檔</span>
               </div>
 
@@ -298,7 +316,7 @@
 
                 <div class="flex justify-between items-center">
                   <div>
-                    <div class="font-semibold text-slate-700">2. 材質加價</div>
+                    <div class="font-semibold text-slate-700">2. 材質與表面加價</div>
                     <div id="tier-grade-label" class="text-[11px] text-slate-400">ASTM A1008 CS (UE)</div>
                   </div>
                   <input id="p-grade" type="number" value="0" step="1" oninput="recalculatePrice()"
@@ -316,7 +334,7 @@
 
                 <div class="flex justify-between items-center">
                   <div>
-                    <div class="font-semibold text-slate-700">4. 製程 / 表面 / 包裝加價</div>
+                    <div class="font-semibold text-slate-700">4. 製程 / 切邊 / 包裝加價</div>
                     <div id="tier-proc-label" class="text-[11px] text-slate-400">無特殊勾選</div>
                   </div>
                   <input id="p-proc" type="number" value="0" step="1" oninput="recalculatePrice()"
@@ -346,16 +364,14 @@
               </div>
 
               <button onclick="copyQuoteSummary()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
-                📋 複製報價試算摘要（方便貼入信件）
+                📋 複製報價與產製檢核摘要（貼入信件）
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- 視圖 B-1: 客戶概況列表                                     -->
-      <!-- ========================================================= -->
+      <!-- 視圖 B-1: 客戶概況列表 -->
       <section id="view-customers" class="hidden space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
@@ -367,9 +383,7 @@
         <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- 視圖 B-2: 遠國即時接單進度                                  -->
-      <!-- ========================================================= -->
+      <!-- 視圖 B-2: 遠國即時接單進度 -->
       <section id="view-orders" class="hidden space-y-5">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
@@ -399,9 +413,7 @@
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- 視圖 B-4: 客戶拜訪追蹤總表                                  -->
-      <!-- ========================================================= -->
+      <!-- 視圖 B-4: 客戶拜訪追蹤總表 -->
       <section id="view-tracker" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
           <div>
@@ -435,9 +447,7 @@
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- 視圖 B-5: 客戶分布地圖                                     -->
-      <!-- ========================================================= -->
+      <!-- 視圖 B-5: 客戶分布地圖 -->
       <section id="view-map" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
@@ -455,9 +465,7 @@
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- 視圖 C-2: 配額與關稅監控                                   -->
-      <!-- ========================================================= -->
+      <!-- 視圖 C-2: 配額與關稅監控 -->
       <section id="view-quota" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <h2 class="text-base font-bold text-slate-800">C-2 | 主要外銷市場配額與額度結算監控</h2>
@@ -559,8 +567,8 @@
     const SITE_PASSWORD = "CSGT2027!"; // 👈 【修改密碼請改這裡】
     const DATA_PATH = "data/db.json";
 
-    const AUTH_KEY = "p15_auth_expiry_v30";
-    const DRAFT_KEY = "p15_market_tracker_draft_v30";
+    const AUTH_KEY = "p15_auth_expiry_v31";
+    const DRAFT_KEY = "p15_market_tracker_draft_v31";
     let DB = { orderSummary: {}, crOrders: [], esOrders: [], egOrders: [], customers: [], trackers: [], quotas: [] };
     let currentRegion = "ALL";
     let currentProductTab = "CR";
@@ -569,7 +577,7 @@
     let markersLayer = null;
 
     // ==========================================
-    // 1. 美加冷軋單位換算與 D-4 產製檢核引擎
+    // 1. 單位換算與《115/4Q CR 產品接單範圍》精確檢核引擎
     // ==========================================
     function onGaugeChange() {
       const mmVal = parseFloat(document.getElementById("calc-gauge").value);
@@ -583,18 +591,14 @@
     function onThickInchInput() {
       document.getElementById("calc-gauge").value = "";
       const inVal = parseFloat(document.getElementById("calc-thick-in").value);
-      if (!isNaN(inVal)) {
-        document.getElementById("calc-thick-mm").value = (inVal * 25.4).toFixed(3);
-      }
+      if (!isNaN(inVal)) document.getElementById("calc-thick-mm").value = (inVal * 25.4).toFixed(3);
       recalculatePrice();
     }
 
     function onThickMmInput() {
       document.getElementById("calc-gauge").value = "";
       const mmVal = parseFloat(document.getElementById("calc-thick-mm").value);
-      if (!isNaN(mmVal)) {
-        document.getElementById("calc-thick-in").value = (mmVal / 25.4).toFixed(4);
-      }
+      if (!isNaN(mmVal)) document.getElementById("calc-thick-in").value = (mmVal / 25.4).toFixed(4);
       recalculatePrice();
     }
 
@@ -610,31 +614,134 @@
     function onWidthInchInput() {
       document.getElementById("calc-width-preset").value = "";
       const inVal = parseFloat(document.getElementById("calc-width-in").value);
-      if (!isNaN(inVal)) {
-        document.getElementById("calc-width-mm").value = (inVal * 25.4).toFixed(1);
-      }
+      if (!isNaN(inVal)) document.getElementById("calc-width-mm").value = (inVal * 25.4).toFixed(1);
       recalculatePrice();
     }
 
     function onWidthMmInput() {
       document.getElementById("calc-width-preset").value = "";
       const mmVal = parseFloat(document.getElementById("calc-width-mm").value);
-      if (!isNaN(mmVal)) {
-        document.getElementById("calc-width-in").value = (mmVal / 25.4).toFixed(2);
-      }
+      if (!isNaN(mmVal)) document.getElementById("calc-width-in").value = (mmVal / 25.4).toFixed(2);
       recalculatePrice();
+    }
+
+    // 依據 115/4Q CR 接單範圍表判定產製狀態
+    function evaluateProductionCapability(cat, surface, rough, t, w) {
+      if (t <= 0 || w <= 0) {
+        return { status: "GRAY", title: "請輸入有效尺寸", msg: "請輸入大於 0 的厚度與寬度數值。", process: "-" };
+      }
+
+      // 1. 亮面板 (Code 25 / Code 20)
+      if (rough === "25" || rough === "20") {
+        if (cat === "S45CM") {
+          if (t >= 0.40 && t <= 0.49 && w >= 890 && w <= 914) return { status: "GREEN", title: "BA 亮面板可供", msg: "符合 S45CM/S50CM 亮面板接單範圍（890~914mm）。", process: "CR-BA" };
+          if (t >= 0.50 && t <= 0.99 && w >= 890 && w <= 1000) return { status: "GREEN", title: "BA 亮面板可供", msg: "符合 S45CM/S50CM 亮面板接單範圍（890~1000mm）。", process: "CR-BA" };
+          if (t >= 1.00 && t <= 2.50 && w >= 850 && w <= 1219) return { status: "WARN", title: "BA 亮面板條件可供", msg: "寬度 1000~1219mm 限 S50CM Mod. 且硬度限制 ≤85HRB 或 ≥95HRB；超過 2.0mm 寬度上限 1,000mm。", process: "CR-BA" };
+          return { status: "RED", title: "超出中高碳亮面板接單範圍", msg: `中高碳亮面板厚度上限 2.50mm，寬度依厚度限制於 850~1,219mm（目前 ${t}×${w}mm）。`, process: "不可接" };
+        }
+        if (cat === "SL_Y") {
+          if (t >= 0.60 && t <= 2.00 && w >= 914 && w <= 1219) return { status: "GREEN", title: "CAL 亮面板可供", msg: "SL250Y~SL420Y 亮面板標準範圍（0.60~2.00mm × 914~1219mm）。", process: "CR-CAL" };
+          if (t >= 2.01 && t <= 3.00 && w >= 850 && w <= 1260) return { status: "WARN", title: "BA 厚規亮面板階梯限制", msg: "BA 製程 SL250Y/330Y：2.01~2.30mm 限 ≤1260mm；2.31~2.50mm 限 ≤1160mm；2.51~2.70mm 限 ≤1070mm；2.71~3.00mm 限 ≤950mm。", process: "CR-BA" };
+          return { status: "RED", title: "超出滑軌料亮面板範圍", msg: `目前 ${t}×${w}mm 超出 SL 系列亮面板接單表。`, process: "不可接" };
+        }
+        // 一般亮面板
+        const maxT = rough === "20" ? 1.60 : 2.00;
+        const minW = t >= 0.41 ? 780 : 850;
+        const maxW = t === 0.40 ? 1219 : 1250;
+        if (t >= 0.30 && t <= maxT && w >= minW && w <= maxW) {
+          const cleanNote = t > 1.6 ? " 注意：T > 1.6mm 不保證清潔度。" : "";
+          return { status: "GREEN", title: `亮面板 (Code ${rough}) 可供`, msg: `符合 BA/CAL 亮面板接單範圍（厚度 0.30~${maxT}mm，寬度 ${minW}~${maxW}mm）。${cleanNote}`, process: "CR-BA / CAL" };
+        }
+        return { status: "RED", title: `超出亮面板 (Code ${rough}) 接單範圍`, msg: `一般亮面板厚度上限 ${maxT}mm、寬度上限 1,250mm（目前 ${t.toFixed(2)}×${w.toFixed(0)}mm）。`, process: "不可接" };
+      }
+
+      // 2. 鈍面板 (Code 35) 依檢驗等級 (UE 5600 / GP 4600 / GE 3600) 判定
+      if (cat === "CQ") {
+        if (surface === "UE") {
+          if (t >= 0.20 && t < 0.25 && w >= 850 && w <= 1000) return { status: "WARN", title: "BA 超薄規可供（限季量）", msg: "SPCC-SD 0.20~0.25(不含)mm × 850~1000mm 走 BA 製程，每季限接 500 噸。", process: "CR-BA" };
+          if (t >= 0.25 && t < 0.30 && w >= 850 && w <= 1075) return { status: "GREEN", title: "BA 薄規可供", msg: "BA 製程 CQ1/CQ2（寬度 850~1075mm）。", process: "CR-BA" };
+          if (t >= 0.30 && t <= 0.34 && w >= 850 && w <= 1100) return { status: "GREEN", title: "BA 薄規可供", msg: "BA 製程寬度 850~1100mm。", process: "CR-BA" };
+          if (t >= 0.35 && t < 0.40 && w >= 850 && w <= 1219) return { status: "GREEN", title: "BA 薄規可供", msg: "BA 製程寬度 850~1219mm。", process: "CR-BA" };
+          if (t >= 0.40 && t <= 0.49 && w >= 760 && w <= 1250) return { status: "GREEN", title: "BA / CAL 可供", msg: "CAL 寬度 850~1250mm；若走 BA (SPCC-SD) 寬度可下修至 760mm。", process: "CR-CAL / BA" };
+          if (t >= 0.50 && t <= 0.59 && w >= 760 && w <= 1410) return { status: "GREEN", title: "CAL 寬幅可供", msg: "CAL 製程寬度 850~1410mm（≤1250mm 亦可走 BA）。", process: "CR-CAL" };
+          if (t >= 0.60 && t <= 0.69 && w >= 760 && w <= 1630) return { status: "GREEN", title: "CAL 寬幅可供", msg: "CAL 製程寬度 850~1630mm。", process: "CR-CAL" };
+          if (t >= 0.70 && t <= 0.79 && w >= 760 && w <= 1776) return { status: "WARN", title: "CAL 超寬板可供（留意排程）", msg: "CAL 寬度 850~1776mm（≥1700mm 需搭配 ≥1650mm 訂單且集中排程 ≥10 捲）。", process: "CR-CAL" };
+          if (t >= 0.80 && t <= 1.60 && w >= 760 && w <= 1830) return { status: "GREEN", title: "CAL 主力全幅可供", msg: `CAL 製程寬度 850~1830mm（${w >= 1700 ? "超寬板 ≥1700mm 需集中排程 ≥10 捲" : "常規寬度"}）。`, process: "CR-CAL" };
+          if (t > 1.60 && t <= 2.00 && w >= 760 && w <= 1676) return { status: "GREEN", title: "CAL 中厚規可供", msg: "CAL 製程寬度 850~1676mm。", process: "CR-CAL" };
+          if (t > 2.00 && t <= 2.30 && w >= 945 && w <= 1300) return { status: "GREEN", title: "CAL 厚規可供", msg: "CAL 製程 2.01~2.30mm 寬度 945~1300mm（若走 BA 則為 760~1250mm）。", process: "CR-CAL / BA" };
+          if (t > 2.00 && t <= 3.20 && w >= 760 && w <= 1250) return { status: "WARN", title: "僅限 BA 厚規製程可供", msg: "超過 2.00mm（最厚 3.20mm）且寬度 ≤1250mm 須走 BA 製程（寬度下修至 760mm）。", process: "CR-BA" };
+          return { status: "RED", title: "超出 5600(UE) 商用級接單範圍", msg: `目前 ${t.toFixed(2)}×${w.toFixed(0)}mm 超出規範（例如 >2.30mm 寬度上限為 1,250mm；0.8~1.6mm 寬度上限為 1,830mm）。`, process: "不可接" };
+        }
+        if (surface === "GP") {
+          if (t >= 0.30 && t <= 0.39 && w >= 850 && w <= 1000) return { status: "GREEN", title: "BA 4600(GP) 可供", msg: "BA 製程 0.30~0.39mm × 850~1000mm。", process: "CR-BA" };
+          if (t >= 0.40 && t <= 0.50 && w >= 780 && w <= 1250) return { status: "GREEN", title: "BA 4600(GP) 可供", msg: "BA 製程寬度 780~1250mm（0.40mm 限 850~1219mm）。", process: "CR-BA" };
+          if (t >= 0.50 && t <= 1.60 && w >= 850 && w <= 1350) {
+            const note4620 = (t >= 1.2 || w >= 1250) ? " ⚠️ 厚度 ≥1.2mm 或寬度 ≥1250mm，檢驗等級將轉為 4620（亮點較明顯）。" : "";
+            return { status: "WARN", title: "CAL 4600(GP) 可供", msg: `CAL 4600(GP) 寬度上限 1,350mm（CQS 上限 1,250mm）。${note4620}`, process: "CR-CAL" };
+          }
+          if (t > 1.60 && t <= 3.20 && w >= 780 && w <= 1260) return { status: "GREEN", title: "BA 4600(GP) 厚規可供", msg: "BA 製程 0.51~3.20mm × 780~1260mm。", process: "CR-BA" };
+          return { status: "RED", title: "超出 4600(GP) 接單範圍", msg: `CAL 4600(GP) 厚度限 0.50~1.60mm、寬度上限 1,350mm；BA 寬度上限 1,260mm。`, process: "不可接" };
+        }
+        if (surface === "GE") {
+          return { status: "RED", title: "一般商用級不接 3600(GE)", msg: "根據 115/4Q 接單範圍表，3600(GE) 外露級僅開放 DQ (SPCD/DC03) 以上深沖鋼種，CQ 級不適用。", process: "不可接" };
+        }
+      }
+
+      if (cat === "DQ") {
+        if (t >= 0.41 && t <= 0.49 && w >= 780 && w <= 1250) return { status: "GREEN", title: "DQ 級可供", msg: "CAL 850~1250mm / BA 780~1250mm。", process: "CR-CAL / BA" };
+        if (t >= 0.50 && t <= 0.59 && w >= 850 && w <= (surface === "GE" ? 1525 : 1410)) return { status: "GREEN", title: "CAL DQ 級可供", msg: `寬度上限 ${surface === "GE" ? 1525 : 1410}mm。`, process: "CR-CAL" };
+        if (t >= 0.60 && t <= 0.69 && w >= 850 && w <= (surface === "UE" ? 1630 : surface === "GE" ? 1575 : 1524)) return { status: "GREEN", title: "CAL DQ 級可供", msg: "符合 0.60~0.69mm 寬度範圍。", process: "CR-CAL" };
+        if (t >= 0.70 && t <= 2.00 && w >= 850 && w <= (surface === "UE" ? 1830 : 1676)) return { status: "GREEN", title: "CAL DQ 級可供", msg: `檢驗等級 ${surface} 寬度上限 ${surface === "UE" ? "1,830mm (0.8~1.6mm)" : "1,676mm"}。`, process: "CR-CAL" };
+        if (t > 2.00 && t <= 3.20 && surface !== "GE" && w >= 780 && w <= 1250) return { status: "WARN", title: "僅限 BA DQ 厚規可供", msg: "超過 2.00mm（最厚 3.20mm）須走 BA 製程，寬度 780~1250mm。", process: "CR-BA" };
+        return { status: "RED", title: "超出 DQ 級接單範圍", msg: `目前 ${t.toFixed(2)}×${w.toFixed(0)}mm (${surface}) 超出 DQ 級尺寸限制。`, process: "不可接" };
+      }
+
+      if (cat === "DDQ_TI" || cat === "DDQ_B") {
+        const isBoron = cat === "DDQ_B";
+        if (t >= 0.41 && t <= 0.50 && w >= 850 && w <= 1250) return { status: "GREEN", title: "CAL DDQ/EDDQ 可供", msg: "寬度 850~1250mm。", process: "CR-CAL" };
+        if (t >= 0.51 && t <= 0.59 && w >= 850 && w <= (surface === "GE" ? 1325 : 1350)) return { status: "GREEN", title: "CAL DDQ/EDDQ 可供", msg: "符合 0.51~0.59mm 寬度範圍。", process: "CR-CAL" };
+        if (t >= 0.60 && t <= 0.69 && w >= 850 && w <= (surface === "UE" ? 1500 : 1400)) return { status: "GREEN", title: "CAL DDQ/EDDQ 可供", msg: "符合 0.60~0.69mm 寬度範圍。", process: "CR-CAL" };
+        if (t >= 0.70 && t <= 2.00) {
+          const maxW = surface !== "UE" ? 1676 : (isBoron ? 1676 : (t >= 0.80 && t <= 1.60 ? 1830 : 1776));
+          if (w >= 850 && w <= maxW) return { status: "GREEN", title: `CAL ${isBoron ? "含硼" : "含鈦"}深沖級可供`, msg: `寬度上限 ${maxW}mm（註：T<1.0mm 加硼鋼寬度上限 1,676mm）。`, process: "CR-CAL" };
+        }
+        if (t > 2.00 && t <= 3.20 && surface !== "GE" && w >= 780 && w <= 1250) return { status: "WARN", title: "BA 深沖厚規可供", msg: "2.00~3.20mm 走 BA 製程（寬度 780~1250mm，成品切邊上限 1,245mm）。", process: "CR-BA" };
+        return { status: "RED", title: "超出深沖級接單範圍", msg: `目前 ${t.toFixed(2)}×${w.toFixed(0)}mm (${surface}) 超出深沖級尺寸規範。`, process: "不可接" };
+      }
+
+      if (cat === "HSLAS50" || cat === "HSLAS60" || cat === "SPFC340" || cat === "SPFC440") {
+        const minW = (cat === "SPFC340" || cat === "SPFC440") ? 914 : 850;
+        let maxW = 1505;
+        if (cat === "HSLAS60") maxW = 1350;
+        if (cat === "SPFC340") maxW = t <= 1.60 ? 1676 : 1524;
+        if (cat === "SPFC440") maxW = 1400;
+        if (surface === "GP" && cat === "HSLAS50") maxW = (t >= 1.01 && t <= 1.40) ? 1510 : 1450;
+
+        if (t >= 0.70 && t <= 2.00 && w >= minW && w <= maxW) {
+          return { status: "GREEN", title: "CAL 高強度鋼可供", msg: `符合高強度鋼接單範圍（厚度 0.70~2.00mm，寬度 ${minW}~${maxW}mm；0.7~0.8mm 走 3CAL 製程）。`, process: "CR-CAL (3CAL)" };
+        }
+        return { status: "RED", title: "超出高強度鋼接單範圍", msg: `高強度冷軋厚度限 0.70~2.00mm，寬度 ${minW}~${maxW}mm（目前 ${t.toFixed(2)}×${w.toFixed(0)}mm）。`, process: "不可接" };
+      }
+
+      // 其他鋼種預設檢核
+      if (t >= 0.40 && t <= 2.50 && w >= 850 && w <= 1350) {
+        return { status: "GREEN", title: "符合常規接單範圍", msg: `尺寸 ${t.toFixed(2)}×${w.toFixed(0)}mm 落於常規範圍內。`, process: "CR-CAL / BA" };
+      }
+      return { status: "WARN", title: "特殊規格需人工核對", msg: `尺寸 ${t.toFixed(2)}×${w.toFixed(0)}mm 請對照 115/4Q 接單範圍表細項確認。`, process: "待確認" };
     }
 
     function recalculatePrice() {
       const thickMm = parseFloat(document.getElementById("calc-thick-mm").value) || 0;
       const widthMm = parseFloat(document.getElementById("calc-width-mm").value) || 0;
-      const grade = document.getElementById("calc-grade").value;
+      const gradeVal = document.getElementById("calc-grade").value;
+      const [cat, gradeName] = gradeVal.split("|");
       const surface = document.getElementById("calc-surface").value;
+      const rough = document.getElementById("calc-roughness").value;
       const qty = parseFloat(document.getElementById("calc-qty").value) || 0;
 
-      // 判定 D-4 厚度級距
+      // 判定 D-4 厚度加價級距
       let thickTier = "";
-      if (grade.includes("S45CM")) {
+      if (cat === "S45CM") {
         if (thickMm >= 0.30 && thickMm < 0.32) thickTier = "1.2 細分級距：0.30 ≤ T < 0.32 mm";
         else if (thickMm >= 0.32 && thickMm < 0.35) thickTier = "1.2 細分級距：0.32 ≤ T < 0.35 mm";
         else if (thickMm >= 0.35 && thickMm < 0.40) thickTier = "1.2 細分級距：0.35 ≤ T < 0.40 mm";
@@ -650,21 +757,38 @@
         else thickTier = "1.1 一般尺寸級距：0.5 ≤ T (標準基準)";
       }
 
-      // 產製紅綠燈檢核
+      // 執行 115/4Q 產製能力紅綠燈檢核
+      const cap = evaluateProductionCapability(cat, surface, rough, thickMm, widthMm);
       const alertBox = document.getElementById("capabilityAlert");
-      if (thickMm <= 0 || widthMm <= 0) {
-        alertBox.className = "p-3.5 rounded-xl border bg-slate-100 border-slate-300 text-slate-700 text-xs";
-        alertBox.innerHTML = "請輸入有效的厚度與寬度數值。";
-      } else if (thickMm > 2.0 && widthMm > 1250) {
-        alertBox.className = "p-3.5 rounded-xl border bg-red-50 border-red-300 text-red-900 text-xs";
-        alertBox.innerHTML = `🔴 <b>超出常規產製範圍警告：</b>厚度 ${thickMm.toFixed(2)} mm (> 2.0mm 需走 BA 製程) 且寬度 ${widthMm.toFixed(1)} mm (> 1,250mm 上限)。建議與技術部門確認或建議客戶改為 1,250mm 寬度。`;
-      } else if (widthMm >= 1250) {
-        alertBox.className = "p-3.5 rounded-xl border bg-amber-50 border-amber-300 text-amber-950 text-xs";
-        alertBox.innerHTML = `🟡 <b>寬幅提醒（≥ 1,250 mm）：</b>目前換算為 <b>${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm</b>（${thickTier}）。寬度達 1,250 mm 以上（如 60" = 1,524 mm）請留意寬幅加價及部分退火線寬度上限。`;
+      if (cap.status === "GREEN") {
+        alertBox.className = "p-4 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-xs leading-relaxed";
+        alertBox.innerHTML = `<div class="font-bold text-sm mb-1">🟢 ${cap.title}（建議路徑：${cap.process}）</div><div>換算公制：<b>${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm</b> ｜ ${cap.msg}</div>`;
+      } else if (cap.status === "WARN") {
+        alertBox.className = "p-4 rounded-xl border bg-amber-50 border-amber-300 text-amber-950 text-xs leading-relaxed";
+        alertBox.innerHTML = `<div class="font-bold text-sm mb-1">🟡 ${cap.title}（建議路徑：${cap.process}）</div><div>換算公制：<b>${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm</b> ｜ ${cap.msg}</div>`;
+      } else if (cap.status === "RED") {
+        alertBox.className = "p-4 rounded-xl border bg-red-50 border-red-300 text-red-900 text-xs leading-relaxed";
+        alertBox.innerHTML = `<div class="font-bold text-sm mb-1">🔴 ${cap.title}</div><div>${cap.msg}</div>`;
       } else {
-        alertBox.className = "p-3.5 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-xs";
-        alertBox.innerHTML = `🟢 <b>標準可供範圍：</b>換算公制尺寸為 <b>${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm</b> ｜ 適用 <b>${thickTier}</b>。`;
+        alertBox.className = "p-4 rounded-xl border bg-slate-100 border-slate-300 text-slate-700 text-xs";
+        alertBox.innerHTML = cap.msg;
       }
+
+      // 鋼捲單重 (Label WT) 與內徑規範 (第7-8頁)
+      let wtRule = "";
+      if (widthMm < 914) wtRule = "單重上限之最小值 ≥ 10t；單重下限之最大值 ≤ 5t（上限減下限 ≥ 3t）";
+      else if (widthMm < 1219) wtRule = "單重上限之最小值 ≥ 11t；單重下限之最大值 ≤ 6t（上限減下限 ≥ 3t）";
+      else if (widthMm < 1350) wtRule = "單重上限之最小值 ≥ 12t；單重下限之最大值 ≤ 7t（上限減下限 ≥ 3t）";
+      else wtRule = "單重上限之最小值 ≥ 13t；單重下限之最大值 ≤ 8t（上限減下限 ≥ 3t）";
+
+      const idRule = (rough === "35" && thickMm >= 0.60 && !cat.startsWith("HSLAS"))
+        ? "可接內徑 610 mm（大片料如 SPP/電梯/帷幕牆建議訂 ID 610mm 且 Min. WT ≥ 10t 以防絞痕）"
+        : "建議採鋼捲內徑 508 mm（亮面板、高強度鋼及 <0.6mm 鈍面板）";
+
+      document.getElementById("coilRuleBox").innerHTML = `
+        <div><b>📦 鋼捲單重 (Label WT) 規範：</b>${wtRule}</div>
+        <div><b>⭕ 建議鋼捲內徑 (ID)：</b>${idRule}</div>
+      `;
 
       // 判定大項次數量減價級距
       let qtyTier = "未達減價門檻 (< 250 MT)";
@@ -674,7 +798,7 @@
 
       // 更新右側明細標籤
       document.getElementById("tier-thick-label").innerText = thickTier;
-      document.getElementById("tier-grade-label").innerText = `${grade} (${surface})`;
+      document.getElementById("tier-grade-label").innerText = `${gradeName} (${surface} / Code ${rough})`;
       document.getElementById("tier-qty-label").innerText = qtyTier;
 
       const checkedProcs = Array.from(document.querySelectorAll(".proc-chk:checked")).map(c => c.value);
@@ -684,7 +808,7 @@
       const base = parseFloat(document.getElementById("p-base").value) || 0;
       const sizeExtra = parseFloat(document.getElementById("p-size").value) || 0;
       const gradeExtra = parseFloat(document.getElementById("p-grade").value) || 0;
-      const qtyDisc = parseFloat(document.getElementById("p-qty-disc").value) || 0; // 可輸入負數如 -3
+      const qtyDisc = parseFloat(document.getElementById("p-qty-disc").value) || 0;
       const procExtra = parseFloat(document.getElementById("p-proc").value) || 0;
       const freight = parseFloat(document.getElementById("p-freight").value) || 0;
 
@@ -714,14 +838,15 @@
       const thickIn = document.getElementById("calc-thick-in").value;
       const widthMm = document.getElementById("calc-width-mm").value;
       const widthIn = document.getElementById("calc-width-in").value;
-      const grade = document.getElementById("calc-grade").value;
+      const gradeName = document.getElementById("calc-grade").value.split("|")[1];
       const surface = document.getElementById("calc-surface").value;
+      const rough = document.getElementById("calc-roughness").value;
       const qty = document.getElementById("calc-qty").value;
       const fob = document.getElementById("total-fob").innerText;
       const cfr = document.getElementById("total-cfr").innerText;
 
-      const text = `【美加冷軋詢單試算摘要】\n材質規格：${grade} (${surface})\n尺寸規格：${thickMm} mm (${thickIn}") × ${widthMm} mm (${widthIn}")\n詢單數量：${qty} MT\n預估 FOB 報價：${fob} / MT\n預估 CFR 報價：${cfr} / MT`;
-      navigator.clipboard.writeText(text).then(() => alert("已複製報價試算摘要至剪貼簿！"));
+      const text = `【美加冷軋詢單試算與產製檢核】\n材質規格：${gradeName} (${surface} / Code ${rough})\n尺寸規格：${thickMm} mm (${thickIn}") × ${widthMm} mm (${widthIn}")\n詢單數量：${qty} MT\n預估 FOB 報價：${fob} / MT\n預估 CFR 報價：${cfr} / MT`;
+      navigator.clipboard.writeText(text).then(() => alert("已複製報價與產製檢核摘要至剪貼簿！"));
     }
 
     // ==========================================
@@ -994,36 +1119,77 @@
       const token = document.getElementById("gh-token").value.trim();
       const statusEl = document.getElementById("publishStatus");
       const btn = document.getElementById("btnPush");
-      if (!owner || !repo || !token) return alert("請完整填寫帳號、儲存庫名稱與 Token！");
+
+      if (!owner || !repo || !token) {
+        statusEl.className = "text-xs font-semibold text-red-600";
+        statusEl.innerText = "請完整填寫 GitHub 帳號、儲存庫名稱與 Token！";
+        return;
+      }
+
       sessionStorage.setItem("gh_temp_token", token);
       btn.disabled = true;
-      statusEl.innerText = "正在連線 GitHub 取得 data/db.json 版本...";
+      statusEl.className = "text-xs font-semibold text-blue-800";
+      statusEl.innerText = "⏳ 正在連線 GitHub 取得檔案版本資訊...";
+
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${DATA_PATH}`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
       try {
-        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${DATA_PATH}`;
-        const getRes = await fetch(apiUrl, { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" } });
-        if (!getRes.ok) throw new Error("找不到 data/db.json 或 Token 權限不足");
-        const fileMeta = await getRes.json();
+        let sha = null;
+        const getRes = await fetch(apiUrl, { headers });
+        if (getRes.ok) {
+          const fileData = await getRes.json();
+          sha = fileData.sha;
+        }
+
         DB.lastUpdated = new Date().toISOString().slice(0, 10);
-        const base64Content = btoa(unescape(encodeURIComponent(JSON.stringify(DB, null, 2))));
+        const jsonString = JSON.stringify(DB, null, 2);
+        const base64Content = btoa(unescape(encodeURIComponent(jsonString)));
+
+        statusEl.innerText = "⏳ 正在寫入更新至 data/db.json...";
+        const putBody = {
+          message: `Update ${DATA_PATH} via P15 Web Portal (${DB.lastUpdated})`,
+          content: base64Content
+        };
+        if (sha) putBody.sha = sha;
+
         const putRes = await fetch(apiUrl, {
           method: "PUT",
-          headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
-          body: JSON.stringify({ message: `Update ${DATA_PATH} (${DB.lastUpdated})`, content: base64Content, sha: fileMeta.sha })
+          headers,
+          body: JSON.stringify(putBody)
         });
-        if (!putRes.ok) throw new Error("寫入失敗，請檢查 Token 權限。");
+
+        if (!putRes.ok) {
+          const errData = await putRes.json();
+          throw new Error(errData.message || "寫入失敗");
+        }
+
         localStorage.removeItem(DRAFT_KEY);
         document.getElementById("publishBar").classList.add("hidden");
-        statusEl.innerText = "✅ 已成功寫回 data/db.json！約 1 分鐘完成部署。";
+        statusEl.className = "text-xs font-semibold text-emerald-700";
+        statusEl.innerText = "✅ 已成功寫回 data/db.json！GitHub Pages 約 1~2 分鐘後完成同步。";
         setTimeout(() => closeModal("publishModal"), 1800);
       } catch (err) {
-        statusEl.innerText = "❌ 錯誤：" + err.message;
-      } finally { btn.disabled = false; }
+        statusEl.className = "text-xs font-semibold text-red-600";
+        statusEl.innerText = `❌ 發布失敗：${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
     }
 
+    // ==========================================
+    // 3. 客戶分布地圖 (B-5 Leaflet)
+    // ==========================================
     function initMap() {
       if (mapInstance) return;
-      mapInstance = L.map("map").setView([35.0, 20.0], 2);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(mapInstance);
+      mapInstance = L.map("map").setView([25, 10], 2);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(mapInstance);
       markersLayer = L.layerGroup().addTo(mapInstance);
       updateMapMarkers();
     }
@@ -1031,28 +1197,84 @@
     function updateMapMarkers() {
       if (!markersLayer) return;
       markersLayer.clearLayers();
-      (DB.customers || []).forEach(c => {
-        if (currentRegion !== "ALL" && c.region !== currentRegion) return;
-        L.circleMarker([c.lat || 25, c.lng || 121], { radius: 9, fillColor: c.type === "貿易商" ? "#d97706" : "#1d4ed8", color: "#fff", weight: 2, fillOpacity: 0.9 }).bindPopup(`<b>${c.name}</b><br>${c.address || ""}`).addTo(markersLayer);
+      const filtered = (DB.customers || []).filter(c =>
+        (currentRegion === "ALL" || c.region === currentRegion) &&
+        matchKeywords(`${c.region} ${c.country} ${c.name} ${c.latestSummary}`)
+      );
+
+      filtered.forEach(c => {
+        if (!c.lat || !c.lng) return;
+        const isTrader = c.type === "貿易商";
+        const marker = L.circleMarker([c.lat, c.lng], {
+          radius: 8,
+          fillColor: isTrader ? "#d97706" : "#1d4ed8",
+          color: "#ffffff",
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.9
+        });
+        marker.bindPopup(`
+          <div style="font-size:12px; min-width:180px;">
+            <div style="font-weight:bold; color:#1e3a8a;">${c.name}</div>
+            <div style="color:#64748b; margin-bottom:4px;">${c.region} • ${c.country} (${c.type})</div>
+            <div>${c.latestSummary}</div>
+          </div>
+        `);
+        marker.addTo(markersLayer);
       });
     }
 
-    function focusMapRegion(code) {
-      if (!mapInstance) return;
-      if (code === "NA") mapInstance.setView([42.0, -98.0], 4);
-      if (code === "EU") mapInstance.setView([51.5, 4.5], 5);
-      if (code === "ASIA") mapInstance.setView([26.0, 102.0], 4);
+    function focusMapRegion(area) {
+      if (!mapInstance) initMap();
+      if (area === "NA") mapInstance.setView([38, -98], 4);
+      else if (area === "EU") mapInstance.setView([50, 10], 4);
+      else if (area === "ASIA") mapInstance.setView([28, 102], 4);
     }
 
+    // ==========================================
+    // 4. 匯出追蹤總表為 Word (.doc)
+    // ==========================================
     function exportTrackerToWord() {
-      const tableHtml = document.querySelector("#view-tracker table").outerHTML;
-      const docContent = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body><h2>中貿國際 P15 客戶追蹤事項討論清單</h2>${tableHtml}</body></html>`;
+      const statusVal = document.getElementById("statusFilter").value;
+      const filtered = (DB.trackers || []).filter(t =>
+        (currentRegion === "ALL" || t.region === currentRegion) &&
+        (statusVal === "ALL" || t.status === statusVal) &&
+        matchKeywords(`${t.region} ${t.customer} ${t.title} ${t.detail}`)
+      );
+
+      let html = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>P15 客戶追蹤總表</title></head>
+        <body style="font-family: 'Microsoft JhengHei', sans-serif;">
+          <h2>中貿國際 P15 | 跨市場客戶追蹤總表 (${new Date().toISOString().slice(0, 10)})</h2>
+          <table border="1" cellspacing="0" cellpadding="6" style="border-collapse: collapse; width: 100%; font-size: 10pt;">
+            <tr style="background-color: #f1f5f9;">
+              <th>市場</th><th>客戶名稱</th><th>議題分類</th><th>事項主旨與說明</th><th>責任窗口</th><th>狀態</th>
+            </tr>
+            ${filtered.map(t => `
+              <tr>
+                <td>${t.region}</td>
+                <td><b>${t.customer}</b></td>
+                <td>${t.category}</td>
+                <td><b>${t.title}</b><br/>${t.detail || ""}</td>
+                <td>${t.pic}</td>
+                <td>${t.status}</td>
+              </tr>
+            `).join("")}
+          </table>
+        </body></html>
+      `;
+
+      const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(['\ufeff', docContent], { type: 'application/msword' }));
-      a.download = `P15_客戶追蹤討論清單_${new Date().toISOString().slice(0,10)}.doc`;
+      a.href = url;
+      a.download = `P15_客戶追蹤總表_${new Date().toISOString().slice(0, 10)}.doc`;
       a.click();
+      URL.revokeObjectURL(url);
     }
 
+    // 啟動檢查登入狀態
     checkAuth();
   </script>
 </body>
