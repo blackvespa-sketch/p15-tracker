@@ -1,8 +1,8 @@
-// js/app.js - V4.2 平台主控模組（支援出差拜訪 + 客戶來訪雙向時間軸、自動整併與 NotebookLM 直連）
+// js/app.js - V4.3 平台主控模組（自動清除空白草稿、多路徑自動偵測、支援出差與來訪雙向時間軸及 NotebookLM 直連）
 const SITE_PASSWORD = "CSGT2027!";
 const DATA_PATH = "data/db.json";
 const AUTH_KEY = "p15_auth_expiry_v40";
-const DRAFT_KEY = "p15_market_tracker_draft_v42";
+const DRAFT_KEY = "p15_market_tracker_draft_v43";
 
 let DB = { orderSummary: {}, crOrders: [], esOrders: [], egOrders: [], customers: [], trackers: [], quotas: [] };
 let currentRegion = "ALL";
@@ -60,25 +60,49 @@ function normalizeCustomerData() {
 }
 
 async function loadDatabase() {
+  const hintEl = document.getElementById("dataTimestampHint");
+  // 清除舊版殘留的空白草稿鍵值
+  ["p15_market_tracker_draft_v40", "p15_market_tracker_draft_v41", "p15_market_tracker_draft_v42"].forEach(k => localStorage.removeItem(k));
+
   const savedDraft = localStorage.getItem(DRAFT_KEY);
   if (savedDraft) {
-    DB = JSON.parse(savedDraft);
-    normalizeCustomerData();
-    document.getElementById("publishBar").classList.remove("hidden");
-    refreshAllViews();
-    return;
-  }
-  try {
-    const res = await fetch(`./${DATA_PATH}?t=${Date.now()}`);
-    if (res.ok) {
-      DB = await res.json();
-      normalizeCustomerData();
-      document.getElementById("dataTimestampHint").innerText = `資料來源：${DATA_PATH}（最後更新：${DB.lastUpdated || "2026-12-01"}）`;
-      refreshAllViews();
+    try {
+      const parsedDraft = JSON.parse(savedDraft);
+      if (parsedDraft.crOrders && parsedDraft.crOrders.length > 0) {
+        DB = parsedDraft;
+        normalizeCustomerData();
+        document.getElementById("publishBar").classList.remove("hidden");
+        if (hintEl) hintEl.innerText = `資料來源：本機暫存草稿（CR ${DB.crOrders.length} 筆）`;
+        refreshAllViews();
+        return;
+      } else {
+        localStorage.removeItem(DRAFT_KEY);
+      }
+    } catch (e) {
+      localStorage.removeItem(DRAFT_KEY);
     }
-  } catch (err) {
-    console.warn("讀取 data/db.json 失敗", err);
   }
+
+  // 自動依序偵測 data/db.json、根目錄 db.json 或 data.json，避免路徑放錯讀不到資料
+  const candidatePaths = ["data/db.json", "db.json", "data.json"];
+  for (const path of candidatePaths) {
+    try {
+      const res = await fetch(`./${path}?t=${Date.now()}`);
+      if (res.ok) {
+        const remoteData = await res.json();
+        if (remoteData && (Array.isArray(remoteData.crOrders) || Array.isArray(remoteData.customers))) {
+          DB = remoteData;
+          normalizeCustomerData();
+          if (hintEl) hintEl.innerText = `資料來源：${path}（更新：${DB.lastUpdated || "2026-12-01"}｜CR ${(DB.crOrders||[]).length} 筆、客戶 ${(DB.customers||[]).length} 家）`;
+          refreshAllViews();
+          return;
+        }
+      }
+    } catch (err) {
+      console.warn(`讀取 ${path} 失敗`, err);
+    }
+  }
+  if (hintEl) hintEl.innerText = "⚠️ 找不到有效的 data/db.json 或 db.json，請確認檔案已上傳至 GitHub 儲存庫！";
 }
 
 function markAsDraft() {
@@ -185,6 +209,8 @@ function renderOrdersView() {
         <p class="mt-3 text-xs text-slate-700 leading-relaxed font-medium">${pInfo.note}</p>
       </div>
     `;
+  } else {
+    container.innerHTML = "";
   }
 
   const thead = document.getElementById("orderTableHead");
