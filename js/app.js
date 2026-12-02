@@ -1,8 +1,8 @@
-// js/app.js - V4.1 平台主控模組（支援出差拜訪 + 客戶來訪雙向時間軸與自動整併）
+// js/app.js - V4.2 平台主控模組（支援出差拜訪 + 客戶來訪雙向時間軸、自動整併與 NotebookLM 直連）
 const SITE_PASSWORD = "CSGT2027!";
 const DATA_PATH = "data/db.json";
 const AUTH_KEY = "p15_auth_expiry_v40";
-const DRAFT_KEY = "p15_market_tracker_draft_v41";
+const DRAFT_KEY = "p15_market_tracker_draft_v42";
 
 let DB = { orderSummary: {}, crOrders: [], esOrders: [], egOrders: [], customers: [], trackers: [], quotas: [] };
 let currentRegion = "ALL";
@@ -44,7 +44,6 @@ function logoutSystem() {
   document.getElementById("loginOverlay").classList.remove("hidden");
 }
 
-// 確保舊版 db.json 客戶資料無縫升級為 interactions 時間軸結構
 function normalizeCustomerData() {
   (DB.customers || []).forEach(c => {
     if (!Array.isArray(c.interactions)) {
@@ -53,7 +52,8 @@ function normalizeCustomerData() {
         mode: "✈️ 出差拜訪",
         location: c.country || c.region,
         participants: "中貿 P15",
-        summary: c.latestSummary
+        summary: c.latestSummary,
+        notebookUrl: ""
       }] : [];
     }
   });
@@ -237,7 +237,8 @@ function renderCustomers() {
   grid.innerHTML = filtered.map(c => {
     const latest = (c.interactions && c.interactions.length) ? c.interactions[0] : null;
     const modeBadge = latest ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-800">${latest.mode}</span>` : "";
-    const countText = (c.interactions && c.interactions.length > 1) ? `（累計 ${c.interactions.length} 筆紀要）` : "";
+    const nbTag = (latest && latest.notebookUrl) ? `<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800" title="已連結 NotebookLM 錄音筆記">🎙️ 錄音檔</span>` : "";
+    const countText = (c.interactions && c.interactions.length > 1) ? `（累計 ${c.interactions.length} 筆）` : "";
     return `
       <div onclick="openCustomerModal('${c.id}')" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:border-blue-500 cursor-pointer flex flex-col justify-between">
         <div>
@@ -246,10 +247,10 @@ function renderCustomers() {
             <span class="text-xs px-2 py-0.5 rounded ${c.type === '貿易商' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700'}">${c.type}</span>
           </div>
           <h3 class="text-lg font-bold mt-2">${c.name}</h3>
-          <div class="flex items-center gap-2 mt-1">${modeBadge}<span class="text-xs text-slate-400">${latest ? latest.date : (c.visitDate || "未記錄")} ${countText}</span></div>
+          <div class="flex flex-wrap items-center gap-1.5 mt-1">${modeBadge}${nbTag}<span class="text-xs text-slate-400">${latest ? latest.date : (c.visitDate || "未記錄")} ${countText}</span></div>
           <p class="text-xs text-slate-600 mt-3 line-clamp-3">${latest ? latest.summary : c.latestSummary}</p>
         </div>
-        <div class="mt-4 pt-3 border-t text-xs text-blue-800 font-semibold flex justify-between"><span>查看完整互動時間軸與接單</span><span>&rarr;</span></div>
+        <div class="mt-4 pt-3 border-t text-xs text-blue-800 font-semibold flex justify-between"><span>查看完整互動時間軸與錄音連結</span><span>&rarr;</span></div>
       </div>`;
   }).join("");
 }
@@ -261,7 +262,6 @@ function openCustomerModal(id) {
   document.getElementById("modalTitle").innerText = c.name;
   document.getElementById("modalSub").innerText = `地址：${c.address || "未提供"} ｜ 採購規模：${c.annualDemand || "尚無資料"}`;
 
-  // 自動比對 B-2 即時接單表中的該客戶噸數
   const kw = c.name.split(" ")[0].toLowerCase();
   const matchOrders = [];
   ["CR", "ES", "EG"].forEach(prod => {
@@ -282,17 +282,25 @@ function openCustomerModal(id) {
 
   const timelineHtml = (c.interactions && c.interactions.length) ? `
     <div>
-      <div class="text-xs font-bold text-slate-700 mb-2">🗓️ 雙向互動時間軸（出差拜訪 ／ 客戶來訪 ／ 會議紀錄）</div>
+      <div class="text-xs font-bold text-slate-700 mb-2">🗓️ 雙向互動時間軸（出差拜訪 ／ 客戶來訪 ／ NotebookLM 錄音直連）</div>
       <div class="space-y-3 border-l-2 border-blue-200 pl-4 ml-1">
-        ${c.interactions.map(item => `
-          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 relative">
-            <div class="flex flex-wrap justify-between items-center gap-2 mb-1.5">
-              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-900">${item.mode}</span>
-              <span class="text-xs text-slate-500 font-semibold">${item.date} ｜ 地點：${item.location || "-"} ｜ 與會：${item.participants || "-"}</span>
-            </div>
-            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${item.summary}</p>
-          </div>
-        `).join("")}
+        ${c.interactions.map(item => {
+          const nbBtn = item.notebookUrl
+            ? `<a href="${item.notebookUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-600 text-white shadow-sm">🎙️ 開啟 NotebookLM 錄音筆記 ↗</a>`
+            : "";
+          return `
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 relative space-y-2">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-900">${item.mode}</span>
+                  <span class="text-xs text-slate-500 font-semibold">${item.date} ｜ ${item.location || "-"}</span>
+                </div>
+                ${nbBtn}
+              </div>
+              <div class="text-[11px] text-slate-500">與會人員：${item.participants || "-"}</div>
+              <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${item.summary}</p>
+            </div>`;
+        }).join("")}
       </div>
     </div>` : `<div class="bg-blue-50 p-4 rounded-xl"><p class="text-xs">${c.latestSummary || "尚無紀錄"}</p></div>`;
 
@@ -300,7 +308,6 @@ function openCustomerModal(id) {
   openModal("customerModal");
 }
 
-// 整併出差報告 / 客戶來訪會議紀錄匯入引擎
 function processReportImport() {
   const raw = document.getElementById("reportImportJson").value.trim();
   if (!raw) return alert("請貼上整併資料包！");
@@ -309,13 +316,17 @@ function processReportImport() {
     let updatedCust = 0, addedCust = 0, addedTrk = 0;
 
     (payload.interactions || []).forEach(entry => {
-      const existing = DB.customers.find(c => c.name.toLowerCase().includes(entry.customerName.toLowerCase()) || entry.customerName.toLowerCase().includes(c.name.toLowerCase()));
+      const existing = DB.customers.find(c =>
+        c.name.toLowerCase().includes(entry.customerName.toLowerCase()) ||
+        entry.customerName.toLowerCase().includes(c.name.toLowerCase())
+      );
       const record = {
         date: entry.date || new Date().toISOString().slice(0, 10),
-        mode: entry.mode || "✈️ 出差拜訪",
+        mode: entry.mode || "🏢 客戶來訪",
         location: entry.location || "",
         participants: entry.participants || "中貿 P15",
-        summary: entry.summary
+        summary: entry.summary,
+        notebookUrl: entry.notebookUrl || ""
       };
       if (existing) {
         existing.interactions.unshift(record);
@@ -388,7 +399,7 @@ function saveNewCustomer() {
     type: document.getElementById("nc-type").value, lat: 25.0, lng: 121.0,
     address: document.getElementById("nc-address").value.trim(), visitDate: today,
     annualDemand: document.getElementById("nc-demand").value.trim(), latestSummary: summary,
-    interactions: [{ date: today, mode: "🏢 客戶來訪", location: "台灣/線上", participants: "中貿 P15", summary }],
+    interactions: [{ date: today, mode: "🏢 客戶來訪", location: "台灣/線上", participants: "中貿 P15", summary, notebookUrl: "" }],
     orders: []
   });
   closeModal("addCustomerModal");
