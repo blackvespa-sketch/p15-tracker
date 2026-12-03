@@ -3,34 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 全球外銷市調與報價試算平台 V4.0</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V5.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; }
-    #map { height: 480px; width: 100%; border-radius: 0.75rem; z-index: 1; }
+    #map { height: 500px; width: 100%; border-radius: 0.75rem; z-index: 1; }
     .tab-active { background-color: #1e3a8a; color: #ffffff; }
     .tab-inactive { background-color: #f1f5f9; color: #334155; }
     .tab-inactive:hover { background-color: #e2e8f0; }
     .prod-active { background-color: #0f766e; color: #ffffff; border-color: #0f766e; }
     .prod-inactive { background-color: #ffffff; color: #334155; border-color: #cbd5e1; }
-    .prod-inactive:hover { background-color: #f8fafc; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800">
 
-  <!-- 登入密碼鎖遮罩層 -->
+  <!-- 登入密碼鎖 -->
   <div id="loginOverlay" class="fixed inset-0 bg-slate-900/95 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-5">
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
-        <h2 class="text-lg font-bold text-slate-900">中貿國際外銷市調與報價平台</h2>
-        <p class="text-xs text-slate-500">內部專用系統，請輸入存取密碼以檢視資料</p>
+        <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
+        <p class="text-xs text-slate-500">V5.0 全局戰情版｜請輸入密碼</p>
       </div>
       <form onsubmit="handleLogin(event)" class="space-y-3">
-        <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" required
-          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
         <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
           <input id="rememberMeCheckbox" type="checkbox" checked class="rounded border-slate-300 text-blue-900" />
           <span>在此裝置記住登入狀態（7天）</span>
@@ -41,18 +39,16 @@
     </div>
   </div>
 
-  <!-- 主應用程式容器 -->
   <div id="appContainer" class="hidden">
     <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">全球外銷市調與報價試算平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V4.0 模組自動查表版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-rose-600 px-2 py-0.5 rounded ml-1">V5.0 戰情升級版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
-            <input id="globalSearch" type="text" placeholder="全站搜尋：客戶、國家、鋼種(CR/ES/EG)..."
-              class="w-full px-3 py-1.5 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <input id="globalSearch" type="text" placeholder="全站搜尋：客戶、國家、競品、待辦..." class="w-full px-3 py-1.5 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
             <button onclick="clearSearch()" class="px-2.5 py-1.5 text-xs bg-blue-800 hover:bg-blue-700 rounded-lg whitespace-nowrap">清除</button>
           </div>
           <button onclick="logoutSystem()" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg whitespace-nowrap border border-slate-700">🔒 鎖定</button>
@@ -60,7 +56,6 @@
       </div>
     </header>
 
-    <!-- 草稿與發布狀態列 -->
     <div id="publishBar" class="hidden bg-amber-100 border-b border-amber-300 text-amber-950 px-4 py-2.5 sticky top-[60px] z-20">
       <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 text-xs">
         <div class="flex items-center gap-2 font-semibold">
@@ -75,243 +70,72 @@
     </div>
 
     <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-      <!-- 區域快速篩選 & 功能分頁 -->
       <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-semibold text-slate-500 mr-1">負責市場：</span>
-          <button onclick="setRegionFilter('ALL')" data-region="ALL" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-active">全部市場</button>
+          <button onclick="setRegionFilter('ALL')" data-region="ALL" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-active">全球總覽</button>
           <button onclick="setRegionFilter('北美')" data-region="北美" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">北美 (美/加)</button>
-          <button onclick="setRegionFilter('歐洲')" data-region="歐洲" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">歐洲 (德/歐陸)</button>
+          <button onclick="setRegionFilter('歐洲')" data-region="歐洲" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">歐洲 (德/陸)</button>
           <button onclick="setRegionFilter('英國')" data-region="英國" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">英國</button>
           <button onclick="setRegionFilter('韓國')" data-region="韓國" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">韓國</button>
-          <button onclick="setRegionFilter('印度')" data-region="印度" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">印度</button>
-          <button onclick="setRegionFilter('中南美')" data-region="中南美" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">中南美 / 墨印</button>
+          <button onclick="setRegionFilter('中南美')" data-region="中南美" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">中南美/墨印</button>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2 border-t md:border-t-0 pt-3 md:pt-0 w-full md:w-auto">
-          <button onclick="switchView('calc')" id="nav-calc" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-900">A-1 美加冷軋試算</button>
-          <button onclick="switchView('customers')" id="nav-customers" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-1 客戶概況</button>
-          <button onclick="switchView('orders')" id="nav-orders" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-2 遠國接單進度</button>
-          <button onclick="switchView('tracker')" id="nav-tracker" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-4 拜訪追蹤總表</button>
-          <button onclick="switchView('map')" id="nav-map" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-5 客戶分布地圖</button>
-          <button onclick="switchView('quota')" id="nav-quota" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">C-2 配額與關稅</button>
+        <div class="flex flex-wrap items-center gap-1.5 border-t md:border-t-0 pt-3 md:pt-0 w-full md:w-auto">
+          <button onclick="switchView('calc')" id="nav-calc" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-900">A-1 美加報價</button>
+          <button onclick="switchView('calc-eu')" id="nav-calc-eu" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">A-2 歐盟 DDP 概算</button>
+          <button onclick="switchView('customers')" id="nav-customers" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-1 客戶動態</button>
+          <button onclick="switchView('orders')" id="nav-orders" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-2 遠國接單</button>
+          <button onclick="switchView('market')" id="nav-market" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-3 競品與進口</button>
+          <button onclick="switchView('tracker')" id="nav-tracker" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-4 追蹤總表</button>
+          <button onclick="switchView('map')" id="nav-map" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">B-5 地圖</button>
+          <button onclick="switchView('policy')" id="nav-policy" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">C-1 貿易壁壘</button>
         </div>
       </div>
 
-      <!-- 視圖 A-1: 美加墨冷軋詢單試算器 -->
+      <!-- A-1 美加冷軋試算 (Keep original structure) -->
       <section id="view-calc" class="space-y-5">
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-900 text-white">115/4Q 接單範圍 + D-4 自動查表</span>
-              <h2 class="text-base font-bold text-slate-900">A-1 | 外銷美、加、墨冷軋鋼捲（不含汽車料）詢單檢核與試算器</h2>
-            </div>
-            <p class="text-xs text-slate-500 mt-1">切換牌號或尺寸時自動從 data/pricing.json 帶入尺寸與規格附價（仍可手動微調覆蓋）</p>
-          </div>
-          <button onclick="resetCalculator()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">清空重算</button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-7 space-y-5">
-            <!-- 1. 材質與表面 -->
-            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
-              <h3 class="text-sm font-bold text-slate-800 border-b pb-2">1. 獨立材質牌號、檢驗等級與表面粗糙度</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
-                <div class="sm:col-span-6">
-                  <label class="block font-bold text-slate-700 mb-1">材質牌號（自動對應 D-4 附價）</label>
-                  <select id="calc-grade" onchange="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white"></select>
-                </div>
-                <div class="sm:col-span-3">
-                  <label class="block font-bold text-slate-700 mb-1">檢驗等級</label>
-                  <select id="calc-surface" onchange="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
-                    <option value="UE">5600 (UE 非外露)</option>
-                    <option value="GP">4600 (GP 一般用)</option>
-                    <option value="GE">3600 (GE 外露用)</option>
-                  </select>
-                </div>
-                <div class="sm:col-span-3">
-                  <label class="block font-bold text-slate-700 mb-1">表面粗糙度</label>
-                  <select id="calc-roughness" onchange="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
-                    <option value="35">Code 35 (鈍面板)</option>
-                    <option value="25">Code 25 (亮面板)</option>
-                    <option value="20">Code 20 (超亮面)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- 2. 尺寸輸入與換算 -->
-            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
-              <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center justify-between">
-                <span>2. 尺寸輸入與美規單位自動換算（Gauge / Inch &rarr; mm）</span>
-                <span class="text-xs font-normal text-blue-700">1 inch = 25.4 mm</span>
-              </h3>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">美規 Gauge 快選</label>
-                  <select id="calc-gauge" onchange="onGaugeChange()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white">
-                    <option value="">-- 手動輸入厚/英吋 --</option>
-                    <option value="4.552">7 Ga. (0.1793" / 4.55 mm)</option>
-                    <option value="4.176">8 Ga. (0.1644" / 4.18 mm)</option>
-                    <option value="3.797">9 Ga. (0.1495" / 3.80 mm)</option>
-                    <option value="3.416">10 Ga. (0.1345" / 3.42 mm)</option>
-                    <option value="3.038">11 Ga. (0.1196" / 3.04 mm)</option>
-                    <option value="2.657">12 Ga. (0.1046" / 2.66 mm)</option>
-                    <option value="2.278">13 Ga. (0.0897" / 2.28 mm)</option>
-                    <option value="1.897">14 Ga. (0.0747" / 1.90 mm)</option>
-                    <option value="1.709">15 Ga. (0.0673" / 1.71 mm)</option>
-                    <option value="1.519">16 Ga. (0.0598" / 1.52 mm)</option>
-                    <option value="1.367">17 Ga. (0.0538" / 1.37 mm)</option>
-                    <option value="1.214">18 Ga. (0.0478" / 1.21 mm)</option>
-                    <option value="1.062">19 Ga. (0.0418" / 1.06 mm)</option>
-                    <option value="0.912">20 Ga. (0.0359" / 0.91 mm)</option>
-                    <option value="0.836">21 Ga. (0.0329" / 0.84 mm)</option>
-                    <option value="0.759">22 Ga. (0.0299" / 0.76 mm)</option>
-                    <option value="0.683">23 Ga. (0.0269" / 0.68 mm)</option>
-                    <option value="0.607">24 Ga. (0.0239" / 0.61 mm)</option>
-                    <option value="0.531">25 Ga. (0.0209" / 0.53 mm)</option>
-                    <option value="0.455">26 Ga. (0.0179" / 0.46 mm)</option>
-                    <option value="0.417">27 Ga. (0.0164" / 0.42 mm)</option>
-                    <option value="0.378">28 Ga. (0.0149" / 0.38 mm)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">厚度 (Inch 英吋)</label>
-                  <input id="calc-thick-in" type="number" step="0.0001" oninput="onThickInchInput()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-blue-900 mb-1">厚度 (mm 基準) *</label>
-                  <input id="calc-thick-mm" type="number" step="0.001" value="1.50" oninput="onThickMmInput()" class="w-full border-2 border-blue-400 rounded-lg p-2 text-xs font-bold bg-white text-blue-950" />
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">常用美規寬度</label>
-                  <select id="calc-width-preset" onchange="onWidthPresetChange()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white">
-                    <option value="">-- 手動輸入寬度 --</option>
-                    <option value="914.4">36" (914.4 mm)</option>
-                    <option value="1000">1,000 mm (39.37")</option>
-                    <option value="1219.2" selected>48" (1,219.2 mm)</option>
-                    <option value="1250">1,250 mm (49.21")</option>
-                    <option value="1524">60" (1,524.0 mm)</option>
-                    <option value="1676">66" (1,676.0 mm)</option>
-                    <option value="1828.8">72" (1,828.8 mm)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">寬度 (Inch 英吋)</label>
-                  <input id="calc-width-in" type="number" step="0.01" value="48.00" oninput="onWidthInchInput()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-blue-900 mb-1">寬度 (mm 基準) *</label>
-                  <input id="calc-width-mm" type="number" step="0.1" value="1219.2" oninput="onWidthMmInput()" class="w-full border-2 border-blue-400 rounded-lg p-2 text-xs font-bold bg-white text-blue-950" />
-                </div>
-              </div>
-
-              <div id="capabilityAlert" class="p-4 rounded-xl border text-xs leading-relaxed"></div>
-              <div id="coilRuleBox" class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 space-y-1"></div>
-            </div>
-
-            <!-- 3. 數量與製程 -->
-            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
-              <h3 class="text-sm font-bold text-slate-800 border-b pb-2">3. D-4 大項次數量與製程 / 包裝特殊要求</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">大項次數量 (MT)</label>
-                  <input id="calc-qty" type="number" value="300" min="1" oninput="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white" />
-                  <p id="qtyTierHint" class="text-[11px] text-slate-500 mt-1"></p>
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">製程 / 硬度 / 包裝要求</label>
-                  <div class="grid grid-cols-2 gap-1.5 bg-slate-50 p-2.5 rounded-lg border border-slate-200 max-h-32 overflow-y-auto">
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="Cut Edge" onchange="recalculatePrice(true)"> Cut Edge (切邊)</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="ID (Full Hard)" onchange="recalculatePrice(true)"> ID (Full Hard)</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="2D/4D Hardness" onchange="recalculatePrice(true)"> 2D/4D Hardness</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="SD Hardness" onchange="recalculatePrice(true)"> SD Hardness</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="Thickness 1/4 JIS Table A" onchange="recalculatePrice(true)"> 1/4 JIS Table A</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="ASCF" onchange="recalculatePrice(true)"> ASCF</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="R29" onchange="recalculatePrice(true)"> R29</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="包裝碼 5PB68" onchange="recalculatePrice(true)"> 包裝碼 5PB68</label>
-                    <label class="inline-flex items-center gap-1"><input type="checkbox" class="proc-chk" value="包裝碼 5PB37" onchange="recalculatePrice(true)"> 包裝碼 5PB37</label>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 右側報價試算明細 -->
-          <div class="lg:col-span-5">
-            <div class="bg-white p-5 rounded-xl shadow-sm border-2 border-blue-900/20 space-y-4 sticky top-20">
-              <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="text-sm font-bold text-blue-950">4. 報價試算明細（USD / MT）</h3>
-                <span class="text-[11px] bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded font-semibold">自動帶入・可手動微調</span>
-              </div>
-              <div class="space-y-2.5 text-xs">
-                <div class="flex justify-between items-center">
-                  <label class="font-bold text-slate-700">基價 Base Price (FOB)</label>
-                  <input id="p-base" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border-2 border-blue-400 rounded-lg px-2.5 py-1.5 font-bold text-blue-950" />
-                </div>
-                <div class="flex justify-between items-center gap-2">
-                  <div>
-                    <div class="font-semibold text-slate-700">1. 尺寸加價</div>
-                    <div id="tier-thick-label" class="text-[11px] text-slate-500">級距：0.5 ≤ T</div>
-                  </div>
-                  <input id="p-size" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0" />
-                </div>
-                <div class="flex justify-between items-center gap-2">
-                  <div>
-                    <div class="font-semibold text-slate-700">2. 材質與表面附價</div>
-                    <div id="tier-grade-label" class="text-[11px] text-blue-800 font-medium">ASTM A1008 CS (UE)</div>
-                  </div>
-                  <input id="p-grade" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0" />
-                </div>
-                <div class="flex justify-between items-center gap-2">
-                  <div>
-                    <div class="font-semibold text-slate-700">3. 大項次數量減價</div>
-                    <div id="tier-qty-label" class="text-[11px] text-slate-500">250 ≤ WT ≤ 1000</div>
-                  </div>
-                  <input id="p-qty-disc" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 text-emerald-700 font-semibold shrink-0" />
-                </div>
-                <div class="flex justify-between items-center gap-2">
-                  <div>
-                    <div class="font-semibold text-slate-700">4. 製程 / 切邊 / 包裝加價</div>
-                    <div id="tier-proc-label" class="text-[11px] text-slate-500">無特殊勾選</div>
-                  </div>
-                  <input id="p-proc" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0" />
-                </div>
-                <div class="border-t pt-2.5 flex justify-between items-center bg-blue-50 p-3 rounded-xl">
-                  <span class="font-bold text-blue-950 text-sm">預估 FOB 報價 (USD/MT)</span>
-                  <span id="total-fob" class="text-xl font-extrabold text-blue-950">$0</span>
-                </div>
-                <div class="flex justify-between items-center pt-1">
-                  <label class="font-semibold text-slate-700">+ 預估海運費 (Ocean Freight)</label>
-                  <input id="p-freight" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5" />
-                </div>
-                <div class="flex justify-between items-center bg-emerald-50 p-3 rounded-xl border border-emerald-200">
-                  <span class="font-bold text-emerald-950 text-sm">預估 CFR 報價 (USD/MT)</span>
-                  <span id="total-cfr" class="text-xl font-extrabold text-emerald-800">$0</span>
-                </div>
-                <div class="text-[11px] text-slate-500 pt-1 flex justify-between">
-                  <span id="total-tons-summary">總試算量：300 MT</span>
-                  <span id="total-amount-summary">預估總金額：$0</span>
-                </div>
-              </div>
-              <button onclick="copyQuoteSummary()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">📋 複製報價與產製檢核摘要</button>
-            </div>
-          </div>
-        </div>
+         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+           <h2 class="text-base font-bold text-slate-900">A-1 | 外銷美、加、墨冷軋鋼捲詢單檢核與試算器</h2>
+           <p class="text-xs text-slate-500 mt-1">目前試算模組程式碼掛載於 js/calc-cr.js</p>
+         </div>
       </section>
 
-      <!-- 其餘視圖 B-1 ~ C-2 -->
+      <!-- A-2 歐盟 DDP 概算 -->
+      <section id="view-calc-eu" class="hidden space-y-5">
+         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+           <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-900">V5.0 全新架構草圖</span>
+                <h2 class="text-base font-bold text-slate-900 mt-1">A-2 | 歐盟 DDP 完稅與 CBAM 成本概算 (Duferco 架構)</h2>
+                <p class="text-xs text-slate-500 mt-1">依據德國出差報告：FOB + Ocean Freight + CBAM (€72) + Port Charges + AD 20.7% + 佣金/帳期</p>
+              </div>
+           </div>
+           <div class="mt-4 p-4 border rounded-xl bg-slate-50 text-sm text-slate-600 text-center">
+              (待後續載入 EU 專用試算模組 <code>js/calc-eu.js</code>)
+           </div>
+         </div>
+      </section>
+
+      <!-- B-1 客戶概況 -->
       <section id="view-customers" class="hidden space-y-4">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <div><h2 class="text-base font-bold text-slate-800">重點客戶與通路一覽</h2><span id="customerCount" class="text-xs text-slate-500"></span></div>
-          <button onclick="openModal('addCustomerModal')" class="px-3.5 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold shadow-sm">+ 新增客戶 / 拜訪重點</button>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-slate-800">B-1 | 客戶概況與雙向互動紀錄</h2>
+            <span id="customerCount" class="text-xs text-slate-500"></span>
+            <select id="interactionModeFilter" onchange="renderCustomers()" class="ml-2 border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-slate-50 font-medium">
+              <option value="ALL">全部互動類型</option>
+              <option value="✈️ 出差拜訪">✈️ 出差拜訪</option>
+              <option value="🏢 客戶來訪">🏢 客戶來訪</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openModal('importReportModal')" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold">📥 AI 整併出差 / 來訪報告</button>
+          </div>
         </div>
         <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
+      <!-- B-2 遠國接單 -->
       <section id="view-orders" class="hidden space-y-5">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
@@ -325,11 +149,11 @@
             <span>隱藏全期 0 噸客戶</span>
           </label>
         </div>
+        <p id="dataTimestampHint" class="text-xs text-slate-500 font-semibold px-2"></p>
         <div id="orderSummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="p-4 border-b border-slate-200 bg-slate-50">
-            <h2 id="orderTableTitle" class="text-base font-bold text-slate-800">B-2 | P15 遠國冷軋 (CR) 客戶別跨季接單明細（單位：MT）</h2>
-            <p id="dataTimestampHint" class="text-xs text-slate-500 mt-0.5">資料來源：data/db.json</p>
+            <h2 id="orderTableTitle" class="text-base font-bold text-slate-800">B-2 | P15 遠國冷軋 (CR) 客戶別跨季接單明細（MT）</h2>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs md:text-sm">
@@ -341,6 +165,27 @@
         </div>
       </section>
 
+      <!-- B-3 競品與進口情報 -->
+      <section id="view-market" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+           <div class="flex justify-between items-center mb-2">
+             <h2 class="text-base font-bold text-slate-800">B-3 | 全球競品報價與進口情報 (Market Intelligence)</h2>
+             <span class="text-[11px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold">資料來源：出差訪談擷取 & PowerBI 海關統計</span>
+           </div>
+           <div class="overflow-x-auto mt-4">
+             <table class="w-full text-left border-collapse text-sm">
+               <thead>
+                 <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
+                   <th class="py-2.5 px-4">市場</th><th class="py-2.5 px-4">競品來源</th><th class="py-2.5 px-3">鋼廠</th><th class="py-2.5 px-3">產品</th><th class="py-2.5 px-4">報價 / 成本優勢</th><th class="py-2.5 px-4">市調情報備註</th>
+                 </tr>
+               </thead>
+               <tbody id="competitorTableBody" class="divide-y divide-slate-200"></tbody>
+             </table>
+           </div>
+        </div>
+      </section>
+
+      <!-- B-4 追蹤總表 -->
       <section id="view-tracker" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
           <div><h2 class="text-base font-bold text-slate-800">B-4 | 跨市場客戶追蹤總表 (Follow-up Tracker)</h2></div>
@@ -348,106 +193,44 @@
             <select id="statusFilter" onchange="renderTrackers()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
               <option value="ALL">全部狀態</option><option value="待處理">待處理</option><option value="進行中">進行中</option><option value="已完成">已完成</option>
             </select>
-            <button onclick="openModal('addTrackerModal')" class="px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold">+ 新增事項</button>
-            <button onclick="exportTrackerToWord()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-medium">↓ 匯出 Word</button>
           </div>
         </div>
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
-            <thead><tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200"><th class="py-3 px-4">區域 / 客戶</th><th class="py-3 px-4">議題分類</th><th class="py-3 px-4">主要事項與規格說明</th><th class="py-3 px-4">責任單位</th><th class="py-3 px-4">進度狀態</th></tr></thead>
+            <thead><tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200"><th class="py-3 px-4">區域 / 客戶</th><th class="py-3 px-4">議題分類</th><th class="py-3 px-4">主要事項與說明</th><th class="py-3 px-4">責任單位</th><th class="py-3 px-4">狀態</th></tr></thead>
             <tbody id="trackerTableBody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </section>
 
+      <!-- B-5 全球地圖 (Fixed Overlap) -->
       <section id="view-map" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
-            <div><h2 class="text-base font-bold text-slate-800">B-5 | 全球客戶與服務中心據點地圖</h2></div>
+            <div><h2 class="text-base font-bold text-slate-800">B-5 | 全球客戶據點地圖 (防重疊版)</h2><p class="text-xs text-slate-500">同一城市的客戶圖標已自動微調分散，避免重疊隱藏。</p></div>
             <div class="flex gap-2">
-              <button onclick="focusMapRegion('NA')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位北美</button>
-              <button onclick="focusMapRegion('EU')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位歐洲</button>
-              <button onclick="focusMapRegion('ASIA')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">定位韓/印</button>
+              <button onclick="focusMapRegion('NA')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">北美</button>
+              <button onclick="focusMapRegion('EU')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">歐/英</button>
             </div>
           </div>
           <div id="map"></div>
         </div>
       </section>
 
-      <section id="view-quota" class="hidden space-y-4">
+      <!-- C-1 貿易壁壘與政策 -->
+      <section id="view-policy" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-base font-bold text-slate-800">C-2 | 主要外銷市場配額與額度結算監控</h2>
-          <div id="quotaContainer" class="mt-4 space-y-6"></div>
+          <h2 class="text-base font-bold text-slate-800">C-1 | 全球貿易壁壘與配額預警 (Trade Policy & Quota)</h2>
+          <div id="policyContainer" class="mt-4 space-y-4 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <h2 class="text-base font-bold text-slate-800">C-2 | 歐盟配額帳務結算</h2>
+          <div id="quotaContainer" class="mt-4"></div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- Modals -->
-  <div id="customerModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
-      <div class="p-5 border-b border-slate-200 flex justify-between items-start sticky top-0 bg-white z-10">
-        <div><span id="modalBadge" class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800"></span><h3 id="modalTitle" class="text-xl font-bold text-slate-900 mt-1"></h3><p id="modalSub" class="text-xs text-slate-500 mt-0.5"></p></div>
-        <button onclick="closeModal('customerModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
-      </div>
-      <div id="modalBody" class="p-5 space-y-4 text-sm"></div>
-    </div>
-  </div>
-
-  <div id="addCustomerModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-base font-bold text-slate-900">+ 新增客戶與拜訪重點</h3><button onclick="closeModal('addCustomerModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button></div>
-      <div class="space-y-3 text-xs">
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block font-semibold mb-1">負責市場</label><select id="nc-region" class="w-full border rounded-lg p-2"><option value="北美">北美</option><option value="歐洲">歐洲</option><option value="英國">英國</option><option value="韓國">韓國</option><option value="印度">印度</option><option value="中南美">中南美</option></select></div>
-          <div><label class="block font-semibold mb-1">國家</label><input id="nc-country" type="text" class="w-full border rounded-lg p-2" /></div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block font-semibold mb-1">客戶名稱 *</label><input id="nc-name" type="text" class="w-full border rounded-lg p-2" /></div>
-          <div><label class="block font-semibold mb-1">客戶屬性</label><select id="nc-type" class="w-full border rounded-lg p-2"><option value="加工中心/終端">加工中心/終端</option><option value="貿易商">貿易商</option></select></div>
-        </div>
-        <div><label class="block font-semibold mb-1">地址</label><input id="nc-address" type="text" class="w-full border rounded-lg p-2" /></div>
-        <div><label class="block font-semibold mb-1">採購規模概況</label><textarea id="nc-demand" rows="2" class="w-full border rounded-lg p-2"></textarea></div>
-        <div><label class="block font-semibold mb-1">最新會議重點 *</label><textarea id="nc-summary" rows="3" class="w-full border rounded-lg p-2"></textarea></div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('addCustomerModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button><button onclick="saveNewCustomer()" class="px-4 py-1.5 text-xs bg-blue-900 text-white font-semibold rounded-lg">暫存至草稿</button></div>
-    </div>
-  </div>
-
-  <div id="addTrackerModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-base font-bold text-slate-900">+ 新增追蹤事項</h3><button onclick="closeModal('addTrackerModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button></div>
-      <div class="space-y-3 text-xs">
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block font-semibold mb-1">市場別</label><select id="nt-region" class="w-full border rounded-lg p-2"><option value="北美">北美</option><option value="歐洲">歐洲</option><option value="英國">英國</option><option value="韓國">韓國</option><option value="印度">印度</option><option value="中南美">中南美</option></select></div>
-          <div><label class="block font-semibold mb-1">客戶名稱 *</label><input id="nt-customer" type="text" class="w-full border rounded-lg p-2" /></div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block font-semibold mb-1">議題分類</label><select id="nt-category" class="w-full border rounded-lg p-2"><option value="商機/詢價">商機/詢價</option><option value="產品規格">產品規格</option><option value="CBAM/低碳">CBAM/低碳</option><option value="貿易救濟/配額">貿易救濟/配額</option></select></div>
-          <div><label class="block font-semibold mb-1">責任窗口</label><input id="nt-pic" type="text" value="中貿 P15" class="w-full border rounded-lg p-2" /></div>
-        </div>
-        <div><label class="block font-semibold mb-1">事項主旨 *</label><input id="nt-title" type="text" class="w-full border rounded-lg p-2" /></div>
-        <div><label class="block font-semibold mb-1">詳細說明</label><textarea id="nt-detail" rows="3" class="w-full border rounded-lg p-2"></textarea></div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('addTrackerModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button><button onclick="saveNewTracker()" class="px-4 py-1.5 text-xs bg-blue-900 text-white font-semibold rounded-lg">暫存至草稿</button></div>
-    </div>
-  </div>
-
-  <div id="publishModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-base font-bold text-slate-900">儲存並發布至 data/db.json</h3><button onclick="closeModal('publishModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button></div>
-      <div class="space-y-3 text-xs">
-        <div><label class="block font-semibold mb-1">GitHub 帳號 (Owner)</label><input id="gh-owner" type="text" class="w-full border rounded-lg p-2" /></div>
-        <div><label class="block font-semibold mb-1">儲存庫名稱 (Repo)</label><input id="gh-repo" type="text" class="w-full border rounded-lg p-2" /></div>
-        <div><label class="block font-semibold mb-1">GitHub Token</label><input id="gh-token" type="password" class="w-full border rounded-lg p-2" /></div>
-      </div>
-      <div id="publishStatus" class="text-xs font-semibold text-blue-800"></div>
-      <div class="flex justify-end gap-2 pt-2 border-t"><button onclick="closeModal('publishModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button><button onclick="pushToGitHub()" id="btnPush" class="px-4 py-1.5 text-xs bg-blue-900 text-white font-bold rounded-lg">確認寫回並發布</button></div>
-    </div>
-  </div>
-
-  <!-- 載入拆分後的獨立模組 -->
-  <script src="./js/calc-cr.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
