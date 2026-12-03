@@ -1,4 +1,4 @@
-// js/calc-cr.js - V5.7 外銷冷軋接單檢核與附價試算引擎（強效容錯解析版）
+// js/calc-cr.js - V5.8 外銷冷軋接單檢核與附價試算引擎（終極穩定版）
 
 const DEFAULT_CR_PRICING = {
   version: "115/4Q 接單範圍 + D-4 美加冷軋附價基準（內建完整版）",
@@ -71,57 +71,14 @@ const DEFAULT_CR_PRICING = {
 window.PRICING_DATA = DEFAULT_CR_PRICING;
 let crEngineInitialized = false;
 
-// 強效數字解析器：過濾 $、+、-、字母，避免 NaN 變 0
-function parseAmount(val) {
-  if (val === undefined || val === null) return 0;
-  if (typeof val === 'number') return isNaN(val) ? 0 : val;
+// 絕對安全數字解析器：完全容錯，無法解析即回傳原本的值，避免洗掉正確的 0
+function parseAmountSafely(val, defaultVal) {
+  if (val === undefined || val === null || val === "") return defaultVal;
+  if (typeof val === 'number') return isNaN(val) ? defaultVal : val;
   const cleaned = String(val).replace(/[^0-9.-]/g, '');
+  if (cleaned === "" || cleaned === "-" || cleaned === ".") return defaultVal;
   const num = parseFloat(cleaned);
-  return isNaN(num) ? 0 : num;
-}
-
-// 萬用解析器：支援各種客戶 JSON 結構
-function extractGradesFromJson(json) {
-  if (!json || typeof json !== "object") return null;
-  const candidateKeys = ["grades", "gradeExtras", "materials", "steelGrades", "gradeList", "items"];
-  let raw = null;
-  for (const k of candidateKeys) {
-    if (json[k] !== undefined) {
-      raw = json[k];
-      break;
-    }
-  }
-  
-  if (!raw) {
-    // 若 JSON 直接是一個陣列
-    if (Array.isArray(json)) raw = json;
-    else return null;
-  }
-
-  const parsed = [];
-  if (Array.isArray(raw)) {
-    raw.forEach(item => {
-      if (typeof item === "string") {
-        parsed.push({ code: item, name: item, extra: 0 });
-      } else if (item && typeof item === "object") {
-        const code = item.code || item.grade || item.id || item.name || item.spec || "";
-        const name = item.name || item.desc || item.description || item.label || code;
-        const extraRaw = item.extra ?? item.price ?? item.addon ?? item.surcharge ?? item.value ?? item['附價'] ?? item['加價'] ?? 0;
-        if (code) parsed.push({ code: String(code), name: String(name), extra: parseAmount(extraRaw) });
-      }
-    });
-  } else if (typeof raw === "object") {
-    Object.entries(raw).forEach(([k, v]) => {
-      if (typeof v === "number" || typeof v === "string") {
-        parsed.push({ code: k, name: k, extra: parseAmount(v) });
-      } else if (v && typeof v === "object") {
-        const name = v.name || v.desc || v.label || k;
-        const extraRaw = v.extra ?? v.price ?? v.addon ?? v.surcharge ?? v.value ?? v['附價'] ?? v['加價'] ?? 0;
-        parsed.push({ code: k, name: String(name), extra: parseAmount(extraRaw) });
-      }
-    });
-  }
-  return parsed.length > 0 ? parsed : null;
+  return isNaN(num) ? defaultVal : num;
 }
 
 async function initPricingEngine() {
@@ -129,41 +86,68 @@ async function initPricingEngine() {
   const gradeSelect = document.getElementById("calc-grade");
   if (!gradeSelect) return;
 
+  // 強制使用內建基準表作為基底，確保 SL 與 CR 永遠存在
+  window.PRICING_DATA = JSON.parse(JSON.stringify(DEFAULT_CR_PRICING));
   let loadedSource = "內建中鋼 SL / CR / ASTM 附價基準表";
+
   try {
     const res = await fetch(`./data/pricing.json?t=${Date.now()}`);
     if (res.ok) {
       const json = await res.json();
-      const extractedGrades = extractGradesFromJson(json);
       
-      if (extractedGrades && extractedGrades.length > 0) {
-        // 如果客戶檔案裡的附價都是 0 (可能只是拿來當清單用)，自動把內建的價格合併回去
-        extractedGrades.forEach(g => {
-           if (g.extra === 0) {
-              const defMatch = DEFAULT_CR_PRICING.grades.find(dg => dg.code === g.code);
-              if (defMatch) g.extra = defMatch.extra;
-           }
-        });
-
-        window.PRICING_DATA = {
-          ...DEFAULT_CR_PRICING,
-          ...json,
-          grades: extractedGrades,
-          sizeExtras: Array.isArray(json.sizeExtras) && json.sizeExtras.length ? json.sizeExtras : (Array.isArray(json.thicknessWidthTiers) && json.thicknessWidthTiers.length ? json.thicknessWidthTiers : DEFAULT_CR_PRICING.sizeExtras),
-          qtyDiscounts: Array.isArray(json.qtyDiscounts) && json.qtyDiscounts.length ? json.qtyDiscounts : DEFAULT_CR_PRICING.qtyDiscounts,
-          processOptions: Array.isArray(json.processOptions) && json.processOptions.length ? json.processOptions : DEFAULT_CR_PRICING.processOptions
-        };
-        loadedSource = json.version || json.title || "data/pricing.json（專屬附價表）";
+      // 合併外來檔案，但保留原本內建的牌號！
+      if (json && (json.grades || json.gradeExtras || json.materials || Array.isArray(json))) {
+         let rawGrades = json.grades || json.gradeExtras || json.materials || json;
+         
+         // 將外部檔案的價格更新至內建表
+         if (Array.isArray(rawGrades)) {
+             rawGrades.forEach(item => {
+                 let code = typeof item === 'string' ? item : (item.code || item.name || item.id || "");
+                 if (!code) return;
+                 let extra = typeof item === 'string' ? 0 : parseAmountSafely(item.extra ?? item.price ?? item.value ?? item['附價'] ?? item['加價'], null);
+                 
+                 let existing = window.PRICING_DATA.grades.find(g => g.code === code);
+                 if (existing) {
+                     if (extra !== null) existing.extra = extra;
+                 } else {
+                     window.PRICING_DATA.grades.push({
+                         code: code,
+                         name: item.name || code,
+                         extra: extra !== null ? extra : 0
+                     });
+                 }
+             });
+         } else if (typeof rawGrades === 'object') {
+             Object.entries(rawGrades).forEach(([k, v]) => {
+                 let extra = typeof v === 'object' ? parseAmountSafely(v.extra ?? v.price ?? v.value ?? v['附價'] ?? v['加價'], null) : parseAmountSafely(v, null);
+                 let existing = window.PRICING_DATA.grades.find(g => g.code === k);
+                 if (existing) {
+                     if (extra !== null) existing.extra = extra;
+                 } else {
+                     window.PRICING_DATA.grades.push({
+                         code: k,
+                         name: (typeof v === 'object' ? v.name || v.label : k) || k,
+                         extra: extra !== null ? extra : 0
+                     });
+                 }
+             });
+         }
+         loadedSource = json.version || json.title || "data/pricing.json (整合內建與外部)";
       }
+      
+      // 同步其他參數
+      if (Array.isArray(json.sizeExtras) && json.sizeExtras.length > 0) window.PRICING_DATA.sizeExtras = json.sizeExtras;
+      if (Array.isArray(json.qtyDiscounts) && json.qtyDiscounts.length > 0) window.PRICING_DATA.qtyDiscounts = json.qtyDiscounts;
+      if (Array.isArray(json.processOptions) && json.processOptions.length > 0) window.PRICING_DATA.processOptions = json.processOptions;
     }
   } catch (err) {
-    console.warn("讀取 data/pricing.json 失敗或檔案不存在，啟用內建附價表:", err);
+    console.warn("讀取外部附價檔失敗，完全啟用內建表:", err);
   }
 
   const data = window.PRICING_DATA;
 
   gradeSelect.innerHTML = data.grades.map((g, idx) => {
-    const extraVal = Number(g.extra ?? 0);
+    const extraVal = Number(g.extra || 0);
     const sign = extraVal > 0 ? `+$${extraVal}` : (extraVal < 0 ? `-$${Math.abs(extraVal)}` : "$0");
     const labelText = g.name && g.name !== g.code ? `${g.code} — ${g.name} (${sign})` : `${g.code} (${sign})`;
     return `<option value="${idx}">${labelText}</option>`;
@@ -189,7 +173,7 @@ async function initPricingEngine() {
   }
 
   if (statusEl) {
-    statusEl.innerText = `✅ 已載入：${loadedSource}（共 ${data.grades.length} 項材質牌號，可即時自動查表）`;
+    statusEl.innerText = `✅ 已載入：${loadedSource}（共 ${data.grades.length} 項牌號，包含完整中鋼 SL/CR 系列）`;
   }
 
   crEngineInitialized = true;
@@ -331,7 +315,7 @@ function recalculatePrice(autoLookup) {
     document.getElementById("p-size").value = sizeExtra;
     document.getElementById("tier-thick-label").innerText = sizeLabel;
 
-    const gExtra = Number(gradeObj.extra ?? gradeObj.price ?? 0);
+    const gExtra = Number(gradeObj.extra || 0);
     const sExtra = Number(data.surfaceExtras[surfCode]?.extra || 0);
     const rExtra = Number(data.roughnessExtras[roughCode]?.extra || 0);
     const totalGradeExtra = gExtra + sExtra + rExtra;
