@@ -1198,5 +1198,95 @@
         }
       ]
     }
+  ],
+  "competitors": [
+    {
+      "region": "歐洲",
+      "country": "韓國",
+      "mill": "Hyundai",
+      "product": "CR",
+      "price": "FOB $665 (較中鋼高 €20~25)",
+      "note": "Duferco 因下游無法接受而未承接。交期為 2027/1-2 船期。"
+    },
+    {
+      "region": "歐洲",
+      "country": "土耳其",
+      "mill": "各廠",
+      "product": "CR",
+      "price": "低於中鋼 €25~30",
+      "note": "交期短，但厚度 2.0mm / 寬度 1,250mm 上限限制其競爭力。"
+    },
+    {
+      "region": "歐洲",
+      "country": "印尼",
+      "mill": "Dexin / PT KP",
+      "product": "HR",
+      "price": "FOB $680~700",
+      "note": "德信供應 S235、PT KP 供應 S355MC，近期受配額緊縮影響。"
+    },
+    {
+      "region": "歐洲",
+      "country": "越南",
+      "mill": "Nam Kim",
+      "product": "HDG",
+      "price": "低價",
+      "note": "出貨欠缺管控、配額及 CBAM 風險高，Duferco 暫停承作。"
+    },
+    {
+      "region": "英國",
+      "country": "韓國",
+      "mill": "POSCO",
+      "product": "CR",
+      "price": "CFR $720 / FOB $630~635",
+      "note": "每月固定 1-2 班船，運費具優勢便於補庫，但 BA 退火冷軋配量有限。"
+    },
+    {
+      "region": "英國",
+      "country": "中國",
+      "mill": "杭鋼",
+      "product": "CR",
+      "price": "CFR $670~680",
+      "note": "低價報盤已成為英國一般級冷軋比價基準，部分機櫃/家電排除中國料。"
+    },
+    {
+      "region": "英國",
+      "country": "日本",
+      "mill": "NSC",
+      "product": "CR",
+      "price": "-",
+      "note": "機櫃用 DC01 既有主力，與 Belmont/Upton 長期合作，較少承接複雜規格。"
+    }
+  ],
+  "tradePolicies": [
+    {
+      "market": "歐盟 EU",
+      "issue": "Cat. 2 冷軋配額與 AD",
+      "detail": "免稅配額自 2026/7 起降至 1,830 萬噸，超額稅率 50%。中鋼/中鴻另課徵 20.7% 反傾銷稅。實績配額須於 2027/1/29 前報關。"
+    },
+    {
+      "market": "歐盟 EU",
+      "issue": "CBAM 碳邊境調整機制",
+      "detail": "貿易商暫以 €72/MT 預估成本計價。中鋼由 SGS 查證中，須提供 Actual Value 取代預設值以提升 DDP 競爭力。"
+    },
+    {
+      "market": "歐盟 EU",
+      "issue": "Melt and Pour (熔鑄地)",
+      "detail": "2026/10 起要求進口人提出證明，2028/6 前評估是否以熔鑄地認定配額資格，對中鋼一貫製程有利。"
+    },
+    {
+      "market": "英國 UK",
+      "issue": "配額與 CBAM",
+      "detail": "冷軋無配額限制，為優先拓銷品項。UK CBAM 預估成本約 £17~31/MT。英國 11/16 公布 M&P 申報規定，僅為透明化及蒐集資料。"
+    },
+    {
+      "market": "韓國 KR",
+      "issue": "熱軋反傾銷 MIP",
+      "detail": "對中國熱軋實施最低限價 (MIP 約 $731~737) 與配額，預計 1 月終裁。越南料趁勢搶進，中鋼可評估二三級非汽車一般料補位機會。"
+    },
+    {
+      "market": "美國 US",
+      "issue": "232 國安關稅與反傾銷",
+      "detail": "維持 50% 鋼鐵 232 關稅，因本土冷軋高達 $1,600~1,700/ST，進口仍具套利空間。近期韓國輸美暴增，引發本土鋼廠反傾銷請願。"
+    }
   ]
 }
