@@ -1,26 +1,36 @@
-// js/calc-cr.js - V5.5 外銷美、加、墨冷軋鋼捲（不含汽車料）接單檢核與 D-4 附價試算引擎（含內建完整備援附價表）
+// js/calc-cr.js - V5.6 外銷冷軋接單檢核與附價試算引擎（支援自動相容各種 data/pricing.json 格式 ＋ 內建完整中鋼 SL / CR / ASTM 牌號）
 
 const DEFAULT_CR_PRICING = {
   version: "115/4Q 接單範圍 + D-4 美加冷軋附價基準（內建完整版）",
   defaultBaseFob: 760,
   defaultFreight: 110,
   grades: [
-    { code: "CS Type B", name: "ASTM A1008 CS Type B (一般商業級)", extra: 0, note: "美加流通最主流一般商業級冷軋" },
-    { code: "CS Type A", name: "ASTM A1008 CS Type A (低碳商業級)", extra: 5, note: "低碳成分控制" },
-    { code: "CS Type C", name: "ASTM A1008 CS Type C (高碳商業級)", extra: 5, note: "較高硬度需求" },
-    { code: "DS Type B", name: "ASTM A1008 DS Type B (深衝級)", extra: 15, note: "一般沖壓成形用途" },
-    { code: "DS Type A", name: "ASTM A1008 DS Type A (深衝級)", extra: 20, note: "較嚴格深衝成形用途" },
-    { code: "DDS", name: "ASTM A1008 DDS (超深衝級)", extra: 35, note: "高難度深衝零件" },
-    { code: "EDDS", name: "ASTM A1008 EDDS (極超深衝 IF 鋼)", extra: 55, note: "無間隙原子鋼，極致成形性" },
-    { code: "SS Gr.33", name: "ASTM A1008 SS Grade 33 (結構級 33 ksi)", extra: 10, note: "資料中心機架/結構常用" },
-    { code: "SS Gr.40", name: "ASTM A1008 SS Grade 40 (結構級 40 ksi)", extra: 15, note: "中高強度結構用" },
-    { code: "SS Gr.50", name: "ASTM A1008 SS Grade 50 (結構級 50 ksi)", extra: 25, note: "高強度結構用" },
-    { code: "SS Gr.80", name: "ASTM A1008 SS Grade 80 (全硬結構級 80 ksi)", extra: 15, note: "未退火全硬材 (Full Hard)" },
-    { code: "HSLAS Gr.45", name: "ASTM A1008 HSLAS Grade 45 (高強度低合金)", extra: 30, note: "高強度低合金結構件" },
-    { code: "HSLAS Gr.50", name: "ASTM A1008 HSLAS Grade 50 (高強度低合金)", extra: 35, note: "高強度低合金結構件" },
-    { code: "SPCC", name: "JIS G3141 SPCC (一般用冷軋)", extra: 0, note: "日規一般冷軋" },
-    { code: "SPCD", name: "JIS G3141 SPCD (沖壓用冷軋)", extra: 15, note: "日規沖壓冷軋" },
-    { code: "SPCE", name: "JIS G3141 SPCE (深衝用冷軋)", extra: 30, note: "日規深衝冷軋" }
+    { code: "CS Type B", name: "ASTM A1008 CS Type B (一般商業級)", extra: 0 },
+    { code: "CS Type A", name: "ASTM A1008 CS Type A (低碳商業級)", extra: 5 },
+    { code: "CS Type C", name: "ASTM A1008 CS Type C (高碳商業級)", extra: 5 },
+    { code: "DS Type B", name: "ASTM A1008 DS Type B (深衝級)", extra: 15 },
+    { code: "DS Type A", name: "ASTM A1008 DS Type A (深衝級)", extra: 20 },
+    { code: "DDS", name: "ASTM A1008 DDS (超深衝級)", extra: 35 },
+    { code: "EDDS", name: "ASTM A1008 EDDS (極超深衝 IF 鋼)", extra: 55 },
+    { code: "SS Gr.33", name: "ASTM A1008 SS Grade 33 (結構級 33 ksi)", extra: 10 },
+    { code: "SS Gr.40", name: "ASTM A1008 SS Grade 40 (結構級 40 ksi)", extra: 15 },
+    { code: "SS Gr.50", name: "ASTM A1008 SS Grade 50 (結構級 50 ksi)", extra: 25 },
+    { code: "SS Gr.80", name: "ASTM A1008 SS Grade 80 (全硬結構級 80 ksi)", extra: 15 },
+    { code: "HSLAS Gr.45", name: "ASTM A1008 HSLAS Grade 45 (高強度低合金)", extra: 30 },
+    { code: "HSLAS Gr.50", name: "ASTM A1008 HSLAS Grade 50 (高強度低合金)", extra: 35 },
+    { code: "SL275Y", name: "CSC SL275Y (中鋼結構級冷軋)", extra: 10 },
+    { code: "SL330Y", name: "CSC SL330Y (中鋼高強度冷軋)", extra: 15 },
+    { code: "SL340Y", name: "CSC SL340Y (中鋼高強度冷軋)", extra: 20 },
+    { code: "SL380Y", name: "CSC SL380Y (中鋼高強度冷軋)", extra: 25 },
+    { code: "SL420Y", name: "CSC SL420Y (中鋼高強度冷軋)", extra: 30 },
+    { code: "CR1", name: "CSC CR1 (一般商業級冷軋)", extra: 0 },
+    { code: "CR2", name: "CSC CR2 (沖壓級冷軋)", extra: 15 },
+    { code: "CR3", name: "CSC CR3 (深衝級冷軋)", extra: 25 },
+    { code: "CR4", name: "CSC CR4 (超深衝級冷軋)", extra: 35 },
+    { code: "CR5", name: "CSC CR5 (極超深衝級冷軋)", extra: 55 },
+    { code: "SPCC", name: "JIS G3141 SPCC (一般用冷軋)", extra: 0 },
+    { code: "SPCD", name: "JIS G3141 SPCD (沖壓用冷軋)", extra: 15 },
+    { code: "SPCE", name: "JIS G3141 SPCE (深衝用冷軋)", extra: 30 }
   ],
   surfaceExtras: {
     "UE": { label: "5600 (UE 非外露)", extra: 0 },
@@ -61,30 +71,70 @@ const DEFAULT_CR_PRICING = {
 window.PRICING_DATA = DEFAULT_CR_PRICING;
 let crEngineInitialized = false;
 
+// 萬用解析器：不論 data/pricing.json 的材質欄位叫 grades / gradeExtras / materials / steelGrades 或物件格式，全部自動轉成標準陣列
+function extractGradesFromJson(json) {
+  if (!json || typeof json !== "object") return null;
+  const candidateKeys = ["grades", "gradeExtras", "materials", "steelGrades", "gradeList", "items"];
+  let raw = null;
+  for (const k of candidateKeys) {
+    if (json[k] !== undefined) {
+      raw = json[k];
+      break;
+    }
+  }
+  if (!raw) return null;
+
+  const parsed = [];
+  if (Array.isArray(raw)) {
+    raw.forEach(item => {
+      if (typeof item === "string") {
+        parsed.push({ code: item, name: item, extra: 0 });
+      } else if (item && typeof item === "object") {
+        const code = item.code || item.grade || item.id || item.name || item.spec || "";
+        const name = item.name || item.desc || item.description || item.label || code;
+        const extra = Number(item.extra ?? item.price ?? item.addon ?? item.surcharge ?? item.value ?? 0);
+        if (code) parsed.push({ code: String(code), name: String(name), extra: isNaN(extra) ? 0 : extra });
+      }
+    });
+  } else if (typeof raw === "object") {
+    Object.entries(raw).forEach(([k, v]) => {
+      if (typeof v === "number") {
+        parsed.push({ code: k, name: k, extra: v });
+      } else if (v && typeof v === "object") {
+        const name = v.name || v.desc || v.label || k;
+        const extra = Number(v.extra ?? v.price ?? v.addon ?? v.surcharge ?? v.value ?? 0);
+        parsed.push({ code: k, name: String(name), extra: isNaN(extra) ? 0 : extra });
+      }
+    });
+  }
+  return parsed.length > 0 ? parsed : null;
+}
+
 async function initPricingEngine() {
   const statusEl = document.getElementById("pricingTableStatus");
   const gradeSelect = document.getElementById("calc-grade");
   if (!gradeSelect) return;
 
-  let loadedSource = "內建 D-4 美加冷軋附價基準表";
+  let loadedSource = "內建中鋼 SL / CR / ASTM 附價基準表";
   try {
     const res = await fetch(`./data/pricing.json?t=${Date.now()}`);
     if (res.ok) {
       const json = await res.json();
-      if (json && Array.isArray(json.grades) && json.grades.length > 0) {
+      const extractedGrades = extractGradesFromJson(json);
+      if (extractedGrades && extractedGrades.length > 0) {
         window.PRICING_DATA = {
           ...DEFAULT_CR_PRICING,
           ...json,
-          grades: json.grades,
-          sizeExtras: Array.isArray(json.sizeExtras) && json.sizeExtras.length ? json.sizeExtras : DEFAULT_CR_PRICING.sizeExtras,
+          grades: extractedGrades,
+          sizeExtras: Array.isArray(json.sizeExtras) && json.sizeExtras.length ? json.sizeExtras : (Array.isArray(json.thicknessWidthTiers) && json.thicknessWidthTiers.length ? json.thicknessWidthTiers : DEFAULT_CR_PRICING.sizeExtras),
           qtyDiscounts: Array.isArray(json.qtyDiscounts) && json.qtyDiscounts.length ? json.qtyDiscounts : DEFAULT_CR_PRICING.qtyDiscounts,
           processOptions: Array.isArray(json.processOptions) && json.processOptions.length ? json.processOptions : DEFAULT_CR_PRICING.processOptions
         };
-        loadedSource = json.version || "data/pricing.json";
+        loadedSource = json.version || json.title || "data/pricing.json（專屬附價表）";
       }
     }
   } catch (err) {
-    console.warn("讀取 data/pricing.json 失敗，自動啟用內建附價表:", err);
+    console.warn("讀取 data/pricing.json 失敗，啟用內建附價表:", err);
   }
 
   const data = window.PRICING_DATA;
@@ -92,7 +142,8 @@ async function initPricingEngine() {
   gradeSelect.innerHTML = data.grades.map((g, idx) => {
     const extraVal = Number(g.extra ?? g.price ?? 0);
     const sign = extraVal > 0 ? `+$${extraVal}` : (extraVal < 0 ? `-$${Math.abs(extraVal)}` : "$0");
-    return `<option value="${idx}">${g.code} — ${g.name} (${sign})</option>`;
+    const labelText = g.name && g.name !== g.code ? `${g.code} — ${g.name} (${sign})` : `${g.code} (${sign})`;
+    return `<option value="${idx}">${labelText}</option>`;
   }).join("");
 
   const procContainer = document.getElementById("processCheckboxList");
@@ -206,7 +257,7 @@ function checkCapabilityAndCoilRules(thickMm, widthMm, gradeCode) {
     } else if (thickMm > 2.30 && widthMm > 1524) {
       statusType = "warn";
       messages.push(`⚠️ 厚規超寬材（厚 > 2.30 mm 且寬 > 1,524 mm）：受退火與軋延負荷限制，須個案確認。`);
-    } else if (gradeCode.includes("EDDS") || gradeCode.includes("HSLAS")) {
+    } else if (gradeCode.includes("EDDS") || gradeCode.includes("HSLAS") || gradeCode.includes("SL380") || gradeCode.includes("SL420")) {
       statusType = "warn";
       messages.push(`⚠️ 高品級/高強度鋼種（${gradeCode}）：須確認最低訂購批量與交期。`);
     } else {
