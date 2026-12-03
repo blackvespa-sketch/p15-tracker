@@ -394,8 +394,7 @@ function copyQuoteSummary() {
     `• 詢單數量：${qty} MT`,
     `• 產製檢核：${capability}`,
     `• 試算價格：FOB ${fob}/MT ｜ CFR ${cfr}/MT`
-  ].join("
-");
+  ].join("\n");
 
   navigator.clipboard.writeText(text).then(() => {
     alert("已複製試算摘要，可直接貼入信件或 Line！");
