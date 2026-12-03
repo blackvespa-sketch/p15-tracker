@@ -310,7 +310,7 @@ function recalculatePrice(autoLookup) {
     let sizeLabel = sizeMatch ? sizeMatch.label : "一般尺寸";
     if (widthMm > 1524) {
       sizeExtra += 15;
-      sizeLabel += " + 超寬(>60") +$15";
+      sizeLabel += " + 超寬(>60\") +$15";
     }
     document.getElementById("p-size").value = sizeExtra;
     document.getElementById("tier-thick-label").innerText = sizeLabel;
