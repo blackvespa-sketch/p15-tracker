@@ -20,7 +20,6 @@
 </head>
 <body class="bg-slate-50 text-slate-800">
 
-  <!-- 登入密碼鎖 -->
   <div id="loginOverlay" class="fixed inset-0 bg-slate-900/95 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-5">
       <div class="text-center space-y-1">
@@ -34,7 +33,7 @@
           <input id="rememberMeCheckbox" type="checkbox" checked class="rounded border-slate-300 text-blue-900" />
           <span>在此裝置記住登入狀態（7天）</span>
         </label>
-        <div id="loginErrorMsg" class="hidden text-xs text-red-600 font-semibold text-center">密碼錯誤或系統載入中，請重新整理！</div>
+        <div id="loginErrorMsg" class="hidden text-xs text-red-600 font-semibold text-center">密碼錯誤，請重新輸入！</div>
         <button type="button" onclick="handleLogin({preventDefault: function(){}})" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-sm shadow transition">解鎖進入平台</button>
       </div>
     </div>
@@ -282,7 +281,6 @@
           <p class="text-xs text-slate-500 mt-1">左側設定共通稅費、匯率與 CBAM；右側可同時檢視「中鋼 FOB 推算終端 DDP」與「依歐洲當地價格逆推中鋼最高可報 FOB」。</p>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- 左側：共通參數 -->
           <div class="lg:col-span-5 space-y-4">
             <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3 text-xs">
               <h3 class="text-sm font-bold text-slate-800 border-b pb-2">1. 海運、匯率、關稅與 CBAM 參數</h3>
@@ -333,9 +331,7 @@
             </div>
           </div>
 
-          <!-- 右側上下兩欄：正向推算 vs 逆向回推 -->
           <div class="lg:col-span-7 space-y-5">
-            <!-- 上半：逆向回推（客戶最常用） -->
             <div class="bg-blue-50/80 p-5 rounded-xl shadow-sm border-2 border-blue-600 space-y-3">
               <div class="flex justify-between items-center border-b border-blue-200 pb-2">
                 <h3 class="text-sm font-bold text-blue-950">🔄 逆向回推：依歐洲當地市價／目標 DDP 反推中鋼可報 FOB</h3>
@@ -369,7 +365,6 @@
               </div>
             </div>
 
-            <!-- 下半：正向推算 -->
             <div class="bg-emerald-50/70 p-5 rounded-xl shadow-sm border border-emerald-300 space-y-3">
               <div class="flex flex-wrap justify-between items-center gap-2 border-b border-emerald-200 pb-2">
                 <h3 class="text-sm font-bold text-emerald-950">➡️ 正向推算：由中鋼 USD FOB 計算終端 DDP 成本</h3>
@@ -380,7 +375,7 @@
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-white p-3 rounded-xl border border-emerald-200">
                 <div><span class="text-slate-400 block">USD CIF</span><span id="eu-cif-usd-res" class="font-bold">$720.00</span></div>
-                <div><span class="text-slate-400 block">EUR CIF</span><span id="eu-cif-eur-res" class="font-bold"><span id="res-cif">€685.71</span></span></div>
+                <div><span class="text-slate-400 block">EUR CIF</span><span id="res-cif" class="font-bold text-slate-900">€685.71</span></div>
                 <div><span class="text-slate-400 block">+ AD 稅額</span><span id="res-ad" class="font-bold text-rose-700">€141.94</span></div>
                 <div><span class="text-slate-400 block">+ CBAM 預估</span><span id="res-cbam" class="font-bold text-amber-700">€72.00</span></div>
                 <div><span class="text-slate-400 block">+ 港雜清關</span><span id="res-port" class="font-bold">€20.00</span></div>
@@ -397,7 +392,7 @@
         </div>
       </section>
 
-      <!-- A-3 多筆詢單批次試算（Excel / 貼上 / 截圖辨識轉貼） -->
+      <!-- A-3 多筆詢單批次試算 -->
       <section id="view-calc-batch" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
           <div>
