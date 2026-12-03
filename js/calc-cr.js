@@ -1,4 +1,6 @@
-// js/calc-cr.js - V6.1 外銷冷軋接單檢核與附價試算引擎（無敵正規化防洗價＋智慧排序＋BA 產線判定）
+// js/calc-cr.js - V6.2 外銷冷軋接單檢核與附價試算引擎（終極防重覆＋強效容錯）
+
+let isFetchingPricing = false; // 防連點與重複執行鎖
 
 const DEFAULT_CR_PRICING = {
   version: "115/4Q 接單範圍 + D-4 美加冷軋附價基準（內建完整版）",
@@ -68,9 +70,7 @@ const DEFAULT_CR_PRICING = {
   ]
 };
 
-window.PRICING_DATA = DEFAULT_CR_PRICING;
-let crEngineInitialized = false;
-
+// 容錯提取數字
 function parseAmountSafely(val, defaultVal) {
   if (val === undefined || val === null || val === "") return defaultVal;
   if (typeof val === 'number') return isNaN(val) ? defaultVal : val;
@@ -80,9 +80,32 @@ function parseAmountSafely(val, defaultVal) {
   return isNaN(num) ? defaultVal : num;
 }
 
-// 將文字轉為純字母數字（消除大小寫與空白差異）
+// 移除雜訊供精準比對
 function normalizeCode(str) {
   return String(str).toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+// 無敵抓價器：搜尋各種可能的價格欄位名稱
+function extractExtra(obj) {
+  if (typeof obj === 'number' || typeof obj === 'string') return parseAmountSafely(obj, null);
+  if (typeof obj !== 'object' || !obj) return null;
+  const keys = Object.keys(obj);
+  for (let k of keys) {
+      if (/(extra|price|val|加價|附價|差|addon|surcharge)/i.test(k)) {
+          let v = parseAmountSafely(obj[k], null);
+          if (v !== null) return v;
+      }
+  }
+  return null;
+}
+
+// 取出代碼與名稱
+function extractCodeName(obj, defaultCode) {
+  if (typeof obj === 'string') return { code: obj.trim(), name: obj.trim() };
+  if (typeof obj !== 'object' || !obj) return { code: String(defaultCode).trim(), name: String(defaultCode).trim() };
+  let code = obj.code || obj.Code || obj.CODE || obj.grade || obj.Grade || obj.id || obj.材質 || obj.牌號 || defaultCode || "";
+  let name = obj.name || obj.Name || obj.desc || obj.description || obj.名稱 || obj.說明 || code;
+  return { code: String(code).trim(), name: String(name).trim() };
 }
 
 async function initPricingEngine() {
@@ -90,8 +113,12 @@ async function initPricingEngine() {
   const gradeSelect = document.getElementById("calc-grade");
   if (!gradeSelect) return;
 
-  // 強制使用內建基準表作為基底
-  window.PRICING_DATA = JSON.parse(JSON.stringify(DEFAULT_CR_PRICING));
+  // 1. 防重複鎖：如果正在載入中，直接擋掉，避免生出兩三份一樣的資料
+  if (isFetchingPricing) return;
+  isFetchingPricing = true;
+
+  // 2. 每次執行都從乾淨的「內建表」開始複製，絕不無限疊加
+  let localData = JSON.parse(JSON.stringify(DEFAULT_CR_PRICING));
   let loadedSource = "內建中鋼 SL / CR / ASTM 附價基準表";
 
   try {
@@ -101,67 +128,67 @@ async function initPricingEngine() {
       
       if (json && (json.grades || json.gradeExtras || json.materials || Array.isArray(json))) {
          let rawGrades = json.grades || json.gradeExtras || json.materials || json;
-         
-         const processItem = (codeRaw, nameRaw, extraRaw) => {
-             let code = String(codeRaw || "").trim();
-             if (!code) return;
-             let extra = parseAmountSafely(extraRaw, null);
-             
-             let normCode = normalizeCode(code);
-             let existing = window.PRICING_DATA.grades.find(g => normalizeCode(g.code) === normCode);
-             
-             if (existing) {
-                 // 強效防呆：只有當外部檔案的附價「明確有填寫數字且不為 0」時，才允許覆蓋內建附價
-                 if (extra !== null && extra !== 0) {
-                     existing.extra = extra;
-                 }
-             } else {
-                 window.PRICING_DATA.grades.push({
-                     code: code,
-                     name: String(nameRaw || code).trim(),
-                     extra: extra !== null ? extra : 0
-                 });
-             }
-         };
+         let incomingGrades = [];
 
          if (Array.isArray(rawGrades)) {
              rawGrades.forEach(item => {
-                 if (typeof item === 'string') {
-                     processItem(item, item, null);
-                 } else {
-                     processItem(item.code || item.name || item.id, item.name || item.code, item.extra ?? item.price ?? item.value ?? item['附價'] ?? item['加價']);
-                 }
+                 let cn = extractCodeName(item, "");
+                 if (cn.code) incomingGrades.push({ code: cn.code, name: cn.name, extra: extractExtra(item) });
              });
          } else if (typeof rawGrades === 'object') {
              Object.entries(rawGrades).forEach(([k, v]) => {
-                 if (typeof v === 'object') {
-                     processItem(k, v.name || v.label || k, v.extra ?? v.price ?? v.value ?? v['附價'] ?? v['加價']);
-                 } else {
-                     processItem(k, k, v);
-                 }
+                 let cn = extractCodeName(v, k);
+                 if (cn.code) incomingGrades.push({ code: cn.code, name: cn.name, extra: extractExtra(v) });
              });
          }
-         loadedSource = json.version || json.title || "data/pricing.json (已智慧排除雙胞胎牌號)";
+
+         // 3. 智慧比對與合併
+         incomingGrades.forEach(inc => {
+             const normInc = normalizeCode(inc.code);
+             if (!normInc) return;
+             
+             // 模糊比對：看內建牌號是否包含外部牌號 (例如 "ASTMA1008DDS" 包含 "DDS")
+             let existing = localData.grades.find(g => {
+                 const normG = normalizeCode(g.code);
+                 return normG === normInc || (normInc.includes(normG) && normG.length > 2);
+             });
+
+             if (existing) {
+                 // 有效數字才覆蓋，如果是 0 或是抓不到，絕對保留內建的正確附價（如 35）
+                 if (inc.extra !== null && inc.extra !== 0) {
+                     existing.extra = inc.extra;
+                 }
+             } else {
+                 // 真正全新的鋼種（例如 EN DC、SAE 系列）才加進去
+                 localData.grades.push({
+                     code: inc.code,
+                     name: inc.name,
+                     extra: inc.extra !== null ? inc.extra : 0
+                 });
+             }
+         });
+         loadedSource = json.version || json.title || "data/pricing.json (整合內建與外部)";
       }
       
-      if (Array.isArray(json.sizeExtras) && json.sizeExtras.length > 0) window.PRICING_DATA.sizeExtras = json.sizeExtras;
-      if (Array.isArray(json.qtyDiscounts) && json.qtyDiscounts.length > 0) window.PRICING_DATA.qtyDiscounts = json.qtyDiscounts;
-      if (Array.isArray(json.processOptions) && json.processOptions.length > 0) window.PRICING_DATA.processOptions = json.processOptions;
+      if (Array.isArray(json.sizeExtras) && json.sizeExtras.length > 0) localData.sizeExtras = json.sizeExtras;
+      if (Array.isArray(json.qtyDiscounts) && json.qtyDiscounts.length > 0) localData.qtyDiscounts = json.qtyDiscounts;
+      if (Array.isArray(json.processOptions) && json.processOptions.length > 0) localData.processOptions = json.processOptions;
     }
   } catch (err) {
-    console.warn("讀取外部附價檔失敗，完全啟用內建表:", err);
+    console.warn("讀取外部附價檔失敗:", err);
   }
 
-  const data = window.PRICING_DATA;
-
-  // 自動將材質牌號依字母與數字排序
-  data.grades.sort((a, b) => {
+  // 4. 強制排序
+  localData.grades.sort((a, b) => {
     const codeA = String(a.code || "").toUpperCase();
     const codeB = String(b.code || "").toUpperCase();
     return codeA.localeCompare(codeB, undefined, { numeric: true, sensitivity: 'base' });
   });
 
-  gradeSelect.innerHTML = data.grades.map((g, idx) => {
+  // 更新到全域變數供其他程式使用
+  window.PRICING_DATA = localData;
+
+  gradeSelect.innerHTML = localData.grades.map((g, idx) => {
     const extraVal = Number(g.extra || 0);
     const sign = extraVal > 0 ? `+$${extraVal}` : (extraVal < 0 ? `-$${Math.abs(extraVal)}` : "$0");
     const labelText = g.name && g.name !== g.code ? `${g.code} — ${g.name} (${sign})` : `${g.code} (${sign})`;
@@ -170,7 +197,7 @@ async function initPricingEngine() {
 
   const procContainer = document.getElementById("processCheckboxList");
   if (procContainer) {
-    procContainer.innerHTML = data.processOptions.map(opt => `
+    procContainer.innerHTML = localData.processOptions.map(opt => `
       <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
         <input type="checkbox" class="proc-checkbox rounded text-blue-900" data-label="${opt.label}" data-extra="${opt.extra}" onchange="recalculatePrice(true)" />
         <span>${opt.label} (+$${opt.extra})</span>
@@ -180,20 +207,22 @@ async function initPricingEngine() {
 
   const baseEl = document.getElementById("p-base");
   const freightEl = document.getElementById("p-freight");
-  if (baseEl && (!parseFloat(baseEl.value) || !crEngineInitialized)) {
-    baseEl.value = data.defaultBaseFob || 760;
+  if (baseEl && (!parseFloat(baseEl.value))) {
+    baseEl.value = localData.defaultBaseFob || 760;
   }
-  if (freightEl && (!parseFloat(freightEl.value) || !crEngineInitialized)) {
-    freightEl.value = data.defaultFreight || 110;
+  if (freightEl && (!parseFloat(freightEl.value))) {
+    freightEl.value = localData.defaultFreight || 110;
   }
 
   if (statusEl) {
-    statusEl.innerText = `✅ 已載入：${loadedSource}（共 ${data.grades.length} 項牌號，已攔截無效附價覆寫）`;
+    statusEl.innerText = `✅ 已載入：${loadedSource}（共 ${localData.grades.length} 項牌號，已攔截重複與歸零錯誤）`;
   }
 
-  crEngineInitialized = true;
   syncInitialUnits();
   recalculatePrice(true);
+
+  // 執行完畢後解鎖
+  isFetchingPricing = false;
 }
 
 function syncInitialUnits() {
