@@ -4,80 +4,1163 @@
     "updatedAt": "2026-12-01",
     "CR": {
       "name": "冷軋 (CR)",
-      "q4_2026": { "planned": 76800, "confirmed": 79837, "diff": 3037, "rate": "103.95%" },
-      "q1_2027": { "planned": 75700, "confirmed": 1400, "diff": -74300, "rate": "1.85%" },
+      "q4_2026": {
+        "planned": 76800,
+        "confirmed": 79837,
+        "diff": 3037,
+        "rate": "103.95%"
+      },
+      "q1_2027": {
+        "planned": 75700,
+        "confirmed": 1400,
+        "diff": -74300,
+        "rate": "1.85%"
+      },
       "note": "歐盟冷軋尚可接單總額度 24,198 MT（含中鴻轉讓 13,783 MT 與自由額度 5,738 MT）。"
     },
     "ES": {
       "name": "電磁鋼 (ES)",
-      "q4_2026": { "planned": 15400, "confirmed": 7070, "diff": -8330, "rate": "45.91%" },
-      "q1_2027": { "planned": 15400, "confirmed": 0, "diff": -15400, "rate": "0.00%" },
+      "q4_2026": {
+        "planned": 15400,
+        "confirmed": 7070,
+        "diff": -8330,
+        "rate": "45.91%"
+      },
+      "q1_2027": {
+        "planned": 15400,
+        "confirmed": 0,
+        "diff": -15400,
+        "rate": "0.00%"
+      },
       "note": "主力集中於歐洲 Ardemagni（Q4 2,140 MT）及墨印 Metallia（Q4 4,930 MT）。"
     },
     "EG": {
       "name": "電鍍鋅 (EG)",
-      "q4_2026": { "planned": 0, "confirmed": 0, "diff": 0, "rate": "-" },
-      "q1_2027": { "planned": 0, "confirmed": 0, "diff": 0, "rate": "-" },
+      "q4_2026": {
+        "planned": 0,
+        "confirmed": 0,
+        "diff": 0,
+        "rate": "-"
+      },
+      "q1_2027": {
+        "planned": 0,
+        "confirmed": 0,
+        "diff": 0,
+        "rate": "-"
+      },
       "note": "歐洲 Duferco 2026 Q1 接單 60 MT、Q3 接單 460 MT；韓國 Younsan Metal、盛新持續追蹤中。"
     }
   },
   "crOrders": [
-    { "region": "歐洲", "subRegion": "歐洲", "customer": "Duferco", "q2_2026": 10000, "q3_2026": 10525, "q4_2026": 30000, "nov_2026": 10000, "dec_2026": 20000, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "歐洲", "subRegion": "歐洲", "customer": "Cargill", "q2_2026": 0, "q3_2026": 0, "q4_2026": 5500, "nov_2026": 500, "dec_2026": 5000, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "歐洲", "subRegion": "歐洲", "customer": "Salzgitter", "q2_2026": 0, "q3_2026": 0, "q4_2026": 10000, "nov_2026": 5000, "dec_2026": 5000, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "英國", "subRegion": "英國", "customer": "本音", "q2_2026": 5330, "q3_2026": 11270, "q4_2026": 3855, "nov_2026": 0, "dec_2026": 3855, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "英國", "subRegion": "英國", "customer": "Salzgitter", "q2_2026": 3485, "q3_2026": 940, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "英國", "subRegion": "英國", "customer": "Metallia", "q2_2026": 0, "q3_2026": 450, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "美國", "customer": "Metallia", "q2_2026": 1105, "q3_2026": 9080, "q4_2026": 10490, "nov_2026": 4100, "dec_2026": 3390, "jan_2027": 3000, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "美國", "customer": "Salzgitter", "q2_2026": 960, "q3_2026": 200, "q4_2026": 1970, "nov_2026": 780, "dec_2026": 690, "jan_2027": 500, "q1_2027": 1400 },
-    { "region": "北美", "subRegion": "美國", "customer": "Steelforce", "q2_2026": 7550, "q3_2026": 5200, "q4_2026": 2300, "nov_2026": 0, "dec_2026": 0, "jan_2027": 2300, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "美國", "customer": "JFE SHOJI", "q2_2026": 500, "q3_2026": 0, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "美國", "customer": "METALONE", "q2_2026": 180, "q3_2026": 0, "q4_2026": 400, "nov_2026": 120, "dec_2026": 280, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "美國", "customer": "本音", "q2_2026": 0, "q3_2026": 760, "q4_2026": 180, "nov_2026": 0, "dec_2026": 0, "jan_2027": 180, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "美國", "customer": "住友", "q2_2026": 260, "q3_2026": 60, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "美國", "customer": "賜恩", "q2_2026": 1375, "q3_2026": 1290, "q4_2026": 940, "nov_2026": 360, "dec_2026": 580, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "美國", "customer": "三井", "q2_2026": 140, "q3_2026": 140, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "美國", "customer": "Hyundai", "q2_2026": 1060, "q3_2026": 200, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "美國", "customer": "伊藤忠丸紅", "q2_2026": 0, "q3_2026": 0, "q4_2026": 205, "nov_2026": 0, "dec_2026": 0, "jan_2027": 205, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "美國", "customer": "HANWA", "q2_2026": 0, "q3_2026": 160, "q4_2026": 240, "nov_2026": 0, "dec_2026": 0, "jan_2027": 240, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "加拿大", "customer": "Salzgitter", "q2_2026": 5000, "q3_2026": 4200, "q4_2026": 2590, "nov_2026": 1400, "dec_2026": 1190, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "加拿大", "customer": "超亞", "q2_2026": 0, "q3_2026": 0, "q4_2026": 5790, "nov_2026": 0, "dec_2026": 5790, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "北美", "subRegion": "加拿大", "customer": "Thyssen", "q2_2026": 0, "q3_2026": 0, "q4_2026": 1555, "nov_2026": 0, "dec_2026": 1555, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "中南美", "subRegion": "巴西", "customer": "杭州熱聯", "q2_2026": 25000, "q3_2026": 5000, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "中南美", "subRegion": "墨西哥", "customer": "Truper", "q2_2026": 2415, "q3_2026": 0, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "中南美", "subRegion": "墨西哥", "customer": "ASC(墨西哥)", "q2_2026": 205, "q3_2026": 0, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "中南美", "subRegion": "墨西哥", "customer": "POSCO", "q2_2026": 0, "q3_2026": 0, "q4_2026": 120, "nov_2026": 0, "dec_2026": 120, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "中南美", "subRegion": "墨西哥", "customer": "SW(墨西哥)", "q2_2026": 0, "q3_2026": 715, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "印度", "subRegion": "其他", "customer": "毅承 (印度)", "q2_2026": 0, "q3_2026": 0, "q4_2026": 105, "nov_2026": 105, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "韓國", "subRegion": "其他", "customer": "賀鐵 (韓國)", "q2_2026": 0, "q3_2026": 0, "q4_2026": 450, "nov_2026": 0, "dec_2026": 450, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "其他", "subRegion": "其他", "customer": "CARGILL (BALMER)", "q2_2026": 0, "q3_2026": 0, "q4_2026": 3000, "nov_2026": 3000, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "其他", "subRegion": "其他", "customer": "Meghna", "q2_2026": 0, "q3_2026": 255, "q4_2026": 147, "nov_2026": 0, "dec_2026": 147, "jan_2027": 0, "q1_2027": 0 },
-    { "region": "其他", "subRegion": "其他", "customer": "API", "q2_2026": 80, "q3_2026": 40, "q4_2026": 0, "nov_2026": 0, "dec_2026": 0, "jan_2027": 0, "q1_2027": 0 }
+    {
+      "region": "歐洲",
+      "subRegion": "歐洲",
+      "customer": "Duferco",
+      "q2_2026": 10000,
+      "q3_2026": 10525,
+      "q4_2026": 30000,
+      "nov_2026": 10000,
+      "dec_2026": 20000,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "歐洲",
+      "subRegion": "歐洲",
+      "customer": "Cargill",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 5500,
+      "nov_2026": 500,
+      "dec_2026": 5000,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "歐洲",
+      "subRegion": "歐洲",
+      "customer": "Salzgitter",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 10000,
+      "nov_2026": 5000,
+      "dec_2026": 5000,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "英國",
+      "subRegion": "英國",
+      "customer": "本音",
+      "q2_2026": 5330,
+      "q3_2026": 11270,
+      "q4_2026": 3855,
+      "nov_2026": 0,
+      "dec_2026": 3855,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "英國",
+      "subRegion": "英國",
+      "customer": "Salzgitter",
+      "q2_2026": 3485,
+      "q3_2026": 940,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "英國",
+      "subRegion": "英國",
+      "customer": "Metallia",
+      "q2_2026": 0,
+      "q3_2026": 450,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "Metallia",
+      "q2_2026": 1105,
+      "q3_2026": 9080,
+      "q4_2026": 10490,
+      "nov_2026": 4100,
+      "dec_2026": 3390,
+      "jan_2027": 3000,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "Salzgitter",
+      "q2_2026": 960,
+      "q3_2026": 200,
+      "q4_2026": 1970,
+      "nov_2026": 780,
+      "dec_2026": 690,
+      "jan_2027": 500,
+      "q1_2027": 1400
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "Steelforce",
+      "q2_2026": 7550,
+      "q3_2026": 5200,
+      "q4_2026": 2300,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 2300,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "JFE SHOJI",
+      "q2_2026": 500,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "METALONE",
+      "q2_2026": 180,
+      "q3_2026": 0,
+      "q4_2026": 400,
+      "nov_2026": 120,
+      "dec_2026": 280,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "本音",
+      "q2_2026": 0,
+      "q3_2026": 760,
+      "q4_2026": 180,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 180,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "住友",
+      "q2_2026": 260,
+      "q3_2026": 60,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "賜恩",
+      "q2_2026": 1375,
+      "q3_2026": 1290,
+      "q4_2026": 940,
+      "nov_2026": 360,
+      "dec_2026": 580,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "三井",
+      "q2_2026": 140,
+      "q3_2026": 140,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "Hyundai",
+      "q2_2026": 1060,
+      "q3_2026": 200,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "伊藤忠丸紅",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 205,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 205,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "HANWA",
+      "q2_2026": 0,
+      "q3_2026": 160,
+      "q4_2026": 240,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 240,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "加拿大",
+      "customer": "Salzgitter",
+      "q2_2026": 5000,
+      "q3_2026": 4200,
+      "q4_2026": 2590,
+      "nov_2026": 1400,
+      "dec_2026": 1190,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "加拿大",
+      "customer": "超亞",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 5790,
+      "nov_2026": 0,
+      "dec_2026": 5790,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "加拿大",
+      "customer": "Thyssen",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 1555,
+      "nov_2026": 0,
+      "dec_2026": 1555,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "巴西",
+      "customer": "杭州熱聯",
+      "q2_2026": 25000,
+      "q3_2026": 5000,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥",
+      "customer": "Truper",
+      "q2_2026": 2415,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥",
+      "customer": "ASC(墨西哥)",
+      "q2_2026": 205,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥",
+      "customer": "POSCO",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 120,
+      "nov_2026": 0,
+      "dec_2026": 120,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥",
+      "customer": "SW(墨西哥)",
+      "q2_2026": 0,
+      "q3_2026": 715,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "印度",
+      "subRegion": "其他",
+      "customer": "毅承 (印度)",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 105,
+      "nov_2026": 105,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "韓國",
+      "subRegion": "其他",
+      "customer": "賀鐵 (韓國)",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 450,
+      "nov_2026": 0,
+      "dec_2026": 450,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "其他",
+      "subRegion": "其他",
+      "customer": "CARGILL (BALMER)",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 3000,
+      "nov_2026": 3000,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "其他",
+      "subRegion": "其他",
+      "customer": "Meghna",
+      "q2_2026": 0,
+      "q3_2026": 255,
+      "q4_2026": 147,
+      "nov_2026": 0,
+      "dec_2026": 147,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "其他",
+      "subRegion": "其他",
+      "customer": "API",
+      "q2_2026": 80,
+      "q3_2026": 40,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    }
   ],
   "esOrders": [
-    { "region": "歐洲", "subRegion": "歐洲", "customer": "Ardemagni", "q1_2026": 18390, "q2_2026": 11190, "q3_2026": 150, "q4_2026": 2140, "q1_2027": 0 },
-    { "region": "中南美", "subRegion": "墨西哥 / 印度", "customer": "Metallia", "q1_2026": 11520, "q2_2026": 8075, "q3_2026": 7615, "q4_2026": 4930, "q1_2027": 0 },
-    { "region": "中南美", "subRegion": "墨西哥 / 印度", "customer": "TSP", "q1_2026": 30, "q2_2026": 15, "q3_2026": 0, "q4_2026": 0, "q1_2027": 0 },
-    { "region": "中南美", "subRegion": "墨西哥 / 印度", "customer": "三井 (SCHUMAKER)", "q1_2026": 0, "q2_2026": 40, "q3_2026": 0, "q4_2026": 0, "q1_2027": 0 }
+    {
+      "region": "歐洲",
+      "subRegion": "歐洲",
+      "customer": "Ardemagni",
+      "q1_2026": 18390,
+      "q2_2026": 11190,
+      "q3_2026": 150,
+      "q4_2026": 2140,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥 / 印度",
+      "customer": "Metallia",
+      "q1_2026": 11520,
+      "q2_2026": 8075,
+      "q3_2026": 7615,
+      "q4_2026": 4930,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥 / 印度",
+      "customer": "TSP",
+      "q1_2026": 30,
+      "q2_2026": 15,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥 / 印度",
+      "customer": "三井 (SCHUMAKER)",
+      "q1_2026": 0,
+      "q2_2026": 40,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "q1_2027": 0
+    }
   ],
   "egOrders": [
-    { "region": "歐洲", "subRegion": "歐洲", "customer": "Duferco", "q1_2026": 60, "q2_2026": 0, "q3_2026": 460, "q4_2026": 0, "q1_2027": 0 },
-    { "region": "韓國", "subRegion": "韓國", "customer": "Younsan Metal", "q1_2026": 0, "q2_2026": 0, "q3_2026": 0, "q4_2026": 0, "q1_2027": 0 },
-    { "region": "韓國", "subRegion": "韓國", "customer": "盛新", "q1_2026": 0, "q2_2026": 0, "q3_2026": 0, "q4_2026": 0, "q1_2027": 0 }
+    {
+      "region": "歐洲",
+      "subRegion": "歐洲",
+      "customer": "Duferco",
+      "q1_2026": 60,
+      "q2_2026": 0,
+      "q3_2026": 460,
+      "q4_2026": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "韓國",
+      "subRegion": "韓國",
+      "customer": "Younsan Metal",
+      "q1_2026": 0,
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "韓國",
+      "subRegion": "韓國",
+      "customer": "盛新",
+      "q1_2026": 0,
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "q1_2027": 0
+    }
   ],
   "customers": [
-    { "id": "CUST-EU-01", "region": "歐洲", "country": "德國 / 瑞士", "name": "Duferco (歐陸核心貿易商)", "type": "貿易商", "lat": 51.2985, "lng": 6.8492, "address": "Eutelis-Platz 2, D-40878 Ratingen, Germany", "visitDate": "2026-11-13", "annualDemand": "2026 Q4 冷軋確認接單 30,000 MT，3月船期另洽談 15,000 MT；另採購電鍍鋅 (EG)。", "latestSummary": "風險控管嚴謹，採購前將價格、配額、AD 20.7% 與 CBAM 納入 DDP 試算；肯定中鋼品質與交期。", "orders": [{ "product": "冷軋 (CR) 歐洲", "y2024": 150565, "y2025": 47955, "y2026": 50525 }, { "product": "電鍍鋅 (EG)", "y2024": 150, "y2025": 550, "y2026": 520 }] },
-    { "id": "CUST-EU-02", "region": "歐洲", "country": "德國", "name": "Carl Spaeter HQ", "type": "加工中心/終端", "lat": 51.4344, "lng": 6.7623, "address": "Philosophenweg 17, 47051 Duisburg, Germany", "visitDate": "2026-11-12", "annualDemand": "年採購約 180 萬噸（含長條、扁平材、不鏽鋼及鋁），透過 Duferco 與中鋼合作逾 20 年。", "latestSummary": "表達低碳冷熱軋（RC60）、汽車用鋼及電磁鋼片合作意願；要求提供經第三方查驗之 CBAM Actual Value。", "orders": [{ "product": "冷軋 (CR)", "y2024": 26450, "y2025": 20115, "y2026": 24245 }] },
-    { "id": "CUST-EU-03", "region": "歐洲", "country": "義大利 / 歐洲", "name": "Ardemagni (電磁鋼主力)", "type": "加工中心/終端", "lat": 45.4642, "lng": 9.1900, "address": "Milan / Northern Italy", "visitDate": "2026-12-01", "annualDemand": "歐洲非方向性電磁鋼片 (ES) 核心客戶，2026 Q1 18,390 MT、Q2 11,190 MT、Q4 2,140 MT。", "latestSummary": "持續追蹤歐洲馬達與變壓器用電磁鋼片季度需求與歐盟配額消化進度。", "orders": [{ "product": "電磁鋼 (ES)", "y2024": 35000, "y2025": 32000, "y2026": 31870 }] },
-    { "id": "CUST-UK-01", "region": "英國", "country": "英國", "name": "Upton Steel", "type": "加工中心/終端", "lat": 52.6881, "lng": -1.2858, "address": "Shaw Lane, Markfield, Leicestershire LE67 9PU, UK", "visitDate": "2026-11-16", "annualDemand": "年供應約 12 萬噸，進口比例達 99%，AI 資料中心機櫃為第一大冷軋用途。", "latestSummary": "資料中心機櫃用 DC01 冷軋需求每月約 500 噸，中鋼可切入常備尺寸補庫及 RC 低碳機櫃專案。", "orders": [{ "product": "冷軋 (CR)", "y2024": 2860, "y2025": 9500, "y2026": 10200 }] },
-    { "id": "CUST-NA-01", "region": "北美", "country": "美國 / 墨印", "name": "Metallia (美國 CR / 墨印 ES)", "type": "貿易商", "lat": 40.758, "lng": -73.9855, "address": "New York / US East Coast, USA", "visitDate": "2026-12-01", "annualDemand": "美國冷軋 Q4 接單 10,490 MT；另經營墨西哥與印度電磁鋼 (ES)，2026 Q1-Q4 累計 ES 達 32,140 MT。", "latestSummary": "橫跨北美冷軋與墨印電磁鋼雙線主力通路商，下單動能穩定。", "orders": [{ "product": "冷軋 (CR) 美國", "y2024": 15000, "y2025": 18200, "y2026": 20675 }, { "product": "電磁鋼 (ES) 墨印", "y2024": 28000, "y2025": 30500, "y2026": 32140 }] },
-    { "id": "CUST-NA-02", "region": "北美", "country": "美國 / 加拿大", "name": "Salzgitter (美加)", "type": "貿易商", "lat": 49.1489, "lng": -123.0125, "address": "North America", "visitDate": "2026-12-01", "annualDemand": "2026 Q4 美國 1,970 MT、加拿大 2,590 MT；2027 Q1 美國 2 月船期率先確認 1,400 MT。", "latestSummary": "跨美加兩地穩定拉貨，2027 Q1 率先開出 2 月船期冷軋訂單。", "orders": [{ "product": "冷軋 (CR) 美加合計", "y2024": 12000, "y2025": 13500, "y2026": 15280 }] }
+    {
+      "id": "CUST-EU-01",
+      "region": "歐洲",
+      "country": "德國 / 瑞士",
+      "name": "Duferco (歐陸核心貿易商)",
+      "type": "貿易商",
+      "lat": 51.2985,
+      "lng": 6.8492,
+      "address": "Eutelis-Platz 2, D-40878 Ratingen, Germany",
+      "visitDate": "2026-11-13",
+      "annualDemand": "2026 Q4 冷軋確認接單 30,000 MT，3月船期另洽談 15,000 MT；另採購電鍍鋅 (EG)。",
+      "latestSummary": "風險控管嚴謹，採購前將價格、配額、AD 20.7% 與 CBAM 納入 DDP 試算；肯定中鋼品質與交期。",
+      "orders": [
+        {
+          "product": "冷軋 (CR) 歐洲",
+          "y2024": 150565,
+          "y2025": 47955,
+          "y2026": 50525
+        },
+        {
+          "product": "電鍍鋅 (EG)",
+          "y2024": 150,
+          "y2025": 550,
+          "y2026": 520
+        }
+      ],
+      "interactions": [
+        {
+          "date": "2026-11-13",
+          "mode": "✈️ 出差拜訪",
+          "location": "Ratingen, 德國",
+          "participants": "Björn, Sven Münster, Eva, Vicky, Irene",
+          "summary": "風險控管嚴謹，採購前將價格、配額、AD 20.7% 與 CBAM 納入 DDP 試算。 Lugano CFO 要求暫列 CBAM €72/MT。近期成交 20,000 MT，另議 3 月船期 15,000 MT。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-EU-02",
+      "region": "歐洲",
+      "country": "德國",
+      "name": "Carl Spaeter HQ",
+      "type": "加工中心/終端",
+      "lat": 51.4344,
+      "lng": 6.7623,
+      "address": "Philosophenweg 17, 47051 Duisburg, Germany",
+      "visitDate": "2026-11-12",
+      "annualDemand": "年採購約 180 萬噸（含長條、扁平材、不鏽鋼及鋁），透過 Duferco 與中鋼合作逾 20 年。",
+      "latestSummary": "表達低碳冷熱軋（RC60）、汽車用鋼及電磁鋼片合作意願；要求提供經第三方查驗之 CBAM Actual Value。",
+      "orders": [
+        {
+          "product": "冷軋 (CR)",
+          "y2024": 26450,
+          "y2025": 20115,
+          "y2026": 24245
+        }
+      ],
+      "interactions": [
+        {
+          "date": "2026-11-12",
+          "mode": "✈️ 出差拜訪",
+          "location": "Duisburg, 德國",
+          "participants": "Thorsten Zips, Mark Heumann, Björn, Eva, Vicky, Irene",
+          "summary": "表達低碳冷熱軋（RC60）、汽車用鋼及電磁鋼片合作意願。對 RC60 有興趣。進口採購以配額、價格與可供性為核心。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-EU-03",
+      "region": "歐洲",
+      "country": "義大利 / 歐洲",
+      "name": "Ardemagni (電磁鋼主力)",
+      "type": "加工中心/終端",
+      "lat": 45.4642,
+      "lng": 9.19,
+      "address": "Milan / Northern Italy",
+      "visitDate": "2026-12-01",
+      "annualDemand": "歐洲非方向性電磁鋼片 (ES) 核心客戶，2026 Q1 18,390 MT、Q2 11,190 MT、Q4 2,140 MT。",
+      "latestSummary": "持續追蹤歐洲馬達與變壓器用電磁鋼片季度需求與歐盟配額消化進度。",
+      "orders": [
+        {
+          "product": "電磁鋼 (ES)",
+          "y2024": 35000,
+          "y2025": 32000,
+          "y2026": 31870
+        }
+      ],
+      "interactions": []
+    },
+    {
+      "id": "CUST-UK-01",
+      "region": "英國",
+      "country": "英國",
+      "name": "Upton Steel",
+      "type": "加工中心/終端",
+      "lat": 52.6881,
+      "lng": -1.2858,
+      "address": "Shaw Lane, Markfield, Leicestershire LE67 9PU, UK",
+      "visitDate": "2026-11-16",
+      "annualDemand": "年供應約 12 萬噸，進口比例達 99%，AI 資料中心機櫃為第一大冷軋用途。",
+      "latestSummary": "資料中心機櫃用 DC01 冷軋需求每月約 500 噸，中鋼可切入常備尺寸補庫及 RC 低碳機櫃專案。",
+      "orders": [
+        {
+          "product": "冷軋 (CR)",
+          "y2024": 2860,
+          "y2025": 9500,
+          "y2026": 10200
+        }
+      ],
+      "interactions": [
+        {
+          "date": "2026-11-16",
+          "mode": "✈️ 出差拜訪",
+          "location": "Leicestershire, 英國",
+          "participants": "Upton 代表",
+          "summary": "資料中心機櫃用 DC01 冷軋需求每月約 500 噸。優先洽詢機櫃用 2.5/3.0mm 厚 DC01 常備尺寸。評估 RC 材於 AI 機櫃專案。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-01",
+      "region": "北美",
+      "country": "美國 / 墨印",
+      "name": "Metallia (美國 CR / 墨印 ES)",
+      "type": "貿易商",
+      "lat": 40.758,
+      "lng": -73.9855,
+      "address": "New York / US East Coast, USA",
+      "visitDate": "2026-12-01",
+      "annualDemand": "美國冷軋 Q4 接單 10,490 MT；另經營墨西哥與印度電磁鋼 (ES)，2026 Q1-Q4 累計 ES 達 32,140 MT。",
+      "latestSummary": "中鋼具嚴格控量守價策略，能規避反傾銷；但因中鋼不願擔任 IOR，對有 AD 的鍍面產品較難操作。需 EPD/CBAM 認證碳排數據。",
+      "orders": [
+        {
+          "product": "冷軋 (CR) 美國",
+          "y2024": 15000,
+          "y2025": 18200,
+          "y2026": 20675
+        },
+        {
+          "product": "電磁鋼 (ES) 墨印",
+          "y2024": 28000,
+          "y2025": 30500,
+          "y2026": 32140
+        }
+      ],
+      "interactions": [
+        {
+          "date": "2026-10-20",
+          "mode": "✈️ 出差拜訪",
+          "location": "洛杉磯地區, 加州, 美國",
+          "participants": "Kenneth Weinstein, Jordanne English, Jerry (興鋼), 張超影, 李佳霖",
+          "summary": "中鋼具嚴格控量守價策略，能規避反傾銷；但因中鋼不願擔任 IOR，對有 AD 的鍍面產品較難操作。需 EPD/CBAM 認證碳排數據。",
+          "notebookUrl": "https://gemini.google.com/notebook/74a1190c-458f-442f-b7bb-165719b0bc06"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-02",
+      "region": "北美",
+      "country": "美國 / 加拿大",
+      "name": "Salzgitter (美加)",
+      "type": "貿易商",
+      "lat": 49.1489,
+      "lng": -123.0125,
+      "address": "North America",
+      "visitDate": "2026-12-01",
+      "annualDemand": "2026 Q4 美國 1,970 MT、加拿大 2,590 MT；2027 Q1 美國 2 月船期率先確認 1,400 MT。",
+      "latestSummary": "跨美加兩地穩定拉貨，2027 Q1 率先開出 2 月船期冷軋訂單。",
+      "orders": [
+        {
+          "product": "冷軋 (CR) 美加合計",
+          "y2024": 12000,
+          "y2025": 13500,
+          "y2026": 15280
+        }
+      ],
+      "interactions": []
+    },
+    {
+      "id": "CUST-NA-04",
+      "region": "北美",
+      "country": "美國",
+      "name": "Reliance Steel",
+      "type": "加工中心/終端",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "洛杉磯地區, 加州, 美國",
+      "visitDate": "2026-10-21",
+      "annualDemand": "進軍 Phoenix 拓展資料中心/電池廠商機",
+      "latestSummary": "缺料恐慌甚於疫情期間。EG 出現供應大缺口，正接洽弘運/弘博鋼鐵 EG。本土鋼廠配額不足，G90 將轉向進口。中鋼優勢為齊全規格 (含 60 吋寬幅)。",
+      "interactions": [
+        {
+          "date": "2026-10-21",
+          "mode": "✈️ 出差拜訪",
+          "location": "洛杉磯地區, 加州, 美國",
+          "participants": "Felipe Venegas, Lorena, Kenneth, Jordanne, Jerry, 張超影, 李佳霖",
+          "summary": "缺料恐慌甚於疫情期間。EG 出現供應大缺口，正接洽弘運/弘博鋼鐵 EG。本土鋼廠配額不足，G90 將轉向進口。中鋼優勢為齊全規格 (含 60 吋寬幅)。",
+          "notebookUrl": "https://gemini.google.com/notebook/c5a73a25-0c9c-4ea0-8f7d-6fff422ef39c"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-05",
+      "region": "北美",
+      "country": "美國",
+      "name": "Steelco",
+      "type": "加工中心/終端",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "南加州, 美國",
+      "visitDate": "2026-10-21",
+      "annualDemand": "每月穩定消耗約 800 噸 CR",
+      "latestSummary": "接獲資料中心支架訂單，急需 CR 及 GI，尋求 6 個月固定價格及期貨避險。全美缺料，當地鋼廠 CSI 嚴重延遲。將引進 CSVC P&O 替代 HR。",
+      "interactions": [
+        {
+          "date": "2026-10-21",
+          "mode": "✈️ 出差拜訪",
+          "location": "南加州, 美國",
+          "participants": "Erik Gamm, Tim Miller, Kenneth, Jordanne, Jerry, 張超影, 李佳霖",
+          "summary": "接獲資料中心支架訂單，急需 CR 及 GI，尋求 6 個月固定價格及期貨避險。全美缺料，當地鋼廠 CSI 嚴重延遲。將引進 CSVC P&O 替代 HR。",
+          "notebookUrl": "https://gemini.google.com/notebook/a8821b52-54ee-408f-8101-826211eb6ed8"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-06",
+      "region": "北美",
+      "country": "美國",
+      "name": "Steel Technologies",
+      "type": "加工中心/終端",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "南加州, 美國",
+      "visitDate": "2026-10-21",
+      "annualDemand": "專注商業級、深衝材 CR/HR/PO/GI",
+      "latestSummary": "本土鋼廠 SDI 的 63-3/8 吋冷軋有軋入鏽皮問題，導致客戶報廢損失。客戶已向中鋼採購，肯定中鋼超寬冷軋表面品質，能滿足資料中心機櫃 (如 Schneider Electric) 要求。",
+      "interactions": [
+        {
+          "date": "2026-10-21",
+          "mode": "✈️ 出差拜訪",
+          "location": "南加州, 美國",
+          "participants": "Robert Grattan, John Cler, Kenneth, Jordanne, Jerry, 張超影, 李佳霖",
+          "summary": "本土鋼廠 SDI 的 63-3/8 吋冷軋有軋入鏽皮問題，導致客戶報廢損失。客戶已向中鋼採購，肯定中鋼超寬冷軋表面品質，能滿足資料中心機櫃 (如 Schneider Electric) 要求。",
+          "notebookUrl": "https://gemini.google.com/notebook/b7a8748a-1db9-4057-8f03-d357341c9046"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-07",
+      "region": "北美",
+      "country": "美國",
+      "name": "Staub Metals Corp.",
+      "type": "加工中心/終端",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "洛杉磯地區, 加州, 美國",
+      "visitDate": "2026-10-22",
+      "annualDemand": "專注平板裁切，80% 營收來自裁切鋼板",
+      "latestSummary": "因美墨邊境「Melt and Pour」關稅條款，墨西哥加工廠拒收進口料，採購結構反轉為以美國本土為主。留在境內的資料中心/機架訂單仍可用進口料。",
+      "interactions": [
+        {
+          "date": "2026-10-22",
+          "mode": "✈️ 出差拜訪",
+          "location": "洛杉磯地區, 加州, 美國",
+          "participants": "Jim Pelletier, Jordanne, Jerry, 張超影, 李佳霖",
+          "summary": "因美墨邊境「Melt and Pour」關稅條款，墨西哥加工廠拒收進口料，採購結構反轉為以美國本土為主。留在境內的資料中心/機架訂單仍可用進口料。",
+          "notebookUrl": "https://gemini.google.com/notebook/da547b16-5074-4a3b-9576-770bcd82be8f"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-08",
+      "region": "北美",
+      "country": "美國",
+      "name": "Maas-Hansen Steel",
+      "type": "加工中心/終端",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "洛杉磯地區, 加州, 美國",
+      "visitDate": "2026-10-22",
+      "annualDemand": "100% 專注平板類，GI 為最大宗，其次為 CR",
+      "latestSummary": "資料中心熱潮看旺 5~10 年。本土鋼廠談判強硬，客戶堅持保留 40% 進口比例。客戶指定深衝品質 (DDQ) 綁定中鋼集團，但中鋼無法供應 A60 GA。",
+      "interactions": [
+        {
+          "date": "2026-10-22",
+          "mode": "✈️ 出差拜訪",
+          "location": "洛杉磯地區, 加州, 美國",
+          "participants": "Leo Fragoso, Melanie Malloy, Jordanne, Jerry, 張超影, 李佳霖",
+          "summary": "資料中心熱潮看旺 5~10 年。本土鋼廠談判強硬，客戶堅持保留 40% 進口比例。客戶指定深衝品質 (DDQ) 綁定中鋼集團，但中鋼無法供應 A60 GA。",
+          "notebookUrl": "https://gemini.google.com/notebook/2565a06b-3b21-4f24-98c5-245aa54094ff"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-09",
+      "region": "北美",
+      "country": "美國",
+      "name": "Greif Fontana",
+      "type": "加工中心/終端",
+      "lat": 34.0922,
+      "lng": -117.435,
+      "address": "Fontana, 加州, 美國",
+      "visitDate": "2026-10-23",
+      "annualDemand": "製桶冷軋 70,000~80,000 噸 (全美)",
+      "latestSummary": "本土鋼廠優先供應資料中心，致製桶業嚴重遲交，開放進口。指定 Steelforce 為唯一進口通路，鎖定 CSC/CSVC 供 Fontana/Houston 廠。品質紅線：塗油量極低 (50mg/m2)、無粉塵黑斑、零針孔。",
+      "interactions": [
+        {
+          "date": "2026-10-23",
+          "mode": "✈️ 出差拜訪",
+          "location": "Fontana, 加州, 美國",
+          "participants": "Kenya Franco, Angel, Paolo Pinto, 張超影, 李佳霖",
+          "summary": "本土鋼廠優先供應資料中心，致製桶業嚴重遲交，開放進口。指定 Steelforce 為唯一進口通路，鎖定 CSC/CSVC 供 Fontana/Houston 廠。品質紅線：塗油量極低 (50mg/m2)、無粉塵黑斑、零針孔。",
+          "notebookUrl": "https://gemini.google.com/notebook/af661358-41ac-42a3-bc89-306841739e21"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-10",
+      "region": "北美",
+      "country": "美國",
+      "name": "Steelforce America",
+      "type": "貿易商",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "洛杉磯地區, 加州, 美國",
+      "visitDate": "2026-10-23",
+      "annualDemand": "專精馬口鐵與製桶冷軋，擴展各類工業用鋼",
+      "latestSummary": "獲 Greif 指定為唯一進口通路。透過 MHX LLC 倉庫提供 3 個月安全庫存緩衝。提醒 232 關稅會放大台灣與越南之價差，且部分美東客戶對台海地緣政治有疑慮。",
+      "interactions": [
+        {
+          "date": "2026-10-23",
+          "mode": "✈️ 出差拜訪",
+          "location": "洛杉磯地區, 加州, 美國",
+          "participants": "Brion Talley, Paolo Pinto, Ren Saito, 張超影, 李佳霖",
+          "summary": "獲 Greif 指定為唯一進口通路。透過 MHX LLC 倉庫提供 3 個月安全庫存緩衝。提醒 232 關稅會放大台灣與越南之價差，且部分美東客戶對台海地緣政治有疑慮。",
+          "notebookUrl": "https://gemini.google.com/notebook/2fd18afc-d7cf-4cbf-abc1-dce9821ce8fa"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-11",
+      "region": "北美",
+      "country": "加拿大",
+      "name": "Cascadia Metals",
+      "type": "加工中心/終端",
+      "lat": 49.1666,
+      "lng": -122.9333,
+      "address": "Delta, BC, 加拿大",
+      "visitDate": "2026-10-20",
+      "annualDemand": "主力深衝材 (DDQ)",
+      "latestSummary": "加拿大市場拜訪，探討市場趨勢與採購計畫。",
+      "interactions": [
+        {
+          "date": "2026-10-20",
+          "mode": "✈️ 出差拜訪",
+          "location": "Vancouver, BC, 加拿大",
+          "participants": "Cascadia, 張超影, 李佳霖",
+          "summary": "加拿大市場拜訪，探討市場趨勢與採購計畫。",
+          "notebookUrl": "https://gemini.google.com/notebook/c487592f-4076-4efe-be68-b87f8e9a8e06"
+        }
+      ]
+    },
+    {
+      "id": "CUST-EU-10",
+      "region": "歐洲",
+      "country": "德國",
+      "name": "Hagener Feinblech Service (HFS)",
+      "type": "加工中心/終端",
+      "lat": 51.348,
+      "lng": 7.42,
+      "address": "Hagen-Haspe, 德國",
+      "visitDate": "2026-11-13",
+      "annualDemand": "年銷量約 250,000 MT，汽車占 40-50%",
+      "latestSummary": "確認訂購 3,000 MT。有意拓展進口來源，有 DC06 深衝冷軋 (約 5000 MT/年)、寬幅 HC 系列與高強度酸洗料需求。Siemens 相關專案有 RC 鋼材需求。",
+      "interactions": [
+        {
+          "date": "2026-11-13",
+          "mode": "✈️ 出差拜訪",
+          "location": "Hagen-Haspe, 德國",
+          "participants": "Frederick Küsters, Andrés Somborn, Björn, Eva, Vicky, Irene",
+          "summary": "確認訂購 3,000 MT。有意拓展進口來源，有 DC06 深衝冷軋 (約 5000 MT/年)、寬幅 HC 系列與高強度酸洗料需求。Siemens 相關專案有 RC 鋼材需求。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-EU-11",
+      "region": "歐洲",
+      "country": "德國",
+      "name": "Knauf Interfer",
+      "type": "加工中心/終端",
+      "lat": 51.4344,
+      "lng": 6.7623,
+      "address": "Duisburg, 德國",
+      "visitDate": "2026-11-12",
+      "annualDemand": "鋼鐵 SSC 年量約 55 萬噸，冷軋/鍍鋅各占 25%",
+      "latestSummary": "大型資料中心指定冷軋須 EPD。歐洲 EG 供應趨緊，願提供規格評估試樣及進口。僅採購含全部費用的完稅材料 (DDP)。",
+      "interactions": [
+        {
+          "date": "2026-11-12",
+          "mode": "✈️ 出差拜訪",
+          "location": "Duisburg, 德國",
+          "participants": "Corvin Zips, Simon Sommerfeld, Björn, Eva, Vicky, Irene",
+          "summary": "大型資料中心指定冷軋須 EPD。歐洲 EG 供應趨緊，願提供規格評估試樣及進口。僅採購含全部費用的完稅材料 (DDP)。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-02",
+      "region": "英國",
+      "country": "英國",
+      "name": "Steel & Alloy",
+      "type": "加工中心/終端",
+      "lat": 52.518,
+      "lng": -2.003,
+      "address": "Birmingham, UK",
+      "visitDate": "2026-11-17",
+      "annualDemand": "評估熱軋轉冷軋 (約 3,500~4,500 噸)",
+      "latestSummary": "評估3mm以下熱軋改用冷軋，用途含屋架齒板及建築過樑。短期庫存及去化壓力高。綠鋼宣傳性質居多，受價格抑制。",
+      "interactions": [
+        {
+          "date": "2026-11-17",
+          "mode": "✈️ 出差拜訪",
+          "location": "Birmingham, UK",
+          "participants": "Steel & Alloy 代表",
+          "summary": "評估3mm以下熱軋改用冷軋，用途含屋架齒板及建築過樑。短期庫存及去化壓力高。綠鋼宣傳性質居多，受價格抑制。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-03",
+      "region": "英國",
+      "country": "英國",
+      "name": "Top Tubes",
+      "type": "加工中心/終端",
+      "lat": 52.553,
+      "lng": -2.057,
+      "address": "Wednesbury, UK",
+      "visitDate": "2026-11-17",
+      "annualDemand": "製管用熱軋及汽車高強度料",
+      "latestSummary": "提供 DC01 可供尺寸清單。評估 HC420LA 汽車高強度料，年需求約500MT。要求明確區分 DAP 及 DDP 下實際進口商責任，重視報價責任歸屬與市場風險。",
+      "interactions": [
+        {
+          "date": "2026-11-17",
+          "mode": "✈️ 出差拜訪",
+          "location": "Wednesbury, UK",
+          "participants": "Top Tubes 代表",
+          "summary": "提供 DC01 可供尺寸清單。評估 HC420LA 汽車高強度料，年需求約500MT。要求明確區分 DAP 及 DDP 下實際進口商責任，重視報價責任歸屬與市場風險。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-04",
+      "region": "英國",
+      "country": "英國",
+      "name": "William King",
+      "type": "加工中心/終端",
+      "lat": 52.516,
+      "lng": -1.986,
+      "address": "West Bromwich, UK",
+      "visitDate": "2026-11-17",
+      "annualDemand": "冷軋採購量約 10,000 MT/年",
+      "latestSummary": "約 65% 為車廠指定料源。評估特定酸洗規格改用冷軋。採購態度保守，顧慮英國加工後銷往 EU 的來源追溯及反傾銷連動。",
+      "interactions": [
+        {
+          "date": "2026-11-17",
+          "mode": "✈️ 出差拜訪",
+          "location": "West Bromwich, UK",
+          "participants": "William King 代表",
+          "summary": "約 65% 為車廠指定料源。評估特定酸洗規格改用冷軋。採購態度保守，顧慮英國加工後銷往 EU 的來源追溯及反傾銷連動。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-05",
+      "region": "英國",
+      "country": "英國",
+      "name": "Cooper & Jackson",
+      "type": "加工中心/終端",
+      "lat": 52.483,
+      "lng": -2.091,
+      "address": "Brierley Hill, UK",
+      "visitDate": "2026-11-18",
+      "annualDemand": "冷軋採購量約 19,000 MT/年",
+      "latestSummary": "約八成鋼材銷售採背對背交易。已有冷軋約 500 公噸詢單，正評估新增綠鋼產品，追蹤 DC06/DX56 需求。",
+      "interactions": [
+        {
+          "date": "2026-11-18",
+          "mode": "✈️ 出差拜訪",
+          "location": "Brierley Hill, UK",
+          "participants": "Cooper & Jackson 代表",
+          "summary": "約八成鋼材銷售採背對背交易。已有冷軋約 500 公噸詢單，正評估新增綠鋼產品，追蹤 DC06/DX56 需求。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-06",
+      "region": "英國",
+      "country": "英國",
+      "name": "Tata Steel UK Steelpark",
+      "type": "加工中心/終端",
+      "lat": 52.593,
+      "lng": -2.029,
+      "address": "Wednesfield, UK",
+      "visitDate": "2026-11-18",
+      "annualDemand": "冷軋需求量 5 萬噸/年，資料中心用途約 2 萬噸",
+      "latestSummary": "Tata Steel UK 轉型期間外購鋼胚及板材。同意寄送現行詢價並納入每月通知。認為 CBAM 讓排放差異反映到到手價。",
+      "interactions": [
+        {
+          "date": "2026-11-18",
+          "mode": "✈️ 出差拜訪",
+          "location": "Wednesfield, UK",
+          "participants": "Tata Steelpark 代表",
+          "summary": "Tata Steel UK 轉型期間外購鋼胚及板材。同意寄送現行詢價並納入每月通知。認為 CBAM 讓排放差異反映到到手價。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-07",
+      "region": "英國",
+      "country": "英國",
+      "name": "AMDS (ArcelorMittal Distribution Solutions)",
+      "type": "加工中心/終端",
+      "lat": 53.381,
+      "lng": -1.47,
+      "address": "Sheffield, UK",
+      "visitDate": "2026-11-16",
+      "annualDemand": "冷軋需求量約 2 萬噸/年",
+      "latestSummary": "約 75% 向集團內購，外購價須較集團便宜逾 26 美元才考慮轉單。寄集團 CBAM 條款範本予中鋼審閱。評估廚具搪瓷料替代及冷軋詢單。",
+      "interactions": [
+        {
+          "date": "2026-11-16",
+          "mode": "✈️ 出差拜訪",
+          "location": "Sheffield, UK",
+          "participants": "Steve (AMDS), Belmont 代表",
+          "summary": "約 75% 向集團內購，外購價須較集團便宜逾 26 美元才考慮轉單。寄集團 CBAM 條款範本予中鋼審閱。評估廚具搪瓷料替代及冷軋詢單。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-08",
+      "region": "英國",
+      "country": "英國",
+      "name": "Belmont",
+      "type": "貿易商",
+      "lat": 51.507,
+      "lng": -0.127,
+      "address": "London, UK",
+      "visitDate": "2026-11-16",
+      "annualDemand": "英國通路夥伴",
+      "latestSummary": "提供 UK CBAM 成本試算。CR 寬度 1249mm 跟 1250mm 希望反映附價一樣，待提供 POSCO 跟 NSC 附價表。",
+      "interactions": [
+        {
+          "date": "2026-11-16",
+          "mode": "✈️ 出差拜訪",
+          "location": "London, UK",
+          "participants": "Scott (Belmont)",
+          "summary": "提供 UK CBAM 成本試算。CR 寬度 1249mm 跟 1250mm 希望反映附價一樣，待提供 POSCO 跟 NSC 附價表。"
+        }
+      ]
+    }
   ],
   "trackers": [
-    { "id": "TRK-01", "region": "歐洲", "customer": "歐盟冷軋額度控管", "category": "貿易救濟/配額", "title": "歐盟尚可接單額度 24,198 MT 分配與 3 月船期推進", "detail": "中鋼額度剩餘 4,677 MT + 中鴻轉讓 13,783 MT + 可申請自由額度 5,738 MT = 24,198 MT；3 月船期意向含 Duferco 15,000 MT 及 Salzgitter 5,000 MT。", "pic": "中貿 P15 / 中鋼 C54", "status": "進行中" },
-    { "id": "TRK-02", "region": "北美", "customer": "Salzgitter (美國)", "category": "商機/詢價", "title": "2027 Q1 美國 2 月船期 1,400 MT 後續跟單", "detail": "2027 Q1 美國市場已開出首筆 1,400 MT 訂單，持續追蹤 Metallia、Steelforce 等主力客戶 2-4 月船期補庫進度。", "pic": "中貿 P15", "status": "進行中" },
-    { "id": "TRK-03", "region": "歐洲", "customer": "Ardemagni / Metallia (ES)", "category": "商機/詢價", "title": "2027 Q1 電磁鋼 (ES) 15,400 MT 規劃量接單推進", "detail": "2026 Q4 ES 確認 7,070 MT（達成率 45.91%），持續追蹤歐洲與墨印客戶 Q1 補庫詢單。", "pic": "中貿 P15", "status": "待處理" },
-    { "id": "TRK-04", "region": "韓國", "customer": "Younsan Metal / 盛新 (EG)", "category": "商機/詢價", "title": "韓國電鍍鋅 (EG) 客戶開發與規格對接", "detail": "追蹤韓國客戶 EG 規格需求與報價競爭力評估。", "pic": "中貿 P15", "status": "待處理" }
+    {
+      "id": "TRK-01",
+      "region": "歐洲",
+      "customer": "歐盟冷軋額度控管",
+      "category": "貿易救濟/配額",
+      "title": "歐盟尚可接單額度 24,198 MT 分配與 3 月船期推進",
+      "detail": "中鋼額度剩餘 4,677 MT + 中鴻轉讓 13,783 MT + 可申請自由額度 5,738 MT = 24,198 MT；3 月船期意向含 Duferco 15,000 MT 及 Salzgitter 5,000 MT。",
+      "pic": "中貿 P15 / 中鋼 C54",
+      "status": "進行中"
+    },
+    {
+      "id": "TRK-02",
+      "region": "北美",
+      "customer": "Salzgitter (美國)",
+      "category": "商機/詢價",
+      "title": "2027 Q1 美國 2 月船期 1,400 MT 後續跟單",
+      "detail": "2027 Q1 美國市場已開出首筆 1,400 MT 訂單，持續追蹤 Metallia、Steelforce 等主力客戶 2-4 月船期補庫進度。",
+      "pic": "中貿 P15",
+      "status": "進行中"
+    },
+    {
+      "id": "TRK-03",
+      "region": "歐洲",
+      "customer": "Ardemagni / Metallia (ES)",
+      "category": "商機/詢價",
+      "title": "2027 Q1 電磁鋼 (ES) 15,400 MT 規劃量接單推進",
+      "detail": "2026 Q4 ES 確認 7,070 MT（達成率 45.91%），持續追蹤歐洲與墨印客戶 Q1 補庫詢單。",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-04",
+      "region": "韓國",
+      "customer": "Younsan Metal / 盛新 (EG)",
+      "category": "商機/詢價",
+      "title": "韓國電鍍鋅 (EG) 客戶開發與規格對接",
+      "detail": "追蹤韓國客戶 EG 規格需求與報價競爭力評估。",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-05",
+      "region": "英國",
+      "customer": "Steel & Alloy",
+      "category": "商機/詢價",
+      "title": "熱軋轉冷軋詢單",
+      "detail": "評估3mm以下熱軋改用冷軋，用途含屋架齒板及建築過樑。",
+      "pic": "中貿",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-06",
+      "region": "英國",
+      "customer": "Top Tubes",
+      "category": "產品規格",
+      "title": "汽車高強度料",
+      "detail": "評估 HC420LA，年需求約500MT；確認可供厚度上限。",
+      "pic": "中貿",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-07",
+      "region": "德國",
+      "customer": "HFS",
+      "category": "產品規格",
+      "title": "冷軋DC/HC系列及高強度酸洗料",
+      "detail": "DC06全來源需求5,000 MT/年。DD11-14, S315MC-S700MC有需求。",
+      "pic": "中貿",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-08",
+      "region": "德國",
+      "customer": "Knauf",
+      "category": "產品規格",
+      "title": "EPD冷軋及電鍍鋅",
+      "detail": "提供 EPD 資料。取得 EG 規格評估試樣。",
+      "pic": "中鋼 C54 / 中貿",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-09",
+      "region": "北美",
+      "customer": "Steelco",
+      "category": "商機/詢價",
+      "title": "資料中心 CR 及 GI 長約與避險",
+      "detail": "接獲資料中心支架訂單，急需 CR 及 GI，終端要求 6 個月固定價格，討論期貨避險或買斷庫存。",
+      "pic": "中貿",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-10",
+      "region": "北美",
+      "customer": "Greif Fontana",
+      "category": "產品規格",
+      "title": "製桶冷軋品質紅線控制",
+      "detail": "塗油量降至 50mg/m2，嚴格要求無粉塵黑斑與零針孔，爭取 CSC/CSVC 認證與訂單。",
+      "pic": "中貿 / 產線",
+      "status": "進行中"
+    }
   ],
   "quotas": [
     {
@@ -85,10 +1168,34 @@
       "updatedAt": "2026-12-01",
       "note": "本表同步自《歐盟接單》工作表，結算尚可接單額度為 24,198 MT；3 月船期目前已有 20,000 MT 意向需求排隊。",
       "rows": [
-        { "cat": "中鋼原額度", "name": "中鋼核配總額度", "quota": "109,035 MT", "used": "已入單 104,358 MT", "remain": "剩餘 4,677 MT" },
-        { "cat": "中鴻轉讓", "name": "集團內部額度調度", "quota": "13,783 MT", "used": "未使用", "remain": "+13,783 MT" },
-        { "cat": "自由額度", "name": "可申請自由額度", "quota": "5,738 MT", "used": "未使用", "remain": "+5,738 MT" },
-        { "cat": "結算可用", "name": "歐盟冷軋尚可接單總額度", "quota": "24,198 MT", "used": "3月意向 20,000 MT", "remain": "淨空間 4,198 MT" }
+        {
+          "cat": "中鋼原額度",
+          "name": "中鋼核配總額度",
+          "quota": "109,035 MT",
+          "used": "已入單 104,358 MT",
+          "remain": "剩餘 4,677 MT"
+        },
+        {
+          "cat": "中鴻轉讓",
+          "name": "集團內部額度調度",
+          "quota": "13,783 MT",
+          "used": "未使用",
+          "remain": "+13,783 MT"
+        },
+        {
+          "cat": "自由額度",
+          "name": "可申請自由額度",
+          "quota": "5,738 MT",
+          "used": "未使用",
+          "remain": "+5,738 MT"
+        },
+        {
+          "cat": "結算可用",
+          "name": "歐盟冷軋尚可接單總額度",
+          "quota": "24,198 MT",
+          "used": "3月意向 20,000 MT",
+          "remain": "淨空間 4,198 MT"
+        }
       ]
     }
   ]
