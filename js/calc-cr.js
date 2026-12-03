@@ -1,4 +1,4 @@
-// js/calc-cr.js - V5.6 外銷冷軋接單檢核與附價試算引擎（支援自動相容各種 data/pricing.json 格式 ＋ 內建完整中鋼 SL / CR / ASTM 牌號）
+// js/calc-cr.js - V5.7 外銷冷軋接單檢核與附價試算引擎（強效容錯解析版）
 
 const DEFAULT_CR_PRICING = {
   version: "115/4Q 接單範圍 + D-4 美加冷軋附價基準（內建完整版）",
@@ -71,7 +71,16 @@ const DEFAULT_CR_PRICING = {
 window.PRICING_DATA = DEFAULT_CR_PRICING;
 let crEngineInitialized = false;
 
-// 萬用解析器：不論 data/pricing.json 的材質欄位叫 grades / gradeExtras / materials / steelGrades 或物件格式，全部自動轉成標準陣列
+// 強效數字解析器：過濾 $、+、-、字母，避免 NaN 變 0
+function parseAmount(val) {
+  if (val === undefined || val === null) return 0;
+  if (typeof val === 'number') return isNaN(val) ? 0 : val;
+  const cleaned = String(val).replace(/[^0-9.-]/g, '');
+  const num = parseFloat(cleaned);
+  return isNaN(num) ? 0 : num;
+}
+
+// 萬用解析器：支援各種客戶 JSON 結構
 function extractGradesFromJson(json) {
   if (!json || typeof json !== "object") return null;
   const candidateKeys = ["grades", "gradeExtras", "materials", "steelGrades", "gradeList", "items"];
@@ -82,7 +91,12 @@ function extractGradesFromJson(json) {
       break;
     }
   }
-  if (!raw) return null;
+  
+  if (!raw) {
+    // 若 JSON 直接是一個陣列
+    if (Array.isArray(json)) raw = json;
+    else return null;
+  }
 
   const parsed = [];
   if (Array.isArray(raw)) {
@@ -92,18 +106,18 @@ function extractGradesFromJson(json) {
       } else if (item && typeof item === "object") {
         const code = item.code || item.grade || item.id || item.name || item.spec || "";
         const name = item.name || item.desc || item.description || item.label || code;
-        const extra = Number(item.extra ?? item.price ?? item.addon ?? item.surcharge ?? item.value ?? 0);
-        if (code) parsed.push({ code: String(code), name: String(name), extra: isNaN(extra) ? 0 : extra });
+        const extraRaw = item.extra ?? item.price ?? item.addon ?? item.surcharge ?? item.value ?? item['附價'] ?? item['加價'] ?? 0;
+        if (code) parsed.push({ code: String(code), name: String(name), extra: parseAmount(extraRaw) });
       }
     });
   } else if (typeof raw === "object") {
     Object.entries(raw).forEach(([k, v]) => {
-      if (typeof v === "number") {
-        parsed.push({ code: k, name: k, extra: v });
+      if (typeof v === "number" || typeof v === "string") {
+        parsed.push({ code: k, name: k, extra: parseAmount(v) });
       } else if (v && typeof v === "object") {
         const name = v.name || v.desc || v.label || k;
-        const extra = Number(v.extra ?? v.price ?? v.addon ?? v.surcharge ?? v.value ?? 0);
-        parsed.push({ code: k, name: String(name), extra: isNaN(extra) ? 0 : extra });
+        const extraRaw = v.extra ?? v.price ?? v.addon ?? v.surcharge ?? v.value ?? v['附價'] ?? v['加價'] ?? 0;
+        parsed.push({ code: k, name: String(name), extra: parseAmount(extraRaw) });
       }
     });
   }
@@ -121,7 +135,16 @@ async function initPricingEngine() {
     if (res.ok) {
       const json = await res.json();
       const extractedGrades = extractGradesFromJson(json);
+      
       if (extractedGrades && extractedGrades.length > 0) {
+        // 如果客戶檔案裡的附價都是 0 (可能只是拿來當清單用)，自動把內建的價格合併回去
+        extractedGrades.forEach(g => {
+           if (g.extra === 0) {
+              const defMatch = DEFAULT_CR_PRICING.grades.find(dg => dg.code === g.code);
+              if (defMatch) g.extra = defMatch.extra;
+           }
+        });
+
         window.PRICING_DATA = {
           ...DEFAULT_CR_PRICING,
           ...json,
@@ -134,13 +157,13 @@ async function initPricingEngine() {
       }
     }
   } catch (err) {
-    console.warn("讀取 data/pricing.json 失敗，啟用內建附價表:", err);
+    console.warn("讀取 data/pricing.json 失敗或檔案不存在，啟用內建附價表:", err);
   }
 
   const data = window.PRICING_DATA;
 
   gradeSelect.innerHTML = data.grades.map((g, idx) => {
-    const extraVal = Number(g.extra ?? g.price ?? 0);
+    const extraVal = Number(g.extra ?? 0);
     const sign = extraVal > 0 ? `+$${extraVal}` : (extraVal < 0 ? `-$${Math.abs(extraVal)}` : "$0");
     const labelText = g.name && g.name !== g.code ? `${g.code} — ${g.name} (${sign})` : `${g.code} (${sign})`;
     return `<option value="${idx}">${labelText}</option>`;
@@ -303,7 +326,7 @@ function recalculatePrice(autoLookup) {
     let sizeLabel = sizeMatch ? sizeMatch.label : "一般尺寸";
     if (widthMm > 1524) {
       sizeExtra += 15;
-      sizeLabel += " + 超寬(>60\") +$15";
+      sizeLabel += " + 超寬(>60") +$15";
     }
     document.getElementById("p-size").value = sizeExtra;
     document.getElementById("tier-thick-label").innerText = sizeLabel;
@@ -387,7 +410,8 @@ function copyQuoteSummary() {
     `• 詢單數量：${qty} MT`,
     `• 產製檢核：${capability}`,
     `• 試算價格：FOB ${fob}/MT ｜ CFR ${cfr}/MT`
-  ].join("\n");
+  ].join("
+");
 
   navigator.clipboard.writeText(text).then(() => {
     alert("已複製試算摘要，可直接貼入信件或 Line！");
