@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V5.0</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V5.1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -25,7 +25,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V5.0 全局戰情版｜請輸入密碼</p>
+        <p class="text-xs text-slate-500">V5.1 全局戰情版｜請輸入密碼</p>
       </div>
       <form onsubmit="handleLogin(event)" class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -44,7 +44,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-rose-600 px-2 py-0.5 rounded ml-1">V5.0 戰情升級版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-rose-600 px-2 py-0.5 rounded ml-1">V5.1 戰情升級版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -92,28 +92,300 @@
         </div>
       </div>
 
-      <!-- A-1 美加冷軋試算 (Keep original structure) -->
+      <!-- A-1 美加冷軋試算 -->
       <section id="view-calc" class="space-y-5">
-         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-           <h2 class="text-base font-bold text-slate-900">A-1 | 外銷美、加、墨冷軋鋼捲詢單檢核與試算器</h2>
-           <p class="text-xs text-slate-500 mt-1">目前試算模組程式碼掛載於 js/calc-cr.js</p>
-         </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-900 text-white">115/4Q 接單範圍 + D-4 自動查表</span>
+              <h2 class="text-base font-bold text-slate-900">A-1 | 外銷美、加、墨冷軋鋼捲（不含汽車料）詢單檢核與試算器</h2>
+            </div>
+            <p id="pricingTableStatus" class="text-xs text-slate-500 mt-1">正在載入 data/pricing.json 附價表...</p>
+          </div>
+          <button onclick="resetCalculator()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">清空重算</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- 左側輸入區 -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+              <h3 class="text-sm font-bold text-slate-800 border-b pb-2">1. 獨立材質牌號、檢驗等級與表面粗糙度</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+                <div class="sm:col-span-6">
+                  <label class="block font-bold text-slate-700 mb-1">材質牌號（自動帶入專屬附價）</label>
+                  <select id="calc-grade" onchange="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white"></select>
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block font-bold text-slate-700 mb-1">檢驗等級</label>
+                  <select id="calc-surface" onchange="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+                    <option value="UE">5600 (UE 非外露)</option>
+                    <option value="GP">4600 (GP 一般用)</option>
+                    <option value="GE">3600 (GE 外露用)</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block font-bold text-slate-700 mb-1">表面粗糙度</label>
+                  <select id="calc-roughness" onchange="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+                    <option value="35">Code 35 (鈍面板)</option>
+                    <option value="25">Code 25 (亮面板)</option>
+                    <option value="20">Code 20 (超亮面)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+              <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center justify-between">
+                <span>2. 尺寸輸入與美規單位換算（Gauge / Inch &rarr; mm）</span>
+                <span class="text-xs font-normal text-blue-700">1 inch = 25.4 mm</span>
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">美規 Gauge 快選</label>
+                  <select id="calc-gauge" onchange="onGaugeChange()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white">
+                    <option value="">-- 手動輸入 --</option>
+                    <option value="3.416">10 Ga. (0.1345" / 3.42 mm)</option>
+                    <option value="2.657">12 Ga. (0.1046" / 2.66 mm)</option>
+                    <option value="1.897">14 Ga. (0.0747" / 1.90 mm)</option>
+                    <option value="1.519">16 Ga. (0.0598" / 1.52 mm)</option>
+                    <option value="1.214">18 Ga. (0.0478" / 1.21 mm)</option>
+                    <option value="0.912">20 Ga. (0.0359" / 0.91 mm)</option>
+                    <option value="0.759">22 Ga. (0.0299" / 0.76 mm)</option>
+                    <option value="0.607">24 Ga. (0.0239" / 0.61 mm)</option>
+                    <option value="0.455">26 Ga. (0.0179" / 0.46 mm)</option>
+                    <option value="0.378">28 Ga. (0.0149" / 0.38 mm)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">厚度 (Inch 英吋)</label>
+                  <input id="calc-thick-in" type="number" step="0.0001" oninput="onThickInchInput()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-blue-900 mb-1">厚度 (mm 基準) *</label>
+                  <input id="calc-thick-mm" type="number" step="0.001" value="1.50" oninput="onThickMmInput()" class="w-full border-2 border-blue-400 rounded-lg p-2 text-xs font-bold bg-white text-blue-950" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">常用美規寬度</label>
+                  <select id="calc-width-preset" onchange="onWidthPresetChange()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white">
+                    <option value="">-- 手動輸入 --</option>
+                    <option value="914.4">36" (914.4 mm)</option>
+                    <option value="1000">1,000 mm (39.37")</option>
+                    <option value="1219.2" selected>48" (1,219.2 mm)</option>
+                    <option value="1250">1,250 mm (49.21")</option>
+                    <option value="1524">60" (1,524.0 mm)</option>
+                    <option value="1676">66" (1,676.0 mm)</option>
+                    <option value="1828.8">72" (1,828.8 mm)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">寬度 (Inch 英吋)</label>
+                  <input id="calc-width-in" type="number" step="0.01" value="48.00" oninput="onWidthInchInput()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-blue-900 mb-1">寬度 (mm 基準) *</label>
+                  <input id="calc-width-mm" type="number" step="0.1" value="1219.2" oninput="onWidthMmInput()" class="w-full border-2 border-blue-400 rounded-lg p-2 text-xs font-bold bg-white text-blue-950" />
+                </div>
+              </div>
+
+              <div id="capabilityAlert" class="p-4 rounded-xl border text-xs leading-relaxed"></div>
+              <div id="coilRuleBox" class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 space-y-1"></div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+              <h3 class="text-sm font-bold text-slate-800 border-b pb-2">3. D-4 大項次數量與製程 / 包裝特殊要求</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">大項次數量 (MT)</label>
+                  <input id="calc-qty" type="number" value="300" min="1" oninput="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white" />
+                  <p id="qtyTierHint" class="text-[11px] text-slate-500 mt-1"></p>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">製程 / 硬度 / 包裝勾選（自動加價）</label>
+                  <div id="processCheckboxList" class="grid grid-cols-2 gap-1.5 bg-slate-50 p-2.5 rounded-lg border border-slate-200 max-h-36 overflow-y-auto"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側報價試算明細 -->
+          <div class="lg:col-span-5">
+            <div class="bg-white p-5 rounded-xl shadow-sm border-2 border-blue-900/20 space-y-4 sticky top-20">
+              <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="text-sm font-bold text-blue-950">4. 報價試算明細（USD / MT）</h3>
+                <span class="text-[11px] bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded font-semibold">自動查表＋可手動微調</span>
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <div class="flex justify-between items-center">
+                  <label class="font-bold text-slate-700">基價 Base Price (FOB)</label>
+                  <input id="p-base" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border-2 border-blue-400 rounded-lg px-2.5 py-1.5 font-bold text-blue-950" />
+                </div>
+                <div class="flex justify-between items-center gap-2">
+                  <div>
+                    <div class="font-semibold text-slate-700">1. 尺寸加價</div>
+                    <div id="tier-thick-label" class="text-[11px] text-slate-500">-</div>
+                  </div>
+                  <input id="p-size" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0 font-semibold" />
+                </div>
+                <div class="flex justify-between items-center gap-2">
+                  <div>
+                    <div class="font-semibold text-slate-700">2. 材質與表面附價</div>
+                    <div id="tier-grade-label" class="text-[11px] text-blue-800 font-medium">-</div>
+                  </div>
+                  <input id="p-grade" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0 font-semibold" />
+                </div>
+                <div class="flex justify-between items-center gap-2">
+                  <div>
+                    <div class="font-semibold text-slate-700">3. 大項次數量減價</div>
+                    <div id="tier-qty-label" class="text-[11px] text-slate-500">-</div>
+                  </div>
+                  <input id="p-qty-disc" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 text-emerald-700 font-semibold shrink-0" />
+                </div>
+                <div class="flex justify-between items-center gap-2">
+                  <div>
+                    <div class="font-semibold text-slate-700">4. 製程 / 切邊 / 包裝加價</div>
+                    <div id="tier-proc-label" class="text-[11px] text-slate-500">無特殊勾選</div>
+                  </div>
+                  <input id="p-proc" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5 shrink-0 font-semibold" />
+                </div>
+                <div class="border-t pt-2.5 flex justify-between items-center bg-blue-50 p-3 rounded-xl">
+                  <span class="font-bold text-blue-950 text-sm">預估 FOB 報價 (USD/MT)</span>
+                  <span id="total-fob" class="text-xl font-extrabold text-blue-950">$0</span>
+                </div>
+                <div class="flex justify-between items-center pt-1">
+                  <label class="font-semibold text-slate-700">+ 預估海運費 (Ocean Freight)</label>
+                  <input id="p-freight" type="number" value="0" step="1" oninput="recalculatePrice(false)" class="w-28 text-right border border-slate-300 rounded-lg px-2.5 py-1.5" />
+                </div>
+                <div class="flex justify-between items-center bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                  <span class="font-bold text-emerald-950 text-sm">預估 CFR 報價 (USD/MT)</span>
+                  <span id="total-cfr" class="text-xl font-extrabold text-emerald-800">$0</span>
+                </div>
+                <div class="text-[11px] text-slate-500 pt-1 flex justify-between">
+                  <span id="total-tons-summary">總試算量：300 MT</span>
+                  <span id="total-amount-summary">預估總金額：$0</span>
+                </div>
+              </div>
+              <button onclick="copyQuoteSummary()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
+                📋 複製報價與產製檢核摘要（貼入信件）
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- A-2 歐盟 DDP 概算 -->
       <section id="view-calc-eu" class="hidden space-y-5">
-         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-           <div class="flex items-center justify-between">
-              <div>
-                <span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-900">V5.0 全新架構草圖</span>
-                <h2 class="text-base font-bold text-slate-900 mt-1">A-2 | 歐盟 DDP 完稅與 CBAM 成本概算 (Duferco 架構)</h2>
-                <p class="text-xs text-slate-500 mt-1">依據德國出差報告：FOB + Ocean Freight + CBAM (€72) + Port Charges + AD 20.7% + 佣金/帳期</p>
-              </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <h2 class="text-base font-bold text-slate-900">A-2 | 歐盟 DDP 完稅與 CBAM 成本概算 (Duferco 模式)</h2>
+            <p class="text-xs text-slate-500 mt-1">模擬德國貿易商 DDP 報價結構：從美金 FOB 換算歐元，疊加運費、關稅、CBAM、融資與佣金等在地成本。</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+           <!-- 左側：美元與基礎運費設定 -->
+           <div class="lg:col-span-6 space-y-4">
+               <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                  <h3 class="text-sm font-bold text-slate-800 border-b pb-2">1. 美元採購端 (USD) 與匯率</h3>
+                  <div class="space-y-3 text-xs">
+                     <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">FOB 基價 + 附價 (USD/MT)</label>
+                        <input id="eu-fob-usd" type="number" value="635" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right bg-blue-50 font-bold" />
+                     </div>
+                     <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">+ 海運費 Ocean Freight (USD/MT)</label>
+                        <input id="eu-freight-usd" type="number" value="80" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
+                     </div>
+                     <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">+ 貿易商自訂利潤/風險成本 (USD/MT)</label>
+                        <input id="eu-lugano-margin" type="number" value="5" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
+                     </div>
+                     <div class="pt-2 border-t flex justify-between items-center text-sm font-bold text-blue-900">
+                        <span>預估 CIF 到港價 (USD/MT)</span>
+                        <span id="eu-cif-usd-res">$720.00</span>
+                     </div>
+                     <div class="flex justify-between items-center mt-3 pt-3 border-t">
+                        <label class="font-bold text-rose-800">避險匯率 (EUR/USD)</label>
+                        <input id="eu-fx" type="number" value="1.05" step="0.01" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right border-rose-300 bg-rose-50" />
+                     </div>
+                     <div class="flex justify-between items-center text-sm font-bold text-rose-900">
+                        <span>換算 CIF 歐元 (EUR/MT)</span>
+                        <span id="eu-cif-eur-res">€685.71</span>
+                     </div>
+                  </div>
+               </div>
+
+               <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                  <h3 class="text-sm font-bold text-slate-800 border-b pb-2">2. 歐洲進口稅費 (EUR)</h3>
+                  <div class="space-y-3 text-xs">
+                     <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">歐盟反傾銷稅 AD (%)</label>
+                        <div class="flex items-center gap-2">
+                           <input id="eu-ad-pct" type="number" value="20.7" step="0.1" oninput="calcEU()" class="w-16 border p-1.5 rounded text-right" /> %
+                        </div>
+                     </div>
+                     <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">CBAM 碳邊境稅估算 (€/MT)</label>
+                        <input id="eu-cbam" type="number" value="72" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right text-amber-700 bg-amber-50 font-bold" />
+                     </div>
+                     <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">港口卸裝費 Port Charges (€/MT)</label>
+                        <input id="eu-port" type="number" value="15" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
+                     </div>
+                     <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">清關手續費 Clearance (€/MT)</label>
+                        <input id="eu-clearance" type="number" value="5" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
+                     </div>
+                  </div>
+               </div>
            </div>
-           <div class="mt-4 p-4 border rounded-xl bg-slate-50 text-sm text-slate-600 text-center">
-              (待後續載入 EU 專用試算模組 <code>js/calc-eu.js</code>)
+
+           <!-- 右側：在地費用與最終 DDP -->
+           <div class="lg:col-span-6 space-y-4">
+               <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                  <h3 class="text-sm font-bold text-slate-800 border-b pb-2">3. 德國在地營運與內陸交付 (EUR)</h3>
+                  <div class="space-y-3 text-xs">
+                     <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">融資成本 Financing (%)</label>
+                        <div class="flex items-center gap-2">
+                           <input id="eu-finance-pct" type="number" value="3.29" step="0.01" oninput="calcEU()" class="w-16 border p-1.5 rounded text-right" /> % (年化)
+                        </div>
+                     </div>
+                     <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">預估融資天數 (Days)</label>
+                        <input id="eu-finance-days" type="number" value="90" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
+                     </div>
+                     <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">內陸卡車/駁船運費 (€/MT)</label>
+                        <input id="eu-inland" type="number" value="25" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
+                     </div>
+                     <div class="flex justify-between items-center">
+                        <label class="font-semibold text-slate-700">德國辦公室佣金 (%)</label>
+                        <div class="flex items-center gap-2">
+                           <input id="eu-comm-pct" type="number" value="1.25" step="0.01" oninput="calcEU()" class="w-16 border p-1.5 rounded text-right" /> %
+                        </div>
+                     </div>
+                  </div>
+               </div>
+
+               <div class="bg-emerald-50 p-5 rounded-xl shadow-sm border-2 border-emerald-600 space-y-3 sticky top-20">
+                  <h3 class="text-sm font-bold text-emerald-950 border-b border-emerald-200 pb-2">4. 終端 DDP 成本疊加試算 (EUR/MT)</h3>
+                  <div class="space-y-2 text-xs text-emerald-900 font-medium">
+                     <div class="flex justify-between"><span>CIF 到港歐元基準：</span><span id="res-cif">€685.71</span></div>
+                     <div class="flex justify-between text-rose-700"><span>+ AD 20.7%：</span><span id="res-ad">€141.94</span></div>
+                     <div class="flex justify-between text-amber-700"><span>+ CBAM 預估：</span><span id="res-cbam">€72.00</span></div>
+                     <div class="flex justify-between"><span>+ 港口與清關：</span><span id="res-port">€20.00</span></div>
+                     <div class="flex justify-between"><span>+ 融資成本：</span><span id="res-finance">€6.93</span></div>
+                     <div class="flex justify-between"><span>+ 內陸運費：</span><span id="res-inland">€25.00</span></div>
+                     <div class="flex justify-between"><span>+ 當地佣金：</span><span id="res-comm">€11.90</span></div>
+                  </div>
+                  <div class="pt-3 border-t border-emerald-300 flex justify-between items-center">
+                     <span class="font-bold text-emerald-950 text-sm">終端 DDP 成本指標</span>
+                     <span id="res-ddp" class="text-2xl font-extrabold text-emerald-700">€963.48</span>
+                  </div>
+                  <p class="text-[11px] text-emerald-700 mt-2 leading-relaxed">若歐洲本土鋼廠交貨價高於此 DDP 成本，則進口具備套利空間；反之則面臨虧損風險。</p>
+               </div>
            </div>
-         </div>
+        </div>
       </section>
 
       <!-- B-1 客戶概況 -->
@@ -231,6 +503,9 @@
     </main>
   </div>
 
+  <!-- 模組化載入外部 JS -->
+  <script src="js/calc-cr.js"></script>
+  <script src="js/calc-eu.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
