@@ -1,4 +1,4 @@
-// js/calc-cr.js - V6.0 外銷冷軋接單檢核與附價試算引擎（產製邏輯增強＋防洗價＋智慧排序）
+// js/calc-cr.js - V6.1 外銷冷軋接單檢核與附價試算引擎（無敵正規化防洗價＋智慧排序＋BA 產線判定）
 
 const DEFAULT_CR_PRICING = {
   version: "115/4Q 接單範圍 + D-4 美加冷軋附價基準（內建完整版）",
@@ -80,11 +80,17 @@ function parseAmountSafely(val, defaultVal) {
   return isNaN(num) ? defaultVal : num;
 }
 
+// 將文字轉為純字母數字（消除大小寫與空白差異）
+function normalizeCode(str) {
+  return String(str).toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
 async function initPricingEngine() {
   const statusEl = document.getElementById("pricingTableStatus");
   const gradeSelect = document.getElementById("calc-grade");
   if (!gradeSelect) return;
 
+  // 強制使用內建基準表作為基底
   window.PRICING_DATA = JSON.parse(JSON.stringify(DEFAULT_CR_PRICING));
   let loadedSource = "內建中鋼 SL / CR / ASTM 附價基準表";
 
@@ -96,43 +102,46 @@ async function initPricingEngine() {
       if (json && (json.grades || json.gradeExtras || json.materials || Array.isArray(json))) {
          let rawGrades = json.grades || json.gradeExtras || json.materials || json;
          
+         const processItem = (codeRaw, nameRaw, extraRaw) => {
+             let code = String(codeRaw || "").trim();
+             if (!code) return;
+             let extra = parseAmountSafely(extraRaw, null);
+             
+             let normCode = normalizeCode(code);
+             let existing = window.PRICING_DATA.grades.find(g => normalizeCode(g.code) === normCode);
+             
+             if (existing) {
+                 // 強效防呆：只有當外部檔案的附價「明確有填寫數字且不為 0」時，才允許覆蓋內建附價
+                 if (extra !== null && extra !== 0) {
+                     existing.extra = extra;
+                 }
+             } else {
+                 window.PRICING_DATA.grades.push({
+                     code: code,
+                     name: String(nameRaw || code).trim(),
+                     extra: extra !== null ? extra : 0
+                 });
+             }
+         };
+
          if (Array.isArray(rawGrades)) {
              rawGrades.forEach(item => {
-                 let code = typeof item === 'string' ? item : (item.code || item.name || item.id || "");
-                 if (!code) return;
-                 
-                 let extra = null;
-                 if (typeof item !== 'string') {
-                     extra = parseAmountSafely(item.extra ?? item.price ?? item.value ?? item['附價'] ?? item['加價'], null);
-                 }
-                 
-                 let existing = window.PRICING_DATA.grades.find(g => g.code === code);
-                 if (existing) {
-                     if (extra !== null && extra !== 0) existing.extra = extra;
+                 if (typeof item === 'string') {
+                     processItem(item, item, null);
                  } else {
-                     window.PRICING_DATA.grades.push({
-                         code: code,
-                         name: (typeof item === 'string' ? item : item.name) || code,
-                         extra: extra !== null ? extra : 0
-                     });
+                     processItem(item.code || item.name || item.id, item.name || item.code, item.extra ?? item.price ?? item.value ?? item['附價'] ?? item['加價']);
                  }
              });
          } else if (typeof rawGrades === 'object') {
              Object.entries(rawGrades).forEach(([k, v]) => {
-                 let extra = typeof v === 'object' ? parseAmountSafely(v.extra ?? v.price ?? v.value ?? v['附價'] ?? v['加價'], null) : parseAmountSafely(v, null);
-                 let existing = window.PRICING_DATA.grades.find(g => g.code === k);
-                 if (existing) {
-                     if (extra !== null && extra !== 0) existing.extra = extra;
+                 if (typeof v === 'object') {
+                     processItem(k, v.name || v.label || k, v.extra ?? v.price ?? v.value ?? v['附價'] ?? v['加價']);
                  } else {
-                     window.PRICING_DATA.grades.push({
-                         code: k,
-                         name: (typeof v === 'object' ? v.name || v.label : k) || k,
-                         extra: extra !== null ? extra : 0
-                     });
+                     processItem(k, k, v);
                  }
              });
          }
-         loadedSource = json.version || json.title || "data/pricing.json (整合內建與外部)";
+         loadedSource = json.version || json.title || "data/pricing.json (已智慧排除雙胞胎牌號)";
       }
       
       if (Array.isArray(json.sizeExtras) && json.sizeExtras.length > 0) window.PRICING_DATA.sizeExtras = json.sizeExtras;
@@ -145,6 +154,7 @@ async function initPricingEngine() {
 
   const data = window.PRICING_DATA;
 
+  // 自動將材質牌號依字母與數字排序
   data.grades.sort((a, b) => {
     const codeA = String(a.code || "").toUpperCase();
     const codeB = String(b.code || "").toUpperCase();
@@ -178,7 +188,7 @@ async function initPricingEngine() {
   }
 
   if (statusEl) {
-    statusEl.innerText = `✅ 已載入：${loadedSource}（共 ${data.grades.length} 項牌號，包含完整中鋼 SL/CR 系列）`;
+    statusEl.innerText = `✅ 已載入：${loadedSource}（共 ${data.grades.length} 項牌號，已攔截無效附價覆寫）`;
   }
 
   crEngineInitialized = true;
@@ -275,7 +285,7 @@ function checkCapabilityAndCoilRules(thickMm, widthMm, gradeCode) {
     } else {
       if (thickMm >= 2.0) {
         messages.push(`✅ 符合 115/4Q 外銷常規範圍（${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm）。`);
-        messages.push(`💡 產製評估：此厚度 (≥ 2.0mm) 常態將安排 BA（箱型退火）產線接單生產。`);
+        messages.push(`💡 產製評估：此厚度 (≥ 2.0mm) 常態將安排 BA（箱型退火）產線接單生產，延展性更佳。`);
       } else {
         messages.push(`✅ 符合 115/4Q 外銷常規範圍（${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm），可直接報價。`);
       }
