@@ -199,7 +199,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">大項次數量 (MT)</label>
-                  <input id="calc-qty" type="number" value="300" min="1" oninput="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white" />
+                  <input id="calc-qty" type="number" value="100" min="1" oninput="recalculatePrice(true)" class="w-full border border-slate-300 rounded-lg p-2 bg-white" />
                   <p id="qtyTierHint" class="text-[11px] text-slate-500 mt-1"></p>
                 </div>
                 <div>
@@ -275,122 +275,96 @@
       </section>
 
       <!-- A-2 歐盟 DDP 正向試算 + 當地市價逆向回推 FOB -->
-      <section id="view-calc-eu" class="hidden space-y-5">
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-base font-bold text-slate-900">A-2 | 歐盟 DDP 完稅與 CBAM 雙向試算器（正向推算 ＋ 當地市價逆推 FOB）</h2>
-          <p class="text-xs text-slate-500 mt-1">左側設定共通稅費、匯率與 CBAM；右側可同時檢視「中鋼 FOB 推算終端 DDP」與「依歐洲當地價格逆推中鋼最高可報 FOB」。</p>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-5 space-y-4">
-            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3 text-xs">
-              <h3 class="text-sm font-bold text-slate-800 border-b pb-2">1. 海運、匯率、關稅與 CBAM 參數</h3>
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-slate-700">海運費 Ocean Freight (USD/MT)</label>
-                <input id="eu-freight-usd" type="number" value="80" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
-              </div>
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-slate-700">貿易商利潤 / 風險成本 (USD/MT)</label>
-                <input id="eu-lugano-margin" type="number" value="5" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
-              </div>
-              <div class="flex justify-between items-center">
-                <label class="font-bold text-rose-800">避險匯率 (USD / 1 EUR)</label>
-                <input id="eu-fx" type="number" value="1.05" step="0.01" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right border-rose-300 bg-rose-50 font-bold" />
-              </div>
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-slate-700">歐盟反傾銷稅 AD (%)</label>
-                <input id="eu-ad-pct" type="number" value="20.7" step="0.1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
-              </div>
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-slate-700">CBAM 碳邊境稅估算 (€/MT)</label>
-                <input id="eu-cbam" type="number" value="72" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right text-amber-800 bg-amber-50 font-bold" />
-              </div>
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-slate-700">港口卸裝費 Port Charges (€/MT)</label>
-                <input id="eu-port" type="number" value="15" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
-              </div>
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-slate-700">清關手續費 Clearance (€/MT)</label>
-                <input id="eu-clearance" type="number" value="5" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
-              </div>
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-slate-700">融資年利率 (%)</label>
-                <input id="eu-finance-pct" type="number" value="3.29" step="0.01" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
-              </div>
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-slate-700">融資帳期天數 (Days)</label>
-                <input id="eu-finance-days" type="number" value="90" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
-              </div>
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-slate-700">內陸卡車/駁船運費 (€/MT)</label>
-                <input id="eu-inland" type="number" value="25" step="1" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
-              </div>
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-slate-700">當地辦公室佣金 (%)</label>
-                <input id="eu-comm-pct" type="number" value="1.25" step="0.01" oninput="calcEU()" class="w-24 border p-1.5 rounded text-right" />
-              </div>
+          <!-- A-2 | 歐盟 DDP 完稅正逆推 -->
+    <section id="view-calc-eu" class="hidden space-y-5">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-bold text-slate-900"><span class="bg-blue-900 text-white px-2 py-0.5 rounded text-sm mr-2">2.2 EN 歐洲牌號</span>A-2 | 歐盟 DDP 完稅與 CBAM 雙向試算器（正向推算 ＋ 當地市價逆推 FOB）</h2>
+        <p class="text-xs text-slate-500 mt-1">左側設定中鋼 FOB 價格；右側設定海運費與稅率參數，並點擊「執行 DDP 計算」查看終端完稅落地成本。</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- 左側：FOB 牌價試算 -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <div class="text-sm font-bold text-slate-800 mb-4 border-b pb-2">1. 決定中鋼離岸價格 (FOB USD)</div>
+          
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">材質牌號</label>
+              <select id="eu-calc-grade" onchange="recalcEuFob()" class="w-full border rounded-lg p-2 bg-slate-50 text-sm font-bold text-blue-900"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">表面品級</label>
+              <select id="eu-calc-surface" onchange="recalcEuFob()" class="w-full border rounded-lg p-2 bg-slate-50 text-sm">
+                <option value="UE">5600 (UE 非外露)</option>
+                <option value="GP">4600 (GP 一般用)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">厚度 (mm)</label>
+              <input id="eu-calc-thick" type="number" value="1.0" oninput="recalcEuFob()" class="w-full border rounded-lg p-2 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">寬度 (mm)</label>
+              <input id="eu-calc-width" type="number" value="1219" oninput="recalcEuFob()" class="w-full border rounded-lg p-2 bg-white text-sm" />
             </div>
           </div>
-
-          <div class="lg:col-span-7 space-y-5">
-            <div class="bg-blue-50/80 p-5 rounded-xl shadow-sm border-2 border-blue-600 space-y-3">
-              <div class="flex justify-between items-center border-b border-blue-200 pb-2">
-                <h3 class="text-sm font-bold text-blue-950">🔄 逆向回推：依歐洲當地市價／目標 DDP 反推中鋼可報 FOB</h3>
-                <span class="text-[11px] bg-blue-900 text-white px-2 py-0.5 rounded font-semibold">業務談判必備</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-white p-3.5 rounded-xl border border-blue-200">
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">歐廠當地交貨價 (€/MT)</label>
-                  <input id="eu-local-mill-price" type="number" value="960" step="1" oninput="applyLocalMillToTarget()" class="w-full border border-slate-300 rounded-lg p-2 text-right font-semibold" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">買方要求進口折讓 (€/MT)</label>
-                  <input id="eu-import-discount" type="number" value="40" step="1" oninput="applyLocalMillToTarget()" class="w-full border border-slate-300 rounded-lg p-2 text-right font-semibold" />
-                </div>
-                <div>
-                  <label class="block font-bold text-blue-900 mb-1">目標終端 DDP (€/MT) *</label>
-                  <input id="eu-target-ddp" type="number" value="920" step="1" oninput="calcEUReverse()" class="w-full border-2 border-blue-500 rounded-lg p-2 text-right font-extrabold text-blue-950 bg-blue-50" />
-                </div>
-              </div>
-              <p id="eu-effective-ddp-hint" class="text-[11px] text-blue-800"></p>
-              <div class="bg-white p-4 rounded-xl border border-blue-200 space-y-2">
-                <div class="flex justify-between text-xs text-slate-600">
-                  <span>反推允許最高 CIF (EUR / USD)：</span>
-                  <span class="font-bold"><span id="rev-cif-eur">€0.00</span> / <span id="rev-cif-usd">$0.00</span></span>
-                </div>
-                <div class="flex justify-between items-center pt-2 border-t">
-                  <span class="font-bold text-blue-950 text-sm">中鋼最高可報 FOB 底價 (USD/MT)</span>
-                  <span id="rev-fob-usd" class="text-2xl font-extrabold text-blue-900">$0.00</span>
-                </div>
-                <div id="rev-fob-gap" class="pt-1"></div>
-              </div>
+          
+          <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400">基礎盤價</label>
+              <div class="flex items-center gap-1"><span class="text-slate-400">$</span><input id="eu-base-fob" type="number" value="760" oninput="recalcEuFob()" class="w-16 bg-transparent font-bold text-slate-700 outline-none" /></div>
             </div>
-
-            <div class="bg-emerald-50/70 p-5 rounded-xl shadow-sm border border-emerald-300 space-y-3">
-              <div class="flex flex-wrap justify-between items-center gap-2 border-b border-emerald-200 pb-2">
-                <h3 class="text-sm font-bold text-emerald-950">➡️ 正向推算：由中鋼 USD FOB 計算終端 DDP 成本</h3>
-                <div class="flex items-center gap-2 text-xs">
-                  <label class="font-bold text-emerald-900">中鋼 FOB (USD)：</label>
-                  <input id="eu-fob-usd" type="number" value="635" step="1" oninput="calcEU()" class="w-24 border-2 border-emerald-500 p-1.5 rounded-lg text-right bg-white font-extrabold text-emerald-950" />
-                </div>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-white p-3 rounded-xl border border-emerald-200">
-                <div><span class="text-slate-400 block">USD CIF</span><span id="eu-cif-usd-res" class="font-bold">$720.00</span></div>
-                <div><span class="text-slate-400 block">EUR CIF</span><span id="res-cif" class="font-bold text-slate-900">€685.71</span></div>
-                <div><span class="text-slate-400 block">+ AD 稅額</span><span id="res-ad" class="font-bold text-rose-700">€141.94</span></div>
-                <div><span class="text-slate-400 block">+ CBAM 預估</span><span id="res-cbam" class="font-bold text-amber-700">€72.00</span></div>
-                <div><span class="text-slate-400 block">+ 港雜清關</span><span id="res-port" class="font-bold">€20.00</span></div>
-                <div><span class="text-slate-400 block">+ 融資利息</span><span id="res-finance" class="font-bold">€6.93</span></div>
-                <div><span class="text-slate-400 block">+ 內陸運費</span><span id="res-inland" class="font-bold">€25.00</span></div>
-                <div><span class="text-slate-400 block">+ 當地佣金</span><span id="res-comm" class="font-bold">€11.90</span></div>
-              </div>
-              <div class="flex justify-between items-center pt-1">
-                <span class="font-bold text-emerald-950 text-sm">正向試算終端 DDP 成本 (EUR/MT)</span>
-                <span id="res-ddp" class="text-2xl font-extrabold text-emerald-800">€963.48</span>
-              </div>
+            <div class="text-slate-300 text-2xl font-light">+</div>
+            <div class="flex-1">
+              <label class="block text-[11px] font-bold text-slate-400">總加價明細</label>
+              <div id="eu-fob-detail" class="text-xs text-blue-800 font-semibold mt-1">-</div>
+            </div>
+            <div class="text-slate-300 text-2xl font-light">=</div>
+            <div class="bg-white px-4 py-2 border rounded-lg shadow-inner">
+              <label class="block text-[11px] font-bold text-slate-400">中鋼預估 FOB</label>
+              <div class="flex items-center gap-1"><span class="text-emerald-700 font-bold">$</span><input id="eu-fob-usd" type="number" class="w-20 bg-transparent text-xl font-black text-emerald-700 outline-none" readonly /></div>
             </div>
           </div>
         </div>
-      </section>
+
+        <!-- 右側：DDP 運費與稅率參數 -->
+        <div class="bg-blue-50 p-5 rounded-2xl border border-blue-200">
+          <div class="flex justify-between items-end mb-4 border-b border-blue-200 pb-2">
+            <div class="text-sm font-bold text-blue-900">2. 落地關稅與 DDP 試算 (EUR)</div>
+            <button onclick="executeEuDdp()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-4 py-1.5 rounded shadow-sm">⚡ 執行 DDP 計算</button>
+          </div>
+          
+          <div class="grid grid-cols-3 gap-3 mb-4">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">歐洲海運費 (USD)</label>
+              <input id="eu-freight-usd" type="number" value="80" class="w-full border border-blue-200 rounded p-1.5 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">匯率 (EUR/USD)</label>
+              <input id="eu-fx" type="number" step="0.01" value="1.05" class="w-full border border-blue-200 rounded p-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">反傾銷稅 AD (%)</label>
+              <input id="eu-ad-pct" type="number" value="20.7" class="w-full border border-rose-200 bg-rose-50 text-rose-800 rounded p-1.5 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">CBAM 預估 (EUR)</label>
+              <input id="eu-cbam" type="number" value="35" class="w-full border border-blue-200 rounded p-1.5 text-sm" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">歐洲內陸運費預估 (EUR)</label>
+              <input id="eu-inland" type="number" value="45" class="w-full border border-blue-200 rounded p-1.5 text-sm" />
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-blue-100 p-4 shadow-sm">
+            <div class="flex justify-between items-center text-xs mb-2"><span class="text-slate-500">CIF 到港價預估</span><span id="res-cif" class="font-bold text-slate-700">€0.00</span></div>
+            <div class="flex justify-between items-center text-xs mb-3 pb-3 border-b border-dashed"><span class="text-rose-600 font-semibold">AD 反傾銷稅金額</span><span id="res-ad" class="font-bold text-rose-700">€0.00</span></div>
+            <div class="flex justify-between items-end"><span class="text-sm font-bold text-blue-900">最終客戶 DDP 成本</span><span id="res-ddp" class="text-2xl font-black text-blue-700 tracking-tight">€0.00</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
       <!-- A-3 多筆詢單批次試算 -->
       <section id="view-calc-batch" class="hidden space-y-5">
