@@ -1,0 +1,54 @@
+// js/calc-ddp.js - A-4 獨立 DDP 計算與逆推
+
+function calcEUDDP() {
+  const fobUsd = parseFloat(document.getElementById("ddp-fob-usd")?.value) || 0;
+  const freightUsd = parseFloat(document.getElementById("ddp-freight-usd")?.value) || 80;
+  const fx = parseFloat(document.getElementById("ddp-fx")?.value) || 1.05;
+  const marginUsd = parseFloat(document.getElementById("ddp-lugano-margin")?.value) || 5;
+  
+  const adPct = parseFloat(document.getElementById("ddp-ad-pct")?.value) || 0;
+  const cbam = parseFloat(document.getElementById("ddp-cbam")?.value) || 0;
+  const port = parseFloat(document.getElementById("ddp-port")?.value) || 0;
+  const clearance = parseFloat(document.getElementById("ddp-clearance")?.value) || 0;
+  const inland = parseFloat(document.getElementById("ddp-inland")?.value) || 0;
+  
+  const cifUsd = fobUsd + freightUsd + marginUsd;
+  const cifEur = cifUsd / fx;
+  const adCost = cifEur * (adPct / 100);
+  
+  const finalDdp = cifEur + adCost + cbam + port + clearance + inland;
+
+  if(document.getElementById("ddp-cif-usd-res")) document.getElementById("ddp-cif-usd-res").innerText = `$${cifUsd.toFixed(2)}`;
+  if(document.getElementById("res-cif")) document.getElementById("res-cif").innerText = `€${cifEur.toFixed(2)}`;
+  if(document.getElementById("res-ad")) document.getElementById("res-ad").innerText = `€${adCost.toFixed(2)}`;
+  if(document.getElementById("res-ddp")) document.getElementById("res-ddp").innerText = `€${finalDdp.toFixed(2)}`;
+}
+
+function applyLocalMillToTarget() {
+   const local = parseFloat(document.getElementById("ddp-local-mill-price").value) || 0;
+   const discount = parseFloat(document.getElementById("ddp-import-discount").value) || 0;
+   document.getElementById("ddp-target-ddp").value = local - discount;
+   calcEUReverse();
+}
+
+function calcEUReverse() {
+  const targetDdp = parseFloat(document.getElementById("ddp-target-ddp")?.value) || 0;
+  const freightUsd = parseFloat(document.getElementById("ddp-freight-usd")?.value) || 80;
+  const marginUsd = parseFloat(document.getElementById("ddp-lugano-margin")?.value) || 5;
+  const fx = parseFloat(document.getElementById("ddp-fx")?.value) || 1.05;
+  
+  const adPct = parseFloat(document.getElementById("ddp-ad-pct")?.value) || 0;
+  const cbam = parseFloat(document.getElementById("ddp-cbam")?.value) || 0;
+  const port = parseFloat(document.getElementById("ddp-port")?.value) || 0;
+  const clearance = parseFloat(document.getElementById("ddp-clearance")?.value) || 0;
+  const inland = parseFloat(document.getElementById("ddp-inland")?.value) || 0;
+
+  const nonCifCosts = cbam + port + clearance + inland;
+  const targetCifEur = (targetDdp - nonCifCosts) / (1 + adPct / 100);
+  const targetCifUsd = targetCifEur * fx;
+  const targetFobUsd = targetCifUsd - freightUsd - marginUsd;
+
+  if(document.getElementById("rev-cif-eur")) document.getElementById("rev-cif-eur").innerText = `€${targetCifEur.toFixed(2)}`;
+  if(document.getElementById("rev-cif-usd")) document.getElementById("rev-cif-usd").innerText = `$${targetCifUsd.toFixed(2)}`;
+  if(document.getElementById("rev-fob-usd")) document.getElementById("rev-fob-usd").innerText = `$${Math.max(0, targetFobUsd).toFixed(2)}`;
+}
