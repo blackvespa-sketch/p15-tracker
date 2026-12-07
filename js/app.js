@@ -1,4 +1,4 @@
-// js/app.js - V6.1 完整戰情主控引擎（100% 對齊真實 data/db.json 結構）
+// js/app.js - V6.7 全模組一鍵整併（客戶＋追蹤＋壁壘＋競品）＆ 摘要／深入分析雙層視圖版
 
 window.CURRENT_REGION = "ALL";
 window.CURRENT_PRODUCT = "CR";
@@ -165,7 +165,84 @@ function matchesGlobalFilter(obj, regionField) {
   return true;
 }
 
-// ==================== 3. B-1 客戶概況與雙向互動紀錄 ====================
+// ==================== 3. B-1 客戶概況與雙向互動紀錄（含精簡摘要＋深入分析雙層視圖） ====================
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function toggleDeepAnalysis(panelId, btnId) {
+  const panel = document.getElementById(panelId);
+  const btn = document.getElementById(btnId);
+  if (!panel) return;
+  const isHidden = panel.classList.contains("hidden");
+  if (isHidden) {
+    panel.classList.remove("hidden");
+    if (btn) btn.innerHTML = "🔼 收合深入分析";
+  } else {
+    panel.classList.add("hidden");
+    if (btn) btn.innerHTML = "🔍 展開深入分析";
+  }
+}
+
+function renderDeepAnalysisBlock(deep, index) {
+  if (!deep) return "";
+  const panelId = `deep-panel-${index}`;
+  const btnId = `deep-btn-${index}`;
+
+  let innerHtml = "";
+  if (typeof deep === "string") {
+    innerHtml = `<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(deep)}</p>`;
+  } else if (typeof deep === "object") {
+    const sections = [
+      { key: "customerAndChannel", title: "1. 客戶定位、通路結構與談判現況", bg: "bg-white border-slate-200", titleColor: "text-slate-900" },
+      { key: "pricingAndLeadTime", title: "2. 價格走勢、交期節點與排程態度", bg: "bg-blue-50/70 border-blue-200", titleColor: "text-blue-950" },
+      { key: "barriersAndEPD", title: "3. 碳排 / EPD 實務與貿易壁壘觀察", bg: "bg-amber-50/70 border-amber-200", titleColor: "text-amber-950" },
+      { key: "actionAndStrategy", title: "4. 實務應對建議（「去哪裡賣」與談判切入點）", bg: "bg-emerald-50/70 border-emerald-200", titleColor: "text-emerald-950" }
+    ];
+
+    const blocks = sections
+      .filter(s => deep[s.key])
+      .map(s => `
+        <div class="p-3 rounded-lg border ${s.bg} space-y-1">
+          <div class="text-[11px] font-extrabold ${s.titleColor}">${s.title}</div>
+          <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(deep[s.key])}</p>
+        </div>
+      `);
+
+    // 支援其他自訂鍵值
+    const knownKeys = new Set(sections.map(s => s.key));
+    Object.entries(deep).forEach(([k, v]) => {
+      if (!knownKeys.has(k) && v) {
+        blocks.push(`
+          <div class="p-3 rounded-lg border bg-white border-slate-200 space-y-1">
+            <div class="text-[11px] font-extrabold text-slate-800">${escapeHtml(k)}</div>
+            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(String(v))}</p>
+          </div>
+        `);
+      }
+    });
+
+    innerHtml = `<div class="space-y-2 pt-2">${blocks.join("")}</div>`;
+  }
+
+  return `
+    <div class="pt-1.5">
+      <button type="button" id="${btnId}" onclick="toggleDeepAnalysis('${panelId}', '${btnId}')"
+        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition">
+        🔍 展開深入分析
+      </button>
+      <div id="${panelId}" class="hidden mt-2 p-3 rounded-xl bg-indigo-50/40 border border-indigo-200">
+        <div class="text-[11px] font-bold text-indigo-900 mb-1">📊 深度戰情與銷售策略拆解</div>
+        ${innerHtml}
+      </div>
+    </div>
+  `;
+}
+
 function renderCustomers() {
   const grid = document.getElementById("customerGrid");
   const countEl = document.getElementById("customerCount");
@@ -193,26 +270,29 @@ function renderCustomers() {
   grid.innerHTML = filtered.map(c => {
     const logs = Array.isArray(c.interactions) ? c.interactions : [];
     const latest = logs.length > 0 ? logs[0] : null;
+    const hasDeep = logs.some(l => l && l.deepAnalysis);
     const realIndex = customers.indexOf(c);
-    const typeBadge = c.type ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${c.type}</span>` : "";
+    const typeBadge = c.type ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(c.type)}</span>` : "";
+    const deepBadge = hasDeep ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">🔍 含深入分析</span>` : "";
 
     return `
       <div onclick="openCustomerModal(${realIndex})" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between space-y-3">
         <div>
           <div class="flex justify-between items-center gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">${c.region || ""} • ${c.country || ""}</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</span>
               ${typeBadge}
+              ${deepBadge}
             </div>
-            <span class="text-[11px] text-slate-400">${c.visitDate || ""}</span>
+            <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(c.visitDate || "")}</span>
           </div>
-          <h3 class="text-base font-bold text-slate-900 mt-2">${c.name || "未命名客戶"}</h3>
-          <p class="text-[11px] font-semibold text-teal-800 mt-1">${c.annualDemand || ""}</p>
-          <p class="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">${c.latestSummary || "點擊檢視完整互動紀錄與歷史接單"}</p>
+          <h3 class="text-base font-bold text-slate-900 mt-2">${escapeHtml(c.name || "未命名客戶")}</h3>
+          <p class="text-[11px] font-semibold text-teal-800 mt-1">${escapeHtml(c.annualDemand || "")}</p>
+          <p class="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">${escapeHtml(c.latestSummary || "點擊檢視精簡摘要與深入分析")}</p>
         </div>
         <div class="pt-2.5 border-t border-slate-100 text-[11px] text-slate-600">
           ${latest
-            ? `<div class="font-semibold text-blue-900">${latest.date || ""} ${latest.mode || ""}（${latest.location || ""}）</div><div class="truncate text-slate-500 mt-0.5">${latest.summary || ""}</div>`
+            ? `<div class="font-semibold text-blue-900">${escapeHtml(latest.date || "")} ${escapeHtml(latest.mode || "")}（${escapeHtml(latest.location || "")}）</div><div class="truncate text-slate-500 mt-0.5">${escapeHtml(latest.summary || "")}</div>`
             : `<span class="text-slate-400">重點追蹤客戶（尚無近期訪談紀錄）</span>`
           }
         </div>
@@ -228,7 +308,6 @@ function openCustomerModal(idx) {
   document.getElementById("modalTitle").innerText = c.name || "";
   document.getElementById("modalSub").innerText = `${c.address || ""} ${c.visitDate ? "｜最近更新：" + c.visitDate : ""}`;
 
-  // 歷史接單小表 (y2024 ~ y2026)
   const ordersHtml = Array.isArray(c.orders) && c.orders.length > 0
     ? `<div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
         <table class="w-full text-left border-collapse text-xs">
@@ -243,7 +322,7 @@ function openCustomerModal(idx) {
           <tbody class="divide-y divide-slate-200">
             ${c.orders.map(o => `
               <tr>
-                <td class="py-2 px-3 font-semibold">${o.product || "-"}</td>
+                <td class="py-2 px-3 font-semibold">${escapeHtml(o.product || "-")}</td>
                 <td class="py-2 px-3 text-right font-mono">${Number(o.y2024 || 0).toLocaleString()}</td>
                 <td class="py-2 px-3 text-right font-mono">${Number(o.y2025 || 0).toLocaleString()}</td>
                 <td class="py-2 px-3 text-right font-mono font-bold text-blue-900">${Number(o.y2026 || 0).toLocaleString()}</td>
@@ -256,56 +335,122 @@ function openCustomerModal(idx) {
 
   const logs = Array.isArray(c.interactions) ? c.interactions : [];
   const logsHtml = logs.length > 0
-    ? logs.map(l => `
+    ? logs.map((l, lIdx) => `
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-bold text-blue-950">
-            <span>${l.date || ""} ${l.mode || ""} ${l.location ? "＠ " + l.location : ""}</span>
-            ${l.notebookUrl ? `<a href="${l.notebookUrl}" target="_blank" class="text-[11px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded hover:bg-indigo-200">📓 開啟 NotebookLM 筆記</a>` : ""}
+            <span>${escapeHtml(l.date || "")} ${escapeHtml(l.mode || "")} ${l.location ? "＠ " + escapeHtml(l.location) : ""}</span>
+            ${l.notebookUrl ? `<a href="${escapeHtml(l.notebookUrl)}" target="_blank" class="text-[11px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded hover:bg-indigo-200">📓 開啟 NotebookLM 筆記</a>` : ""}
           </div>
-          ${l.participants ? `<div class="text-[11px] text-slate-500">與會人員：${l.participants}</div>` : ""}
-          <p class="text-xs text-slate-800 leading-relaxed whitespace-pre-line">${l.summary || ""}</p>
+          ${l.participants ? `<div class="text-[11px] text-slate-500">與會人員：${escapeHtml(l.participants)}</div>` : ""}
+          <div class="text-xs text-slate-800 leading-relaxed whitespace-pre-line"><span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 mr-1.5">精簡摘要</span>${escapeHtml(l.summary || "")}</div>
+          ${renderDeepAnalysisBlock(l.deepAnalysis, lIdx)}
         </div>
       `).join("")
     : `<p class="text-xs text-slate-400">尚無詳細互動紀錄。</p>`;
 
   document.getElementById("modalBody").innerHTML = `
     <div class="space-y-2 text-xs bg-blue-50/70 p-4 rounded-xl border border-blue-100">
-      <div><span class="font-bold text-slate-700">規模與需求概況：</span><span class="text-teal-900 font-semibold">${c.annualDemand || "-"}</span></div>
-      <div><span class="font-bold text-slate-700">最新戰情摘要：</span><span class="text-slate-800">${c.latestSummary || "-"}</span></div>
+      <div><span class="font-bold text-slate-700">規模與需求概況：</span><span class="text-teal-900 font-semibold">${escapeHtml(c.annualDemand || "-")}</span></div>
+      <div><span class="font-bold text-slate-700">最新戰情摘要：</span><span class="text-slate-800">${escapeHtml(c.latestSummary || "-")}</span></div>
     </div>
     ${ordersHtml}
     <div class="space-y-2">
-      <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">互動與拜訪時間軸</h4>
+      <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">互動與拜訪時間軸（支援摘要＋深入分析展開）</h4>
       ${logsHtml}
     </div>
   `;
   openModal("customerModal");
 }
 
+// 全模組一鍵整併：同時分發寫入 customers（B-1）、trackers（B-4）、tradePolicies/tradeBarriers（C-1）、competitors（B-3）
 function processReportImport() {
   const raw = document.getElementById("reportImportJson")?.value || "";
   try {
     const pkg = JSON.parse(raw);
-    if (!window.DB.customers) window.DB.customers = [];
-    if (Array.isArray(pkg.customers)) {
+    const stats = [];
+
+    // 1. B-1 客戶互動與雙層摘要整併
+    if (Array.isArray(pkg.customers) && pkg.customers.length > 0) {
+      if (!window.DB.customers) window.DB.customers = [];
       pkg.customers.forEach(newC => {
-        const existing = window.DB.customers.find(x => (x.name || "").toLowerCase() === (newC.name || "").toLowerCase());
+        const existing = window.DB.customers.find(x =>
+          (x.id && newC.id && x.id === newC.id) ||
+          (x.name || "").trim().toLowerCase() === (newC.name || "").trim().toLowerCase()
+        );
         if (existing) {
-          existing.interactions = [...(newC.interactions || []), ...(existing.interactions || [])];
+          const oldLogs = Array.isArray(existing.interactions) ? existing.interactions : [];
+          const incomingLogs = Array.isArray(newC.interactions) ? newC.interactions : [];
+          // 依日期＋地點去重後將新紀錄放最前面
+          const filteredOld = oldLogs.filter(o => !incomingLogs.some(n => n.date === o.date && n.location === o.location));
+          existing.interactions = [...incomingLogs, ...filteredOld];
           if (newC.latestSummary) existing.latestSummary = newC.latestSummary;
           if (newC.visitDate) existing.visitDate = newC.visitDate;
+          if (newC.annualDemand) existing.annualDemand = newC.annualDemand;
+          if (newC.type) existing.type = newC.type;
         } else {
           window.DB.customers.unshift(newC);
         }
       });
+      stats.push(`B-1 客戶動態 ${pkg.customers.length} 筆`);
     }
-    if (Array.isArray(pkg.trackers)) {
-      window.DB.trackers = [...pkg.trackers, ...(window.DB.trackers || [])];
+
+    // 2. B-4 待辦追蹤整併（依 id 或 title 去重）
+    if (Array.isArray(pkg.trackers) && pkg.trackers.length > 0) {
+      if (!window.DB.trackers) window.DB.trackers = [];
+      const existingIds = new Set(window.DB.trackers.map(t => t.id || t.title));
+      const freshTrackers = pkg.trackers.filter(t => !existingIds.has(t.id || t.title));
+      window.DB.trackers = [...freshTrackers, ...window.DB.trackers];
+      stats.push(`B-4 追蹤事項 ${freshTrackers.length} 筆`);
     }
+
+    // 3. C-1 貿易壁壘與政策快報整併
+    if (Array.isArray(pkg.tradePolicies) && pkg.tradePolicies.length > 0) {
+      if (!window.DB.tradePolicies) window.DB.tradePolicies = [];
+      pkg.tradePolicies.forEach(tp => {
+        const idx = window.DB.tradePolicies.findIndex(x => x.market === tp.market && x.issue === tp.issue);
+        if (idx >= 0) {
+          window.DB.tradePolicies[idx] = tp;
+        } else {
+          window.DB.tradePolicies.unshift(tp);
+        }
+      });
+      stats.push(`C-1 貿易壁壘動態 ${pkg.tradePolicies.length} 筆`);
+    }
+
+    if (Array.isArray(pkg.tradeBarriers) && pkg.tradeBarriers.length > 0 && typeof tradeBarriersData !== "undefined") {
+      pkg.tradeBarriers.forEach(tb => {
+        const idx = tradeBarriersData.findIndex(x => x.country === tb.country);
+        if (idx >= 0) tradeBarriersData[idx] = tb;
+        else tradeBarriersData.unshift(tb);
+      });
+      localStorage.setItem("p15_trade_barriers", JSON.stringify(tradeBarriersData));
+      stats.push(`C-1 國家壁壘庫 ${pkg.tradeBarriers.length} 筆`);
+    }
+
+    // 4. B-3 競品與市場行情情報整併
+    if (Array.isArray(pkg.competitors) && pkg.competitors.length > 0) {
+      if (!window.DB.competitors) window.DB.competitors = [];
+      pkg.competitors.forEach(comp => {
+        const idx = window.DB.competitors.findIndex(x => x.mill === comp.mill && x.product === comp.product);
+        if (idx >= 0) {
+          window.DB.competitors[idx] = comp;
+        } else {
+          window.DB.competitors.unshift(comp);
+        }
+      });
+      stats.push(`B-3 競品行情 ${pkg.competitors.length} 筆`);
+    }
+
+    if (stats.length === 0) {
+      alert("⚠️ 未偵測到可整併的資料欄位（customers / trackers / tradePolicies / competitors），請檢查 JSON 內容。");
+      return;
+    }
+
     saveDraftToLocal();
     renderAllViews();
+    document.getElementById("reportImportJson").value = "";
     closeModal("importReportModal");
-    alert("✅ 已成功整併寫入本機草稿！請記得點擊上方「儲存並發布至 GitHub」永久保存。");
+    alert(`✅ 已自動分發寫入本機草稿！\n• 更新模組：${stats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存至線上平台。`);
   } catch (e) {
     alert("JSON 格式錯誤，請確認貼上的內容完整無缺：\n" + e.message);
   }
@@ -342,7 +487,6 @@ function renderOrdersView() {
     tsEl.innerText = `📅 接單統計基準日：${updatedDate}`;
   }
 
-  // 渲染上方 3 張摘要卡片 (讀取 orderSummary[prod])
   const cardsEl = document.getElementById("orderSummaryCards");
   const summaryObj = window.DB?.orderSummary?.[prod];
   if (cardsEl && summaryObj) {
@@ -385,7 +529,6 @@ function renderOrdersView() {
     return;
   }
 
-  // 欄位中文對照表
   const colLabelMap = {
     q1_2026: "2026 Q1",
     q2_2026: "2026 Q2",
@@ -399,7 +542,6 @@ function renderOrdersView() {
 
   const sample = rawRows[0];
   const periodKeys = Object.keys(sample).filter(k => !["region", "subRegion", "customer", "name", "note"].includes(k));
-  // 計算合計時排除細分月份 (nov_2026, dec_2026, jan_2027) 以免與季度重複加總
   const quarterOnlyKeys = periodKeys.filter(k => k.startsWith("q"));
 
   const filtered = rawRows.filter(r => {
@@ -458,7 +600,7 @@ function renderOrdersView() {
   }
 }
 
-// ==================== 5. B-4 跨市場客戶追蹤總表 (讀取 trackers: title, detail, pic) ====================
+// ==================== 5. B-4 跨市場客戶追蹤總表 ====================
 function renderTrackers() {
   const tbody = document.getElementById("trackerTableBody");
   if (!tbody) return;
@@ -480,14 +622,14 @@ function renderTrackers() {
     const badge = t.status === "已完成" ? "bg-emerald-100 text-emerald-800" : (t.status === "進行中" ? "bg-blue-100 text-blue-800" : "bg-amber-100 text-amber-800");
     return `
       <tr class="hover:bg-slate-50 text-xs">
-        <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${t.region || ""}｜${t.customer || ""}</td>
-        <td class="py-3 px-4 text-slate-600 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-medium">${t.category || "-"}</span></td>
+        <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(t.region || "")}｜${escapeHtml(t.customer || "")}</td>
+        <td class="py-3 px-4 text-slate-600 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-medium">${escapeHtml(t.category || "-")}</span></td>
         <td class="py-3 px-4">
-          <div class="font-bold text-slate-900">${t.title || ""}</div>
-          <div class="text-slate-600 mt-0.5 leading-relaxed">${t.detail || ""}</div>
+          <div class="font-bold text-slate-900">${escapeHtml(t.title || "")}</div>
+          <div class="text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(t.detail || "")}</div>
         </td>
-        <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${t.pic || "P15"}</td>
-        <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded font-bold ${badge}">${t.status || "待處理"}</span></td>
+        <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(t.pic || "P15")}</td>
+        <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded font-bold ${badge}">${escapeHtml(t.status || "待處理")}</span></td>
       </tr>
     `;
   }).join("");
@@ -518,7 +660,6 @@ function renderMapMarkers() {
     let lng = parseFloat(c.lng);
     if (isNaN(lat) || isNaN(lng)) return;
 
-    // 同一城市（如洛杉磯、Duisburg）自動微調散開避免重疊
     const key = `${lat.toFixed(2)}_${lng.toFixed(2)}`;
     const count = seenCoords[key] || 0;
     seenCoords[key] = count + 1;
@@ -531,10 +672,10 @@ function renderMapMarkers() {
     const marker = L.marker([lat, lng]);
     marker.bindPopup(`
       <div style="min-width:180px;">
-        <div style="font-size:11px;color:#1e3a8a;font-weight:bold;">${c.region || ""} • ${c.country || ""}</div>
-        <div style="font-size:13px;font-weight:bold;margin:2px 0;">${c.name || ""}</div>
-        <div style="font-size:11px;color:#475569;">${c.address || ""}</div>
-        <div style="font-size:11px;color:#0f766e;margin-top:4px;">${c.annualDemand || ""}</div>
+        <div style="font-size:11px;color:#1e3a8a;font-weight:bold;">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</div>
+        <div style="font-size:13px;font-weight:bold;margin:2px 0;">${escapeHtml(c.name || "")}</div>
+        <div style="font-size:11px;color:#475569;">${escapeHtml(c.address || "")}</div>
+        <div style="font-size:11px;color:#0f766e;margin-top:4px;">${escapeHtml(c.annualDemand || "")}</div>
       </div>
     `);
     marker.addTo(mapMarkersLayer);
@@ -548,7 +689,7 @@ function focusMapRegion(code) {
   if (code === "EU") leafletMap.setView([50.5, 4.0], 5);
 }
 
-// ==================== 7. C-2 歐盟配額帳務結算 (讀取 quotas[].rows) ====================
+// ==================== 7. C-2 歐盟配額帳務結算 ====================
 function renderQuotas() {
   const container = document.getElementById("quotaContainer");
   if (!container) return;
@@ -561,10 +702,10 @@ function renderQuotas() {
   container.innerHTML = quotas.map(q => `
     <div class="space-y-3">
       <div class="flex flex-wrap justify-between items-center gap-2">
-        <div class="text-sm font-bold text-blue-950">${q.market || "歐盟配額結算"}</div>
-        <span class="text-xs text-slate-500">更新日期：${q.updatedAt || "-"}</span>
+        <div class="text-sm font-bold text-blue-950">${escapeHtml(q.market || "歐盟配額結算")}</div>
+        <span class="text-xs text-slate-500">更新日期：${escapeHtml(q.updatedAt || "-")}</span>
       </div>
-      ${q.note ? `<p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 p-3 rounded-xl font-medium">${q.note}</p>` : ""}
+      ${q.note ? `<p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 p-3 rounded-xl font-medium">${escapeHtml(q.note)}</p>` : ""}
       <div class="overflow-x-auto rounded-xl border border-slate-200">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
@@ -579,11 +720,11 @@ function renderQuotas() {
           <tbody class="divide-y divide-slate-200 bg-white">
             ${(q.rows || []).map(r => `
               <tr class="hover:bg-slate-50">
-                <td class="py-2.5 px-4 font-bold text-slate-800">${r.cat || "-"}</td>
-                <td class="py-2.5 px-4 text-slate-600">${r.name || "-"}</td>
-                <td class="py-2.5 px-4 text-right font-mono font-semibold">${r.quota || "-"}</td>
-                <td class="py-2.5 px-4 text-right font-mono text-slate-600">${r.used || "-"}</td>
-                <td class="py-2.5 px-4 text-right font-mono font-extrabold text-emerald-700 bg-emerald-50/50">${r.remain || "-"}</td>
+                <td class="py-2.5 px-4 font-bold text-slate-800">${escapeHtml(r.cat || "-")}</td>
+                <td class="py-2.5 px-4 text-slate-600">${escapeHtml(r.name || "-")}</td>
+                <td class="py-2.5 px-4 text-right font-mono font-semibold">${escapeHtml(r.quota || "-")}</td>
+                <td class="py-2.5 px-4 text-right font-mono text-slate-600">${escapeHtml(r.used || "-")}</td>
+                <td class="py-2.5 px-4 text-right font-mono font-extrabold text-emerald-700 bg-emerald-50/50">${escapeHtml(r.remain || "-")}</td>
               </tr>
             `).join("")}
           </tbody>
