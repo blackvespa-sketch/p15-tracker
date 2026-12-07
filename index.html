@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.1</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}</script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; }
     #map { height: 500px; width: 100%; border-radius: 0.75rem; z-index: 1; }
@@ -25,7 +27,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.1 全局戰情與多品項批次試算版｜請輸入密碼</p>
+        <p class="text-xs text-slate-500">V6.4 全局戰情與多品項批次試算版｜請輸入密碼</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -44,7 +46,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-rose-600 px-2 py-0.5 rounded ml-1">V6.1 戰情升級版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-rose-600 px-2 py-0.5 rounded ml-1">V6.4 戰情升級版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -604,33 +606,52 @@
         </div>
       </section>
 
-            <!-- B-3 競品與進口情報 + Fastmarkets 自動化追蹤 -->
+                  <!-- B-3 競品與進口情報 + Fastmarkets PDF 自動擷取 -->
       <section id="view-market" class="hidden space-y-4">
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
-          <div class="flex flex-wrap justify-between items-center gap-2">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-start gap-3">
             <div>
               <h2 class="text-base font-bold text-slate-800">B-3 | 全球鋼鐵行情、Fastmarkets 與進口情報 (Market Intelligence)</h2>
-              <p class="text-xs text-slate-500 mt-0.5">支援從 Fastmarkets 每日郵件或 Excel 直接複製貼上更新，並整合出差訪談與海關統計。</p>
+              <p class="text-xs text-slate-500 mt-1">直接上傳每日 Fastmarkets PDF 報表，系統自動過濾並擷取<b>冷軋 (CR)</b> 與 <b>熱軋 (HR)</b> 行情，並將 <code>$/cwt</code> 與 <code>$/short ton</code> 自動換算為 <code>$/MT</code>。</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="resetMarketPrices()" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">還原預設行情</button>
-              <span class="text-[11px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold">Fastmarkets & 出差訪談整併</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-bold cursor-pointer shadow-sm flex items-center gap-1.5 transition">
+                <span>📄 上傳 Fastmarkets PDF 自動轉換</span>
+                <input id="fastmarketsPdfInput" type="file" accept=".pdf" onchange="handleFastmarketsPdfUpload(event)" class="hidden" />
+              </label>
+              <button onclick="resetMarketPrices()" class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">還原預設行情</button>
             </div>
           </div>
 
-          <div class="bg-blue-50/70 p-3.5 rounded-xl border border-blue-200 space-y-2">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-              <span class="text-xs font-bold text-blue-950">⚡ Fastmarkets / 每日市調快貼匯入（格式：區域, 價格指標, 當地價格, 中鋼參考價, 趨勢, 備註）</span>
-              <button onclick="importFastmarketsText()" class="px-3 py-1 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-sm">📥 立即匯入更新看板</button>
+          <!-- 明確來源提醒橫幅 -->
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-start sm:items-center gap-2">
+              <span class="text-base leading-none">📌</span>
+              <div>
+                <span class="font-extrabold text-amber-900">指定上傳檔案來源：</span>
+                請務必選擇檔名為 <code class="px-1.5 py-0.5 bg-white border border-amber-300 rounded font-bold text-rose-800">Fastmarkets Steel prices &amp; news Daily ...pdf</code>（約 16 頁完整版）的檔案。
+                <span class="block text-[11px] text-amber-800 mt-0.5">※ 請勿上傳「Steel news Daily（7頁純新聞版）」或「AMM news（廢鋼/非鐵版）」，該兩份檔案不含冷熱軋完整報價表。</span>
+              </div>
             </div>
-            <textarea id="fastmarketsPasteInput" rows="2" placeholder="範例：北美, US Midwest CR (Fastmarkets), $1,100 / MT, CFR $880, ↑ 週漲 +$15, 美廠交期延長至8週" class="w-full border border-blue-300 rounded-lg p-2 text-xs font-mono bg-white"></textarea>
+            <span id="pdfParseStatus" class="text-[11px] font-bold text-blue-900 whitespace-nowrap"></span>
           </div>
+
+          <!-- 備用：文字快貼區（可折疊或精簡呈現） -->
+          <details class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-xs">
+            <summary class="font-bold text-slate-700 cursor-pointer select-none">✍️ 備用功能：手動貼上 Fastmarkets 文字或單筆行情</summary>
+            <div class="mt-2.5 space-y-2">
+              <textarea id="fastmarketsPasteInput" rows="2" placeholder="可直接貼上包含 MB-STE-xxxx 的原始文字，或輸入：區域, 國家, 鋼廠指標, 產品, 報價, 備註" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-mono bg-white"></textarea>
+              <div class="flex justify-end">
+                <button onclick="importFastmarketsText()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-lg">📥 匯入貼上內容</button>
+              </div>
+            </div>
+          </details>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead>
                 <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
-                  <th class="py-2.5 px-4">市場</th><th class="py-2.5 px-4">競品 / 報價指標來源</th><th class="py-2.5 px-3">產品</th><th class="py-2.5 px-3">當地市場行情</th><th class="py-2.5 px-4">中鋼報價 / 成本優勢</th><th class="py-2.5 px-4">走勢與市調情報備註</th>
+                  <th class="py-2.5 px-4">市場</th><th class="py-2.5 px-4">競品 / 報價指標來源</th><th class="py-2.5 px-3">產品</th><th class="py-2.5 px-3">當地市場行情（已換算 MT）</th><th class="py-2.5 px-4">報價 / 成本優勢</th><th class="py-2.5 px-4">日期、漲跌幅與市調備註</th>
                 </tr>
               </thead>
               <tbody id="competitorTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
