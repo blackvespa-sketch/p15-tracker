@@ -1,8 +1,10 @@
-// js/intel-barriers.js - V6.4 全球行情自動化匯入 (B-3 支援 Fastmarkets PDF 上傳自動擷取 CR/HR/HDG＋單位換算) 與各國貿易壁壘庫 (C-1)
+// js/intel-barriers.js - V6.6 全球行情長期趨勢圖 (Chart.js) + 每日新聞摘要庫 + Fastmarkets PDF 拖曳自動擷取 + 各國貿易壁壘庫
 
 const DEFAULT_FAST_PRICES = [
-  { region: "北美", country: "美國", mill: "US Midwest (Fastmarkets)", product: "CR Coil", price: "$1,764 / MT ($80/cwt)", note: "週漲 +$1/cwt (+1.27%)，美廠供給緊俏交期拉長至 Q1" },
-  { region: "歐洲", country: "歐陸", mill: "N. Europe Ex-Works (Fastmarkets)", product: "CR Coil", price: "€910–920 / MT", note: "受 20.7% AD 與 CBAM 影響，主攻配額內及高品級規格" }
+  { region: "北美", country: "美國", mill: "Steel cold-rolled coil, fob mill US (MB-STE-0185)", product: "CR", price: "$1,764/MT (原 $80/cwt)", note: "[2026-12-03] 漲跌 1 (1.27%)" },
+  { region: "北美", country: "美國", mill: "Steel cold-rolled coil, import, ddp Houston (MB-STE-0181)", product: "CR", price: "$1,301–$1,356/MT (原 $1,180–$1,230/ST)", note: "[2026-12-02] 漲跌 -30 (-2.43%)" },
+  { region: "歐洲", country: "北歐", mill: "Steel cold-rolled coil domestic, exw Northern Europe (MB-STE-0026)", product: "CR", price: "€910–€920/MT", note: "[2026-12-02] 漲跌 0 (0.00%)" },
+  { region: "歐洲", country: "北歐", mill: "Steel cold-rolled coil import, cfr main port Northern Europe (MB-STE-0044)", product: "CR", price: "€720–€730/MT", note: "[2026-12-02] 漲跌 12.5 (1.75%)" }
 ];
 
 const DEFAULT_TRADE_BARRIERS = [
@@ -71,113 +73,98 @@ const DEFAULT_TRADE_BARRIERS = [
 ];
 
 let extraMarketPrices = JSON.parse(localStorage.getItem("p15_market_prices_extra")) || [];
+let extraPriceHistory = JSON.parse(localStorage.getItem("p15_price_history_extra")) || [];
+let extraMarketSummaries = JSON.parse(localStorage.getItem("p15_market_summaries_extra")) || [];
 let tradeBarriersData = JSON.parse(localStorage.getItem("p15_trade_barriers")) || DEFAULT_TRADE_BARRIERS;
 
-// ==================== Fastmarkets 智慧單位換算與原始文字解析器 ====================
+let currentChartProduct = "CR";
+let currentMarketTableMode = "LATEST";
+let priceChartInstance = null;
+
+// ==================== 1. 智慧單位換算與區域/產品辨識 ====================
 function detectRegionAndCountry(desc) {
-  const d = desc.toLowerCase();
-  if (d.includes("us ") || d.includes("midwest") || d.includes("houston") || d.includes("gulf") || d.includes("us south")) {
+  const d = " " + desc.toLowerCase() + " ";
+  if (d.includes(" us ") || d.includes(" us,") || d.includes("midwest") || d.includes("houston") || d.includes("gulf") || d.includes("us south")) {
     return { region: "北美", country: "美國" };
   }
-  if (d.includes("canada")) {
-    return { region: "北美", country: "加拿大" };
-  }
-  if (d.includes("uk") || d.includes("united kingdom")) {
-    return { region: "英國", country: "英國" };
-  }
-  if (d.includes("northern europe")) {
-    return { region: "歐洲", country: "北歐" };
-  }
-  if (d.includes("southern europe") || d.includes("italy") || d.includes("spain")) {
-    return { region: "歐洲", country: "南歐/義西" };
-  }
-  if (d.includes("europe")) {
-    return { region: "歐洲", country: "歐洲" };
-  }
-  if (d.includes("korea")) {
-    return { region: "韓國", country: "韓國" };
-  }
-  if (d.includes("brazil")) {
-    return { region: "中南美", country: "巴西" };
-  }
-  if (d.includes("south america") || d.includes("latin america")) {
-    return { region: "中南美", country: "南美/拉美" };
-  }
-  if (d.includes("mexico")) {
-    return { region: "中南美", country: "墨西哥" };
-  }
-  if (d.includes("india")) {
-    return { region: "中南美", country: "印度" };
-  }
-  if (d.includes("china")) {
-    return { region: "其他", country: "中國" };
-  }
-  if (d.includes("vietnam") || d.includes("southeast asia")) {
-    return { region: "其他", country: "越南/東南亞" };
-  }
-  if (d.includes("turkey") || d.includes("uae") || d.includes("saudi") || d.includes("jebel ali")) {
-    return { region: "其他", country: "土耳其/中東" };
-  }
+  if (d.includes("canada")) return { region: "北美", country: "加拿大" };
+  if (d.includes(" uk ") || d.includes(" uk,") || d.includes("united kingdom")) return { region: "英國", country: "英國" };
+  if (d.includes("northern europe")) return { region: "歐洲", country: "北歐" };
+  if (d.includes("southern europe") || d.includes("italy") || d.includes("spain")) return { region: "歐洲", country: "南歐/義西" };
+  if (d.includes("europe")) return { region: "歐洲", country: "歐洲" };
+  if (d.includes("korea")) return { region: "韓國", country: "韓國" };
+  if (d.includes("brazil")) return { region: "中南美", country: "巴西" };
+  if (d.includes("south america") || d.includes("latin america")) return { region: "中南美", country: "南美/拉美" };
+  if (d.includes("mexico")) return { region: "中南美", country: "墨西哥" };
+  if (d.includes("india")) return { region: "中南美", country: "印度" };
+  if (d.includes("china")) return { region: "其他", country: "中國" };
+  if (d.includes("vietnam") || d.includes("southeast asia")) return { region: "其他", country: "越南/東南亞" };
+  if (d.includes("turkey") || d.includes("uae") || d.includes("saudi") || d.includes("jebel ali")) return { region: "其他", country: "土耳其/中東" };
   return { region: "其他", country: "國際市場" };
 }
 
-function detectProductTag(desc) {
+function detectProductTag(desc, symbol) {
+  if (symbol && symbol.startsWith("MB-STS-")) return "OTHER";
   const d = desc.toLowerCase();
+  if (["steel bar", "pipe", "tube", "plate", "wire rod", "rebar", "beam", "section", "billet", "slab"].some(k => d.includes(k))) {
+    return "OTHER";
+  }
   if (d.includes("galvanized") || d.includes("galvalume") || d.includes("al-zn") || d.includes("prepainted")) return "HDG/GL";
   if (d.includes("cold-rolled") || d.includes("cold rolled")) return "CR";
   if (d.includes("hot-rolled") || d.includes("hot rolled")) return "HR";
-  if (d.includes("electrical")) return "ES";
-  if (d.includes("plate")) return "Plate";
-  if (d.includes("slab")) return "Slab";
-  if (d.includes("rebar")) return "Rebar";
-  if (d.includes("wire rod")) return "Wire Rod";
-  return "Steel";
+  return "OTHER";
 }
 
-function formatConvertedPrice(desc, lowVal, highVal) {
+function convertPriceToMtObject(desc, lowVal, highVal) {
   const d = desc.toLowerCase();
   const hasHigh = highVal !== null && !isNaN(highVal) && highVal !== lowVal;
+  const midVal = hasHigh ? (lowVal + highVal) / 2.0 : lowVal;
   const fmtInt = (n) => Math.round(n).toLocaleString();
 
-  // 1. $/cwt -> 乘以 22.0462 轉為 $/MT
   if (d.includes("$/cwt") || d.includes("usd/cwt")) {
-    const mtLow = lowVal * 22.0462;
+    const mtLow = Math.round(lowVal * 22.0462);
+    const mtMid = Math.round(midVal * 22.0462);
     const origStr = hasHigh ? `$${lowVal}–${highVal}/cwt` : `$${lowVal}/cwt`;
-    const mtStr = hasHigh ? `$${fmtInt(mtLow)}–${fmtInt(highVal * 22.0462)}/MT` : `$${fmtInt(mtLow)}/MT`;
-    return `${mtStr} (原 ${origStr})`;
+    const mtStr = hasHigh ? `$${fmtInt(mtLow)}–$${fmtInt(highVal * 22.0462)}/MT` : `$${fmtInt(mtLow)}/MT`;
+    return { priceMt: mtMid, currency: "USD", text: `${mtStr} (原 ${origStr})` };
   }
-
-  // 2. $/short ton -> 乘以 1.10231 轉為 $/MT
   if (d.includes("short ton") || d.includes("$/st")) {
-    const mtLow = lowVal * 1.10231;
-    const origStr = hasHigh ? `$${lowVal.toLocaleString()}–${highVal.toLocaleString()}/ST` : `$${lowVal.toLocaleString()}/ST`;
-    const mtStr = hasHigh ? `$${fmtInt(mtLow)}–${fmtInt(highVal * 1.10231)}/MT` : `$${fmtInt(mtLow)}/MT`;
-    return `${mtStr} (原 ${origStr})`;
+    const mtLow = Math.round(lowVal * 1.10231);
+    const mtMid = Math.round(midVal * 1.10231);
+    const origStr = hasHigh ? `$${lowVal.toLocaleString()}–$${highVal.toLocaleString()}/ST` : `$${lowVal.toLocaleString()}/ST`;
+    const mtStr = hasHigh ? `$${fmtInt(mtLow)}–$${fmtInt(highVal * 1.10231)}/MT` : `$${fmtInt(mtLow)}/MT`;
+    return { priceMt: mtMid, currency: "USD", text: `${mtStr} (原 ${origStr})` };
   }
-
-  // 3. €/tonne
   if (d.includes("€/tonne") || d.includes("eur/tonne")) {
-    return hasHigh ? `€${lowVal.toLocaleString()}–${highVal.toLocaleString()}/MT` : `€${lowVal.toLocaleString()}/MT`;
+    const text = hasHigh ? `€${lowVal.toLocaleString()}–€${highVal.toLocaleString()}/MT` : `€${lowVal.toLocaleString()}/MT`;
+    return { priceMt: Math.round(midVal * 10) / 10, currency: "EUR", text };
   }
-
-  // 4. $/tonne
   if (d.includes("$/tonne") || d.includes("usd/tonne")) {
-    return hasHigh ? `$${lowVal.toLocaleString()}–${highVal.toLocaleString()}/MT` : `$${lowVal.toLocaleString()}/MT`;
+    const text = hasHigh ? `$${lowVal.toLocaleString()}–$${highVal.toLocaleString()}/MT` : `$${lowVal.toLocaleString()}/MT`;
+    return { priceMt: Math.round(midVal * 10) / 10, currency: "USD", text };
   }
-
-  // 5. 其他當地幣別 (Reais, rupees, yuan)
-  let unit = "/MT";
+  let unit = " /MT";
   if (d.includes("reais")) unit = " BRL/MT";
   else if (d.includes("rupees")) unit = " INR/MT";
   else if (d.includes("yuan")) unit = " RMB/MT";
-  return hasHigh ? `${lowVal.toLocaleString()}–${highVal.toLocaleString()}${unit}` : `${lowVal.toLocaleString()}${unit}`;
+  const text = hasHigh ? `${lowVal.toLocaleString()}–${highVal.toLocaleString()}${unit}` : `${lowVal.toLocaleString()}${unit}`;
+  return { priceMt: midVal, currency: "LOCAL", text };
 }
 
-function parseFastmarketsRawBlock(rawText) {
-  const results = [];
-  const lines = rawText.split("\n").map(l => l.trim()).filter(l => l);
+function parseEnDateToIso(s) {
+  const monthMap = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06", jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12" };
+  const m = s.match(/(\d{1,2})\s+([A-Za-z]{3})\s+(20\d{2})/);
+  if (m) {
+    return `${m.group ? m[3] : m[3]}-${monthMap[m[2].toLowerCase()] || "01"}-${m[1].padStart(2, "0")}`;
+  }
+  return new Date().toISOString().slice(0, 10);
+}
 
-  // 模式 A：偵測 Fastmarkets 報價代碼 (MB-STE-xxxx / MB-STS-xxxx)
+// 解析單頁或整段文字，同時回傳 { latestList, historyList }
+function parseFastmarketsBlockWithHistory(rawText) {
+  const latestList = [];
+  const historyList = [];
+  const lines = rawText.split("\n").map(l => l.trim()).filter(l => l);
   const symbolRegex = /^(MB-[A-Z]{3}-\d{4})\b(.*)$/;
   const hasSymbol = lines.some(l => symbolRegex.test(l));
 
@@ -190,114 +177,467 @@ function parseFastmarketsRawBlock(rawText) {
         if (current) blocks.push(current);
         current = { symbol: m[1], rest: [m[2].trim()].filter(Boolean) };
       } else if (current) {
-        current.rest.push(line);
+        if (line.startsWith("This material is provided") || line.endsWith("prices")) {
+          blocks.push(current);
+          current = null;
+        } else {
+          current.rest.push(line);
+        }
       }
     });
     if (current) blocks.push(current);
 
+    const monthMap = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06", jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12" };
+
     blocks.forEach(b => {
       const fullText = b.rest.join(" ");
-      // 找日期位置 (例如 03 Dec 2026 或 02 Dec 2026)
-      const dateMatch = fullText.match(/(\d{2}\s+[A-Za-z]{3}\s+\d{4})/);
-      const dateStr = dateMatch ? dateMatch[1] : "";
-      let desc = fullText;
-      let afterDate = "";
-      if (dateMatch) {
-        const idx = fullText.indexOf(dateMatch[0]);
-        desc = fullText.slice(0, idx).replace(/\|/g, " ").replace(/\s+/g, " ").trim();
-        afterDate = fullText.slice(idx + dateMatch[0].length);
-      }
+      const dateMatch = fullText.match(/(\d{1,2}\s+[A-Za-z]{3}\s+20\d{2})/);
+      if (!dateMatch) return;
 
-      // 在日期之後、下一個月份名稱 (如 Nov 2026 / Oct 2026) 之前擷取價格與漲跌幅
-      const monthCut = afterDate.search(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}\b/);
-      const priceZone = monthCut !== -1 ? afterDate.slice(0, monthCut) : afterDate;
+      const desc = fullText.slice(0, fullText.indexOf(dateMatch[0])).replace(/\|/g, " ").replace(/\s+/g, " ").trim();
+      const product = detectProductTag(desc, b.symbol);
+      if (product === "OTHER") return;
 
-      // 擷取漲跌幅括號 e.g. 1 (1.27%) 或 -30 (-2.43%) 或 0 (0.00%)
+      const isoDate = parseEnDateToIso(dateMatch[1]);
+      const afterDate = fullText.slice(fullText.indexOf(dateMatch[0]) + dateMatch[0].length);
+      const monthMatch = afterDate.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(20\d{2})\b/);
+      const priceZone = monthMatch ? afterDate.slice(0, afterDate.indexOf(monthMatch[0])) : afterDate;
+      const avgZone = monthMatch ? afterDate.slice(afterDate.indexOf(monthMatch[0]) + monthMatch[0].length) : "";
+      const avgIsoDate = monthMatch ? `${monthMatch[2]}-${monthMap[monthMatch[1].toLowerCase()]}-30` : null;
+
       const changeMatch = priceZone.match(/([+-]?\d+(?:\.\d+)?)\s*\(([+-]?\d+(?:\.\d+)?%)\)/);
-      let changeStr = "";
-      let purePricePart = priceZone;
-      if (changeMatch) {
-        changeStr = `漲跌 ${changeMatch[1]} (${changeMatch[2]})`;
-        purePricePart = priceZone.slice(0, priceZone.indexOf(changeMatch[0]));
-      }
+      const changeStr = changeMatch ? `漲跌 ${changeMatch[1]} (${changeMatch[2]})` : "Fastmarkets 評估價";
+      const purePricePart = changeMatch ? priceZone.slice(0, priceZone.indexOf(changeMatch[0])) : priceZone;
 
-      // 從 purePricePart 抓出 1 或 2 個數字（低價、高價）
       const nums = (purePricePart.replace(/\|/g, " ").match(/\d+(?:\.\d+)?/g) || []).map(Number);
       if (nums.length > 0 && desc) {
         const lowVal = nums[0];
         const highVal = nums.length >= 2 ? nums[1] : null;
         const { region, country } = detectRegionAndCountry(desc);
-        const product = detectProductTag(desc);
-        const formattedPrice = formatConvertedPrice(desc, lowVal, highVal);
         const cleanDesc = desc.replace(/,\s*(?:\$\/cwt|\$\/short ton|€\/tonne|\$\/tonne|Reais\/tonne|rupees\/tonne|yuan\/tonne).*$/i, "");
+        const conv = convertPriceToMtObject(desc, lowVal, highVal);
 
-        results.push({
+        latestList.push({
           region,
           country,
           mill: `${cleanDesc} (${b.symbol})`,
           product,
-          price: formattedPrice,
-          note: `${dateStr ? "[" + dateStr + "] " : ""}${changeStr || "Fastmarkets 評估價"}`
+          price: conv.text,
+          note: `[${isoDate}] ${changeStr}`
         });
+
+        if (conv.currency === "USD" || conv.currency === "EUR") {
+          historyList.push({
+            date: isoDate,
+            symbol: b.symbol,
+            product,
+            region,
+            country,
+            label: `${cleanDesc} (${b.symbol})`,
+            priceMt: conv.priceMt,
+            currency: conv.currency,
+            rawPrice: conv.text,
+            change: changeMatch ? changeMatch[2] : "0.00%"
+          });
+
+          if (avgIsoDate && avgZone) {
+            const avgNums = (avgZone.replace(/\|/g, " ").match(/\d+(?:\.\d+)?/g) || []).map(Number);
+            if (avgNums.length > 0) {
+              const aConv = convertPriceToMtObject(desc, avgNums[0], avgNums.length >= 2 ? avgNums[1] : null);
+              historyList.push({
+                date: avgIsoDate,
+                symbol: b.symbol,
+                product,
+                region,
+                country,
+                label: `${cleanDesc} (${b.symbol})`,
+                priceMt: aConv.priceMt,
+                currency: aConv.currency,
+                rawPrice: `${aConv.text} [上月均價]`,
+                change: "月均基準"
+              });
+            }
+          }
+        }
       }
     });
+  }
+  return { latestList, historyList };
+}
 
-    if (results.length > 0) return results;
+function mergePriceHistory(newEntries) {
+  const dbHist = Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
+  const map = new Map();
+  [...dbHist, ...extraPriceHistory].forEach(item => {
+    map.set(`${item.date}_${item.symbol}`, item);
+  });
+  newEntries.forEach(item => {
+    map.set(`${item.date}_${item.symbol}`, item);
+  });
+  const merged = Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+  extraPriceHistory = merged;
+  localStorage.setItem("p15_price_history_extra", JSON.stringify(merged));
+  if (window.DB) {
+    window.DB.priceHistory = merged;
+  }
+  return merged;
+}
+
+function getAllPriceHistory() {
+  if (extraPriceHistory.length > 0) return extraPriceHistory;
+  return Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
+}
+
+// ==================== 2. 長期價格走勢圖 (Chart.js) ====================
+function setChartProduct(prod) {
+  currentChartProduct = prod;
+  const idMap = { "CR": "chart-btn-CR", "HR": "chart-btn-HR", "HDG/GL": "chart-btn-HDG" };
+  Object.entries(idMap).forEach(([k, btnId]) => {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    if (k === prod) {
+      btn.className = "chart-prod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-900 text-white";
+    } else {
+      btn.className = "chart-prod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+    }
+  });
+  renderPriceTrendChart();
+}
+
+function renderPriceTrendChart() {
+  const canvas = document.getElementById("priceTrendCanvas");
+  if (!canvas || typeof Chart === "undefined") return;
+
+  const history = getAllPriceHistory();
+  const region = window.CURRENT_REGION || "ALL";
+
+  // 篩選當前選擇的鋼種 (CR / HR / HDG/GL)
+  let filtered = history.filter(h => h.product === currentChartProduct);
+  if (region !== "ALL") {
+    const regFiltered = filtered.filter(h => h.region && h.region.includes(region));
+    if (regFiltered.length > 0) filtered = regFiltered;
   }
 
-  // 模式 B：支援傳統逗號 / Tab 分隔多欄格式（同時自動換算其中的 $/cwt 或 $/ST）
-  lines.forEach(line => {
-    const parts = line.includes("\t") ? line.split("\t") : line.split(",");
-    if (parts.length >= 3) {
-      let priceRaw = (parts[4] || parts[2] || "-").trim();
-      // 若價格欄含有 $/cwt 或 $/ST，自動附加換算後的 $/MT
-      const cwtMatch = priceRaw.match(/\$?(\d+(?:\.\d+)?)\s*(?:[-~–]\s*\$?(\d+(?:\.\d+)?))?\s*\/?\s*cwt/i);
-      const stMatch = priceRaw.match(/\$?(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:[-~–]\s*\$?(\d+(?:,\d{3})*(?:\.\d+)?))?\s*\/?\s*(?:short\s*ton|st)\b/i);
-      if (cwtMatch) {
-        const low = parseFloat(cwtMatch[1]);
-        const high = cwtMatch[2] ? parseFloat(cwtMatch[2]) : null;
-        priceRaw = formatConvertedPrice("$/cwt", low, high);
-      } else if (stMatch) {
-        const low = parseFloat(stMatch[1].replace(/,/g, ""));
-        const high = stMatch[2] ? parseFloat(stMatch[2].replace(/,/g, "")) : null;
-        priceRaw = formatConvertedPrice("$/short ton", low, high);
-      }
+  // 挑選核心指標代碼優先畫出（避免 20 條線重疊看不清）
+  const prioritySymbols = [
+    "MB-STE-0185", "MB-STE-0181", "MB-STE-0026", "MB-STE-0044", "MB-STE-0103", "MB-STE-0145", // CR
+    "MB-STE-0184", "MB-STE-0180", "MB-STE-0028", "MB-STE-0046", "MB-STE-0102", "MB-STE-0144", // HR
+    "MB-STE-0186", "MB-STE-0030", "MB-STE-0091", "MB-STE-0104", "MB-STE-0009"                 // HDG
+  ];
 
-      if (parts.length >= 5) {
-        results.push({
-          region: (parts[0] || "北美").trim(),
-          country: (parts[1] || "Fastmarkets").trim(),
-          mill: (parts[2] || "市場指標").trim(),
-          product: (parts[3] || "CR").trim(),
-          price: priceRaw,
-          note: (parts[5] || "由 Fastmarkets / 每日市調快貼匯入").trim()
-        });
-      } else {
-        results.push({
-          region: (parts[0] || "北美").trim(),
-          country: "Fastmarkets",
-          mill: (parts[1] || "市場指標").trim(),
-          product: detectProductTag(parts[1] || ""),
-          price: priceRaw,
-          note: (parts[3] || "由 Fastmarkets 快貼匯入").trim()
-        });
+  const allDates = Array.from(new Set(filtered.map(h => h.date))).sort();
+  const bySymbol = {};
+  filtered.forEach(item => {
+    if (!bySymbol[item.symbol]) {
+      bySymbol[item.symbol] = {
+        symbol: item.symbol,
+        label: item.label.replace(/\s*\(MB-STE-\d+\)/, ""),
+        currency: item.currency,
+        region: item.region,
+        points: {}
+      };
+    }
+    bySymbol[item.symbol].points[item.date] = item.priceMt;
+  });
+
+  let seriesList = Object.values(bySymbol);
+  seriesList.sort((a, b) => {
+    const ia = prioritySymbols.indexOf(a.symbol);
+    const ib = prioritySymbols.indexOf(b.symbol);
+    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+  });
+  seriesList = seriesList.slice(0, 7); // 最多同時呈現 7 條核心曲線
+
+  const palette = ["#1d4ed8", "#dc2626", "#059669", "#d97706", "#7c3aed", "#0891b2", "#4b5563"];
+  const datasets = seriesList.map((s, idx) => {
+    const color = palette[idx % palette.length];
+    return {
+      label: `${s.label} (${s.currency}/MT)`,
+      data: allDates.map(d => s.points[d] !== undefined ? s.points[d] : null),
+      borderColor: color,
+      backgroundColor: color + "22",
+      yAxisID: s.currency === "EUR" ? "yEUR" : "yUSD",
+      tension: 0.25,
+      spanGaps: true,
+      borderWidth: 2.5,
+      pointRadius: 4,
+      pointHoverRadius: 6
+    };
+  });
+
+  if (priceChartInstance) {
+    priceChartInstance.destroy();
+  }
+
+  priceChartInstance = new Chart(canvas, {
+    type: "line",
+    data: { labels: allDates, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toLocaleString() : "-"}`
+          }
+        }
+      },
+      scales: {
+        yUSD: {
+          type: "linear",
+          position: "left",
+          title: { display: true, text: "USD / MT", font: { size: 11, weight: "bold" } },
+          ticks: { font: { size: 10 } }
+        },
+        yEUR: {
+          type: "linear",
+          position: "right",
+          grid: { drawOnChartArea: false },
+          title: { display: true, text: "EUR / MT", font: { size: 11, weight: "bold" } },
+          ticks: { font: { size: 10 } }
+        },
+        x: { ticks: { font: { size: 11 } } }
       }
     }
   });
+}
 
-  return results;
+function exportPriceHistoryCsv() {
+  const history = getAllPriceHistory();
+  if (!history.length) {
+    alert("目前尚無歷史價格資料可匯出。");
+    return;
+  }
+  const header = ["日期", "代碼", "鋼種", "區域", "國家", "報價指標", "公噸均價", "幣別", "原始報價區間", "漲跌幅"];
+  const rows = history.map(h => [
+    h.date, h.symbol, h.product, h.region, h.country,
+    `"${(h.label || "").replace(/"/g, '""')}"`,
+    h.priceMt, h.currency,
+    `"${(h.rawPrice || "").replace(/"/g, '""')}"`,
+    h.change || ""
+  ].join(","));
+  const csvContent = "\uFEFF" + [header.join(","), ...rows].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `P15_Fastmarkets_PriceHistory_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ==================== 3. 每日 Fastmarkets 重點新聞摘要庫 ====================
+function getAllMarketSummaries() {
+  const dbSums = Array.isArray(window.DB?.marketSummaries) ? window.DB.marketSummaries : [];
+  const map = new Map();
+  dbSums.forEach(s => map.set(s.date, s));
+  extraMarketSummaries.forEach(s => map.set(s.date, s));
+  return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function renderMarketSummaries() {
+  const selectEl = document.getElementById("summaryDateSelect");
+  const container = document.getElementById("marketSummaryContainer");
+  if (!selectEl || !container) return;
+
+  const summaries = getAllMarketSummaries();
+  if (summaries.length === 0) {
+    selectEl.innerHTML = `<option value="">尚無摘要</option>`;
+    container.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-slate-500 text-center">尚無新聞摘要（拖曳上傳 Fastmarkets PDF 或點擊右上角「新增 / 編輯當日摘要」即可建立）。</div>`;
+    return;
+  }
+
+  const prevVal = selectEl.value;
+  selectEl.innerHTML = summaries.map(s => `<option value="${s.date}">${s.date}（${s.source || "Fastmarkets"}）</option>`).join("");
+  if (prevVal && summaries.some(s => s.date === prevVal)) {
+    selectEl.value = prevVal;
+  }
+
+  const chosen = summaries.find(s => s.date === selectEl.value) || summaries[0];
+  const renderBullets = (arr) => {
+    if (!Array.isArray(arr) || arr.length === 0) return `<p class="text-slate-400">無重點紀錄</p>`;
+    return `<ul class="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">${arr.map(line => `<li>${line}</li>`).join("")}</ul>`;
+  };
+
+  container.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="font-extrabold text-slate-900 text-xs">1. 總體經濟與政策</div>
+        ${renderBullets(chosen.macroPolicy)}
+      </div>
+      <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-200 space-y-2">
+        <div class="font-extrabold text-blue-950 text-xs">2. 鋼鐵與產業動態</div>
+        ${renderBullets(chosen.steelDynamics)}
+      </div>
+      <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
+        <div class="font-extrabold text-amber-950 text-xs">3. 競爭鋼廠與企業動態</div>
+        ${renderBullets(chosen.competitorMoves)}
+      </div>
+      <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+        <div class="font-extrabold text-emerald-950 text-xs">4. 台灣與亞洲相關</div>
+        ${renderBullets(chosen.taiwanAsia)}
+      </div>
+    </div>
+    ${chosen.p15Action ? `
+      <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 leading-relaxed">
+        <span class="font-extrabold text-rose-800 mr-1">🎯 P15 業務行動建議：</span>${chosen.p15Action}
+      </div>
+    ` : ""}
+  `;
+}
+
+function openEditSummaryModal() {
+  const summaries = getAllMarketSummaries();
+  const selectEl = document.getElementById("summaryDateSelect");
+  const current = summaries.find(s => s.date === selectEl?.value) || summaries[0];
+
+  document.getElementById("sum-date").value = current?.date || new Date().toISOString().slice(0, 10);
+  document.getElementById("sum-source").value = current?.source || "Fastmarkets Steel prices & news Daily";
+  document.getElementById("sum-macro").value = (current?.macroPolicy || []).join("\n");
+  document.getElementById("sum-steel").value = (current?.steelDynamics || []).join("\n");
+  document.getElementById("sum-comp").value = (current?.competitorMoves || []).join("\n");
+  document.getElementById("sum-tw").value = (current?.taiwanAsia || []).join("\n");
+  document.getElementById("sum-action").value = current?.p15Action || "";
+  openModal("editSummaryModal");
+}
+
+function saveMarketSummaryForm() {
+  const date = document.getElementById("sum-date").value.trim();
+  if (!date) {
+    alert("請填寫報告日期！");
+    return;
+  }
+  const splitLines = (id) => document.getElementById(id).value.split("\n").map(l => l.trim()).filter(Boolean);
+  const newObj = {
+    date,
+    source: document.getElementById("sum-source").value.trim() || "Fastmarkets 日報",
+    macroPolicy: splitLines("sum-macro"),
+    steelDynamics: splitLines("sum-steel"),
+    competitorMoves: splitLines("sum-comp"),
+    taiwanAsia: splitLines("sum-tw"),
+    p15Action: document.getElementById("sum-action").value.trim()
+  };
+
+  extraMarketSummaries = [newObj, ...extraMarketSummaries.filter(s => s.date !== date)];
+  localStorage.setItem("p15_market_summaries_extra", JSON.stringify(extraMarketSummaries));
+
+  if (window.DB) {
+    window.DB.marketSummaries = getAllMarketSummaries();
+    if (typeof saveDraftToLocal === "function") saveDraftToLocal();
+  }
+
+  renderMarketSummaries();
+  document.getElementById("summaryDateSelect").value = date;
+  renderMarketSummaries();
+  closeModal("editSummaryModal");
+  alert("✅ 已儲存當日重點摘要！若要永久寫入 GitHub 供團隊共享，請點擊頂部「儲存並發布至 GitHub」。");
+}
+
+// 自動從 PDF 新聞內文萃取 4 大分類英文/重點快訊（供未來拖曳上傳 PDF 時自動生成摘要卡片）
+function autoExtractNewsSummaryFromPdfPages(pagesTextArray, reportDate, fileName) {
+  const newsText = pagesTextArray.slice(0, 7).join("\n");
+  const lines = newsText.split("\n").map(l => l.trim()).filter(l => l.length > 25 && !l.startsWith("This material") && !l.startsWith("Fastmarkets Global"));
+
+  const macro = [], steel = [], comp = [], tw = [];
+  lines.forEach(line => {
+    const low = line.toLowerCase();
+    if (macro.length < 4 && (low.includes("antidumping") || low.includes("anti-dumping") || low.includes("tariff") || low.includes("duty") || low.includes("duties") || low.includes("tax") || low.includes("cbam"))) {
+      macro.push(line);
+    } else if (tw.length < 4 && (low.includes("taiwan") || low.includes("vietnam") || low.includes("formosa") || low.includes("hoa phat") || low.includes("green steel"))) {
+      tw.push(line);
+    } else if (comp.length < 4 && (low.includes("baosteel") || low.includes("posco") || low.includes("hyundai") || low.includes("vinmetal") || low.includes("primetals") || low.includes("arcelor"))) {
+      comp.push(line);
+    } else if (steel.length < 4 && (low.includes("midwest") || low.includes("northern europe") || low.includes("cold-rolled") || low.includes("hot-rolled") || low.includes("galvanized"))) {
+      steel.push(line);
+    }
+  });
+
+  if (macro.length + steel.length + comp.length + tw.length === 0) return;
+
+  // 若資料庫已有該日期的手動中文精編摘要，則不覆蓋
+  const existingDb = (window.DB?.marketSummaries || []).find(s => s.date === reportDate);
+  if (existingDb) return;
+
+  const autoObj = {
+    date: reportDate,
+    source: `${fileName} (自動萃取)`,
+    macroPolicy: macro.length ? macro : ["本期無新增重大關稅裁決"],
+    steelDynamics: steel.length ? steel : ["詳見下方扁平材報價明細表"],
+    competitorMoves: comp.length ? comp : ["本期無新增主要競廠調盤公告"],
+    taiwanAsia: tw.length ? tw : ["亞洲區域行情持穩盤整"],
+    p15Action: "建議對照上方走勢圖觀察美歐最新價差變化，可點擊右上角「新增/編輯當日摘要」補充中文解析。"
+  };
+
+  extraMarketSummaries = [autoObj, ...extraMarketSummaries.filter(s => s.date !== reportDate)];
+  localStorage.setItem("p15_market_summaries_extra", JSON.stringify(extraMarketSummaries));
+  if (window.DB) {
+    window.DB.marketSummaries = getAllMarketSummaries();
+  }
+}
+
+// ==================== 4. 報價明細表渲染 ====================
+function setMarketTableMode(mode) {
+  currentMarketTableMode = mode;
+  const btnLatest = document.getElementById("tbl-mode-LATEST");
+  const btnHist = document.getElementById("tbl-mode-HISTORY");
+  if (btnLatest && btnHist) {
+    if (mode === "LATEST") {
+      btnLatest.className = "px-3 py-1 font-bold bg-blue-900 text-white";
+      btnHist.className = "px-3 py-1 font-semibold bg-white text-slate-700 hover:bg-slate-100";
+    } else {
+      btnHist.className = "px-3 py-1 font-bold bg-blue-900 text-white";
+      btnLatest.className = "px-3 py-1 font-semibold bg-white text-slate-700 hover:bg-slate-100";
+    }
+  }
+  renderMarketPrices();
+}
+
+function updateMarketDateBadge() {
+  const badgeEl = document.getElementById("marketDateBadge");
+  if (!badgeEl) return;
+  const localMeta = JSON.parse(localStorage.getItem("p15_market_meta") || "null");
+  const dbDate = window.DB?.marketUpdatedAt || window.DB?.lastUpdated || "2026-12-07";
+  const dbSource = window.DB?.marketSource || "data/db.json 線上資料庫";
+  const histCount = getAllPriceHistory().length;
+
+  if (localMeta && localMeta.date) {
+    badgeEl.innerText = `📅 目前基準日：${localMeta.date}（歷史庫已累積 ${histCount} 筆）`;
+  } else {
+    badgeEl.innerText = `📅 目前基準日：${dbDate}（歷史庫已累積 ${histCount} 筆｜${dbSource}）`;
+  }
 }
 
 function renderMarketPrices() {
+  updateMarketDateBadge();
+  renderPriceTrendChart();
+  renderMarketSummaries();
+
   const tbody = document.getElementById("competitorTableBody");
   if (!tbody) return;
   const region = window.CURRENT_REGION || "ALL";
   const search = (document.getElementById("globalSearch")?.value || "").toLowerCase();
 
-  const dbCompetitors = Array.isArray(window.DB?.competitors) ? window.DB.competitors : [];
-  const allRows = [...extraMarketPrices, ...dbCompetitors, ...DEFAULT_FAST_PRICES];
+  let rowsToRender = [];
+  if (currentMarketTableMode === "HISTORY") {
+    const hist = getAllPriceHistory().slice().sort((a, b) => b.date.localeCompare(a.date));
+    rowsToRender = hist.map(h => ({
+      region: h.region,
+      country: h.country,
+      mill: h.label,
+      product: h.product,
+      price: h.rawPrice,
+      note: `[${h.date}] ${h.change}`
+    }));
+  } else {
+    const dbCompetitors = Array.isArray(window.DB?.competitors) ? window.DB.competitors : [];
+    rowsToRender = extraMarketPrices.length > 0
+      ? [...extraMarketPrices, ...dbCompetitors.filter(c => !String(c.mill || "").includes("(MB-STE-"))]
+      : (dbCompetitors.length > 0 ? dbCompetitors : DEFAULT_FAST_PRICES);
+  }
 
-  const filtered = allRows.filter(item => {
+  const filtered = rowsToRender.filter(item => {
     if (region !== "ALL" && item.region && !item.region.includes(region)) return false;
     if (search && !JSON.stringify(item).toLowerCase().includes(search)) return false;
     return true;
@@ -306,8 +646,10 @@ function renderMarketPrices() {
   tbody.innerHTML = filtered.map(item => `
     <tr class="hover:bg-slate-50 transition">
       <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">${item.region || "-"}</td>
-      <td class="py-2.5 px-4 font-semibold text-blue-900 whitespace-nowrap">${item.country || "-"}</td>
-      <td class="py-2.5 px-3 font-bold text-slate-700">${item.mill || "-"}</td>
+      <td class="py-2.5 px-4 font-semibold text-blue-900">
+        <span class="text-[11px] text-slate-500 block">${item.country || ""}</span>
+        <span>${item.mill || "-"}</span>
+      </td>
       <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${item.product || "-"}</span></td>
       <td class="py-2.5 px-4 font-extrabold text-emerald-800 whitespace-nowrap">${item.price || "-"}</td>
       <td class="py-2.5 px-4 text-xs text-slate-600 leading-relaxed">${item.note || "-"}</td>
@@ -315,34 +657,177 @@ function renderMarketPrices() {
   `).join("");
 }
 
-function importFastmarketsText() {
-  const raw = document.getElementById("fastmarketsPasteInput")?.value || "";
-  if (!raw.trim()) {
-    alert("請先貼上 Fastmarkets 原始表格文字或行情資料！");
+// ==================== 5. 拖曳上傳 (Drag & Drop) 與 PDF 解析 ====================
+function handlePdfDragOver(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("pdfDropZone")?.classList.add("border-blue-700", "bg-blue-100", "scale-[1.01]");
+}
+
+function handlePdfDragLeave(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("pdfDropZone")?.classList.remove("border-blue-700", "bg-blue-100", "scale-[1.01]");
+}
+
+function handlePdfDrop(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("pdfDropZone")?.classList.remove("border-blue-700", "bg-blue-100", "scale-[1.01]");
+  const files = event.dataTransfer?.files;
+  if (files && files.length > 0) {
+    handleFastmarketsPdfUpload({ target: { files: [files[0]], value: "" } });
+  }
+}
+
+function extractReportDateFromFileOrText(fileName, fullText) {
+  const fnMatch = fileName.match(/(20\d{2})(\d{2})(\d{2})/);
+  if (fnMatch) return `${fnMatch[1]}-${fnMatch[2]}-${fnMatch[3]}`;
+  const monthMap = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06", jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12" };
+  const txtMatch = fullText.match(/(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d{2})/i);
+  if (txtMatch) {
+    return `${txtMatch[3]}-${monthMap[txtMatch[2].slice(0, 3).toLowerCase()] || "01"}-${txtMatch[1].padStart(2, "0")}`;
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+async function handleFastmarketsPdfUpload(event) {
+  const file = event.target?.files?.[0];
+  if (!file) return;
+
+  const statusEl = document.getElementById("pdfParseStatus");
+  if (statusEl) statusEl.innerText = "⏳ 正在解析 PDF 報價表與新聞摘要...";
+
+  const fname = file.name.toLowerCase();
+  if (fname.includes("amm news")) {
+    alert("⚠️ 您上傳的是「AMM news」（非鐵金屬與廢鋼日報），裡面不包含冷軋、熱軋與鍍鋅價格表！\n\n請改選檔名為「Fastmarkets Steel prices & news Daily ...pdf」的檔案。");
+    if (event.target) event.target.value = "";
+    if (statusEl) statusEl.innerText = "❌ 檔案不符（非 Steel prices & news）";
+    return;
+  }
+  if (fname.includes("steel news daily") && !fname.includes("prices")) {
+    alert("⚠️ 您上傳的是「Steel news Daily」（7 頁純新聞精簡版），裡面沒有完整價格表！\n\n請改選檔名為「Fastmarkets Steel prices & news Daily ...pdf」（約 16 頁完整版）的檔案。");
+    if (event.target) event.target.value = "";
+    if (statusEl) statusEl.innerText = "❌ 檔案不符（無價格表）";
     return;
   }
 
-  const parsedItems = parseFastmarketsRawBlock(raw);
+  try {
+    if (!window.pdfjsLib) {
+      throw new Error("PDF 解析元件尚未載入完成，請確認網路連線後重新整理頁面。");
+    }
 
-  if (parsedItems.length > 0) {
-    extraMarketPrices = [...parsedItems, ...extraMarketPrices];
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+    let allLatest = [];
+    let allHistory = [];
+    let pagesTextArray = [];
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+      const textContent = await page.getTextContent();
+      const linesMap = {};
+      textContent.items.forEach(item => {
+        const y = Math.round(item.transform[5] / 4) * 4;
+        if (!linesMap[y]) linesMap[y] = [];
+        linesMap[y].push({ x: item.transform[4], str: item.str });
+      });
+
+      const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
+      const pageLines = sortedYs.map(y => {
+        return linesMap[y].sort((a, b) => a.x - b.x).map(i => i.str).join(" ").replace(/\s+/g, " ").trim();
+      }).filter(Boolean);
+
+      const pageText = pageLines.join("\n");
+      pagesTextArray.push(pageText);
+
+      if (pageText.includes("MB-STE-")) {
+        const { latestList, historyList } = parseFastmarketsBlockWithHistory(pageText);
+        allLatest.push(...latestList);
+        allHistory.push(...historyList);
+      }
+    }
+
+    const uniqueMap = new Map();
+    allLatest.forEach(item => {
+      const codeMatch = item.mill.match(/\((MB-[A-Z]{3}-\d{4})\)/);
+      const key = codeMatch ? codeMatch[1] : item.mill;
+      if (!uniqueMap.has(key)) uniqueMap.set(key, item);
+    });
+    const finalItems = Array.from(uniqueMap.values());
+
+    if (finalItems.length === 0) {
+      alert("⚠️ 未在 PDF 中偵測到冷軋 (CR)、熱軋 (HR) 或鍍鋅 (HDG/GL) 價格代碼。\n請確認上傳的是「Fastmarkets Steel prices & news Daily」完整版 PDF。");
+      if (statusEl) statusEl.innerText = "⚠️ 未找到扁平材價格表";
+    } else {
+      const reportDate = extractReportDateFromFileOrText(file.name, pagesTextArray[0] || "");
+      localStorage.setItem("p15_market_meta", JSON.stringify({ date: reportDate, source: file.name }));
+
+      extraMarketPrices = finalItems;
+      localStorage.setItem("p15_market_prices_extra", JSON.stringify(extraMarketPrices));
+
+      const totalHist = mergePriceHistory(allHistory);
+      autoExtractNewsSummaryFromPdfPages(pagesTextArray, reportDate, file.name);
+
+      if (window.DB) {
+        const oldManualCompetitors = (window.DB.competitors || []).filter(c => !String(c.mill || "").includes("(MB-STE-"));
+        window.DB.competitors = [...finalItems, ...oldManualCompetitors];
+        window.DB.marketUpdatedAt = reportDate;
+        window.DB.marketSource = file.name;
+        if (typeof saveDraftToLocal === "function") saveDraftToLocal();
+      }
+
+      renderMarketPrices();
+
+      const crCount = finalItems.filter(i => i.product === "CR").length;
+      const hrCount = finalItems.filter(i => i.product === "HR").length;
+      const hdgCount = finalItems.filter(i => i.product === "HDG/GL").length;
+      if (statusEl) statusEl.innerText = `✅ 已更新 ${reportDate} 報價（CR ${crCount} / HR ${hrCount} / HDG ${hdgCount}）｜歷史庫累計 ${totalHist.length} 筆`;
+      alert(`✅ PDF 解析與歷史累加完成！（基準日：${reportDate}）\n• 本次最新報價：CR ${crCount} 筆、HR ${hrCount} 筆、HDG/GL ${hdgCount} 筆\n• 歷史價格資料庫累計：${totalHist.length} 筆數據點（走勢圖已同步更新）\n• 每日新聞摘要已同步更新\n\n💡 請點擊網頁最上方「儲存並發布至 GitHub」將歷史數據與摘要永久保存上雲！`);
+    }
+  } catch (err) {
+    console.error("PDF 解析失敗:", err);
+    alert("❌ 解析 PDF 時發生錯誤：" + err.message);
+    if (statusEl) statusEl.innerText = "❌ 解析失敗";
+  } finally {
+    if (event.target) event.target.value = "";
+  }
+}
+
+function importFastmarketsText() {
+  const raw = document.getElementById("fastmarketsPasteInput")?.value || "";
+  if (!raw.trim()) return;
+  const parts = raw.split(",").map(s => s.trim());
+  if (parts.length >= 4) {
+    extraMarketPrices.unshift({
+      region: parts[0] || "北美",
+      country: parts[1] || "市場指標",
+      mill: parts[2] || "手動快貼",
+      product: parts[3] || "CR",
+      price: parts[4] || "-",
+      note: parts[5] || "手動快貼補充"
+    });
     localStorage.setItem("p15_market_prices_extra", JSON.stringify(extraMarketPrices));
-    renderMarketPrices();
     document.getElementById("fastmarketsPasteInput").value = "";
-    alert(`✅ 智慧解析完成！已成功匯入 ${parsedItems.length} 筆最新市場行情（並自動將 $/cwt 與 $/short ton 換算為 $/MT）。`);
-  } else {
-    alert("無法辨識貼上的內容格式。請直接從 Fastmarkets PDF 框選包含 MB-STE-xxxx 的價格列貼上，或使用逗號分隔格式。");
+    renderMarketPrices();
   }
 }
 
 function resetMarketPrices() {
-  if (confirm("確定要清除手動匯入的行情，還原為 db.json 線上競品資料嗎？")) {
+  if (confirm("確定要清除本機瀏覽器暫存，還原為 GitHub 線上版 data/db.json 的歷史價格與摘要嗎？")) {
     extraMarketPrices = [];
+    extraPriceHistory = [];
+    extraMarketSummaries = [];
     localStorage.removeItem("p15_market_prices_extra");
+    localStorage.removeItem("p15_price_history_extra");
+    localStorage.removeItem("p15_market_summaries_extra");
+    localStorage.removeItem("p15_market_meta");
     renderMarketPrices();
   }
 }
 
+// ==================== 6. C-1 各國貿易壁壘與優劣勢戰情庫 ====================
 function renderTradeBarriers() {
   const container = document.getElementById("policyContainer");
   if (!container) return;
@@ -465,96 +950,3 @@ document.addEventListener("DOMContentLoaded", () => {
   renderMarketPrices();
   renderTradeBarriers();
 });
-
-
-// ==================== Fastmarkets PDF 直接上傳與自動解析 (僅擷取冷軋 CR 與熱軋 HR) ====================
-async function handleFastmarketsPdfUpload(event) {
-  const file = event.target?.files?.[0];
-  if (!file) return;
-
-  const statusEl = document.getElementById("pdfParseStatus");
-  if (statusEl) statusEl.innerText = "⏳ 正在解析 PDF 報價表...";
-
-  // 檔名防呆提醒
-  const fname = file.name.toLowerCase();
-  if (fname.includes("amm news")) {
-    alert("⚠️ 您上傳的是「AMM news」（非鐵金屬與廢鋼日報），裡面不包含冷軋、熱軋與鍍鋅價格表！\n\n請改選檔名為「Fastmarkets Steel prices & news Daily ...pdf」的檔案。");
-    event.target.value = "";
-    if (statusEl) statusEl.innerText = "❌ 檔案不符（非 Steel prices & news）";
-    return;
-  }
-  if (fname.includes("steel news daily") && !fname.includes("prices")) {
-    alert("⚠️ 您上傳的是「Steel news Daily」（7 頁純新聞精簡版），裡面沒有完整價格表！\n\n請改選檔名為「Fastmarkets Steel prices & news Daily ...pdf」（約 16 頁完整版）的檔案。");
-    event.target.value = "";
-    if (statusEl) statusEl.innerText = "❌ 檔案不符（無價格表）";
-    return;
-  }
-
-  try {
-    if (!window.pdfjsLib) {
-      throw new Error("PDF 解析元件尚未載入完成，請確認網路連線後重新整理頁面。");
-    }
-
-    const arrayBuffer = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
-    let allExtractedItems = [];
-    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-      const page = await pdf.getPage(pageNum);
-      const textContent = await page.getTextContent();
-      // 依 Y 座標重組成行，確保表格欄位順序正確
-      const linesMap = {};
-      textContent.items.forEach(item => {
-        const y = Math.round(item.transform[5] / 4) * 4;
-        if (!linesMap[y]) linesMap[y] = [];
-        linesMap[y].push({ x: item.transform[4], str: item.str });
-      });
-
-      const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
-      const pageLines = sortedYs.map(y => {
-        return linesMap[y].sort((a, b) => a.x - b.x).map(i => i.str).join(" ").replace(/\s+/g, " ").trim();
-      }).filter(Boolean);
-
-      const pageText = pageLines.join("\n");
-      if (pageText.includes("MB-STE-")) {
-        const parsed = parseFastmarketsRawBlock(pageText);
-        // 只保留冷軋 (CR)、熱軋 (HR) 與鍍鋅/鍍鋁鋅 (HDG/GL) 價格
-        const flatSteelOnly = parsed.filter(p => p.product === "CR" || p.product === "HR" || p.product === "HDG/GL");
-        allExtractedItems.push(...flatSteelOnly);
-      }
-    }
-
-    // 依 MB-STE 代碼去重
-    const uniqueMap = new Map();
-    allExtractedItems.forEach(item => {
-      const codeMatch = item.mill.match(/\((MB-[A-Z]{3}-\d{4})\)/);
-      const key = codeMatch ? codeMatch[1] : item.mill;
-      if (!uniqueMap.has(key)) {
-        uniqueMap.set(key, item);
-      }
-    });
-    const finalItems = Array.from(uniqueMap.values());
-
-    if (finalItems.length === 0) {
-      alert("⚠️ 未在 PDF 中偵測到冷軋 (CR)、熱軋 (HR) 或鍍鋅 (HDG/GL) 價格代碼。\n請確認上傳的是「Fastmarkets Steel prices & news Daily」完整版 PDF。");
-      if (statusEl) statusEl.innerText = "⚠️ 未找到扁平材價格表";
-    } else {
-      // 移除舊的同來源自動匯入資料，保留最新一批
-      extraMarketPrices = finalItems;
-      localStorage.setItem("p15_market_prices_extra", JSON.stringify(extraMarketPrices));
-      renderMarketPrices();
-
-      const crCount = finalItems.filter(i => i.product === "CR").length;
-      const hrCount = finalItems.filter(i => i.product === "HR").length;
-      const hdgCount = finalItems.filter(i => i.product === "HDG/GL").length;
-      if (statusEl) statusEl.innerText = `✅ 已匯入 ${finalItems.length} 筆（CR ${crCount} / HR ${hrCount} / HDG ${hdgCount}）`;
-      alert(`✅ PDF 解析成功！\n已自動從「${file.name}」擷取所有扁平材行情：\n• 冷軋 (CR)：${crCount} 筆\n• 熱軋 (HR)：${hrCount} 筆\n• 鍍鋅/鍍鋁鋅 (HDG/GL)：${hdgCount} 筆\n\n所有美規 $/cwt 與 $/short ton 皆已自動換算為 $/MT！`);
-    }
-  } catch (err) {
-    console.error("PDF 解析失敗:", err);
-    alert("❌ 解析 PDF 時發生錯誤：" + err.message);
-    if (statusEl) statusEl.innerText = "❌ 解析失敗";
-  } finally {
-    event.target.value = "";
-  }
-}
