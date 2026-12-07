@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.6</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.8</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.6 全局戰情與多品項批次試算版｜請輸入密碼</p>
+        <p class="text-xs text-slate-500">V6.8 全局戰情與拖曳整併版｜請輸入密碼</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -47,7 +47,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-rose-600 px-2 py-0.5 rounded ml-1">V6.6 戰情升級版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-rose-600 px-2 py-0.5 rounded ml-1">V6.8 拖曳整併版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -278,7 +278,7 @@
         </div>
       </section>
 
-            <!-- A-2 歐洲冷軋單筆試算 -->
+      <!-- A-2 歐洲冷軋單筆試算 -->
       <section id="view-calc-eu" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
           <div>
@@ -571,7 +571,7 @@
             </select>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="openModal('importReportModal')" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold">📥 AI 整併出差 / 來訪報告</button>
+            <button onclick="openModal('importReportModal')" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm">📥 拖曳 / 整併訪談情報包</button>
           </div>
         </div>
         <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -607,9 +607,8 @@
         </div>
       </section>
 
-                              <!-- B-3 競品與進口情報 + 長期價格趨勢圖 + 每日重點新聞摘要庫 -->
+      <!-- B-3 競品與進口情報 + 長期價格趨勢圖 + 每日重點新聞摘要庫 -->
       <section id="view-market" class="hidden space-y-5">
-        <!-- 1. 頂部標題與 PDF 拖曳上傳區 -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-start gap-3">
             <div>
@@ -625,7 +624,6 @@
             </div>
           </div>
 
-          <!-- 拖曳上傳區 -->
           <div id="pdfDropZone"
                ondragover="handlePdfDragOver(event)"
                ondragleave="handlePdfDragLeave(event)"
@@ -642,7 +640,6 @@
           </div>
         </div>
 
-        <!-- 2. 全球扁平材長期價格走勢圖 (Chart.js) -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
             <div>
@@ -660,7 +657,6 @@
           </div>
         </div>
 
-        <!-- 3. 每日 Fastmarkets 重點新聞摘要庫（同步自 data/db.json） -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
             <div class="flex flex-wrap items-center gap-2">
@@ -672,7 +668,6 @@
           <div id="marketSummaryContainer" class="space-y-4 text-xs"></div>
         </div>
 
-        <!-- 4. 報價明細表（切換最新快照 vs. 歷史累積） -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3">
             <div class="flex items-center gap-2">
@@ -767,19 +762,42 @@
     </div>
   </div>
 
+  <!-- 支援拖曳上傳 .json 檔案（含多檔批次拖曳）＋ 備用貼上框 -->
   <div id="importReportModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
       <div class="flex justify-between items-center border-b pb-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900">📥 整併出差報告 / 客戶來訪會議紀錄</h3>
-          <p class="text-xs text-slate-500 mt-0.5">貼上 AI 整理好的結構化整併包，自動串接客戶時間軸、地圖座標與追蹤事項</p>
+          <h3 class="text-base font-bold text-slate-900">📥 拖曳上傳 / 整併訪談情報包 (.json)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">直接將 AI 產出的 .json 情報檔拖進下方虛線框（支援一次拖曳多檔），自動分發寫入 B-1、B-3、B-4 與 C-1</p>
         </div>
         <button onclick="closeModal('importReportModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
       </div>
-      <textarea id="reportImportJson" rows="10" placeholder="請在此貼上整併資料包 (JSON 格式)..." class="w-full border border-slate-300 rounded-xl p-3 font-mono text-xs bg-slate-50"></textarea>
+
+      <div id="reportJsonDropZone"
+           ondragover="handleReportJsonDragOver(event)"
+           ondragleave="handleReportJsonDragLeave(event)"
+           ondrop="handleReportJsonDrop(event)"
+           onclick="document.getElementById('reportJsonFileInput').click()"
+           class="border-2 border-dashed border-emerald-500 bg-emerald-50/70 hover:bg-emerald-100/70 rounded-2xl p-6 text-center cursor-pointer transition space-y-1.5">
+        <input id="reportJsonFileInput" type="file" accept=".json,application/json" multiple onchange="handleReportJsonFileSelect(event)" class="hidden" />
+        <div class="text-2xl">📂✨</div>
+        <div class="text-sm font-extrabold text-emerald-950">將 .json 情報包直接拖曳至此處，或點擊選取檔案</div>
+        <div class="text-xs text-slate-600">放開滑鼠即自動解析並分發至「客戶動態、追蹤事項、貿易壁壘、競品行情」（支援多檔同時拖曳）</div>
+        <div id="reportDropStatus" class="text-xs font-bold text-blue-900 pt-1"></div>
+      </div>
+
+      <details class="text-xs">
+        <summary class="font-bold text-slate-600 cursor-pointer select-none">✍️ 備用方式：手動貼上 JSON 文字</summary>
+        <div class="mt-2 space-y-2">
+          <textarea id="reportImportJson" rows="6" placeholder="若未下載檔案，亦可直接在此貼上 JSON 文字..." class="w-full border border-slate-300 rounded-xl p-3 font-mono text-xs bg-slate-50"></textarea>
+          <div class="flex justify-end">
+            <button onclick="processReportImport()" class="px-4 py-1.5 text-xs bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg">確認文字整併寫入草稿</button>
+          </div>
+        </div>
+      </details>
+
       <div class="flex justify-end gap-2 pt-2 border-t">
-        <button onclick="closeModal('importReportModal')" class="px-3 py-1.5 text-xs border rounded-lg">取消</button>
-        <button onclick="processReportImport()" class="px-4 py-1.5 text-xs bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg">確認整併寫入草稿</button>
+        <button onclick="closeModal('importReportModal')" class="px-4 py-1.5 text-xs border rounded-lg hover:bg-slate-50">關閉視窗</button>
       </div>
     </div>
   </div>
