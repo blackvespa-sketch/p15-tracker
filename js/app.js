@@ -1,4 +1,4 @@
-// js/app.js - V6.7 全模組一鍵整併（客戶＋追蹤＋壁壘＋競品）＆ 摘要／深入分析雙層視圖版
+// js/app.js - V6.8 全模組拖曳上傳整併（支援多檔 .json）＆ 摘要／深入分析雙層視圖版
 
 window.CURRENT_REGION = "ALL";
 window.CURRENT_PRODUCT = "CR";
@@ -213,7 +213,6 @@ function renderDeepAnalysisBlock(deep, index) {
         </div>
       `);
 
-    // 支援其他自訂鍵值
     const knownKeys = new Set(sections.map(s => s.key));
     Object.entries(deep).forEach(([k, v]) => {
       if (!knownKeys.has(k) && v) {
@@ -362,84 +361,154 @@ function openCustomerModal(idx) {
   openModal("customerModal");
 }
 
-// 全模組一鍵整併：同時分發寫入 customers（B-1）、trackers（B-4）、tradePolicies/tradeBarriers（C-1）、competitors（B-3）
+// 核心整併邏輯：接收已解析的 JSON 物件，回傳更新項目摘要陣列
+function mergePackageObject(pkg) {
+  const stats = [];
+
+  if (Array.isArray(pkg.customers) && pkg.customers.length > 0) {
+    if (!window.DB.customers) window.DB.customers = [];
+    pkg.customers.forEach(newC => {
+      const existing = window.DB.customers.find(x =>
+        (x.id && newC.id && x.id === newC.id) ||
+        (x.name || "").trim().toLowerCase() === (newC.name || "").trim().toLowerCase()
+      );
+      if (existing) {
+        const oldLogs = Array.isArray(existing.interactions) ? existing.interactions : [];
+        const incomingLogs = Array.isArray(newC.interactions) ? newC.interactions : [];
+        const filteredOld = oldLogs.filter(o => !incomingLogs.some(n => n.date === o.date && n.location === o.location));
+        existing.interactions = [...incomingLogs, ...filteredOld];
+        if (newC.latestSummary) existing.latestSummary = newC.latestSummary;
+        if (newC.visitDate) existing.visitDate = newC.visitDate;
+        if (newC.annualDemand) existing.annualDemand = newC.annualDemand;
+        if (newC.type) existing.type = newC.type;
+      } else {
+        window.DB.customers.unshift(newC);
+      }
+    });
+    stats.push(`B-1 客戶動態 ${pkg.customers.length} 筆`);
+  }
+
+  if (Array.isArray(pkg.trackers) && pkg.trackers.length > 0) {
+    if (!window.DB.trackers) window.DB.trackers = [];
+    const existingIds = new Set(window.DB.trackers.map(t => t.id || t.title));
+    const freshTrackers = pkg.trackers.filter(t => !existingIds.has(t.id || t.title));
+    window.DB.trackers = [...freshTrackers, ...window.DB.trackers];
+    stats.push(`B-4 追蹤事項 ${freshTrackers.length} 筆`);
+  }
+
+  if (Array.isArray(pkg.tradePolicies) && pkg.tradePolicies.length > 0) {
+    if (!window.DB.tradePolicies) window.DB.tradePolicies = [];
+    pkg.tradePolicies.forEach(tp => {
+      const idx = window.DB.tradePolicies.findIndex(x => x.market === tp.market && x.issue === tp.issue);
+      if (idx >= 0) {
+        window.DB.tradePolicies[idx] = tp;
+      } else {
+        window.DB.tradePolicies.unshift(tp);
+      }
+    });
+    stats.push(`C-1 貿易壁壘動態 ${pkg.tradePolicies.length} 筆`);
+  }
+
+  if (Array.isArray(pkg.tradeBarriers) && pkg.tradeBarriers.length > 0 && typeof tradeBarriersData !== "undefined") {
+    pkg.tradeBarriers.forEach(tb => {
+      const idx = tradeBarriersData.findIndex(x => x.country === tb.country);
+      if (idx >= 0) tradeBarriersData[idx] = tb;
+      else tradeBarriersData.unshift(tb);
+    });
+    localStorage.setItem("p15_trade_barriers", JSON.stringify(tradeBarriersData));
+    stats.push(`C-1 國家壁壘庫 ${pkg.tradeBarriers.length} 筆`);
+  }
+
+  if (Array.isArray(pkg.competitors) && pkg.competitors.length > 0) {
+    if (!window.DB.competitors) window.DB.competitors = [];
+    pkg.competitors.forEach(comp => {
+      const idx = window.DB.competitors.findIndex(x => x.mill === comp.mill && x.product === comp.product);
+      if (idx >= 0) {
+        window.DB.competitors[idx] = comp;
+      } else {
+        window.DB.competitors.unshift(comp);
+      }
+    });
+    stats.push(`B-3 競品行情 ${pkg.competitors.length} 筆`);
+  }
+
+  return stats;
+}
+
+// 拖曳上傳 .json 處理函式（支援多檔同時拖入）
+function handleReportJsonDragOver(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("reportJsonDropZone")?.classList.add("border-emerald-700", "bg-emerald-100", "scale-[1.01]");
+}
+
+function handleReportJsonDragLeave(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("reportJsonDropZone")?.classList.remove("border-emerald-700", "bg-emerald-100", "scale-[1.01]");
+}
+
+function handleReportJsonDrop(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("reportJsonDropZone")?.classList.remove("border-emerald-700", "bg-emerald-100", "scale-[1.01]");
+  const files = event.dataTransfer?.files;
+  if (files && files.length > 0) {
+    processReportJsonFiles(files);
+  }
+}
+
+function handleReportJsonFileSelect(event) {
+  const files = event.target?.files;
+  if (files && files.length > 0) {
+    processReportJsonFiles(files);
+  }
+  if (event.target) event.target.value = "";
+}
+
+async function processReportJsonFiles(fileList) {
+  const statusEl = document.getElementById("reportDropStatus");
+  if (statusEl) statusEl.innerText = "⏳ 正在讀取並整併情報包檔案...";
+
+  const files = Array.from(fileList);
+  const allStats = [];
+  const fileNames = [];
+
+  try {
+    for (const file of files) {
+      if (!file.name.toLowerCase().endsWith(".json")) {
+        alert(`⚠️ 檔案「${file.name}」不是 .json 格式，已略過。`);
+        continue;
+      }
+      const text = await file.text();
+      const pkg = JSON.parse(text);
+      const stats = mergePackageObject(pkg);
+      allStats.push(...stats);
+      fileNames.push(file.name);
+    }
+
+    if (allStats.length === 0) {
+      if (statusEl) statusEl.innerText = "⚠️ 未偵測到有效情報欄位";
+      alert("⚠️ 檔案中未偵測到可整併的資料欄位（customers / trackers / tradePolicies / competitors）。");
+      return;
+    }
+
+    saveDraftToLocal();
+    renderAllViews();
+    if (statusEl) statusEl.innerText = `✅ 已整併 ${fileNames.join("、")}`;
+    closeModal("importReportModal");
+    alert(`✅ 已自動拖曳整併寫入本機草稿！\n• 匯入檔案：${fileNames.join("、")}\n• 更新內容：${allStats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存至線上平台。`);
+  } catch (err) {
+    if (statusEl) statusEl.innerText = "❌ 檔案解析失敗";
+    alert("❌ JSON 檔案解析失敗，請確認檔案格式正確：\n" + err.message);
+  }
+}
+
 function processReportImport() {
   const raw = document.getElementById("reportImportJson")?.value || "";
   try {
     const pkg = JSON.parse(raw);
-    const stats = [];
-
-    // 1. B-1 客戶互動與雙層摘要整併
-    if (Array.isArray(pkg.customers) && pkg.customers.length > 0) {
-      if (!window.DB.customers) window.DB.customers = [];
-      pkg.customers.forEach(newC => {
-        const existing = window.DB.customers.find(x =>
-          (x.id && newC.id && x.id === newC.id) ||
-          (x.name || "").trim().toLowerCase() === (newC.name || "").trim().toLowerCase()
-        );
-        if (existing) {
-          const oldLogs = Array.isArray(existing.interactions) ? existing.interactions : [];
-          const incomingLogs = Array.isArray(newC.interactions) ? newC.interactions : [];
-          // 依日期＋地點去重後將新紀錄放最前面
-          const filteredOld = oldLogs.filter(o => !incomingLogs.some(n => n.date === o.date && n.location === o.location));
-          existing.interactions = [...incomingLogs, ...filteredOld];
-          if (newC.latestSummary) existing.latestSummary = newC.latestSummary;
-          if (newC.visitDate) existing.visitDate = newC.visitDate;
-          if (newC.annualDemand) existing.annualDemand = newC.annualDemand;
-          if (newC.type) existing.type = newC.type;
-        } else {
-          window.DB.customers.unshift(newC);
-        }
-      });
-      stats.push(`B-1 客戶動態 ${pkg.customers.length} 筆`);
-    }
-
-    // 2. B-4 待辦追蹤整併（依 id 或 title 去重）
-    if (Array.isArray(pkg.trackers) && pkg.trackers.length > 0) {
-      if (!window.DB.trackers) window.DB.trackers = [];
-      const existingIds = new Set(window.DB.trackers.map(t => t.id || t.title));
-      const freshTrackers = pkg.trackers.filter(t => !existingIds.has(t.id || t.title));
-      window.DB.trackers = [...freshTrackers, ...window.DB.trackers];
-      stats.push(`B-4 追蹤事項 ${freshTrackers.length} 筆`);
-    }
-
-    // 3. C-1 貿易壁壘與政策快報整併
-    if (Array.isArray(pkg.tradePolicies) && pkg.tradePolicies.length > 0) {
-      if (!window.DB.tradePolicies) window.DB.tradePolicies = [];
-      pkg.tradePolicies.forEach(tp => {
-        const idx = window.DB.tradePolicies.findIndex(x => x.market === tp.market && x.issue === tp.issue);
-        if (idx >= 0) {
-          window.DB.tradePolicies[idx] = tp;
-        } else {
-          window.DB.tradePolicies.unshift(tp);
-        }
-      });
-      stats.push(`C-1 貿易壁壘動態 ${pkg.tradePolicies.length} 筆`);
-    }
-
-    if (Array.isArray(pkg.tradeBarriers) && pkg.tradeBarriers.length > 0 && typeof tradeBarriersData !== "undefined") {
-      pkg.tradeBarriers.forEach(tb => {
-        const idx = tradeBarriersData.findIndex(x => x.country === tb.country);
-        if (idx >= 0) tradeBarriersData[idx] = tb;
-        else tradeBarriersData.unshift(tb);
-      });
-      localStorage.setItem("p15_trade_barriers", JSON.stringify(tradeBarriersData));
-      stats.push(`C-1 國家壁壘庫 ${pkg.tradeBarriers.length} 筆`);
-    }
-
-    // 4. B-3 競品與市場行情情報整併
-    if (Array.isArray(pkg.competitors) && pkg.competitors.length > 0) {
-      if (!window.DB.competitors) window.DB.competitors = [];
-      pkg.competitors.forEach(comp => {
-        const idx = window.DB.competitors.findIndex(x => x.mill === comp.mill && x.product === comp.product);
-        if (idx >= 0) {
-          window.DB.competitors[idx] = comp;
-        } else {
-          window.DB.competitors.unshift(comp);
-        }
-      });
-      stats.push(`B-3 競品行情 ${pkg.competitors.length} 筆`);
-    }
+    const stats = mergePackageObject(pkg);
 
     if (stats.length === 0) {
       alert("⚠️ 未偵測到可整併的資料欄位（customers / trackers / tradePolicies / competitors），請檢查 JSON 內容。");
@@ -456,7 +525,7 @@ function processReportImport() {
   }
 }
 
-// ==================== 4. B-2 遠國接單明細 (讀取 crOrders / esOrders / egOrders 與 orderSummary) ====================
+// ==================== 4. B-2 遠國接單明細 ====================
 function setProductTab(prod) {
   window.CURRENT_PRODUCT = prod;
   ["CR", "ES", "EG"].forEach(p => {
