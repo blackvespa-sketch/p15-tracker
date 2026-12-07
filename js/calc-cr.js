@@ -1,5 +1,4 @@
-// js/calc-cr.js - V7.1 修正預設批量
-
+// js/calc-cr.js - V7.1
 let crEngineInitialized = false;
 
 function normalizeCode(str) {
@@ -18,6 +17,7 @@ async function initPricingEngine() {
     grades: [
       { code: "CS Type B", name: "ASTM A1008 CS Type B (一般商業級)", UE: 0, GP: 10 },
       { code: "CS Type A", name: "ASTM A1008 CS Type A (低碳商業級)", UE: 5, GP: 15 },
+      { code: "CS Type C", name: "ASTM A1008 CS Type C (高碳商業級)", UE: 5, GP: 15 },
       { code: "DS Type B", name: "ASTM A1008 DS Type B (深衝級)", UE: 15, GP: 25 },
       { code: "DS Type A", name: "ASTM A1008 DS Type A (深衝級)", UE: 20, GP: 30 },
       { code: "DDS", name: "ASTM A1008 DDS (超深衝級)", UE: 30, GP: 40 },
@@ -29,7 +29,6 @@ async function initPricingEngine() {
       { code: "SL330Y", name: "CSC SL330Y (中鋼高強度冷軋)", UE: 15, GP: 25 },
       { code: "CR1", name: "CSC CR1 (一般商業級冷軋)", UE: 0, GP: 10 },
       { code: "SPCC", name: "JIS G3141 SPCC (一般用冷軋)", UE: 0, GP: 10 },
-      { code: "DC01", name: "EN 10130 DC01", UE: 10, GP: 20 }
     ],
     sizeGeneral: [
       { minT: 0.35, maxT: 0.45, label: "0.35 ≤ T < 0.45 mm", extra: 55 },
@@ -89,6 +88,7 @@ async function initPricingEngine() {
   if (statusEl) statusEl.innerText = `✅ 已載入：${loadedSource}`;
   crEngineInitialized = true;
   recalculatePrice(true);
+  if (typeof initEuPricing === 'function') initEuPricing();
 }
 
 function recalculatePrice(autoLookup) {
@@ -104,15 +104,18 @@ function recalculatePrice(autoLookup) {
   if (autoLookup) {
     const isHighCarbon = gradeObj.cat === "S45CM" || gradeObj.cat === "S50CM" || gradeObj.cat === "S60CM";
     const sizeTiers = isHighCarbon && pData.sizeHighCarbon ? pData.sizeHighCarbon : pData.sizeGeneral;
-    const sizeMatch = sizeTiers.find(r => thickMm >= r.minT && thickMm < r.maxT);
-    let sizeExtra = sizeMatch ? Number(sizeMatch.extra || 0) : 0;
+    const sizeMatch = sizeTiers.find(r => thickMm >= r.minT && thickMm < r.maxT) || {extra:0, label:"超出範圍"};
+    let sizeExtra = Number(sizeMatch.extra || 0);
     document.getElementById("p-size").value = sizeExtra + (widthMm > 1524 ? 15 : 0);
+    document.getElementById("tier-thick-label").innerText = sizeMatch.label + (widthMm > 1524 ? ' +超寬(+$15)' : '');
 
     const gExtra = Number(surfCode === "GP" || surfCode === "GE" ? gradeObj.GP : gradeObj.UE);
     document.getElementById("p-grade").value = gExtra;
+    document.getElementById("tier-grade-label").innerText = `${gradeObj.name} (${surfCode})`;
 
-    const qtyMatch = pData.qtyDiscount.find(r => (r.minQty === 0 && qtyMt < 250) || (r.minQty === 250 && qtyMt >= 250 && qtyMt <= 1000) || (r.minQty === 1001 && qtyMt > 1000));
-    document.getElementById("p-qty-disc").value = qtyMatch ? Number(qtyMatch.discount || 0) : 0;
+    const qtyMatch = pData.qtyDiscount.find(r => (r.minQty === 0 && qtyMt < 250) || (r.minQty === 250 && qtyMt >= 250 && qtyMt <= 1000) || (r.minQty === 1001 && qtyMt > 1000)) || {discount:0, label:"無"};
+    document.getElementById("p-qty-disc").value = Number(qtyMatch.discount || 0);
+    document.getElementById("tier-qty-label").innerText = qtyMatch.label;
 
     let procExtra = 0;
     document.querySelectorAll(".proc-checkbox:checked").forEach(cb => procExtra += Number(cb.dataset.extra || 0));
@@ -135,12 +138,14 @@ function resetCalculator() {
   document.getElementById("calc-grade").selectedIndex = 0;
   document.getElementById("calc-surface").value = "UE";
   document.getElementById("calc-thick-mm").value = "1.50";
+  document.getElementById("calc-thick-in").value = (1.50 / 25.4).toFixed(4);
   document.getElementById("calc-width-mm").value = "1219.2";
   document.getElementById("calc-qty").value = "100"; // 預設降為 100 MT
   document.getElementById("p-base").value = 760;
   document.getElementById("p-freight").value = 110;
   document.querySelectorAll(".proc-checkbox").forEach(cb => { cb.checked = false; });
   recalculatePrice(true);
+  if (typeof initEuPricing === 'function') initEuPricing();
 }
 
 if (document.readyState === "loading") {

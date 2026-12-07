@@ -1,37 +1,43 @@
-// js/calc-eu.js - 歐洲獨立試算 (A-2)
-
-const EU_GRADES = [
-  { code: "DC01", name: "EN 10130 DC01", UE: 0, GP: 13 },
-  { code: "DC03", name: "EN 10130 DC03", UE: 11, GP: 24 },
-  { code: "DC04", name: "EN 10130 DC04", UE: 16, GP: 29 },
-  { code: "DC04ED", name: "EN 10130 DC04ED / EK", UE: 50, GP: 63 },
-  { code: "DC05", name: "EN 10130 DC05", UE: 35, GP: 48 },
-  { code: "DC06", name: "EN 10130 DC06 (IF)", UE: 50, GP: 63 },
-  { code: "DC07", name: "EN 10130 DC07 (IF)", UE: 60, GP: 73 },
-  { code: "HC220Y", name: "EN HC220Y / HC220P", UE: 25, GP: 38 },
-  { code: "HC260Y", name: "EN HC260Y", UE: 40, GP: 53 },
-  { code: "HC260LA", name: "EN HC260LA", UE: 25, GP: 38 },
-  { code: "HC300LA", name: "EN HC300LA", UE: 35, GP: 48 },
-  { code: "HC340LA", name: "EN HC340LA", UE: 45, GP: 58 },
-  { code: "HC380LA", name: "EN HC380LA", UE: 60, GP: 73 },
-  { code: "HC420LA", name: "EN HC420LA", UE: 85, GP: 98 }
-];
-window.EU_GRADES = EU_GRADES;
+// js/calc-eu.js - 歐洲獨立試算 (A-2) V5.5 升級版
 
 function initEuPricing() {
   const select = document.getElementById("eu-calc-grade");
   if (!select) return;
-  select.innerHTML = EU_GRADES.map((g, idx) => `<option value="${idx}">${g.name} (+${g.UE > 0 ? '$'+g.UE : '$0'})</option>`).join("");
+  
+  const pData = window.PRICING_DATA;
+  if (pData && pData.parsedGrades) {
+      select.innerHTML = pData.parsedGrades.map((g, idx) => {
+          const extraVal = Number(g.UE || 0);
+          const sign = extraVal > 0 ? `+$${extraVal}` : (extraVal < 0 ? `-$${Math.abs(extraVal)}` : "$0");
+          return `<option value="${idx}">${g.name} (${sign})</option>`;
+      }).join("");
+  }
   recalculateEuPrice(true);
 }
 
 function recalculateEuPrice(autoLookup) {
+  if (!window.PRICING_DATA || !window.PRICING_DATA.parsedGrades) return;
+  const pData = window.PRICING_DATA;
   const gradeIdx = parseInt(document.getElementById("eu-calc-grade")?.value, 10) || 0;
-  const gradeObj = EU_GRADES[gradeIdx] || EU_GRADES[0];
+  const gradeObj = pData.parsedGrades[gradeIdx] || pData.parsedGrades[0];
   const surfCode = document.getElementById("eu-calc-surface")?.value || "UE";
   const thickMm = parseFloat(document.getElementById("eu-calc-thick-mm")?.value) || 1.0;
   const widthMm = parseFloat(document.getElementById("eu-calc-width-mm")?.value) || 1219.2;
 
+  // 1. 產製檢核 (共用 A-1 的邏輯)
+  if (typeof checkCapabilityAndCoilRules === "function") {
+      const alertEl = document.getElementById("euCapabilityAlert");
+      const coilEl = document.getElementById("euCoilRuleBox");
+      if (alertEl) alertEl.id = "capabilityAlert"; // 暫時借用 A-1 的 ID 讓共用 function 抓得到
+      if (coilEl) coilEl.id = "coilRuleBox";
+      
+      checkCapabilityAndCoilRules(thickMm, widthMm, gradeObj.code, gradeObj.cat);
+      
+      if (alertEl) alertEl.id = "euCapabilityAlert"; // 算完還原
+      if (coilEl) coilEl.id = "euCoilRuleBox";
+  }
+
+  // 2. 自動查表與加總
   if (autoLookup) {
     let sizeExtra = 0;
     if (thickMm < 0.45) sizeExtra = 55;
@@ -42,9 +48,9 @@ function recalculateEuPrice(autoLookup) {
     if (widthMm > 1524) sizeExtra += 15;
     
     document.getElementById("eu-p-size").value = sizeExtra;
-    document.getElementById("eu-tier-thick-label").innerText = `尺寸查表 ${thickMm.toFixed(2)}mm` + (widthMm > 1524 ? ' +超寬(+$15)' : '');
+    document.getElementById("eu-tier-thick-label").innerText = `歐洲尺寸加價表 ${thickMm.toFixed(2)}mm` + (widthMm > 1524 ? ' +超寬(+$15)' : '');
     
-    const gradeExtra = surfCode === "GP" ? gradeObj.GP : gradeObj.UE;
+    const gradeExtra = surfCode === "GP" || surfCode === "GE" ? gradeObj.GP : gradeObj.UE;
     document.getElementById("eu-p-grade").value = gradeExtra;
     document.getElementById("eu-tier-grade-label").innerText = `${gradeObj.name} (${surfCode})`;
   }
@@ -66,16 +72,9 @@ function resetEuCalculator() {
   document.getElementById("eu-calc-surface").value = "UE";
   document.getElementById("eu-calc-thick-mm").value = "1.00";
   document.getElementById("eu-calc-width-mm").value = "1219.2";
-  document.getElementById("eu-calc-qty").value = "100";
   document.getElementById("eu-p-base").value = 760;
   document.getElementById("eu-p-size").value = 0;
   document.getElementById("eu-p-grade").value = 0;
   document.getElementById("eu-p-freight").value = 80;
   recalculateEuPrice(true);
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initEuPricing);
-} else {
-  initEuPricing();
 }

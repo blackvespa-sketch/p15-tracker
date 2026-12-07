@@ -1,4 +1,4 @@
-// js/calc-ddp.js - A-4 獨立 DDP 計算與逆推
+// js/calc-ddp.js - A-4 獨立 DDP 計算與逆推 V5.5
 
 function calcEUDDP() {
   const fobUsd = parseFloat(document.getElementById("ddp-fob-usd")?.value) || 0;
@@ -21,6 +21,10 @@ function calcEUDDP() {
   if(document.getElementById("ddp-cif-usd-res")) document.getElementById("ddp-cif-usd-res").innerText = `$${cifUsd.toFixed(2)}`;
   if(document.getElementById("res-cif")) document.getElementById("res-cif").innerText = `€${cifEur.toFixed(2)}`;
   if(document.getElementById("res-ad")) document.getElementById("res-ad").innerText = `€${adCost.toFixed(2)}`;
+  if(document.getElementById("res-cbam-fwd")) document.getElementById("res-cbam-fwd").innerText = `€${cbam.toFixed(2)}`;
+  if(document.getElementById("res-port-fwd")) document.getElementById("res-port-fwd").innerText = `€${(port+clearance).toFixed(2)}`;
+  if(document.getElementById("res-inland-fwd")) document.getElementById("res-inland-fwd").innerText = `€${inland.toFixed(2)}`;
+  
   if(document.getElementById("res-ddp")) document.getElementById("res-ddp").innerText = `€${finalDdp.toFixed(2)}`;
 }
 
@@ -48,7 +52,9 @@ function calcEUReverse() {
   const targetCifUsd = targetCifEur * fx;
   const targetFobUsd = targetCifUsd - freightUsd - marginUsd;
 
+  if(document.getElementById("rev-non-cif-costs")) document.getElementById("rev-non-cif-costs").innerText = `- €${nonCifCosts.toFixed(2)}`;
   if(document.getElementById("rev-cif-eur")) document.getElementById("rev-cif-eur").innerText = `€${targetCifEur.toFixed(2)}`;
   if(document.getElementById("rev-cif-usd")) document.getElementById("rev-cif-usd").innerText = `$${targetCifUsd.toFixed(2)}`;
+  if(document.getElementById("rev-freight-margin")) document.getElementById("rev-freight-margin").innerText = `- $${(freightUsd + marginUsd).toFixed(2)}`;
   if(document.getElementById("rev-fob-usd")) document.getElementById("rev-fob-usd").innerText = `$${Math.max(0, targetFobUsd).toFixed(2)}`;
 }

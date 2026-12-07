@@ -14,6 +14,7 @@ function runBatchPricingFromText() {
    const text = document.getElementById("batch-paste-input").value;
    const lines = text.split('\n').filter(l => l.trim().length > 0);
    
+   // 取得當前選擇的目標市場
    const regionInputs = document.getElementsByName("batch-region");
    let region = "NA";
    for (let r of regionInputs) {
@@ -34,26 +35,31 @@ function runBatchPricingFromText() {
        const gradeRaw = parts[0];
        let thickMm = parseFloat(parts[1]);
        
+       // Handle gauge
        if (String(parts[1]).toUpperCase().includes('G')) {
            const gaMap = {"10G":3.42, "12G":2.66, "14G":1.90, "16G":1.52, "18G":1.21, "20G":0.91, "22G":0.76, "24G":0.61, "26G":0.46, "28G":0.38};
            const key = String(parts[1]).toUpperCase().replace(/[^0-9G]/g, '');
            if (gaMap[key]) thickMm = gaMap[key];
        } else if (thickMm < 0.2) {
+           // Handle inch
            thickMm = thickMm * 25.4;
        }
        
        let widthMm = parseFloat(parts[2]);
-       if (widthMm < 100) widthMm = widthMm * 25.4; 
+       if (widthMm < 100) widthMm = widthMm * 25.4; // likely inch
        
        const qty = parseFloat(parts[3]);
+       
        let sizeExtra = 0, gradeExtra = 0, qtyDisc = 0;
        
        if (region === "EU") {
+           // 歐洲試算邏輯
            sizeExtra = getEuSizeExtra(thickMm, widthMm);
            const matchedGrade = (euData || []).find(g => g.name.toUpperCase().includes(gradeRaw.toUpperCase()) || g.code.toUpperCase().includes(gradeRaw.toUpperCase()));
            gradeExtra = matchedGrade ? matchedGrade.UE : 0;
-           qtyDisc = 0; 
+           qtyDisc = 0; // 歐洲不計入標準量折
        } else {
+           // 美加試算邏輯
            if (pData) {
                const matchedGrade = (pData.parsedGrades || []).find(g => g.name.toUpperCase().includes(gradeRaw.toUpperCase()) || g.code.toUpperCase().includes(gradeRaw.toUpperCase()));
                if (matchedGrade) {
@@ -64,6 +70,7 @@ function runBatchPricingFromText() {
                    sizeExtra = sizeMatch ? Number(sizeMatch.extra || 0) : 0;
                    if (widthMm > 1524) sizeExtra += 15;
                }
+               
                const qtyMatch = (pData.qtyDiscount || []).find(r => (r.minQty === 0 && qty < 250) || (r.minQty === 250 && qty >= 250 && qty <= 1000) || (r.minQty === 1001 && qty > 1000));
                qtyDisc = qtyMatch ? Number(qtyMatch.discount || 0) : 0;
            }
@@ -88,5 +95,5 @@ function runBatchPricingFromText() {
          </tr>
        `;
    });
-   document.getElementById("batchSummaryBar").innerText = `✅ 批次換算完成 (${region === 'EU' ? '🇪🇺 歐洲' : '🇺🇸 美加'} 模組)，共 ${lines.length} 筆資料。`;
+   document.getElementById("batchSummaryBar").innerText = `✅ 批次換算完成 (${region} 模組)，共 ${lines.length} 筆資料。`;
 }
