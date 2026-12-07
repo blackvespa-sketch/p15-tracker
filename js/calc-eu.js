@@ -1,27 +1,46 @@
-// js/calc-eu.js - 歐洲獨立試算 (A-2) V7.0 對齊 115/4Q 全鋼種檢核矩陣版
+// js/calc-eu.js - 歐洲獨立試算 (A-2) V7.1 含獨立保底牌號與 115/4Q 檢核
+
+const EU_FALLBACK_GRADES = [
+  { code: "DC01", name: "EN 10130 DC01", cat: "CQ", UE: 10, GP: 20 },
+  { code: "DC03", name: "EN 10130 DC03", cat: "DQ", UE: 20, GP: 30 },
+  { code: "DC04", name: "EN 10130 DC04", cat: "DDQ_TI", UE: 35, GP: 45 },
+  { code: "DC05", name: "EN 10130 DC05", cat: "DDQ_TI", UE: 45, GP: 55 },
+  { code: "DC06", name: "EN 10130 DC06 (SEDDQ)", cat: "SEDDQ", UE: 55, GP: 65 },
+  { code: "SPP", name: "JIS G3133 SPP (搪瓷鋼)", cat: "SPP", UE: 25, GP: 35 },
+  { code: "HC260LA", name: "EN 10268 HC260LA", cat: "HC260LA", UE: 30, GP: 40 },
+  { code: "HC300LA", name: "EN 10268 HC300LA", cat: "HC300LA", UE: 35, GP: 45 },
+  { code: "HC340LA", name: "EN 10268 HC340LA", cat: "HC340LA", UE: 40, GP: 50 },
+  { code: "HC420LA", name: "EN 10268 HC420LA", cat: "HC420LA", UE: 50, GP: 60 },
+  { code: "SL250Y", name: "CSC SL250Y", cat: "SL250", UE: 25, GP: 35 },
+  { code: "SL330Y", name: "CSC SL330Y", cat: "SL330", UE: 35, GP: 45 }
+];
+
+function getEuAvailableGrades() {
+  const pData = window.PRICING_DATA;
+  if (pData && Array.isArray(pData.parsedGrades) && pData.parsedGrades.length > 0) {
+    return pData.parsedGrades;
+  }
+  return EU_FALLBACK_GRADES;
+}
 
 function initEuPricing() {
   const select = document.getElementById("eu-calc-grade");
   if (!select) return;
 
-  const pData = window.PRICING_DATA;
-  if (pData && pData.parsedGrades) {
-    select.innerHTML = pData.parsedGrades.map((g, idx) => {
-      const extraVal = Number(g.UE || 0);
-      const sign = extraVal > 0 ? `+$${extraVal}` : (extraVal < 0 ? `-$${Math.abs(extraVal)}` : "$0");
-      return `<option value="${idx}">${g.name} (${sign})</option>`;
-    }).join("");
-  }
+  const grades = getEuAvailableGrades();
+  select.innerHTML = grades.map((g, idx) => {
+    const extraVal = Number(g.UE || 0);
+    const sign = extraVal > 0 ? `+$${extraVal}` : (extraVal < 0 ? `-$${Math.abs(extraVal)}` : "$0");
+    return `<option value="${idx}">${g.name} (${sign})</option>`;
+  }).join("");
   recalculateEuPrice(true);
 }
 
 function runEuCapabilityCheck(thickMm, widthMm, gradeCode, cat, gradeName, surfCode) {
-  // 直接呼叫 calc-cr.js 內的 115/4Q 完整檢核矩陣（歐洲頁面無獨立粗糙度選單，傳入 null 自動比對該鋼種可用粗糙度）
   if (typeof window.renderCapabilityAndCoilRules === "function") {
     window.renderCapabilityAndCoilRules("euCapabilityAlert", "euCoilRuleBox", thickMm, widthMm, gradeCode, cat, "歐洲冷軋", gradeName, surfCode, null);
     return;
   }
-
   const alertEl = document.getElementById("euCapabilityAlert");
   if (alertEl) {
     alertEl.className = "p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold leading-relaxed";
@@ -30,10 +49,9 @@ function runEuCapabilityCheck(thickMm, widthMm, gradeCode, cat, gradeName, surfC
 }
 
 function recalculateEuPrice(autoLookup) {
-  const pData = window.PRICING_DATA;
-  const hasGrades = pData && Array.isArray(pData.parsedGrades) && pData.parsedGrades.length > 0;
+  const grades = getEuAvailableGrades();
   const gradeIdx = parseInt(document.getElementById("eu-calc-grade")?.value, 10) || 0;
-  const gradeObj = hasGrades ? (pData.parsedGrades[gradeIdx] || pData.parsedGrades[0]) : { code: "DC01", name: "EN 10130 DC01", cat: "CQ", UE: 10, GP: 20 };
+  const gradeObj = grades[gradeIdx] || grades[0];
 
   const surfCode = document.getElementById("eu-calc-surface")?.value || "UE";
   const thickMm = parseFloat(document.getElementById("eu-calc-thick-mm")?.value) || 1.0;
@@ -47,7 +65,6 @@ function recalculateEuPrice(autoLookup) {
     else if (thickMm < 0.60) sizeExtra = 35;
     else if (thickMm < 0.80) sizeExtra = 20;
     else if (thickMm < 1.20) sizeExtra = 10;
-
     if (widthMm > 1524) sizeExtra += 15;
 
     document.getElementById("eu-p-size").value = sizeExtra;

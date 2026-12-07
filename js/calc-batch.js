@@ -1,4 +1,4 @@
-// js/calc-batch.js - 批次多筆試算 (A-3) V7.0 支援 115/4Q 全鋼種即時檢核
+// js/calc-batch.js - 批次多筆試算 (A-3) V7.1 支援 115/4Q 全鋼種即時檢核
 
 function getEuSizeExtra(thickMm, widthMm) {
   let sizeExtra = 0;
@@ -72,7 +72,6 @@ function runBatchPricingFromText() {
       }
     }
 
-    // 執行 115/4Q 接單範圍檢核
     let checkBadge = "✅ 已檢核";
     let checkColor = "text-emerald-700 font-semibold";
     let checkDetail = "";
