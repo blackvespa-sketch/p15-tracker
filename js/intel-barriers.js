@@ -1,81 +1,76 @@
-// js/intel-barriers.js - V6.0 全球行情自動化匯入 (B-3) 與各國貿易壁壘/稅率庫 (C-1)
+// js/intel-barriers.js - V6.1 全球行情自動化匯入 (B-3) 與各國貿易壁壘/稅率庫 (C-1)（完整整併 db.json 最新數據）
 
-const DEFAULT_MARKET_PRICES = [
-  { region: "北美", product: "冷軋 (CR Coil)", benchmark: "US Midwest Domestic (Fastmarkets)", localPrice: "$1,085 / MT ($49.20/cwt)", cscRef: "CFR $870 ~ $900", spread: "+$185 ~ $215", trend: "↑ 週漲 +$15", note: "美廠交期拉長至 6-8 週，進口材具價格空間" },
-  { region: "歐洲", product: "冷軋 (CR Coil)", benchmark: "N. Europe Domestic Ex-Works (Fastmarkets)", localPrice: "€730 / MT (~$767)", cscRef: "DDP €895 (含 AD 20.7%)", spread: "-€165 (稅負墊高)", trend: "→ 持平盤整", note: "受 20.7% AD 限制，主攻免稅配額或高品級差異化" },
-  { region: "英國", product: "冷軋 (CR Coil)", benchmark: "UK Domestic DDP (Fastmarkets)", localPrice: "£640 / MT (~$810)", cscRef: "CFR $840 / DDP £695", spread: "-£55", trend: "↓ 微跌 -£5", note: "英國脫歐後獨立配額，第4季配額餘額需緊盯" },
-  { region: "韓國", product: "冷軋 / 電磁鋼", benchmark: "Korea Domestic / POSCO Ref", localPrice: "₩1,120,000 (~$815)", cscRef: "CFR $810 ~ $830", spread: "持平", trend: "→ 觀望", note: "中鋼高規 CR 與電磁鋼具品質口碑，避開低價普碳紅海" },
-  { region: "中南美", product: "冷軋 (CR Coil)", benchmark: "India Domestic Mumbai (Fastmarkets)", localPrice: "₹64,500 (~$765)", cscRef: "CFR $780", spread: "-$15", trend: "↑ 內需轉強", note: "印度 BIS/QCO 認證為核心門檻，中鋼已取證具優勢" },
-  { region: "中南美", product: "冷軋 (CR Coil)", benchmark: "Brazil Domestic Ex-Works", localPrice: "R$4,850 (~$835)", cscRef: "CFR $810 (配額內)", spread: "+$25", trend: "→ 持平", note: "巴西採 TRQ 配額制，超額課徵 25% 關稅" }
+const DEFAULT_FAST_PRICES = [
+  { region: "北美", country: "美國", mill: "US Midwest (Fastmarkets)", product: "CR Coil", price: "$1,600~1,700/ST", note: "本土冷軋高企，進口加計 50% 232 關稅後仍具套利空間" },
+  { region: "歐洲", country: "歐陸", mill: "N. Europe Ex-Works (Fastmarkets)", product: "CR Coil", price: "€730 / MT", note: "受 20.7% AD 與 CBAM 影響，主攻配額內及高品級規格" }
 ];
 
 const DEFAULT_TRADE_BARRIERS = [
   {
     region: "北美",
     country: "🇺🇸 美國 (USA)",
-    badge: "232 關稅 25%｜無配額上限",
+    badge: "232 關稅 50%｜冷軋 AD/CVD 0%",
     badgeColor: "bg-amber-100 text-amber-900 border-amber-300",
     tariffs: [
-      { item: "Section 232 鋼鐵關稅", rate: "25% (從價稅)", status: "現行有效（台灣無豁免）" },
-      { item: "冷軋反傾銷稅 (AD)", rate: "0% (台灣不在課徵名單)", status: "優勢：中韓日等國遭課重稅" },
-      { item: "冷軋平衡稅 (CVD)", rate: "0% (無補貼稅)", status: "優勢：通關稅負單純可預測" }
+      { item: "Section 232 鋼鐵關稅", rate: "50% (現行稅率)", status: "本土冷軋達 $1,600~1,700/ST，進口仍具套利空間" },
+      { item: "冷軋反傾銷 / 平衡稅 (AD/CVD)", rate: "0% (台灣不在課徵名單)", status: "優勢：韓國輸美暴增已引發本土鋼廠反傾銷請願" }
     ],
-    pros: "① 台灣冷軋無 AD/CVD 懲罰性關稅（相較中國 265%、韓國/日本受限），僅需負擔 25% 232 關稅；② 美國本土鋼價長期高於亞洲 $180-$220/MT，加上 25% 關稅後中貿報價仍具明顯利潤與價格競爭力；③ 中鋼品質受美國 Service Center (如 Metallia, Reliance) 高度認可。",
-    cons: "① 25% 關稅墊高資金週轉成本；② 美國本土電弧爐廠 (Nucor, SDI) 交期短，若美廠降價搶單會壓縮進口價差。"
+    pros: "① 台灣冷軋無 AD/CVD 懲罰性關稅，中鋼嚴格控量守價避開反傾銷調查；② 美國資料中心機櫃需求帶動缺料（SDI 寬幅鏽皮問題使客戶指定中鋼超寬冷軋）。",
+    cons: "① 50% 232 關稅墊高資金成本且放大台灣與越南價差；② 中鋼不願擔任 IOR，對有 AD 的鍍面產品較難操作。"
   },
   {
     region: "歐洲",
     country: "🇪🇺 歐盟 (European Union)",
-    badge: "AD 20.7% ＋ 防衛配額 ＋ CBAM",
+    badge: "AD 20.7% ＋ Cat.2 配額 ＋ CBAM",
     badgeColor: "bg-rose-100 text-rose-900 border-rose-300",
     tariffs: [
-      { item: "冷軋反傾銷稅 (AD)", rate: "20.7% (中鋼稅率)", status: "高壁壘（大陸 19.7%~22.1%）" },
-      { item: "鋼鐵防衛措施 (Safeguard)", rate: "配額內 0% / 超額 25%", status: "按季控管（台灣具獨立國別配額）" },
-      { item: "CBAM 碳邊境調整機制", rate: "2026 起正式計費", status: "按實際碳排申報（中鋼高爐排碳需精算）" }
+      { item: "冷軋反傾銷稅 (AD)", rate: "20.7% (中鋼/中鴻)", status: "高壁壘；實績配額須於 2027/1/29 前報關" },
+      { item: "Cat.2 冷軋防衛配額", rate: "配額內 0% / 超額 50%", status: "2026/7 起免稅配額降至 1,830 萬噸，超額稅率調升至 50%" },
+      { item: "CBAM & Melt and Pour", rate: "暫估 €72/MT (Actual 查證中)", status: "2026/10 起須提熔鑄地證明，對中鋼一貫製程有利" }
     ],
-    pros: "① 台灣在歐盟冷軋 (Category 2) 擁有「獨立國別配額」，不需與其他國家搶『其他國 (Other Countries)』配額池，排船期較可控；② 高強度鋼、特殊深衝料 (DC06/IF) 歐廠交期長，客戶仍有剛性補庫需求。",
-    cons: "① 20.7% AD 稅率極重，普碳商業級 (DC01) 完稅後 (DDP) 難以與歐廠競爭；② 2026 年 CBAM 正式進入財務清繳期，進口商對碳排數據與成本分攤態度謹慎。"
+    pros: "① 台灣享有獨立國別配額（含中鴻轉讓與自由額度共 24,198 MT 可用空間）；② SGS 查證 Actual Value 取代預設值後將大幅提升 DDP 競爭力；③ 2028/6 前評估以熔鑄地認定配額資格，有利中鋼一貫作業。",
+    cons: "① 20.7% AD 疊加超額 50% 關稅風險，船期與配額控管容錯率極低；② 德國客戶（如 Knauf, Duferco）要求 DDP 完稅報價並緊盯 CBAM 實際排碳。"
   },
   {
     region: "英國",
     country: "🇬🇧 英國 (United Kingdom)",
-    badge: "獨立防衛配額｜無冷軋 AD",
+    badge: "冷軋無配額限制｜AD 0%",
     badgeColor: "bg-emerald-100 text-emerald-900 border-emerald-300",
     tariffs: [
-      { item: "冷軋反傾銷稅 (AD)", rate: "0% (英國未延續歐盟對台 CR AD)", status: "重大優勢！" },
-      { item: "UK 鋼鐵防衛配額", rate: "配額內 0% / 超額 25%", status: "按季分配（台灣享有國別配額）" },
-      { item: "UK CBAM", rate: "預計 2027 年實施", status: "2026 年仍處於緩衝籌備期" }
+      { item: "冷軋反傾銷稅 (AD)", rate: "0% (無對台冷軋 AD)", status: "重大優勢！省下 20.7% 稅負" },
+      { item: "UK 冷軋配額限制", rate: "無配額限制 (優先拓銷品項)", status: "英國 11/16 公布 M&P 申報規定，僅作資料蒐集" },
+      { item: "UK CBAM 預估", rate: "約 £17 ~ £31 / MT", status: "排放差異將直接反映到客戶到手價" }
     ],
-    pros: "① 英國脫歐後未對台灣冷軋課徵反傾銷稅，相較出口歐盟省下 20.7% 稅負，是歐洲區最具利潤潛力的突破口；② 英國本土冷軋產能萎縮（Tata Steel Port Talbot 轉型停爐），進口依賴度大幅提升。",
-    cons: "① 英國整體製造業需求復甦較緩；② 國別配額總量較歐盟小，需精準控管到港時間避免超額被課 25%。"
+    pros: "① 冷軋無配額限制且免徵 20.7% AD，為歐洲區最優先拓銷市場；② Tata Steel UK 轉型期間外購板材，AI 資料中心機櫃（Upton Steel）與熱軋轉冷軋需求強勁。",
+    cons: "① 杭鋼低價冷軋（CFR $670~680）成為一般級比價基準；② 英國加工後若再銷往歐盟，客戶會顧慮原產地追溯與歐盟 AD 連動。"
   },
   {
     region: "韓國",
     country: "🇰🇷 韓國 (South Korea)",
-    badge: "零關稅｜本土雙雄主導",
+    badge: "零關稅｜對中熱軋實施 MIP",
     badgeColor: "bg-blue-100 text-blue-900 border-blue-300",
     tariffs: [
-      { item: "MFN / WTO 基礎關稅", rate: "0% (鋼鐵產品零關稅)", status: "無關稅壁壘" },
-      { item: "反傾銷稅 (AD)", rate: "0% (無針對台灣 CR)", status: "自由貿易" }
+      { item: "MFN 基礎關稅 / 冷軋 AD", rate: "0% (自由貿易)", status: "船期短（2-3 天），補庫快速" },
+      { item: "對中國熱軋反傾銷 MIP", rate: "最低限價約 $731~737", status: "預計 1 月終裁，越南料趁勢搶進" }
     ],
-    pros: "① 零關稅且船期僅 2-3 天，補貨極快；② 中鋼在特定高品級冷軋、特殊規格與電磁鋼 (ES) 領域，可作為韓國買家分散 POSCO / Hyundai 單一供應風險的第二來源。",
-    cons: "① 韓國本土 POSCO 與 Hyundai Steel 產能龐大且護盤意願強；② 中國低價熱冷軋大量湧入韓國市場，壓低當地流通行情。"
+    pros: "① 零關稅且交期極快；② 受惠於韓國對中國熱軋實施 MIP 限價，中鋼可評估二三級非汽車一般料及高規冷軋/電磁鋼補位機會。",
+    cons: "① 韓國本土 POSCO 與 Hyundai Steel 主導市場；② 越南低價材積極搶進韓國一般料市場。"
   },
   {
     region: "中南美",
-    country: "🇮🇳 印度 (India) & 🇧🇷 巴西 (Brazil)",
-    badge: "印度 BIS 認證｜巴西 TRQ 配額",
+    country: "🇮🇳 印度 & 🇧🇷 巴西 / 🇲🇽 墨西哥",
+    badge: "印度 BIS 認證｜美墨 Melt & Pour",
     badgeColor: "bg-purple-100 text-purple-900 border-purple-300",
     tariffs: [
-      { item: "印度基礎關稅 (BCD)", rate: "7.5% ~ 15% (視稅則)", status: "強制要求 BIS / QCO 認證" },
-      { item: "巴西進口配額 (TRQ)", rate: "配額內 9%~12% / 超額 25%", status: "每 4 個月檢討一次配額額度" }
+      { item: "印度 BIS / QCO 認證", rate: "BCD 7.5% ~ 15%", status: "強制認證門檻，中鋼已完整取證" },
+      { item: "美墨邊境 Melt & Pour", rate: "非北美熔鑄課徵高關稅", status: "墨西哥加工廠銷美須符合北美熔鑄規定" }
     ],
-    pros: "① 印度實施嚴格的 BIS 與 QCO 品質強制認證，擋掉大量未認證外國鋼廠，中鋼已取得完整 BIS 證書，具備『合規通行證』優勢；② 巴西汽車與家電製造業對高品級冷軋仍有穩定進口需求。",
-    cons: "① 印度本土鋼廠 (JSW, Tata) 擴產快且常發起貿易救濟調查；② 巴西 TRQ 配額一旦用罄，25% 懲罰性關稅將使接單停滯。"
+    pros: "① 中鋼具備完整印度 BIS 證書，在電磁鋼（Metallia 墨印線）與高規冷軋具穩定出貨實績；② 墨西哥內需製造業（如 Truper 工具鋼、家電）仍有進口需求。",
+    cons: "① 凡最終銷往美國的墨西哥加工訂單，因 Melt & Pour 條款會優先採用美國本土料源。"
   }
 ];
 
-let marketPricesData = JSON.parse(localStorage.getItem("p15_market_prices")) || DEFAULT_MARKET_PRICES;
+let extraMarketPrices = JSON.parse(localStorage.getItem("p15_market_prices_extra")) || [];
 let tradeBarriersData = JSON.parse(localStorage.getItem("p15_trade_barriers")) || DEFAULT_TRADE_BARRIERS;
 
 function renderMarketPrices() {
@@ -84,23 +79,24 @@ function renderMarketPrices() {
   const region = window.CURRENT_REGION || "ALL";
   const search = (document.getElementById("globalSearch")?.value || "").toLowerCase();
 
-  const filtered = marketPricesData.filter(item => {
-    const matchRegion = region === "ALL" || item.region === region;
-    const matchSearch = !search || JSON.stringify(item).toLowerCase().includes(search);
-    return matchRegion && matchSearch;
+  // 合併 db.json 的 competitors + 使用者貼上的 Fastmarkets 行情 + 預設指標
+  const dbCompetitors = Array.isArray(window.DB?.competitors) ? window.DB.competitors : [];
+  const allRows = [...extraMarketPrices, ...dbCompetitors, ...DEFAULT_FAST_PRICES];
+
+  const filtered = allRows.filter(item => {
+    if (region !== "ALL" && item.region && !item.region.includes(region)) return false;
+    if (search && !JSON.stringify(item).toLowerCase().includes(search)) return false;
+    return true;
   });
 
-  tbody.innerHTML = filtered.map((item, idx) => `
+  tbody.innerHTML = filtered.map(item => `
     <tr class="hover:bg-slate-50 transition">
-      <td class="py-3 px-4 font-bold text-slate-800">${item.region}</td>
-      <td class="py-3 px-4 font-semibold text-blue-900">${item.benchmark}</td>
-      <td class="py-3 px-3 text-slate-700">${item.product}</td>
-      <td class="py-3 px-3 font-extrabold text-slate-900">${item.localPrice}</td>
-      <td class="py-3 px-4 font-bold text-emerald-700">${item.cscRef} <span class="block text-[11px] font-normal text-slate-500">價差：${item.spread}</span></td>
-      <td class="py-3 px-4 text-xs">
-        <span class="inline-block px-2 py-0.5 rounded font-bold mb-1 ${item.trend.includes('↑') ? 'bg-rose-100 text-rose-800' : (item.trend.includes('↓') ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700')}">${item.trend}</span>
-        <div class="text-slate-600">${item.note}</div>
-      </td>
+      <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">${item.region || "-"}</td>
+      <td class="py-2.5 px-4 font-semibold text-blue-900 whitespace-nowrap">${item.country || "-"}</td>
+      <td class="py-2.5 px-3 font-bold text-slate-700 whitespace-nowrap">${item.mill || "-"}</td>
+      <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${item.product || "-"}</span></td>
+      <td class="py-2.5 px-4 font-extrabold text-emerald-800 whitespace-nowrap">${item.price || "-"}</td>
+      <td class="py-2.5 px-4 text-xs text-slate-600 leading-relaxed">${item.note || "-"}</td>
     </tr>
   `).join("");
 }
@@ -115,37 +111,34 @@ function importFastmarketsText() {
 
   let addedCount = 0;
   lines.forEach(line => {
-    // 支援 Tab (Excel 複製) 或逗號分隔：區域, 指標名稱, 當地價格, 中鋼參考價, 趨勢, 備註
     const parts = line.includes("\t") ? line.split("\t") : line.split(",");
     if (parts.length >= 3) {
-      marketPricesData.unshift({
+      extraMarketPrices.unshift({
         region: (parts[0] || "北美").trim(),
-        benchmark: (parts[1] || "Fastmarkets 報價").trim(),
-        product: "冷軋 (CR Coil)",
-        localPrice: (parts[2] || "-").trim(),
-        cscRef: (parts[3] || "依公式試算").trim(),
-        spread: "即時更新",
-        trend: (parts[4] || "→ 最新").trim(),
-        note: (parts[5] || "由 Fastmarkets / 市場日報匯入").trim()
+        country: (parts[1] || "Fastmarkets").trim(),
+        mill: (parts[2] || "市場指標").trim(),
+        product: (parts[3] || "CR").trim(),
+        price: (parts[4] || parts[2] || "-").trim(),
+        note: (parts[5] || "由 Fastmarkets / 每日市調快貼匯入").trim()
       });
       addedCount++;
     }
   });
 
   if (addedCount > 0) {
-    localStorage.setItem("p15_market_prices", JSON.stringify(marketPricesData));
+    localStorage.setItem("p15_market_prices_extra", JSON.stringify(extraMarketPrices));
     renderMarketPrices();
     document.getElementById("fastmarketsPasteInput").value = "";
     alert(`✅ 成功匯入 ${addedCount} 筆最新市場行情！`);
   } else {
-    alert("格式無法辨識，請確認每行至少包含：區域, 價格指標, 當地價格");
+    alert("格式無法辨識，請確認每行至少包含：區域, 國家/來源, 鋼廠/指標, 產品, 報價, 備註");
   }
 }
 
 function resetMarketPrices() {
-  if (confirm("確定要將行情表還原為系統預設值嗎？")) {
-    marketPricesData = JSON.parse(JSON.stringify(DEFAULT_MARKET_PRICES));
-    localStorage.removeItem("p15_market_prices");
+  if (confirm("確定要清除手動匯入的行情，還原為 db.json 線上競品資料嗎？")) {
+    extraMarketPrices = [];
+    localStorage.removeItem("p15_market_prices_extra");
     renderMarketPrices();
   }
 }
@@ -156,20 +149,58 @@ function renderTradeBarriers() {
   const region = window.CURRENT_REGION || "ALL";
   const search = (document.getElementById("globalSearch")?.value || "").toLowerCase();
 
-  const filtered = tradeBarriersData.filter(item => {
+  // 1. 先渲染 db.json 裡的最新政策動態快報 (tradePolicies)
+  const dbPolicies = Array.isArray(window.DB?.tradePolicies) ? window.DB.tradePolicies : [];
+  const filteredDbPolicies = dbPolicies.filter(p => {
+    if (region !== "ALL") {
+      const m = p.market || "";
+      const matchNA = region === "北美" && (m.includes("美") || m.includes("US"));
+      const matchEU = region === "歐洲" && (m.includes("歐") || m.includes("EU"));
+      const matchUK = region === "英國" && (m.includes("英") || m.includes("UK"));
+      const matchKR = region === "韓國" && (m.includes("韓") || m.includes("KR"));
+      if (!m.includes(region) && !matchNA && !matchEU && !matchUK && !matchKR) return false;
+    }
+    if (search && !JSON.stringify(p).toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  let dbBannerHtml = "";
+  if (filteredDbPolicies.length > 0) {
+    dbBannerHtml = `
+      <div class="col-span-full bg-slate-900 text-white rounded-2xl p-5 shadow-md space-y-3">
+        <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+          <span class="text-xs font-extrabold text-amber-400 tracking-wider uppercase">📡 最新貿易政策與關稅動態快報（同步自 data/db.json）</span>
+          <span class="text-[11px] text-slate-400">更新日期：${window.DB?.lastUpdated || "2026-12-01"}</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          ${filteredDbPolicies.map(p => `
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-blue-300">${p.market || ""}</span>
+                <span class="text-[11px] font-bold text-amber-300">${p.issue || ""}</span>
+              </div>
+              <p class="text-slate-200 leading-relaxed pt-1">${p.detail || ""}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  // 2. 渲染各國稅率明細與中鋼優劣勢對照卡片
+  const filteredBarriers = tradeBarriersData.filter(item => {
     const matchRegion = region === "ALL" || item.region === region;
     const matchSearch = !search || JSON.stringify(item).toLowerCase().includes(search);
     return matchRegion && matchSearch;
   });
 
-  container.innerHTML = filtered.map(b => `
+  const cardsHtml = filteredBarriers.map(b => `
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4">
       <div>
         <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3 mb-3">
           <h3 class="text-base font-black text-slate-900">${b.country}</h3>
           <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${b.badgeColor}">${b.badge}</span>
         </div>
-        
         <div class="space-y-2 mb-4">
           <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">📌 現行關稅與貿易壁壘明細</div>
           <div class="bg-slate-50 rounded-xl border border-slate-200 divide-y divide-slate-200 text-xs">
@@ -198,6 +229,8 @@ function renderTradeBarriers() {
       </div>
     </div>
   `).join("");
+
+  container.innerHTML = dbBannerHtml + cardsHtml;
 }
 
 function addNewBarrierRule() {
@@ -233,42 +266,4 @@ function addNewBarrierRule() {
 document.addEventListener("DOMContentLoaded", () => {
   renderMarketPrices();
   renderTradeBarriers();
-});
-
-
-// 與既有 app.js 連動：攔截 switchView / setRegionFilter / globalSearch，確保 B-1/B-2/B-4/B-5 與 B-3/C-1 同步運作
-window.addEventListener("load", () => {
-  renderMarketPrices();
-  renderTradeBarriers();
-
-  if (typeof window.setRegionFilter === "function") {
-    const origSetRegion = window.setRegionFilter;
-    window.setRegionFilter = function(region) {
-      window.CURRENT_REGION = region;
-      origSetRegion(region);
-      renderMarketPrices();
-      renderTradeBarriers();
-    };
-  }
-
-  if (typeof window.switchView === "function") {
-    const origSwitchView = window.switchView;
-    window.switchView = function(viewId) {
-      origSwitchView(viewId);
-      if (viewId === "calc-ddp" && typeof calcEUDDP === "function") {
-        calcEUDDP();
-        calcEUReverse();
-      }
-      if (viewId === "market") renderMarketPrices();
-      if (viewId === "policy") renderTradeBarriers();
-    };
-  }
-
-  const searchEl = document.getElementById("globalSearch");
-  if (searchEl) {
-    searchEl.addEventListener("input", () => {
-      renderMarketPrices();
-      renderTradeBarriers();
-    });
-  }
 });
