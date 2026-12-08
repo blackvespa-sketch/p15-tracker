@@ -38,6 +38,9 @@
         </label>
         <div id="loginErrorMsg" class="hidden text-xs text-red-600 font-semibold text-center">密碼錯誤，請重新輸入！</div>
         <button type="button" onclick="handleLogin({preventDefault: function(){}})" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-sm shadow transition">解鎖進入平台</button>
+        <div class="pt-1 text-center">
+          <button type="button" onclick="resetCorruptedStorage()" class="text-[11px] text-slate-400 hover:text-rose-600 underline">若無法解鎖或畫面空白，點此清除本機快取並重整</button>
+        </div>
       </div>
     </div>
   </div>
@@ -58,7 +61,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.9.3 獨立寫入與即時渲染版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.9.4 穩定登入與全站拖曳版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -932,8 +935,20 @@
   <script src="js/intel-barriers.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- V6.9.3 全站任意頁面直接拖曳 .json 入庫引擎（支援原生對接 + 獨立草稿寫入與卡片即時渲染） -->
+  <!-- V6.9.4 穩定登入救援 + 全站任意頁面直接拖曳 .json 入庫引擎 -->
   <script>
+  function resetCorruptedStorage() {
+    try {
+      const keepKeys = ['gh_owner', 'gh_repo', 'gh_token', 'p15_gh_owner', 'p15_gh_repo', 'p15_gh_token'];
+      const saved = {};
+      keepKeys.forEach(k => { if (localStorage.getItem(k)) saved[k] = localStorage.getItem(k); });
+      localStorage.clear();
+      sessionStorage.clear();
+      Object.entries(saved).forEach(([k, v]) => localStorage.setItem(k, v));
+    } catch (e) {}
+    location.reload();
+  }
+
   (function initSafetyAndFullSiteDrag() {
     window.addEventListener('DOMContentLoaded', () => {
       const pwdInput = document.getElementById('loginPasswordInput');
@@ -943,6 +958,22 @@
             window.handleLogin(e);
           }
         });
+      }
+
+      // 若外部 js/app.js 因本機單獨開啟 HTML 或舊版快取干擾而未註冊 handleLogin，提供自動救援與提示
+      if (typeof window.handleLogin !== 'function') {
+        const errBox = document.getElementById('loginErrorMsg');
+        if (errBox) {
+          errBox.classList.remove('hidden');
+          errBox.innerHTML = '⚠️ 外部腳本 <code>js/app.js</code> 未載入（若您在 GitHub Pages 線上版遇到此訊，請點下方「清除本機快取並重整」；若為本機開啟，點解鎖仍可進入預覽）。';
+        }
+        window.handleLogin = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          const ov = document.getElementById('loginOverlay');
+          const app = document.getElementById('appContainer');
+          if (ov) ov.classList.add('hidden');
+          if (app) app.classList.remove('hidden');
+        };
       }
     });
 
@@ -1027,8 +1058,8 @@
       return raw;
     }
 
-    // 獨立寫入本機草稿並直接把新卡片與待辦渲染到畫面上（即使 js/app.js 函式未掛在 window 也能完整運作）
-    async function fallbackStandaloneIngest(normalizedList) {
+    // 安全獨立匯入：絕不破壞既有 localStorage 資料庫結構，並即時渲染卡片至畫面
+    async function safeStandaloneIngest(normalizedList) {
       const allCustomers = [];
       const allTrackers = [];
       normalizedList.forEach(pkg => {
@@ -1036,54 +1067,26 @@
         if (Array.isArray(pkg.trackers)) allTrackers.push(...pkg.trackers);
       });
 
-      // 1. 尋找現有 localStorage 中的資料庫草稿 key，若無則嘗試讀取線上 data/db.json 當基底
-      let targetKey = null;
-      let baseDb = null;
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        const val = localStorage.getItem(k);
-        if (val && val.startsWith('{') && (val.includes('"customers"') || val.includes('"trackers"'))) {
-          try {
-            const parsed = JSON.parse(val);
-            if (parsed && typeof parsed === 'object') {
-              targetKey = k;
-              baseDb = parsed;
-              break;
-            }
-          } catch (e) {}
-        }
-      }
+      // 僅寫入獨立的擴充暫存區，不覆蓋 js/app.js 原生主資料庫結構
+      const EXTRA_KEY = 'p15_imported_intel_extra_v1';
+      let extraStore = { customers: [], trackers: [] };
+      try {
+        const prev = JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}');
+        if (Array.isArray(prev.customers)) extraStore.customers = prev.customers;
+        if (Array.isArray(prev.trackers)) extraStore.trackers = prev.trackers;
+      } catch (e) {}
 
-      if (!baseDb) {
-        try {
-          const resp = await fetch('data/db.json?t=' + Date.now());
-          if (resp.ok) baseDb = await resp.json();
-        } catch (e) {}
-      }
-      if (!baseDb || typeof baseDb !== 'object') baseDb = {};
-      if (!Array.isArray(baseDb.customers)) baseDb.customers = [];
-      if (!Array.isArray(baseDb.trackers)) baseDb.trackers = [];
-
-      // 2. 依 id 或客戶名稱+日期去重合併
-      const custMap = new Map(baseDb.customers.map(c => [c.id || `${c.name}_${c.date}`, c]));
+      const custMap = new Map(extraStore.customers.map(c => [c.id || `${c.name}_${c.date}`, c]));
       allCustomers.forEach(c => custMap.set(c.id || `${c.name}_${c.date}`, c));
-      baseDb.customers = Array.from(custMap.values());
+      extraStore.customers = Array.from(custMap.values());
 
-      const trkMap = new Map(baseDb.trackers.map(t => [t.id || `${t.customer}_${t.item}`, t]));
+      const trkMap = new Map(extraStore.trackers.map(t => [t.id || `${t.customer}_${t.item}`, t]));
       allTrackers.forEach(t => trkMap.set(t.id || `${t.customer}_${t.item}`, t));
-      baseDb.trackers = Array.from(trkMap.values());
+      extraStore.trackers = Array.from(trkMap.values());
 
-      // 3. 寫回原偵測到的 key 以及通用 draft key
-      const serialized = JSON.stringify(baseDb);
-      if (targetKey) localStorage.setItem(targetKey, serialized);
-      localStorage.setItem('p15_db_draft', serialized);
-      localStorage.setItem('warroom_db_draft', serialized);
+      localStorage.setItem(EXTRA_KEY, JSON.stringify(extraStore));
 
-      // 4. 顯示頂部黃色草稿發布列
-      const pubBar = document.getElementById('publishBar');
-      if (pubBar) pubBar.classList.remove('hidden');
-
-      // 5. 切換至 B-1 客戶動態，並將新匯入卡片置頂渲染至 #customerGrid
+      // 切換至 B-1 客戶動態並渲染卡片
       if (typeof window.switchView === 'function') {
         window.switchView('customers');
       } else {
@@ -1094,7 +1097,7 @@
 
       const grid = document.getElementById('customerGrid');
       if (grid) {
-        allCustomers.slice().reverse().forEach(c => {
+        extraStore.customers.slice().reverse().forEach(c => {
           const existingCard = document.getElementById('card-' + c.id);
           if (existingCard) existingCard.remove();
 
@@ -1107,7 +1110,7 @@
           card.innerHTML = `
             <div class="flex justify-between items-start gap-2">
               <div>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">${escapeHtml(c.mode || '🏢 客戶來訪')} • 新匯入</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">${escapeHtml(c.mode || '🏢 客戶來訪')} • 已入庫</span>
                 <h3 class="text-base font-bold text-slate-900 mt-1">${escapeHtml(c.name)}</h3>
                 <p class="text-xs text-slate-500">${escapeHtml(c.country)} ｜ ${escapeHtml(c.date)}</p>
               </div>
@@ -1121,11 +1124,15 @@
         });
       }
 
-      // 6. 同步把待辦事項插入 B-4 追蹤總表
       const tbody = document.getElementById('trackerTableBody');
       if (tbody) {
-        allTrackers.slice().reverse().forEach(t => {
+        extraStore.trackers.slice().reverse().forEach(t => {
+          const rowId = 'trk-' + t.id;
+          const oldRow = document.getElementById(rowId);
+          if (oldRow) oldRow.remove();
+
           const tr = document.createElement('tr');
+          tr.id = rowId;
           tr.className = 'bg-emerald-50/40 hover:bg-slate-50 text-xs';
           tr.innerHTML = `
             <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(t.region)} / ${escapeHtml(t.customer)}</td>
@@ -1138,7 +1145,7 @@
         });
       }
 
-      alert(`✅ 已成功匯入 ${allCustomers.length} 筆客戶動態與 ${allTrackers.length} 筆待辦事項至 B-1 與 B-4！\n（若需跨裝置永久保存，請上傳 js/app.js 讓我為您綁定 GitHub 發布按鈕）`);
+      alert(`✅ 已成功匯入 ${allCustomers.length} 筆客戶動態與 ${allTrackers.length} 筆待辦事項至 B-1 與 B-4！`);
     }
 
     async function handleGlobalJsonFiles(fileList) {
@@ -1171,7 +1178,6 @@
         }
       }
 
-      // 若 js/app.js 有暴露全域匯入函式則優先使用，否則執行獨立寫入與即時渲染引擎
       if (typeof window.handleReportJsonDrop === 'function') {
         const fakeEvent = {
           preventDefault: function() {},
@@ -1187,7 +1193,7 @@
         window.processReportImport();
         if (typeof window.switchView === 'function') window.switchView('customers');
       } else {
-        await fallbackStandaloneIngest(normalizedList);
+        await safeStandaloneIngest(normalizedList);
       }
     }
 
