@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.10</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.11</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.9 全局戰情與全站拖曳入庫版｜請輸入密碼</p>
+        <p class="text-xs text-slate-500">V6.11 獨立內嵌＋全站拖曳版｜請輸入密碼</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -59,7 +59,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.10 全站拖曳＆雙層戰情版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.11 獨立內嵌＋全站拖曳版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -932,8 +932,4675 @@
   <script src="js/calc-batch.js"></script>
   <script src="js/intel-barriers.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    window.__EMBEDDED_DB__ = {
+  "lastUpdated": "2026-12-08",
+  "orderSummary": {
+    "updatedAt": "2026-12-01",
+    "CR": {
+      "name": "冷軋 (CR)",
+      "q4_2026": {
+        "planned": 76800,
+        "confirmed": 79837,
+        "diff": 3037,
+        "rate": "103.95%"
+      },
+      "q1_2027": {
+        "planned": 75700,
+        "confirmed": 1400,
+        "diff": -74300,
+        "rate": "1.85%"
+      },
+      "note": "歐盟冷軋尚可接單總額度 24,198 MT（含中鴻轉讓 13,783 MT 與自由額度 5,738 MT）。"
+    },
+    "ES": {
+      "name": "電磁鋼 (ES)",
+      "q4_2026": {
+        "planned": 15400,
+        "confirmed": 7070,
+        "diff": -8330,
+        "rate": "45.91%"
+      },
+      "q1_2027": {
+        "planned": 15400,
+        "confirmed": 0,
+        "diff": -15400,
+        "rate": "0.00%"
+      },
+      "note": "主力集中於歐洲 Ardemagni（Q4 2,140 MT）及墨印 Metallia（Q4 4,930 MT）。"
+    },
+    "EG": {
+      "name": "電鍍鋅 (EG)",
+      "q4_2026": {
+        "planned": 0,
+        "confirmed": 0,
+        "diff": 0,
+        "rate": "-"
+      },
+      "q1_2027": {
+        "planned": 0,
+        "confirmed": 0,
+        "diff": 0,
+        "rate": "-"
+      },
+      "note": "歐洲 Duferco 2026 Q1 接單 60 MT、Q3 接單 460 MT；韓國 Younsan Metal、盛新持續追蹤中。"
+    }
+  },
+  "crOrders": [
+    {
+      "region": "歐洲",
+      "subRegion": "歐洲",
+      "customer": "Duferco",
+      "q2_2026": 10000,
+      "q3_2026": 10525,
+      "q4_2026": 30000,
+      "nov_2026": 10000,
+      "dec_2026": 20000,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "歐洲",
+      "subRegion": "歐洲",
+      "customer": "Cargill",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 5500,
+      "nov_2026": 500,
+      "dec_2026": 5000,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "歐洲",
+      "subRegion": "歐洲",
+      "customer": "Salzgitter",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 10000,
+      "nov_2026": 5000,
+      "dec_2026": 5000,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "英國",
+      "subRegion": "英國",
+      "customer": "本音",
+      "q2_2026": 5330,
+      "q3_2026": 11270,
+      "q4_2026": 3855,
+      "nov_2026": 0,
+      "dec_2026": 3855,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "英國",
+      "subRegion": "英國",
+      "customer": "Salzgitter",
+      "q2_2026": 3485,
+      "q3_2026": 940,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "英國",
+      "subRegion": "英國",
+      "customer": "Metallia",
+      "q2_2026": 0,
+      "q3_2026": 450,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "Metallia",
+      "q2_2026": 1105,
+      "q3_2026": 9080,
+      "q4_2026": 10490,
+      "nov_2026": 4100,
+      "dec_2026": 3390,
+      "jan_2027": 3000,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "Salzgitter",
+      "q2_2026": 960,
+      "q3_2026": 200,
+      "q4_2026": 1970,
+      "nov_2026": 780,
+      "dec_2026": 690,
+      "jan_2027": 500,
+      "q1_2027": 1400
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "Steelforce",
+      "q2_2026": 7550,
+      "q3_2026": 5200,
+      "q4_2026": 2300,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 2300,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "JFE SHOJI",
+      "q2_2026": 500,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "METALONE",
+      "q2_2026": 180,
+      "q3_2026": 0,
+      "q4_2026": 400,
+      "nov_2026": 120,
+      "dec_2026": 280,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "本音",
+      "q2_2026": 0,
+      "q3_2026": 760,
+      "q4_2026": 180,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 180,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "住友",
+      "q2_2026": 260,
+      "q3_2026": 60,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "賜恩",
+      "q2_2026": 1375,
+      "q3_2026": 1290,
+      "q4_2026": 940,
+      "nov_2026": 360,
+      "dec_2026": 580,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "三井",
+      "q2_2026": 140,
+      "q3_2026": 140,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "Hyundai",
+      "q2_2026": 1060,
+      "q3_2026": 200,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "伊藤忠丸紅",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 205,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 205,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "美國",
+      "customer": "HANWA",
+      "q2_2026": 0,
+      "q3_2026": 160,
+      "q4_2026": 240,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 240,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "加拿大",
+      "customer": "Salzgitter",
+      "q2_2026": 5000,
+      "q3_2026": 4200,
+      "q4_2026": 2590,
+      "nov_2026": 1400,
+      "dec_2026": 1190,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "加拿大",
+      "customer": "超亞",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 5790,
+      "nov_2026": 0,
+      "dec_2026": 5790,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "北美",
+      "subRegion": "加拿大",
+      "customer": "Thyssen",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 1555,
+      "nov_2026": 0,
+      "dec_2026": 1555,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "巴西",
+      "customer": "杭州熱聯",
+      "q2_2026": 25000,
+      "q3_2026": 5000,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥",
+      "customer": "Truper",
+      "q2_2026": 2415,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥",
+      "customer": "ASC(墨西哥)",
+      "q2_2026": 205,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥",
+      "customer": "POSCO",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 120,
+      "nov_2026": 0,
+      "dec_2026": 120,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥",
+      "customer": "SW(墨西哥)",
+      "q2_2026": 0,
+      "q3_2026": 715,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "印度",
+      "subRegion": "其他",
+      "customer": "毅承 (印度)",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 105,
+      "nov_2026": 105,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "韓國",
+      "subRegion": "其他",
+      "customer": "賀鐵 (韓國)",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 450,
+      "nov_2026": 0,
+      "dec_2026": 450,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "其他",
+      "subRegion": "其他",
+      "customer": "CARGILL (BALMER)",
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 3000,
+      "nov_2026": 3000,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "其他",
+      "subRegion": "其他",
+      "customer": "Meghna",
+      "q2_2026": 0,
+      "q3_2026": 255,
+      "q4_2026": 147,
+      "nov_2026": 0,
+      "dec_2026": 147,
+      "jan_2027": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "其他",
+      "subRegion": "其他",
+      "customer": "API",
+      "q2_2026": 80,
+      "q3_2026": 40,
+      "q4_2026": 0,
+      "nov_2026": 0,
+      "dec_2026": 0,
+      "jan_2027": 0,
+      "q1_2027": 0
+    }
+  ],
+  "esOrders": [
+    {
+      "region": "歐洲",
+      "subRegion": "歐洲",
+      "customer": "Ardemagni",
+      "q1_2026": 18390,
+      "q2_2026": 11190,
+      "q3_2026": 150,
+      "q4_2026": 2140,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥 / 印度",
+      "customer": "Metallia",
+      "q1_2026": 11520,
+      "q2_2026": 8075,
+      "q3_2026": 7615,
+      "q4_2026": 4930,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥 / 印度",
+      "customer": "TSP",
+      "q1_2026": 30,
+      "q2_2026": 15,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "中南美",
+      "subRegion": "墨西哥 / 印度",
+      "customer": "三井 (SCHUMAKER)",
+      "q1_2026": 0,
+      "q2_2026": 40,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "q1_2027": 0
+    }
+  ],
+  "egOrders": [
+    {
+      "region": "歐洲",
+      "subRegion": "歐洲",
+      "customer": "Duferco",
+      "q1_2026": 60,
+      "q2_2026": 0,
+      "q3_2026": 460,
+      "q4_2026": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "韓國",
+      "subRegion": "韓國",
+      "customer": "Younsan Metal",
+      "q1_2026": 0,
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "q1_2027": 0
+    },
+    {
+      "region": "韓國",
+      "subRegion": "韓國",
+      "customer": "盛新",
+      "q1_2026": 0,
+      "q2_2026": 0,
+      "q3_2026": 0,
+      "q4_2026": 0,
+      "q1_2027": 0
+    }
+  ],
+  "customers": [
+    {
+      "id": "INTEL-20261127-HYUNDAI",
+      "region": "北美",
+      "country": "全球 / 美國 / 歐盟 / 日韓 / 墨西哥",
+      "name": "現代綜合商事 (Hyundai Corporation)",
+      "type": "客戶來訪 / 市場情報",
+      "visitDate": "2026-11-27",
+      "annualDemand": "關鍵標籤：Hyundai、現代商事、台北設點、美國市場、歐盟反傾銷、20.7%、POSCO、日韓貿易戰、JIS、CRC、ES",
+      "latestSummary": "Hyundai Corporation 新任團隊主管（接替 Mr. Son，將於 12 月底派駐台北設立新據點）來訪，交流 2027 年全球鋼市佈局、美國市場重心轉移、歐盟 20.7% 反傾銷稅應對及日韓貿易戰轉單機會。",
+      "interactions": [
+        {
+          "date": "2026-11-27",
+          "mode": "🏢 客戶來訪",
+          "location": "高雄 / 訪談紀錄",
+          "participants": "P15 外銷團隊",
+          "notebookUrl": "https://notebook.google.com/notebook/22899add-7f11-4380-8266-dbd2f0e687e3",
+          "summary": "Hyundai Corporation 新任團隊主管（接替 Mr. Son，將於 12 月底派駐台北設立新據點）來訪，交流 2027 年全球鋼市佈局、美國市場重心轉移、歐盟 20.7% 反傾銷稅應對及日韓貿易戰轉單機會。",
+          "deepAnalysis": {
+            "Hyundai 組織與據點擴編": "Hyundai 鋼鐵事業部年交易量約 200 萬噸。年底組織整併，來訪主管（前負責韓國冷軋與鍍面，曾駐伊斯坦堡 4.5 年）接任新職，並將於 2026 年 12 月底派駐台北成立新辦公室（初期配置 1 名韓籍主管 + 1 名本地業務/行政），強化與中鋼集團合作。美國除現有 LA 與休士頓外，明年將於紐澤西（New Jersey）增設美東據點。",
+            "2027 全球戰略重心轉向美國": "受全球貿易壁壘影響，Hyundai 明年預計將 50% 銷售集中於美國市場（過去為美 30~40%、歐 30%、印/東南亞 40%）。韓國現代製鐵（Hyundai Steel）亦將抽回其他國家配額，全數集中供應美國。美國流通價維持高檔（本地價逾 US$1,700/MT），儘管期中選舉後資料中心新專案可能放緩，但既有 2~3 年期專案支撐至 2027 上半年價格不墜。美西主要低價競爭者為越南與泰國。",
+            "歐盟與英國市場動態": "歐盟對台灣冷軋終裁反傾銷稅 20.7% 已於 11 月定案，中鋼集團（CSC 佔 85%、CSVC 佔 5%）重啟對歐報價（目標 FOB ~US$650/MT，加計運費與 20% 稅後 CFR 約 US$900/MT），以消化每年約 10.9 萬噸（每季 2.5~2.6 萬噸）配額避免被削減。POSCO 近期將銷歐報價調漲至 CFR US$850/MT（採限量配給制，每家客戶限購 1,000 噸）且客戶搶購。英國無配額限制，受中國低價（~US$600/MT）衝擊極大。",
+            "日韓貿易戰與墨西哥機會": "日韓相互課徵反傾銷稅，日本對韓國鍍鋅課徵 30% AD，導致韓國料退出日本市場，需求轉向具備 JIS 認證的台灣與越南鋼廠；同時日本也對台灣熱/冷軋展開反傾銷調查。墨西哥方面，當地車廠透過 PROSEC 計畫增加採購韓國車用鋼，且墨西哥擬對中國加徵反傾銷稅，可望釋出轉單空間。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "INTEL-20261130-MITSUI-ME",
+      "region": "中南美",
+      "country": "中東 (沙烏地阿拉伯 / 阿聯酋 UAE)",
+      "name": "三井物產 (Mitsui & Co.) 中東團隊",
+      "type": "客戶來訪 / 市場情報",
+      "visitDate": "2026-11-30",
+      "annualDemand": "關鍵標籤：三井物產、Mitsui、中東、沙烏地阿拉伯、UAE、燁輝、HGI、CRC、併船策略、紅海危機",
+      "latestSummary": "三井中東團隊首度來訪高雄（翌日至燁輝 YP），探討中東鋼市現況、紅海/荷姆茲海峽物流瓶頸及中鋼集團（CSC/中鴻/中貿 CSGT）產品併船策略。",
+      "interactions": [
+        {
+          "date": "2026-11-30",
+          "mode": "🏢 客戶來訪",
+          "location": "高雄 / 訪談紀錄",
+          "participants": "P15 外銷團隊",
+          "notebookUrl": "https://notebook.google.com/notebook/912c416d-0217-4a70-addd-a0f06181ad4c",
+          "summary": "三井中東團隊首度來訪高雄（翌日至燁輝 YP），探討中東鋼市現況、紅海/荷姆茲海峽物流瓶頸及中鋼集團（CSC/中鴻/中貿 CSGT）產品併船策略。",
+          "deepAnalysis": {
+            "地緣政治與海運物流瓶頸": "荷姆茲海峽與葉門/紅海局勢依然嚴峻，日韓船隻多避開波斯灣，改靠沙烏地西岸吉達港（Jeddah），陸運至東部達曼（Dammam）耗時約 10 小時且運費高昂；部分去歐洲船隻繞道好望角，運費約 US$85~100/MT。中東印巴港口擁塞嚴重，平均等港約 30 天（滯港費高）。",
+            "競品與價格動態": "沙烏地市場以中國與印度料為主（中國船隻可通行相關海域，且無歐美貿易壁壘限制）；印度內需強勁出口有限。土耳其 HRC FOB 約 US$620/MT 偏高（因擁有歐洲高配額且反傾銷稅僅 3%~9%），中鋼報價對沙烏地更具競爭力。俄羅斯曾出現超低價（約 FOB US$470/MT）拋售。沙國國營鋼廠 Hadeed 因原料與維修問題，扁鋼胚/HRC 產能利用率僅約 40%。",
+            "產品需求與規格機會": "中東以建築用熱浸鍍鋅（HGI）為主，燁輝每年銷往中東約 5,000 噸 HGI（特別是 2.8mm、3.8mm 等厚規格，中國常規鋼廠無法供應，具明顯優勢）。冷軋（CRC）主要用於製桶（如 Greif 在達曼年耗約 3,000 噸）及沖壓件；沙國無本地汽車製造，僅有組裝線。",
+            "合作與併船策略（Combo Shipment）": "單筆冷軋 3,000 噸單獨租船運費高達 US$80~90/MT，且台灣至中東船期約 1~2 個月才一班。三井提議由中貿（CSGT）將中鋼冷軋/鍍面產品與燁輝（YP）的 HGI 併船（Combine Coil）出貨，放大單批噸數以降低運費並解決船期不穩問題。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CUST-EU-EMW",
+      "region": "歐洲",
+      "country": "德國 / 歐洲",
+      "name": "EMW",
+      "type": "加工中心/終端",
+      "visitDate": "2026-12-04",
+      "annualDemand": "年量級約 120 萬噸（約 70% 汽車料）；近四週採購約 5,000 MT，新增 Daimler Truck 轉售夥伴角色。",
+      "latestSummary": "2026/12/4 左營星巴克見面：3 月排程漲價較謹慎，2 月底前裝船與 EPD 門檻為關鍵；汽車長約推進中。",
+      "interactions": [
+        {
+          "date": "2026-12-04",
+          "mode": "🏢 客戶來訪",
+          "location": "左營星巴克",
+          "participants": "EMW 代表、P15 團隊",
+          "notebookUrl": "https://notebook.google.com/notebook/b89eca07-4fca-4a28-a9d6-8ff55d8e86de",
+          "summary": "近四週採購約 5,000 MT；汽車年度談判與 Daimler Truck 轉售合作推進中。3 月排程因終端售價跟進慢對漲價較謹慎，2 月底前裝船與 EPD 門檻為近期核心。",
+          "deepAnalysis": {
+            "customerAndChannel": "EMW 年量級約 120 萬噸，約 70% 偏重汽車與長約／年度談判，近期獲 Daimler Truck 選為少數轉售夥伴之一（可自由採購再轉售），未來汽車量能具支撐。部分歐廠調整通路或轉換產線使部分服務中心轉向進口補料；但歐洲建築與型鋼端受景氣與低價競爭影響大，近期已有下游破產案例。",
+            "pricingAndLeadTime": "歐洲冷軋與汽車年度合約談判較去年明顯調漲（市場首輪喊漲約 €150/MT，預期落在 +€100~120/MT 區間），但下游終端售價跟進慢，買方對 3 月排程新漲價轉趨觀望（2 月至 3 月偏向持平盤整）。交期方面，2 月底前裝船與各國配額／清關窗口非常緊迫。",
+            "barriersAndEPD": "泛稱「綠鋼」因缺乏統一標準且溢價過高在實務上難推，但 EPD 是可直接銜接使用的關鍵門檻（有 EPD 即可納入 mass balance 評估）。合規上明確排除俄羅斯料，各國 AD、防衛配額與 CBAM 持續影響成本；越南低價擴產與競價明顯，部分受阻料源轉向南美等市場。",
+            "actionAndStrategy": "優先推進能趕上 2 月底前裝船的訂單並備齊 EPD 資料供客戶評估；針對 3 月以後排程與高壁壘市場，先算清完稅成本、配額餘額、交期截止日與合規條件再報價，避免在價格僵持時盲目拚量。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CUST-EU-01",
+      "region": "歐洲",
+      "country": "德國 / 瑞士",
+      "name": "Duferco (歐陸核心貿易商)",
+      "type": "貿易商",
+      "lat": 51.2985,
+      "lng": 6.8492,
+      "address": "Eutelis-Platz 2, D-40878 Ratingen, Germany",
+      "visitDate": "2026-11-13",
+      "annualDemand": "2026 Q4 冷軋確認接單 30,000 MT，3月船期另洽談 15,000 MT；另採購電鍍鋅 (EG)。",
+      "latestSummary": "風險控管嚴謹，採購前將價格、配額、AD 20.7% 與 CBAM 納入 DDP 試算；肯定中鋼品質與交期。",
+      "orders": [
+        {
+          "product": "冷軋 (CR) 歐洲",
+          "y2024": 150565,
+          "y2025": 47955,
+          "y2026": 50525
+        },
+        {
+          "product": "電鍍鋅 (EG)",
+          "y2024": 150,
+          "y2025": 550,
+          "y2026": 520
+        }
+      ],
+      "interactions": [
+        {
+          "date": "2026-11-13",
+          "mode": "✈️ 出差拜訪",
+          "location": "Ratingen, 德國",
+          "participants": "Björn, Sven Münster, Eva, Vicky, Irene",
+          "summary": "風險控管嚴謹，採購前將價格、配額、AD 20.7% 與 CBAM 納入 DDP 試算。 Lugano CFO 要求暫列 CBAM €72/MT。近期成交 20,000 MT，另議 3 月船期 15,000 MT。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-EU-02",
+      "region": "歐洲",
+      "country": "德國",
+      "name": "Carl Spaeter HQ",
+      "type": "加工中心/終端",
+      "lat": 51.4344,
+      "lng": 6.7623,
+      "address": "Philosophenweg 17, 47051 Duisburg, Germany",
+      "visitDate": "2026-11-12",
+      "annualDemand": "年採購約 180 萬噸（含長條、扁平材、不鏽鋼及鋁），透過 Duferco 與中鋼合作逾 20 年。",
+      "latestSummary": "表達低碳冷熱軋（RC60）、汽車用鋼及電磁鋼片合作意願；要求提供經第三方查驗之 CBAM Actual Value。",
+      "orders": [
+        {
+          "product": "冷軋 (CR)",
+          "y2024": 26450,
+          "y2025": 20115,
+          "y2026": 24245
+        }
+      ],
+      "interactions": [
+        {
+          "date": "2026-11-12",
+          "mode": "✈️ 出差拜訪",
+          "location": "Duisburg, 德國",
+          "participants": "Thorsten Zips, Mark Heumann, Björn, Eva, Vicky, Irene",
+          "summary": "表達低碳冷熱軋（RC60）、汽車用鋼及電磁鋼片合作意願。對 RC60 有興趣。進口採購以配額、價格與可供性為核心。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-EU-03",
+      "region": "歐洲",
+      "country": "義大利 / 歐洲",
+      "name": "Ardemagni (電磁鋼主力)",
+      "type": "加工中心/終端",
+      "lat": 45.4642,
+      "lng": 9.19,
+      "address": "Milan / Northern Italy",
+      "visitDate": "2026-12-01",
+      "annualDemand": "歐洲非方向性電磁鋼片 (ES) 核心客戶，2026 Q1 18,390 MT、Q2 11,190 MT、Q4 2,140 MT。",
+      "latestSummary": "持續追蹤歐洲馬達與變壓器用電磁鋼片季度需求與歐盟配額消化進度。",
+      "orders": [
+        {
+          "product": "電磁鋼 (ES)",
+          "y2024": 35000,
+          "y2025": 32000,
+          "y2026": 31870
+        }
+      ],
+      "interactions": []
+    },
+    {
+      "id": "CUST-UK-01",
+      "region": "英國",
+      "country": "英國",
+      "name": "Upton Steel",
+      "type": "加工中心/終端",
+      "lat": 52.6881,
+      "lng": -1.2858,
+      "address": "Shaw Lane, Markfield, Leicestershire LE67 9PU, UK",
+      "visitDate": "2026-11-16",
+      "annualDemand": "年供應約 12 萬噸，進口比例達 99%，AI 資料中心機櫃為第一大冷軋用途。",
+      "latestSummary": "資料中心機櫃用 DC01 冷軋需求每月約 500 噸，中鋼可切入常備尺寸補庫及 RC 低碳機櫃專案。",
+      "orders": [
+        {
+          "product": "冷軋 (CR)",
+          "y2024": 2860,
+          "y2025": 9500,
+          "y2026": 10200
+        }
+      ],
+      "interactions": [
+        {
+          "date": "2026-11-16",
+          "mode": "✈️ 出差拜訪",
+          "location": "Leicestershire, 英國",
+          "participants": "Upton 代表",
+          "summary": "資料中心機櫃用 DC01 冷軋需求每月約 500 噸。優先洽詢機櫃用 2.5/3.0mm 厚 DC01 常備尺寸。評估 RC 材於 AI 機櫃專案。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-01",
+      "region": "北美",
+      "country": "美國 / 墨印",
+      "name": "Metallia (美國 CR / 墨印 ES)",
+      "type": "貿易商",
+      "lat": 40.758,
+      "lng": -73.9855,
+      "address": "New York / US East Coast, USA",
+      "visitDate": "2026-12-01",
+      "annualDemand": "美國冷軋 Q4 接單 10,490 MT；另經營墨西哥與印度電磁鋼 (ES)，2026 Q1-Q4 累計 ES 達 32,140 MT。",
+      "latestSummary": "中鋼具嚴格控量守價策略，能規避反傾銷；但因中鋼不願擔任 IOR，對有 AD 的鍍面產品較難操作。需 EPD/CBAM 認證碳排數據。",
+      "orders": [
+        {
+          "product": "冷軋 (CR) 美國",
+          "y2024": 15000,
+          "y2025": 18200,
+          "y2026": 20675
+        },
+        {
+          "product": "電磁鋼 (ES) 墨印",
+          "y2024": 28000,
+          "y2025": 30500,
+          "y2026": 32140
+        }
+      ],
+      "interactions": [
+        {
+          "date": "2026-10-20",
+          "mode": "✈️ 出差拜訪",
+          "location": "洛杉磯地區, 加州, 美國",
+          "participants": "Kenneth Weinstein, Jordanne English, Jerry (興鋼), 張超影, 李佳霖",
+          "summary": "中鋼具嚴格控量守價策略，能規避反傾銷；但因中鋼不願擔任 IOR，對有 AD 的鍍面產品較難操作。需 EPD/CBAM 認證碳排數據。",
+          "notebookUrl": "https://gemini.google.com/notebook/74a1190c-458f-442f-b7bb-165719b0bc06"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-02",
+      "region": "北美",
+      "country": "美國 / 加拿大",
+      "name": "Salzgitter (美加)",
+      "type": "貿易商",
+      "lat": 49.1489,
+      "lng": -123.0125,
+      "address": "North America",
+      "visitDate": "2026-12-01",
+      "annualDemand": "2026 Q4 美國 1,970 MT、加拿大 2,590 MT；2027 Q1 美國 2 月船期率先確認 1,400 MT。",
+      "latestSummary": "跨美加兩地穩定拉貨，2027 Q1 率先開出 2 月船期冷軋訂單。",
+      "orders": [
+        {
+          "product": "冷軋 (CR) 美加合計",
+          "y2024": 12000,
+          "y2025": 13500,
+          "y2026": 15280
+        }
+      ],
+      "interactions": []
+    },
+    {
+      "id": "CUST-NA-04",
+      "region": "北美",
+      "country": "美國",
+      "name": "Reliance Steel",
+      "type": "加工中心/終端",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "洛杉磯地區, 加州, 美國",
+      "visitDate": "2026-10-21",
+      "annualDemand": "進軍 Phoenix 拓展資料中心/電池廠商機",
+      "latestSummary": "缺料恐慌甚於疫情期間。EG 出現供應大缺口，正接洽弘運/弘博鋼鐵 EG。本土鋼廠配額不足，G90 將轉向進口。中鋼優勢為齊全規格 (含 60 吋寬幅)。",
+      "interactions": [
+        {
+          "date": "2026-10-21",
+          "mode": "✈️ 出差拜訪",
+          "location": "洛杉磯地區, 加州, 美國",
+          "participants": "Felipe Venegas, Lorena, Kenneth, Jordanne, Jerry, 張超影, 李佳霖",
+          "summary": "缺料恐慌甚於疫情期間。EG 出現供應大缺口，正接洽弘運/弘博鋼鐵 EG。本土鋼廠配額不足，G90 將轉向進口。中鋼優勢為齊全規格 (含 60 吋寬幅)。",
+          "notebookUrl": "https://gemini.google.com/notebook/c5a73a25-0c9c-4ea0-8f7d-6fff422ef39c"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-05",
+      "region": "北美",
+      "country": "美國",
+      "name": "Steelco",
+      "type": "加工中心/終端",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "南加州, 美國",
+      "visitDate": "2026-10-21",
+      "annualDemand": "每月穩定消耗約 800 噸 CR",
+      "latestSummary": "接獲資料中心支架訂單，急需 CR 及 GI，尋求 6 個月固定價格及期貨避險。全美缺料，當地鋼廠 CSI 嚴重延遲。將引進 CSVC P&O 替代 HR。",
+      "interactions": [
+        {
+          "date": "2026-10-21",
+          "mode": "✈️ 出差拜訪",
+          "location": "南加州, 美國",
+          "participants": "Erik Gamm, Tim Miller, Kenneth, Jordanne, Jerry, 張超影, 李佳霖",
+          "summary": "接獲資料中心支架訂單，急需 CR 及 GI，尋求 6 個月固定價格及期貨避險。全美缺料，當地鋼廠 CSI 嚴重延遲。將引進 CSVC P&O 替代 HR。",
+          "notebookUrl": "https://gemini.google.com/notebook/a8821b52-54ee-408f-8101-826211eb6ed8"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-06",
+      "region": "北美",
+      "country": "美國",
+      "name": "Steel Technologies",
+      "type": "加工中心/終端",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "南加州, 美國",
+      "visitDate": "2026-10-21",
+      "annualDemand": "專注商業級、深衝材 CR/HR/PO/GI",
+      "latestSummary": "本土鋼廠 SDI 的 63-3/8 吋冷軋有軋入鏽皮問題，導致客戶報廢損失。客戶已向中鋼採購，肯定中鋼超寬冷軋表面品質，能滿足資料中心機櫃 (如 Schneider Electric) 要求。",
+      "interactions": [
+        {
+          "date": "2026-10-21",
+          "mode": "✈️ 出差拜訪",
+          "location": "南加州, 美國",
+          "participants": "Robert Grattan, John Cler, Kenneth, Jordanne, Jerry, 張超影, 李佳霖",
+          "summary": "本土鋼廠 SDI 的 63-3/8 吋冷軋有軋入鏽皮問題，導致客戶報廢損失。客戶已向中鋼採購，肯定中鋼超寬冷軋表面品質，能滿足資料中心機櫃 (如 Schneider Electric) 要求。",
+          "notebookUrl": "https://gemini.google.com/notebook/b7a8748a-1db9-4057-8f03-d357341c9046"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-07",
+      "region": "北美",
+      "country": "美國",
+      "name": "Staub Metals Corp.",
+      "type": "加工中心/終端",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "洛杉磯地區, 加州, 美國",
+      "visitDate": "2026-10-22",
+      "annualDemand": "專注平板裁切，80% 營收來自裁切鋼板",
+      "latestSummary": "因美墨邊境「Melt and Pour」關稅條款，墨西哥加工廠拒收進口料，採購結構反轉為以美國本土為主。留在境內的資料中心/機架訂單仍可用進口料。",
+      "interactions": [
+        {
+          "date": "2026-10-22",
+          "mode": "✈️ 出差拜訪",
+          "location": "洛杉磯地區, 加州, 美國",
+          "participants": "Jim Pelletier, Jordanne, Jerry, 張超影, 李佳霖",
+          "summary": "因美墨邊境「Melt and Pour」關稅條款，墨西哥加工廠拒收進口料，採購結構反轉為以美國本土為主。留在境內的資料中心/機架訂單仍可用進口料。",
+          "notebookUrl": "https://gemini.google.com/notebook/da547b16-5074-4a3b-9576-770bcd82be8f"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-08",
+      "region": "北美",
+      "country": "美國",
+      "name": "Maas-Hansen Steel",
+      "type": "加工中心/終端",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "洛杉磯地區, 加州, 美國",
+      "visitDate": "2026-10-22",
+      "annualDemand": "100% 專注平板類，GI 為最大宗，其次為 CR",
+      "latestSummary": "資料中心熱潮看旺 5~10 年。本土鋼廠談判強硬，客戶堅持保留 40% 進口比例。客戶指定深衝品質 (DDQ) 綁定中鋼集團，但中鋼無法供應 A60 GA。",
+      "interactions": [
+        {
+          "date": "2026-10-22",
+          "mode": "✈️ 出差拜訪",
+          "location": "洛杉磯地區, 加州, 美國",
+          "participants": "Leo Fragoso, Melanie Malloy, Jordanne, Jerry, 張超影, 李佳霖",
+          "summary": "資料中心熱潮看旺 5~10 年。本土鋼廠談判強硬，客戶堅持保留 40% 進口比例。客戶指定深衝品質 (DDQ) 綁定中鋼集團，但中鋼無法供應 A60 GA。",
+          "notebookUrl": "https://gemini.google.com/notebook/2565a06b-3b21-4f24-98c5-245aa54094ff"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-09",
+      "region": "北美",
+      "country": "美國",
+      "name": "Greif Fontana",
+      "type": "加工中心/終端",
+      "lat": 34.0922,
+      "lng": -117.435,
+      "address": "Fontana, 加州, 美國",
+      "visitDate": "2026-10-23",
+      "annualDemand": "製桶冷軋 70,000~80,000 噸 (全美)",
+      "latestSummary": "本土鋼廠優先供應資料中心，致製桶業嚴重遲交，開放進口。指定 Steelforce 為唯一進口通路，鎖定 CSC/CSVC 供 Fontana/Houston 廠。品質紅線：塗油量極低 (50mg/m2)、無粉塵黑斑、零針孔。",
+      "interactions": [
+        {
+          "date": "2026-10-23",
+          "mode": "✈️ 出差拜訪",
+          "location": "Fontana, 加州, 美國",
+          "participants": "Kenya Franco, Angel, Paolo Pinto, 張超影, 李佳霖",
+          "summary": "本土鋼廠優先供應資料中心，致製桶業嚴重遲交，開放進口。指定 Steelforce 為唯一進口通路，鎖定 CSC/CSVC 供 Fontana/Houston 廠。品質紅線：塗油量極低 (50mg/m2)、無粉塵黑斑、零針孔。",
+          "notebookUrl": "https://gemini.google.com/notebook/af661358-41ac-42a3-bc89-306841739e21"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-10",
+      "region": "北美",
+      "country": "美國",
+      "name": "Steelforce America",
+      "type": "貿易商",
+      "lat": 34.0522,
+      "lng": -118.2437,
+      "address": "洛杉磯地區, 加州, 美國",
+      "visitDate": "2026-10-23",
+      "annualDemand": "專精馬口鐵與製桶冷軋，擴展各類工業用鋼",
+      "latestSummary": "獲 Greif 指定為唯一進口通路。透過 MHX LLC 倉庫提供 3 個月安全庫存緩衝。提醒 232 關稅會放大台灣與越南之價差，且部分美東客戶對台海地緣政治有疑慮。",
+      "interactions": [
+        {
+          "date": "2026-10-23",
+          "mode": "✈️ 出差拜訪",
+          "location": "洛杉磯地區, 加州, 美國",
+          "participants": "Brion Talley, Paolo Pinto, Ren Saito, 張超影, 李佳霖",
+          "summary": "獲 Greif 指定為唯一進口通路。透過 MHX LLC 倉庫提供 3 個月安全庫存緩衝。提醒 232 關稅會放大台灣與越南之價差，且部分美東客戶對台海地緣政治有疑慮。",
+          "notebookUrl": "https://gemini.google.com/notebook/2fd18afc-d7cf-4cbf-abc1-dce9821ce8fa"
+        }
+      ]
+    },
+    {
+      "id": "CUST-NA-11",
+      "region": "北美",
+      "country": "加拿大",
+      "name": "Cascadia Metals",
+      "type": "加工中心/終端",
+      "lat": 49.1666,
+      "lng": -122.9333,
+      "address": "Delta, BC, 加拿大",
+      "visitDate": "2026-10-20",
+      "annualDemand": "主力深衝材 (DDQ)",
+      "latestSummary": "加拿大市場拜訪，探討市場趨勢與採購計畫。",
+      "interactions": [
+        {
+          "date": "2026-10-20",
+          "mode": "✈️ 出差拜訪",
+          "location": "Vancouver, BC, 加拿大",
+          "participants": "Cascadia, 張超影, 李佳霖",
+          "summary": "加拿大市場拜訪，探討市場趨勢與採購計畫。",
+          "notebookUrl": "https://gemini.google.com/notebook/c487592f-4076-4efe-be68-b87f8e9a8e06"
+        }
+      ]
+    },
+    {
+      "id": "CUST-EU-10",
+      "region": "歐洲",
+      "country": "德國",
+      "name": "Hagener Feinblech Service (HFS)",
+      "type": "加工中心/終端",
+      "lat": 51.348,
+      "lng": 7.42,
+      "address": "Hagen-Haspe, 德國",
+      "visitDate": "2026-11-13",
+      "annualDemand": "年銷量約 250,000 MT，汽車占 40-50%",
+      "latestSummary": "確認訂購 3,000 MT。有意拓展進口來源，有 DC06 深衝冷軋 (約 5000 MT/年)、寬幅 HC 系列與高強度酸洗料需求。Siemens 相關專案有 RC 鋼材需求。",
+      "interactions": [
+        {
+          "date": "2026-11-13",
+          "mode": "✈️ 出差拜訪",
+          "location": "Hagen-Haspe, 德國",
+          "participants": "Frederick Küsters, Andrés Somborn, Björn, Eva, Vicky, Irene",
+          "summary": "確認訂購 3,000 MT。有意拓展進口來源，有 DC06 深衝冷軋 (約 5000 MT/年)、寬幅 HC 系列與高強度酸洗料需求。Siemens 相關專案有 RC 鋼材需求。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-EU-11",
+      "region": "歐洲",
+      "country": "德國",
+      "name": "Knauf Interfer",
+      "type": "加工中心/終端",
+      "lat": 51.4344,
+      "lng": 6.7623,
+      "address": "Duisburg, 德國",
+      "visitDate": "2026-11-12",
+      "annualDemand": "鋼鐵 SSC 年量約 55 萬噸，冷軋/鍍鋅各占 25%",
+      "latestSummary": "大型資料中心指定冷軋須 EPD。歐洲 EG 供應趨緊，願提供規格評估試樣及進口。僅採購含全部費用的完稅材料 (DDP)。",
+      "interactions": [
+        {
+          "date": "2026-11-12",
+          "mode": "✈️ 出差拜訪",
+          "location": "Duisburg, 德國",
+          "participants": "Corvin Zips, Simon Sommerfeld, Björn, Eva, Vicky, Irene",
+          "summary": "大型資料中心指定冷軋須 EPD。歐洲 EG 供應趨緊，願提供規格評估試樣及進口。僅採購含全部費用的完稅材料 (DDP)。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-02",
+      "region": "英國",
+      "country": "英國",
+      "name": "Steel & Alloy",
+      "type": "加工中心/終端",
+      "lat": 52.518,
+      "lng": -2.003,
+      "address": "Birmingham, UK",
+      "visitDate": "2026-11-17",
+      "annualDemand": "評估熱軋轉冷軋 (約 3,500~4,500 噸)",
+      "latestSummary": "評估3mm以下熱軋改用冷軋，用途含屋架齒板及建築過樑。短期庫存及去化壓力高。綠鋼宣傳性質居多，受價格抑制。",
+      "interactions": [
+        {
+          "date": "2026-11-17",
+          "mode": "✈️ 出差拜訪",
+          "location": "Birmingham, UK",
+          "participants": "Steel & Alloy 代表",
+          "summary": "評估3mm以下熱軋改用冷軋，用途含屋架齒板及建築過樑。短期庫存及去化壓力高。綠鋼宣傳性質居多，受價格抑制。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-03",
+      "region": "英國",
+      "country": "英國",
+      "name": "Top Tubes",
+      "type": "加工中心/終端",
+      "lat": 52.553,
+      "lng": -2.057,
+      "address": "Wednesbury, UK",
+      "visitDate": "2026-11-17",
+      "annualDemand": "製管用熱軋及汽車高強度料",
+      "latestSummary": "提供 DC01 可供尺寸清單。評估 HC420LA 汽車高強度料，年需求約500MT。要求明確區分 DAP 及 DDP 下實際進口商責任，重視報價責任歸屬與市場風險。",
+      "interactions": [
+        {
+          "date": "2026-11-17",
+          "mode": "✈️ 出差拜訪",
+          "location": "Wednesbury, UK",
+          "participants": "Top Tubes 代表",
+          "summary": "提供 DC01 可供尺寸清單。評估 HC420LA 汽車高強度料，年需求約500MT。要求明確區分 DAP 及 DDP 下實際進口商責任，重視報價責任歸屬與市場風險。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-04",
+      "region": "英國",
+      "country": "英國",
+      "name": "William King",
+      "type": "加工中心/終端",
+      "lat": 52.516,
+      "lng": -1.986,
+      "address": "West Bromwich, UK",
+      "visitDate": "2026-11-17",
+      "annualDemand": "冷軋採購量約 10,000 MT/年",
+      "latestSummary": "約 65% 為車廠指定料源。評估特定酸洗規格改用冷軋。採購態度保守，顧慮英國加工後銷往 EU 的來源追溯及反傾銷連動。",
+      "interactions": [
+        {
+          "date": "2026-11-17",
+          "mode": "✈️ 出差拜訪",
+          "location": "West Bromwich, UK",
+          "participants": "William King 代表",
+          "summary": "約 65% 為車廠指定料源。評估特定酸洗規格改用冷軋。採購態度保守，顧慮英國加工後銷往 EU 的來源追溯及反傾銷連動。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-05",
+      "region": "英國",
+      "country": "英國",
+      "name": "Cooper & Jackson",
+      "type": "加工中心/終端",
+      "lat": 52.483,
+      "lng": -2.091,
+      "address": "Brierley Hill, UK",
+      "visitDate": "2026-11-18",
+      "annualDemand": "冷軋採購量約 19,000 MT/年",
+      "latestSummary": "約八成鋼材銷售採背對背交易。已有冷軋約 500 公噸詢單，正評估新增綠鋼產品，追蹤 DC06/DX56 需求。",
+      "interactions": [
+        {
+          "date": "2026-11-18",
+          "mode": "✈️ 出差拜訪",
+          "location": "Brierley Hill, UK",
+          "participants": "Cooper & Jackson 代表",
+          "summary": "約八成鋼材銷售採背對背交易。已有冷軋約 500 公噸詢單，正評估新增綠鋼產品，追蹤 DC06/DX56 需求。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-06",
+      "region": "英國",
+      "country": "英國",
+      "name": "Tata Steel UK Steelpark",
+      "type": "加工中心/終端",
+      "lat": 52.593,
+      "lng": -2.029,
+      "address": "Wednesfield, UK",
+      "visitDate": "2026-11-18",
+      "annualDemand": "冷軋需求量 5 萬噸/年，資料中心用途約 2 萬噸",
+      "latestSummary": "Tata Steel UK 轉型期間外購鋼胚及板材。同意寄送現行詢價並納入每月通知。認為 CBAM 讓排放差異反映到到手價。",
+      "interactions": [
+        {
+          "date": "2026-11-18",
+          "mode": "✈️ 出差拜訪",
+          "location": "Wednesfield, UK",
+          "participants": "Tata Steelpark 代表",
+          "summary": "Tata Steel UK 轉型期間外購鋼胚及板材。同意寄送現行詢價並納入每月通知。認為 CBAM 讓排放差異反映到到手價。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-07",
+      "region": "英國",
+      "country": "英國",
+      "name": "AMDS (ArcelorMittal Distribution Solutions)",
+      "type": "加工中心/終端",
+      "lat": 53.381,
+      "lng": -1.47,
+      "address": "Sheffield, UK",
+      "visitDate": "2026-11-16",
+      "annualDemand": "冷軋需求量約 2 萬噸/年",
+      "latestSummary": "約 75% 向集團內購，外購價須較集團便宜逾 26 美元才考慮轉單。寄集團 CBAM 條款範本予中鋼審閱。評估廚具搪瓷料替代及冷軋詢單。",
+      "interactions": [
+        {
+          "date": "2026-11-16",
+          "mode": "✈️ 出差拜訪",
+          "location": "Sheffield, UK",
+          "participants": "Steve (AMDS), Belmont 代表",
+          "summary": "約 75% 向集團內購，外購價須較集團便宜逾 26 美元才考慮轉單。寄集團 CBAM 條款範本予中鋼審閱。評估廚具搪瓷料替代及冷軋詢單。"
+        }
+      ]
+    },
+    {
+      "id": "CUST-UK-08",
+      "region": "英國",
+      "country": "英國",
+      "name": "Belmont",
+      "type": "貿易商",
+      "lat": 51.507,
+      "lng": -0.127,
+      "address": "London, UK",
+      "visitDate": "2026-11-16",
+      "annualDemand": "英國通路夥伴",
+      "latestSummary": "提供 UK CBAM 成本試算。CR 寬度 1249mm 跟 1250mm 希望反映附價一樣，待提供 POSCO 跟 NSC 附價表。",
+      "interactions": [
+        {
+          "date": "2026-11-16",
+          "mode": "✈️ 出差拜訪",
+          "location": "London, UK",
+          "participants": "Scott (Belmont)",
+          "summary": "提供 UK CBAM 成本試算。CR 寬度 1249mm 跟 1250mm 希望反映附價一樣，待提供 POSCO 跟 NSC 附價表。"
+        }
+      ]
+    }
+  ],
+  "trackers": [
+    {
+      "id": "INTEL-20261127-HYUNDAI-3",
+      "region": "北美",
+      "customer": "現代綜合商事 (Hyundai Corporation)",
+      "category": "客戶來訪待辦",
+      "title": "配合歐盟每季 2.5~2.6 萬噸冷軋配額消化節奏，密切追蹤印度與土耳其（AD 稅率僅 3%~7%）低價搶市動態",
+      "detail": "來源：NotebookLM: 11/27 HYUNDAI來訪 (語音_261127_144603.m4a)（2026-11-27）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261127-HYUNDAI-2",
+      "region": "北美",
+      "customer": "現代綜合商事 (Hyundai Corporation)",
+      "category": "客戶來訪待辦",
+      "title": "把握日本對韓鍍鋅課徵 30% 反傾銷稅後的 JIS 認證轉單缺口，同時防範日本對台熱冷軋 AD 調查風險",
+      "detail": "來源：NotebookLM: 11/27 HYUNDAI來訪 (語音_261127_144603.m4a)（2026-11-27）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261127-HYUNDAI-1",
+      "region": "北美",
+      "customer": "現代綜合商事 (Hyundai Corporation)",
+      "category": "客戶來訪待辦",
+      "title": "對接 Hyundai 12 月底成立之台北新辦公室，建立月盤（CRC）與季盤（ES 電磁鋼）常態詢報價機制（報價效期約 1 週）",
+      "detail": "來源：NotebookLM: 11/27 HYUNDAI來訪 (語音_261127_144603.m4a)（2026-11-27）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261130-MITSUI-ME-3",
+      "region": "中南美",
+      "customer": "三井物產 (Mitsui & Co.) 中東團隊",
+      "category": "客戶來訪待辦",
+      "title": "嚴格控管交期與延遲風險（避免重演過去船期延誤產生每噸 US$16 滯期費爭議）",
+      "detail": "來源：NotebookLM: 2026/11/30 三井中東來訪 (三井_中東_261130_143609.mp3)（2026-11-30）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261130-MITSUI-ME-2",
+      "region": "中南美",
+      "customer": "三井物產 (Mitsui & Co.) 中東團隊",
+      "category": "客戶來訪待辦",
+      "title": "追蹤沙國 Hadeed 減產（40% 稼動率）釋出的熱冷軋與製管料缺口",
+      "detail": "來源：NotebookLM: 2026/11/30 三井中東來訪 (三井_中東_261130_143609.mp3)（2026-11-30）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261130-MITSUI-ME-1",
+      "region": "中南美",
+      "customer": "三井物產 (Mitsui & Co.) 中東團隊",
+      "category": "客戶來訪待辦",
+      "title": "評估中貿（CSGT）冷軋與燁輝（YP）HGI 併船銷往沙烏地/UAE（經 Fujairah 轉運）的可行性",
+      "detail": "來源：NotebookLM: 2026/11/30 三井中東來訪 (三井_中東_261130_143609.mp3)（2026-11-30）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-EMW-20261204-01",
+      "region": "歐洲",
+      "customer": "EMW",
+      "category": "商機/詢價",
+      "title": "推進 2 月底前可裝船訂單與 3 月排程報價溝通",
+      "detail": "針對客戶對 3 月漲價轉趨謹慎的回饋，優先確認 2 月底前裝船訂單，並核對各市場配額與清關時程。",
+      "pic": "中貿 P15",
+      "status": "進行中"
+    },
+    {
+      "id": "TRK-EMW-20261204-02",
+      "region": "歐洲",
+      "customer": "EMW",
+      "category": "產品規格",
+      "title": "提供 EPD 資訊並追蹤客戶專案評估進度",
+      "detail": "客戶重視 EPD 作為應用切入點（勝於泛稱綠鋼溢價），協助提供對應 EPD 資料並跟進評估結果。",
+      "pic": "中鋼 / 中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-01",
+      "region": "歐洲",
+      "customer": "歐盟冷軋額度控管",
+      "category": "貿易救濟/配額",
+      "title": "歐盟尚可接單額度 24,198 MT 分配與 3 月船期推進",
+      "detail": "中鋼額度剩餘 4,677 MT + 中鴻轉讓 13,783 MT + 可申請自由額度 5,738 MT = 24,198 MT；3 月船期意向含 Duferco 15,000 MT 及 Salzgitter 5,000 MT。",
+      "pic": "中貿 P15 / 中鋼 C54",
+      "status": "進行中"
+    },
+    {
+      "id": "TRK-02",
+      "region": "北美",
+      "customer": "Salzgitter (美國)",
+      "category": "商機/詢價",
+      "title": "2027 Q1 美國 2 月船期 1,400 MT 後續跟單",
+      "detail": "2027 Q1 美國市場已開出首筆 1,400 MT 訂單，持續追蹤 Metallia、Steelforce 等主力客戶 2-4 月船期補庫進度。",
+      "pic": "中貿 P15",
+      "status": "進行中"
+    },
+    {
+      "id": "TRK-03",
+      "region": "歐洲",
+      "customer": "Ardemagni / Metallia (ES)",
+      "category": "商機/詢價",
+      "title": "2027 Q1 電磁鋼 (ES) 15,400 MT 規劃量接單推進",
+      "detail": "2026 Q4 ES 確認 7,070 MT（達成率 45.91%），持續追蹤歐洲與墨印客戶 Q1 補庫詢單。",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-04",
+      "region": "韓國",
+      "customer": "Younsan Metal / 盛新 (EG)",
+      "category": "商機/詢價",
+      "title": "韓國電鍍鋅 (EG) 客戶開發與規格對接",
+      "detail": "追蹤韓國客戶 EG 規格需求與報價競爭力評估。",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-05",
+      "region": "英國",
+      "customer": "Steel & Alloy",
+      "category": "商機/詢價",
+      "title": "熱軋轉冷軋詢單",
+      "detail": "評估3mm以下熱軋改用冷軋，用途含屋架齒板及建築過樑。",
+      "pic": "中貿",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-06",
+      "region": "英國",
+      "customer": "Top Tubes",
+      "category": "產品規格",
+      "title": "汽車高強度料",
+      "detail": "評估 HC420LA，年需求約500MT；確認可供厚度上限。",
+      "pic": "中貿",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-07",
+      "region": "德國",
+      "customer": "HFS",
+      "category": "產品規格",
+      "title": "冷軋DC/HC系列及高強度酸洗料",
+      "detail": "DC06全來源需求5,000 MT/年。DD11-14, S315MC-S700MC有需求。",
+      "pic": "中貿",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-08",
+      "region": "德國",
+      "customer": "Knauf",
+      "category": "產品規格",
+      "title": "EPD冷軋及電鍍鋅",
+      "detail": "提供 EPD 資料。取得 EG 規格評估試樣。",
+      "pic": "中鋼 C54 / 中貿",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-09",
+      "region": "北美",
+      "customer": "Steelco",
+      "category": "商機/詢價",
+      "title": "資料中心 CR 及 GI 長約與避險",
+      "detail": "接獲資料中心支架訂單，急需 CR 及 GI，終端要求 6 個月固定價格，討論期貨避險或買斷庫存。",
+      "pic": "中貿",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-10",
+      "region": "北美",
+      "customer": "Greif Fontana",
+      "category": "產品規格",
+      "title": "製桶冷軋品質紅線控制",
+      "detail": "塗油量降至 50mg/m2，嚴格要求無粉塵黑斑與零針孔，爭取 CSC/CSVC 認證與訂單。",
+      "pic": "中貿 / 產線",
+      "status": "進行中"
+    }
+  ],
+  "quotas": [
+    {
+      "market": "歐盟冷軋額度即時結算（2026-12-01 更新）",
+      "updatedAt": "2026-12-01",
+      "note": "本表同步自《歐盟接單》工作表，結算尚可接單額度為 24,198 MT；3 月船期目前已有 20,000 MT 意向需求排隊。",
+      "rows": [
+        {
+          "cat": "中鋼原額度",
+          "name": "中鋼核配總額度",
+          "quota": "109,035 MT",
+          "used": "已入單 104,358 MT",
+          "remain": "剩餘 4,677 MT"
+        },
+        {
+          "cat": "中鴻轉讓",
+          "name": "集團內部額度調度",
+          "quota": "13,783 MT",
+          "used": "未使用",
+          "remain": "+13,783 MT"
+        },
+        {
+          "cat": "自由額度",
+          "name": "可申請自由額度",
+          "quota": "5,738 MT",
+          "used": "未使用",
+          "remain": "+5,738 MT"
+        },
+        {
+          "cat": "結算可用",
+          "name": "歐盟冷軋尚可接單總額度",
+          "quota": "24,198 MT",
+          "used": "3月意向 20,000 MT",
+          "remain": "淨空間 4,198 MT"
+        }
+      ]
+    }
+  ],
+  "competitors": [
+    {
+      "region": "歐洲",
+      "country": "德國 / 歐洲",
+      "mill": "歐洲本地鋼廠冷軋交貨價（EMW 12/4 訪談市調）",
+      "product": "CR",
+      "price": "約 €910–€940/MT (DDP 基準)",
+      "note": "[2026-12-04] 汽車年度合約談判預期較去年漲 €100–120/MT，但 2 月轉 3 月現貨報價趨於盤整觀望。"
+    },
+    {
+      "region": "歐洲",
+      "country": "北歐",
+      "mill": "Steel hot-rolled coil index domestic, exw Northern Europe (MB-STE-0028)",
+      "product": "HR",
+      "price": "€802.8/MT",
+      "note": "[2026-12-04] 漲跌 -2.61 (-0.32%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "北歐",
+      "mill": "Steel hot-rolled coil import, cfr main port Northern Europe (MB-STE-0046)",
+      "product": "HR",
+      "price": "€661–€666/MT",
+      "note": "[2026-12-02] 漲跌 33.5 (5.32%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "mill": "Steel hot-rolled coil import, cfr main port Southern Europe (MB-STE-0047)",
+      "product": "HR",
+      "price": "€661–€666/MT",
+      "note": "[2026-12-02] 漲跌 30.5 (4.82%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "歐洲",
+      "mill": "Steel hot-rolled coil domestic, exw Central Europe (MB-STE-0532)",
+      "product": "HR",
+      "price": "€765–€780/MT",
+      "note": "[2026-12-02] 漲跌 12.5 (1.64%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "mill": "Steel hot-rolled coil index domestic, exw Italy (MB-STE-0892)",
+      "product": "HR",
+      "price": "€806.2/MT",
+      "note": "[2026-12-04] 漲跌 1.25 (0.16%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "mill": "Steel hot-rolled coil domestic, exw Spain (MB-STE-0893)",
+      "product": "HR",
+      "price": "€785–€830/MT",
+      "note": "[2026-12-02] 漲跌 25 (3.19%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-rolled coil export, fob main port Turkey (MB-STE-0107)",
+      "product": "HR",
+      "price": "$640–$660/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-rolled coil import, cfr main port Turkey (MB-STE-0105)",
+      "product": "HR",
+      "price": "$530–$540/MT",
+      "note": "[2026-12-04] 漲跌 -3.5 (-0.65%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-rolled coil domestic, exw Turkey (MB-STE-0108)",
+      "product": "HR",
+      "price": "$670–$680/MT",
+      "note": "[2026-12-04] 漲跌 5 (0.75%)"
+    },
+    {
+      "region": "其他",
+      "country": "國際市場",
+      "mill": "Steel hot-rolled coil export, fob Black Sea, CIS (MB-STE-0014)",
+      "product": "HR",
+      "price": "$500–$520/MT",
+      "note": "[2026-09-01] 漲跌 -16.5 (-3.13%)"
+    },
+    {
+      "region": "其他",
+      "country": "國際市場",
+      "mill": "Steel hot-rolled sheet domestic, cpt Moscow, Russia, rubles/tonne incl. VAT (MB-STE-0065)",
+      "product": "HR",
+      "price": "64,000–67,600 /MT",
+      "note": "[2023-10-02] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
+      "product": "HR",
+      "price": "$1,527/MT (原 $69.25/cwt)",
+      "note": "[2026-12-04] 漲跌 0.31 (0.45%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel hot-rolled coil index, fob mill US South (MB-STE-0903)",
+      "product": "HR",
+      "price": "$1,528/MT (原 $69.3/cwt)",
+      "note": "[2026-12-02] 漲跌 1.67 (2.47%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel hot-rolled coil, import, ddp Houston (MB-STE-0180)",
+      "product": "HR",
+      "price": "$1,323–$1,389/MT (原 $1,200–$1,260/ST)",
+      "note": "[2026-12-02] 漲跌 20 (1.65%)"
+    },
+    {
+      "region": "中南美",
+      "country": "巴西",
+      "mill": "Steel hot-rolled coil, domestic, weekly, exw Brazil (MB-STE-0007)",
+      "product": "HR",
+      "price": "4,000–4,430 BRL/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "中南美",
+      "country": "南美/拉美",
+      "mill": "Steel hot-rolled coil (dry) export, fob main port Latin America (MB-STE-0133)",
+      "product": "HR",
+      "price": "$765–$800/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "中南美",
+      "country": "南美/拉美",
+      "mill": "Steel hot-rolled coil import, cfr main ports South America (MB-STE-0102)",
+      "product": "HR",
+      "price": "$620–$680/MT",
+      "note": "[2026-12-04] 漲跌 10 (1.56%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel hot-rolled coil import, cfr main port India (MB-STE-0444)",
+      "product": "HR",
+      "price": "$520–$525/MT",
+      "note": "[2026-12-04] 漲跌 -2.5 (-0.48%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel hot-rolled coil (CR grade) import, cfr main port India (MB-STE-0445)",
+      "product": "HR",
+      "price": "$525–$530/MT",
+      "note": "[2026-12-04] 漲跌 -2.5 (-0.47%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel hot-rolled coil (commodity) export, fob main port India (MB-STE-0442)",
+      "product": "HR",
+      "price": "$635–$650/MT",
+      "note": "[2026-12-04] 漲跌 12.5 (1.98%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel hot-rolled coil domestic, ex-whse India (MB-STE-0436)",
+      "product": "HR",
+      "price": "62,750–63,000 INR/MT",
+      "note": "[2026-12-04] 漲跌 -375 (-0.59%)"
+    },
+    {
+      "region": "其他",
+      "country": "中國",
+      "mill": "Steel hot-rolled coil domestic, exw Northern China (MB-STE-0158)",
+      "product": "HR",
+      "price": "3,120–3,130 RMB/MT",
+      "note": "[2026-12-04] 漲跌 20 (0.64%)"
+    },
+    {
+      "region": "其他",
+      "country": "中國",
+      "mill": "Steel hot-rolled coil index export, fob main port China (MB-STE-0144)",
+      "product": "HR",
+      "price": "$481.0/MT",
+      "note": "[2026-12-04] 漲跌 0.16 (0.03%)"
+    },
+    {
+      "region": "其他",
+      "country": "中國",
+      "mill": "Steel hot-rolled coil domestic, ex-whs Eastern China (MB-STE-0154)",
+      "product": "HR",
+      "price": "3,200–3,230 RMB/MT",
+      "note": "[2026-12-04] 漲跌 -5 (-0.16%)"
+    },
+    {
+      "region": "其他",
+      "country": "越南/東南亞",
+      "mill": "Steel hot-rolled coil import, cfr Vietnam (MB-STE-0139)",
+      "product": "HR",
+      "price": "$530–$531/MT",
+      "note": "[2026-12-04] 漲跌 -0.5 (-0.09%)"
+    },
+    {
+      "region": "韓國",
+      "country": "韓國",
+      "mill": "Steel hot-rolled coil (Japan, Korea, Taiwan-origin), import, cfr Vietnam (MB-STE-0888)",
+      "product": "HR",
+      "price": "$550.0/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0125)",
+      "product": "HR",
+      "price": "$495–$525/MT",
+      "note": "[2026-03-17] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-rolled coil import, cfr Saudi Arabia (MB-STE-0113)",
+      "product": "HR",
+      "price": "$630–$632/MT",
+      "note": "[2026-12-01] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "中南美",
+      "country": "巴西",
+      "mill": "Steel cold-rolled coil, domestic, weekly, exw Brazil (MB-STE-0005)",
+      "product": "CR",
+      "price": "5,000–5,300 BRL/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "國際市場",
+      "mill": "Steel cold-rolled coil export, fob Black Sea, CIS (MB-STE-0012)",
+      "product": "CR",
+      "price": "$605–$635/MT",
+      "note": "[2026-09-01] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "北歐",
+      "mill": "Steel cold-rolled coil domestic, exw Northern Europe (MB-STE-0026)",
+      "product": "CR",
+      "price": "€910–€920/MT",
+      "note": "[2026-12-02] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "mill": "Steel cold-rolled coil domestic, exw Southern Europe (MB-STE-0027)",
+      "product": "CR",
+      "price": "€920–€960/MT",
+      "note": "[2026-12-02] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "北歐",
+      "mill": "Steel cold-rolled coil import, cfr main port Northern Europe (MB-STE-0044)",
+      "product": "CR",
+      "price": "€720–€730/MT",
+      "note": "[2026-12-02] 漲跌 12.5 (1.75%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "mill": "Steel cold-rolled coil import, cfr main port Southern Europe (MB-STE-0045)",
+      "product": "CR",
+      "price": "€720–€730/MT",
+      "note": "[2026-12-02] 漲跌 12.5 (1.75%)"
+    },
+    {
+      "region": "其他",
+      "country": "國際市場",
+      "mill": "Steel cold-rolled sheet domestic, cpt Moscow, Russia, rubles/tonne incl. VAT (MB-STE-0064)",
+      "product": "CR",
+      "price": "76,500–79,500 /MT",
+      "note": "[2023-10-02] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "中南美",
+      "country": "南美/拉美",
+      "mill": "Steel cold-rolled coil import, cfr main ports South America (MB-STE-0103)",
+      "product": "CR",
+      "price": "$700–$750/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel cold-rolled coil import, cfr main port Turkey (MB-STE-0106)",
+      "product": "CR",
+      "price": "$640–$650/MT",
+      "note": "[2026-12-04] 漲跌 17.5 (2.79%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel cold-rolled coil domestic, exw Turkey (MB-STE-0109)",
+      "product": "CR",
+      "price": "$780–$810/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel cold-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0124)",
+      "product": "CR",
+      "price": "$560–$570/MT",
+      "note": "[2026-03-17] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "中南美",
+      "country": "南美/拉美",
+      "mill": "Steel cold-rolled coil export, fob main port Latin America (MB-STE-0132)",
+      "product": "CR",
+      "price": "$800–$820/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "中國",
+      "mill": "Steel cold-rolled coil export, fob China main port (MB-STE-0145)",
+      "product": "CR",
+      "price": "$540–$545/MT",
+      "note": "[2026-12-01] 漲跌 5 (0.93%)"
+    },
+    {
+      "region": "其他",
+      "country": "中國",
+      "mill": "Steel cold-rolled coil domestic, ex-whs Eastern China (MB-STE-0153)",
+      "product": "CR",
+      "price": "3,560–3,610 RMB/MT",
+      "note": "[2026-12-04] 漲跌 -10 (-0.28%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel cold-rolled coil, import, ddp Houston (MB-STE-0181)",
+      "product": "CR",
+      "price": "$1,301–$1,356/MT (原 $1,180–$1,230/ST)",
+      "note": "[2026-12-02] 漲跌 -30 (-2.43%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel cold-rolled coil, fob mill US (MB-STE-0185)",
+      "product": "CR",
+      "price": "$1,764/MT (原 $80.0/cwt)",
+      "note": "[2026-12-03] 漲跌 1 (1.27%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel cold-rolled coil domestic, ex-whse India (MB-STE-0435)",
+      "product": "CR",
+      "price": "72,500 INR/MT",
+      "note": "[2026-12-04] 漲跌 -500 (-0.68%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel cold-rolled coil import, cfr main port India (MB-STE-0443)",
+      "product": "CR",
+      "price": "$605–$610/MT",
+      "note": "[2026-12-04] 漲跌 -5 (-0.82%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel hot-dipped galvanized coil (hot-rolled base), fob mill US (MB-STE-0883)",
+      "product": "HDG/GL",
+      "price": "$1,786/MT (原 $81.0/cwt)",
+      "note": "[2026-12-03] 漲跌 1 (1.25%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-dipped galvanized export, fob Turkey (MB-STE-0780)",
+      "product": "HDG/GL",
+      "price": "$890–$910/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel hot-dipped galvanized coil domestic, ex-whse India (MB-STE-0434)",
+      "product": "HDG/GL",
+      "price": "78,000–80,000 INR/MT",
+      "note": "[2026-12-04] 漲跌 -1000 (-1.25%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "mill": "Steel hot-dipped galvanized coil domestic, exw Southern Europe (MB-STE-0031)",
+      "product": "HDG/GL",
+      "price": "€890–€920/MT",
+      "note": "[2026-12-02] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "中南美",
+      "country": "南美/拉美",
+      "mill": "Steel hot-dipped galvanized coil import, cfr main ports South America (MB-STE-0104)",
+      "product": "HDG/GL",
+      "price": "$805–$830/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "北歐",
+      "mill": "Steel hot-dipped galvanized coil import, cfr main port Northern Europe (MB-STE-0091)",
+      "product": "HDG/GL",
+      "price": "€765–€775/MT",
+      "note": "[2026-12-02] 漲跌 15 (1.99%)"
+    },
+    {
+      "region": "其他",
+      "country": "中國",
+      "mill": "Steel hot-dipped galvanized coil domestic, ex-whs Eastern China (MB-STE-0021)",
+      "product": "HDG/GL",
+      "price": "3,830–3,880 RMB/MT",
+      "note": "[2026-12-04] 漲跌 -35 (-0.90%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-dipped galvanized coil domestic, exw Turkey (MB-STE-0110)",
+      "product": "HDG/GL",
+      "price": "$890–$910/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "mill": "Steel hot-dipped galvanized coil import, cfr main port Southern Europe (MB-STE-0048)",
+      "product": "HDG/GL",
+      "price": "€765–€775/MT",
+      "note": "[2026-12-02] 漲跌 15 (1.99%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "北歐",
+      "mill": "Steel hot-dipped galvanized coil domestic, exw Northern Europe (MB-STE-0030)",
+      "product": "HDG/GL",
+      "price": "€900–€905/MT",
+      "note": "[2026-12-02] 漲跌 12.5 (1.40%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-dipped-galvanized coil import, cfr Jebel Ali, UAE (MB-STE-0123)",
+      "product": "HDG/GL",
+      "price": "$660–$690/MT",
+      "note": "[2026-03-17] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel hot-dipped galvanized coil (cold-rolled base), fob mill US (MB-STE-0186)",
+      "product": "HDG/GL",
+      "price": "$1,808/MT (原 $82.0/cwt)",
+      "note": "[2026-12-03] 漲跌 1 (1.23%)"
+    },
+    {
+      "region": "中南美",
+      "country": "巴西",
+      "mill": "Steel hot-dipped galvanized coil, domestic, weekly, exw Brazil (MB-STE-0006)",
+      "product": "HDG/GL",
+      "price": "5,050–5,400 BRL/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel hot-dipped galvanized coil export, fob main port India (MB-STE-0441)",
+      "product": "HDG/GL",
+      "price": "$860–$880/MT",
+      "note": "[2026-12-04] 漲跌 -5 (-0.57%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel hot-dipped galvanized 0.012 inch G30, ddp Houston (MB-STE-0182)",
+      "product": "HDG/GL",
+      "price": "$1,874–$1,962/MT (原 $1,700–$1,780/ST)",
+      "note": "[2026-12-02] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel hot-dipped galvanized coil 0.03-0.13 inch G90 (cold- rolled base), fob mill US (MB-STE-0212)",
+      "product": "HDG/GL",
+      "price": "$1,984/MT (原 $90.0/cwt)",
+      "note": "[2026-12-03] 漲跌 1 (1.12%)"
+    },
+    {
+      "region": "其他",
+      "country": "中國",
+      "mill": "Steel galvanized coil 1mm export, fob main port China (MB-STE-0009)",
+      "product": "HDG/GL",
+      "price": "$575–$590/MT",
+      "note": "[2026-12-01] 漲跌 4 (0.69%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel prepainted galvanized domestic, exw Turkey (MB-STE-0111)",
+      "product": "HDG/GL",
+      "price": "$1,020–$1,040/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel coil Galvalume, fob mill US (MB-STE-0187)",
+      "product": "HDG/GL",
+      "price": "$1,631/MT (原 $74.0/cwt)",
+      "note": "[2026-11-17] 漲跌 2.5 (3.50%)"
+    },
+    {
+      "region": "中南美",
+      "country": "南美/拉美",
+      "mill": "Steel coil Galvalume import, cfr main ports South America (MB-STE-0850)",
+      "product": "HDG/GL",
+      "price": "$920–$950/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel coil 55% Al-Zn coated steel import, South Korean-made, ddp Gulf Ports (MB-STE-0914)",
+      "product": "HDG/GL",
+      "price": "$2,028/MT (原 $92.0/cwt)",
+      "note": "[2026-11-17] 漲跌 7 (8.24%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel coil 55% Al-Zn coated steel import, non-South Korean- made, ddp Gulf Ports (MB-STE-0915)",
+      "product": "HDG/GL",
+      "price": "$2,072/MT (原 $94.0/cwt)",
+      "note": "[2026-11-17] 漲跌 7 (8.05%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "韓國",
+      "mill": "Hyundai",
+      "product": "CR",
+      "price": "FOB $665 (較中鋼高 €20~25)",
+      "note": "Duferco 因下游無法接受而未承接。交期為 2027/1-2 船期。"
+    },
+    {
+      "region": "歐洲",
+      "country": "土耳其",
+      "mill": "各廠",
+      "product": "CR",
+      "price": "低於中鋼 €25~30",
+      "note": "交期短，但厚度 2.0mm / 寬度 1,250mm 上限限制其競爭力。"
+    },
+    {
+      "region": "歐洲",
+      "country": "印尼",
+      "mill": "Dexin / PT KP",
+      "product": "HR",
+      "price": "FOB $680~700",
+      "note": "德信供應 S235、PT KP 供應 S355MC，近期受配額緊縮影響。"
+    },
+    {
+      "region": "歐洲",
+      "country": "越南",
+      "mill": "Nam Kim",
+      "product": "HDG",
+      "price": "低價",
+      "note": "出貨欠缺管控、配額及 CBAM 風險高，Duferco 暫停承作。"
+    },
+    {
+      "region": "英國",
+      "country": "韓國",
+      "mill": "POSCO",
+      "product": "CR",
+      "price": "CFR $720 / FOB $630~635",
+      "note": "每月固定 1-2 班船，運費具優勢便於補庫，但 BA 退火冷軋配量有限。"
+    },
+    {
+      "region": "英國",
+      "country": "中國",
+      "mill": "杭鋼",
+      "product": "CR",
+      "price": "CFR $670~680",
+      "note": "低價報盤已成為英國一般級冷軋比價基準，部分機櫃/家電排除中國料。"
+    },
+    {
+      "region": "英國",
+      "country": "日本",
+      "mill": "NSC",
+      "product": "CR",
+      "price": "-",
+      "note": "機櫃用 DC01 既有主力，與 Belmont/Upton 長期合作，較少承接複雜規格。"
+    }
+  ],
+  "tradePolicies": [
+    {
+      "market": "歐洲 EU / 德國 DE",
+      "issue": "2026/12/4 EMW 訪談｜配額、AD 與 EPD 門檻",
+      "detail": "歐洲 3 月排程因終端售價跟進慢而對漲價較謹慎；2 月底前裝船與配額清關時程緊迫，EPD 為關鍵切入點，建築與型鋼通路景氣偏弱。"
+    },
+    {
+      "market": "日本 JP",
+      "issue": "2026/12/4 EMW 訪談｜反傾銷時程與出貨截止",
+      "detail": "相關品項面臨反傾銷時程壓力，訂單需力求在 2 月底前裝船，避免後續稅費與交期風險。"
+    },
+    {
+      "market": "亞洲與跨區競廠 VN/CN/KR/IN/TR",
+      "issue": "2026/12/4 EMW 訪談｜低價競爭與料源流向",
+      "detail": "越南低價競爭與產能擴張明顯，部分受阻料源轉向其他市場；各國 AD／Safeguard 與原產地／合規要求持續影響報價策略。"
+    },
+    {
+      "market": "歐盟 EU",
+      "issue": "Cat. 2 冷軋配額與 AD",
+      "detail": "免稅配額自 2026/7 起降至 1,830 萬噸，超額稅率 50%。中鋼/中鴻另課徵 20.7% 反傾銷稅。實績配額須於 2027/1/29 前報關。"
+    },
+    {
+      "market": "歐盟 EU",
+      "issue": "CBAM 碳邊境調整機制",
+      "detail": "貿易商暫以 €72/MT 預估成本計價。中鋼由 SGS 查證中，須提供 Actual Value 取代預設值以提升 DDP 競爭力。"
+    },
+    {
+      "market": "歐盟 EU",
+      "issue": "Melt and Pour (熔鑄地)",
+      "detail": "2026/10 起要求進口人提出證明，2028/6 前評估是否以熔鑄地認定配額資格，對中鋼一貫製程有利。"
+    },
+    {
+      "market": "英國 UK",
+      "issue": "配額與 CBAM",
+      "detail": "冷軋無配額限制，為優先拓銷品項。UK CBAM 預估成本約 £17~31/MT。英國 11/16 公布 M&P 申報規定，僅為透明化及蒐集資料。"
+    },
+    {
+      "market": "韓國 KR",
+      "issue": "熱軋反傾銷 MIP",
+      "detail": "對中國熱軋實施最低限價 (MIP 約 $731~737) 與配額，預計 1 月終裁。越南料趁勢搶進，中鋼可評估二三級非汽車一般料補位機會。"
+    },
+    {
+      "market": "美國 US",
+      "issue": "232 國安關稅與反傾銷",
+      "detail": "維持 50% 鋼鐵 232 關稅，因本土冷軋高達 $1,600~1,700/ST，進口仍具套利空間。近期韓國輸美暴增，引發本土鋼廠反傾銷請願。"
+    }
+  ],
+  "marketUpdatedAt": "2026-12-07",
+  "marketSource": "Fastmarkets Steel prices & news Daily 20261207.pdf",
+  "priceHistory": [
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0028",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-rolled coil index domestic, exw Northern Europe (MB-STE-0028)",
+      "priceMt": 802.8,
+      "currency": "EUR",
+      "rawPrice": "€802.8/MT",
+      "change": "-0.32%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0028",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-rolled coil index domestic, exw Northern Europe (MB-STE-0028)",
+      "priceMt": 776.2,
+      "currency": "EUR",
+      "rawPrice": "€776.2/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0046",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-rolled coil import, cfr main port Northern Europe (MB-STE-0046)",
+      "priceMt": 663.5,
+      "currency": "EUR",
+      "rawPrice": "€661–€666/MT",
+      "change": "5.32%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0046",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-rolled coil import, cfr main port Northern Europe (MB-STE-0046)",
+      "priceMt": 629.4,
+      "currency": "EUR",
+      "rawPrice": "€599–€660/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0047",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil import, cfr main port Southern Europe (MB-STE-0047)",
+      "priceMt": 663.5,
+      "currency": "EUR",
+      "rawPrice": "€661–€666/MT",
+      "change": "4.82%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0047",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil import, cfr main port Southern Europe (MB-STE-0047)",
+      "priceMt": 628.9,
+      "currency": "EUR",
+      "rawPrice": "€599–€659/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0532",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "歐洲",
+      "label": "Steel hot-rolled coil domestic, exw Central Europe (MB-STE-0532)",
+      "priceMt": 772.5,
+      "currency": "EUR",
+      "rawPrice": "€765–€780/MT",
+      "change": "1.64%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0532",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "歐洲",
+      "label": "Steel hot-rolled coil domestic, exw Central Europe (MB-STE-0532)",
+      "priceMt": 752.5,
+      "currency": "EUR",
+      "rawPrice": "€742–€762/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0892",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil index domestic, exw Italy (MB-STE-0892)",
+      "priceMt": 806.2,
+      "currency": "EUR",
+      "rawPrice": "€806.2/MT",
+      "change": "0.16%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0892",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil index domestic, exw Italy (MB-STE-0892)",
+      "priceMt": 768.6,
+      "currency": "EUR",
+      "rawPrice": "€768.6/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0893",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil domestic, exw Spain (MB-STE-0893)",
+      "priceMt": 807.5,
+      "currency": "EUR",
+      "rawPrice": "€785–€830/MT",
+      "change": "3.19%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0893",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil domestic, exw Spain (MB-STE-0893)",
+      "priceMt": 773.8,
+      "currency": "EUR",
+      "rawPrice": "€770–€778/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0107",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil export, fob main port Turkey (MB-STE-0107)",
+      "priceMt": 650.0,
+      "currency": "USD",
+      "rawPrice": "$640–$660/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0107",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil export, fob main port Turkey (MB-STE-0107)",
+      "priceMt": 640.0,
+      "currency": "USD",
+      "rawPrice": "$630–$650/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0105",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr main port Turkey (MB-STE-0105)",
+      "priceMt": 535.0,
+      "currency": "USD",
+      "rawPrice": "$530–$540/MT",
+      "change": "-0.65%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0105",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr main port Turkey (MB-STE-0105)",
+      "priceMt": 539.6,
+      "currency": "USD",
+      "rawPrice": "$538–$541/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0108",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil domestic, exw Turkey (MB-STE-0108)",
+      "priceMt": 675.0,
+      "currency": "USD",
+      "rawPrice": "$670–$680/MT",
+      "change": "0.75%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0108",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil domestic, exw Turkey (MB-STE-0108)",
+      "priceMt": 657.5,
+      "currency": "USD",
+      "rawPrice": "$650–$665/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-09-01",
+      "symbol": "MB-STE-0014",
+      "product": "HR",
+      "region": "其他",
+      "country": "國際市場",
+      "label": "Steel hot-rolled coil export, fob Black Sea, CIS (MB-STE-0014)",
+      "priceMt": 510.0,
+      "currency": "USD",
+      "rawPrice": "$500–$520/MT",
+      "change": "-3.13%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0014",
+      "product": "HR",
+      "region": "其他",
+      "country": "國際市場",
+      "label": "Steel hot-rolled coil export, fob Black Sea, CIS (MB-STE-0014)",
+      "priceMt": 510.0,
+      "currency": "USD",
+      "rawPrice": "$500–$520/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0184",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
+      "priceMt": 1527,
+      "currency": "USD",
+      "rawPrice": "$1,527/MT (原 $69.25/cwt)",
+      "change": "0.45%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0184",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
+      "priceMt": 1483,
+      "currency": "USD",
+      "rawPrice": "$1,483/MT (原 $67.29/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0903",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil index, fob mill US South (MB-STE-0903)",
+      "priceMt": 1528,
+      "currency": "USD",
+      "rawPrice": "$1,528/MT (原 $69.3/cwt)",
+      "change": "2.47%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0903",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil index, fob mill US South (MB-STE-0903)",
+      "priceMt": 1486,
+      "currency": "USD",
+      "rawPrice": "$1,486/MT (原 $67.41/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0180",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil, import, ddp Houston (MB-STE-0180)",
+      "priceMt": 1356,
+      "currency": "USD",
+      "rawPrice": "$1,323–$1,389/MT (原 $1,200–$1,260/ST)",
+      "change": "1.65%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0180",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil, import, ddp Houston (MB-STE-0180)",
+      "priceMt": 1312,
+      "currency": "USD",
+      "rawPrice": "$1,279–$1,345/MT (原 $1,160–$1,220/ST) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0133",
+      "product": "HR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-rolled coil (dry) export, fob main port Latin America (MB-STE-0133)",
+      "priceMt": 782.5,
+      "currency": "USD",
+      "rawPrice": "$765–$800/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0133",
+      "product": "HR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-rolled coil (dry) export, fob main port Latin America (MB-STE-0133)",
+      "priceMt": 722.5,
+      "currency": "USD",
+      "rawPrice": "$705–$740/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0102",
+      "product": "HR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-rolled coil import, cfr main ports South America (MB-STE-0102)",
+      "priceMt": 650.0,
+      "currency": "USD",
+      "rawPrice": "$620–$680/MT",
+      "change": "1.56%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0102",
+      "product": "HR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-rolled coil import, cfr main ports South America (MB-STE-0102)",
+      "priceMt": 627.5,
+      "currency": "USD",
+      "rawPrice": "$610–$645/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0444",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil import, cfr main port India (MB-STE-0444)",
+      "priceMt": 522.5,
+      "currency": "USD",
+      "rawPrice": "$520–$525/MT",
+      "change": "-0.48%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0444",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil import, cfr main port India (MB-STE-0444)",
+      "priceMt": 523.8,
+      "currency": "USD",
+      "rawPrice": "$520–$528/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0445",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil (CR grade) import, cfr main port India (MB-STE-0445)",
+      "priceMt": 527.5,
+      "currency": "USD",
+      "rawPrice": "$525–$530/MT",
+      "change": "-0.47%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0445",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil (CR grade) import, cfr main port India (MB-STE-0445)",
+      "priceMt": 529.4,
+      "currency": "USD",
+      "rawPrice": "$526–$532/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0442",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil (commodity) export, fob main port India (MB-STE-0442)",
+      "priceMt": 642.5,
+      "currency": "USD",
+      "rawPrice": "$635–$650/MT",
+      "change": "1.98%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0442",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil (commodity) export, fob main port India (MB-STE-0442)",
+      "priceMt": 628.1,
+      "currency": "USD",
+      "rawPrice": "$621–$635/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0144",
+      "product": "HR",
+      "region": "其他",
+      "country": "中國",
+      "label": "Steel hot-rolled coil index export, fob main port China (MB-STE-0144)",
+      "priceMt": 481.0,
+      "currency": "USD",
+      "rawPrice": "$481.0/MT",
+      "change": "0.03%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0144",
+      "product": "HR",
+      "region": "其他",
+      "country": "中國",
+      "label": "Steel hot-rolled coil index export, fob main port China (MB-STE-0144)",
+      "priceMt": 479.0,
+      "currency": "USD",
+      "rawPrice": "$479.0/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0139",
+      "product": "HR",
+      "region": "其他",
+      "country": "越南/東南亞",
+      "label": "Steel hot-rolled coil import, cfr Vietnam (MB-STE-0139)",
+      "priceMt": 530.5,
+      "currency": "USD",
+      "rawPrice": "$530–$531/MT",
+      "change": "-0.09%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0139",
+      "product": "HR",
+      "region": "其他",
+      "country": "越南/東南亞",
+      "label": "Steel hot-rolled coil import, cfr Vietnam (MB-STE-0139)",
+      "priceMt": 530.9,
+      "currency": "USD",
+      "rawPrice": "$530–$532/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0888",
+      "product": "HR",
+      "region": "韓國",
+      "country": "韓國",
+      "label": "Steel hot-rolled coil (Japan, Korea, Taiwan-origin), import, cfr Vietnam (MB-STE-0888)",
+      "priceMt": 550.0,
+      "currency": "USD",
+      "rawPrice": "$550.0/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0888",
+      "product": "HR",
+      "region": "韓國",
+      "country": "韓國",
+      "label": "Steel hot-rolled coil (Japan, Korea, Taiwan-origin), import, cfr Vietnam (MB-STE-0888)",
+      "priceMt": 550.0,
+      "currency": "USD",
+      "rawPrice": "$550.0/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-03-17",
+      "symbol": "MB-STE-0125",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0125)",
+      "priceMt": 510.0,
+      "currency": "USD",
+      "rawPrice": "$495–$525/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-02-30",
+      "symbol": "MB-STE-0125",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0125)",
+      "priceMt": 499.8,
+      "currency": "USD",
+      "rawPrice": "$484–$515/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "MB-STE-0113",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr Saudi Arabia (MB-STE-0113)",
+      "priceMt": 631.0,
+      "currency": "USD",
+      "rawPrice": "$630–$632/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0113",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr Saudi Arabia (MB-STE-0113)",
+      "priceMt": 636.5,
+      "currency": "USD",
+      "rawPrice": "$632–$640/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-09-01",
+      "symbol": "MB-STE-0012",
+      "product": "CR",
+      "region": "其他",
+      "country": "國際市場",
+      "label": "Steel cold-rolled coil export, fob Black Sea, CIS (MB-STE-0012)",
+      "priceMt": 620.0,
+      "currency": "USD",
+      "rawPrice": "$605–$635/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0012",
+      "product": "CR",
+      "region": "其他",
+      "country": "國際市場",
+      "label": "Steel cold-rolled coil export, fob Black Sea, CIS (MB-STE-0012)",
+      "priceMt": 620.0,
+      "currency": "USD",
+      "rawPrice": "$605–$635/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0026",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel cold-rolled coil domestic, exw Northern Europe (MB-STE-0026)",
+      "priceMt": 915.0,
+      "currency": "EUR",
+      "rawPrice": "€910–€920/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0026",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel cold-rolled coil domestic, exw Northern Europe (MB-STE-0026)",
+      "priceMt": 901.2,
+      "currency": "EUR",
+      "rawPrice": "€888–€915/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0027",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel cold-rolled coil domestic, exw Southern Europe (MB-STE-0027)",
+      "priceMt": 940.0,
+      "currency": "EUR",
+      "rawPrice": "€920–€960/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0027",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel cold-rolled coil domestic, exw Southern Europe (MB-STE-0027)",
+      "priceMt": 911.9,
+      "currency": "EUR",
+      "rawPrice": "€900–€924/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0044",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel cold-rolled coil import, cfr main port Northern Europe (MB-STE-0044)",
+      "priceMt": 725.0,
+      "currency": "EUR",
+      "rawPrice": "€720–€730/MT",
+      "change": "1.75%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0044",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel cold-rolled coil import, cfr main port Northern Europe (MB-STE-0044)",
+      "priceMt": 709.4,
+      "currency": "EUR",
+      "rawPrice": "€699–€720/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0045",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel cold-rolled coil import, cfr main port Southern Europe (MB-STE-0045)",
+      "priceMt": 725.0,
+      "currency": "EUR",
+      "rawPrice": "€720–€730/MT",
+      "change": "1.75%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0045",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel cold-rolled coil import, cfr main port Southern Europe (MB-STE-0045)",
+      "priceMt": 709.4,
+      "currency": "EUR",
+      "rawPrice": "€699–€720/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0103",
+      "product": "CR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel cold-rolled coil import, cfr main ports South America (MB-STE-0103)",
+      "priceMt": 725.0,
+      "currency": "USD",
+      "rawPrice": "$700–$750/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0103",
+      "product": "CR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel cold-rolled coil import, cfr main ports South America (MB-STE-0103)",
+      "priceMt": 720.0,
+      "currency": "USD",
+      "rawPrice": "$700–$740/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0106",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil import, cfr main port Turkey (MB-STE-0106)",
+      "priceMt": 645.0,
+      "currency": "USD",
+      "rawPrice": "$640–$650/MT",
+      "change": "2.79%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0106",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil import, cfr main port Turkey (MB-STE-0106)",
+      "priceMt": 627.5,
+      "currency": "USD",
+      "rawPrice": "$625–$630/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0109",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil domestic, exw Turkey (MB-STE-0109)",
+      "priceMt": 795.0,
+      "currency": "USD",
+      "rawPrice": "$780–$810/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0109",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil domestic, exw Turkey (MB-STE-0109)",
+      "priceMt": 771.2,
+      "currency": "USD",
+      "rawPrice": "$762–$780/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-03-17",
+      "symbol": "MB-STE-0124",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0124)",
+      "priceMt": 565.0,
+      "currency": "USD",
+      "rawPrice": "$560–$570/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-02-30",
+      "symbol": "MB-STE-0124",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0124)",
+      "priceMt": 555.0,
+      "currency": "USD",
+      "rawPrice": "$550–$560/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0132",
+      "product": "CR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel cold-rolled coil export, fob main port Latin America (MB-STE-0132)",
+      "priceMt": 810.0,
+      "currency": "USD",
+      "rawPrice": "$800–$820/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0132",
+      "product": "CR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel cold-rolled coil export, fob main port Latin America (MB-STE-0132)",
+      "priceMt": 810.0,
+      "currency": "USD",
+      "rawPrice": "$800–$820/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "MB-STE-0145",
+      "product": "CR",
+      "region": "其他",
+      "country": "中國",
+      "label": "Steel cold-rolled coil export, fob China main port (MB-STE-0145)",
+      "priceMt": 542.5,
+      "currency": "USD",
+      "rawPrice": "$540–$545/MT",
+      "change": "0.93%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0145",
+      "product": "CR",
+      "region": "其他",
+      "country": "中國",
+      "label": "Steel cold-rolled coil export, fob China main port (MB-STE-0145)",
+      "priceMt": 543.8,
+      "currency": "USD",
+      "rawPrice": "$541–$546/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0181",
+      "product": "CR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel cold-rolled coil, import, ddp Houston (MB-STE-0181)",
+      "priceMt": 1328,
+      "currency": "USD",
+      "rawPrice": "$1,301–$1,356/MT (原 $1,180–$1,230/ST)",
+      "change": "-2.43%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0181",
+      "product": "CR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel cold-rolled coil, import, ddp Houston (MB-STE-0181)",
+      "priceMt": 1356,
+      "currency": "USD",
+      "rawPrice": "$1,328–$1,383/MT (原 $1,205–$1,255/ST) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-03",
+      "symbol": "MB-STE-0185",
+      "product": "CR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel cold-rolled coil, fob mill US (MB-STE-0185)",
+      "priceMt": 1764,
+      "currency": "USD",
+      "rawPrice": "$1,764/MT (原 $80.0/cwt)",
+      "change": "1.27%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0185",
+      "product": "CR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel cold-rolled coil, fob mill US (MB-STE-0185)",
+      "priceMt": 1722,
+      "currency": "USD",
+      "rawPrice": "$1,722/MT (原 $78.13/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0443",
+      "product": "CR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel cold-rolled coil import, cfr main port India (MB-STE-0443)",
+      "priceMt": 607.5,
+      "currency": "USD",
+      "rawPrice": "$605–$610/MT",
+      "change": "-0.82%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0443",
+      "product": "CR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel cold-rolled coil import, cfr main port India (MB-STE-0443)",
+      "priceMt": 608.8,
+      "currency": "USD",
+      "rawPrice": "$605–$612/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-03",
+      "symbol": "MB-STE-0883",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil (hot-rolled base), fob mill US (MB-STE-0883)",
+      "priceMt": 1786,
+      "currency": "USD",
+      "rawPrice": "$1,786/MT (原 $81.0/cwt)",
+      "change": "1.25%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0883",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil (hot-rolled base), fob mill US (MB-STE-0883)",
+      "priceMt": 1742,
+      "currency": "USD",
+      "rawPrice": "$1,742/MT (原 $79.0/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0780",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped galvanized export, fob Turkey (MB-STE-0780)",
+      "priceMt": 900.0,
+      "currency": "USD",
+      "rawPrice": "$890–$910/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0780",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped galvanized export, fob Turkey (MB-STE-0780)",
+      "priceMt": 875.0,
+      "currency": "USD",
+      "rawPrice": "$862–$888/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0031",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Southern Europe (MB-STE-0031)",
+      "priceMt": 905.0,
+      "currency": "EUR",
+      "rawPrice": "€890–€920/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0031",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Southern Europe (MB-STE-0031)",
+      "priceMt": 883.8,
+      "currency": "EUR",
+      "rawPrice": "€874–€894/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0104",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-dipped galvanized coil import, cfr main ports South America (MB-STE-0104)",
+      "priceMt": 817.5,
+      "currency": "USD",
+      "rawPrice": "$805–$830/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0104",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-dipped galvanized coil import, cfr main ports South America (MB-STE-0104)",
+      "priceMt": 810.6,
+      "currency": "USD",
+      "rawPrice": "$791–$830/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0091",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-dipped galvanized coil import, cfr main port Northern Europe (MB-STE-0091)",
+      "priceMt": 770.0,
+      "currency": "EUR",
+      "rawPrice": "€765–€775/MT",
+      "change": "1.99%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0091",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-dipped galvanized coil import, cfr main port Northern Europe (MB-STE-0091)",
+      "priceMt": 755.0,
+      "currency": "EUR",
+      "rawPrice": "€745–€765/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0110",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Turkey (MB-STE-0110)",
+      "priceMt": 900.0,
+      "currency": "USD",
+      "rawPrice": "$890–$910/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0110",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Turkey (MB-STE-0110)",
+      "priceMt": 875.0,
+      "currency": "USD",
+      "rawPrice": "$862–$888/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0048",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-dipped galvanized coil import, cfr main port Southern Europe (MB-STE-0048)",
+      "priceMt": 770.0,
+      "currency": "EUR",
+      "rawPrice": "€765–€775/MT",
+      "change": "1.99%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0048",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-dipped galvanized coil import, cfr main port Southern Europe (MB-STE-0048)",
+      "priceMt": 755.0,
+      "currency": "EUR",
+      "rawPrice": "€745–€765/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0030",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Northern Europe (MB-STE-0030)",
+      "priceMt": 902.5,
+      "currency": "EUR",
+      "rawPrice": "€900–€905/MT",
+      "change": "1.40%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0030",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Northern Europe (MB-STE-0030)",
+      "priceMt": 878.1,
+      "currency": "EUR",
+      "rawPrice": "€856–€900/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-03-17",
+      "symbol": "MB-STE-0123",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped-galvanized coil import, cfr Jebel Ali, UAE (MB-STE-0123)",
+      "priceMt": 675.0,
+      "currency": "USD",
+      "rawPrice": "$660–$690/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-02-30",
+      "symbol": "MB-STE-0123",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped-galvanized coil import, cfr Jebel Ali, UAE (MB-STE-0123)",
+      "priceMt": 665.0,
+      "currency": "USD",
+      "rawPrice": "$650–$680/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-03",
+      "symbol": "MB-STE-0186",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil (cold-rolled base), fob mill US (MB-STE-0186)",
+      "priceMt": 1808,
+      "currency": "USD",
+      "rawPrice": "$1,808/MT (原 $82.0/cwt)",
+      "change": "1.23%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0186",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil (cold-rolled base), fob mill US (MB-STE-0186)",
+      "priceMt": 1764,
+      "currency": "USD",
+      "rawPrice": "$1,764/MT (原 $80.0/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0441",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-dipped galvanized coil export, fob main port India (MB-STE-0441)",
+      "priceMt": 870.0,
+      "currency": "USD",
+      "rawPrice": "$860–$880/MT",
+      "change": "-0.57%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0441",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-dipped galvanized coil export, fob main port India (MB-STE-0441)",
+      "priceMt": 875.0,
+      "currency": "USD",
+      "rawPrice": "$870–$880/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0182",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized 0.012 inch G30, ddp Houston (MB-STE-0182)",
+      "priceMt": 1918,
+      "currency": "USD",
+      "rawPrice": "$1,874–$1,962/MT (原 $1,700–$1,780/ST)",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0182",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized 0.012 inch G30, ddp Houston (MB-STE-0182)",
+      "priceMt": 1918,
+      "currency": "USD",
+      "rawPrice": "$1,874–$1,962/MT (原 $1,700–$1,780/ST) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-03",
+      "symbol": "MB-STE-0212",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil 0.03-0.13 inch G90 (cold- rolled base), fob mill US (MB-STE-0212)",
+      "priceMt": 1984,
+      "currency": "USD",
+      "rawPrice": "$1,984/MT (原 $90.0/cwt)",
+      "change": "1.12%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0212",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil 0.03-0.13 inch G90 (cold- rolled base), fob mill US (MB-STE-0212)",
+      "priceMt": 23314,
+      "currency": "USD",
+      "rawPrice": "$1,940–$44,688/MT (原 $88.0–$2027.0/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "MB-STE-0009",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "中國",
+      "label": "Steel galvanized coil 1mm export, fob main port China (MB-STE-0009)",
+      "priceMt": 582.5,
+      "currency": "USD",
+      "rawPrice": "$575–$590/MT",
+      "change": "0.69%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0009",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "中國",
+      "label": "Steel galvanized coil 1mm export, fob main port China (MB-STE-0009)",
+      "priceMt": 585.4,
+      "currency": "USD",
+      "rawPrice": "$578–$593/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0111",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel prepainted galvanized domestic, exw Turkey (MB-STE-0111)",
+      "priceMt": 1030.0,
+      "currency": "USD",
+      "rawPrice": "$1,020–$1,040/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0111",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel prepainted galvanized domestic, exw Turkey (MB-STE-0111)",
+      "priceMt": 993.8,
+      "currency": "USD",
+      "rawPrice": "$985–$1,002/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-17",
+      "symbol": "MB-STE-0187",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil Galvalume, fob mill US (MB-STE-0187)",
+      "priceMt": 1631,
+      "currency": "USD",
+      "rawPrice": "$1,631/MT (原 $74.0/cwt)",
+      "change": "3.50%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0187",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil Galvalume, fob mill US (MB-STE-0187)",
+      "priceMt": 1631,
+      "currency": "USD",
+      "rawPrice": "$1,631/MT (原 $74.0/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0850",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel coil Galvalume import, cfr main ports South America (MB-STE-0850)",
+      "priceMt": 935.0,
+      "currency": "USD",
+      "rawPrice": "$920–$950/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0850",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel coil Galvalume import, cfr main ports South America (MB-STE-0850)",
+      "priceMt": 930.0,
+      "currency": "USD",
+      "rawPrice": "$918–$942/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-17",
+      "symbol": "MB-STE-0914",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil 55% Al-Zn coated steel import, South Korean-made, ddp Gulf Ports (MB-STE-0914)",
+      "priceMt": 2028,
+      "currency": "USD",
+      "rawPrice": "$2,028/MT (原 $92.0/cwt)",
+      "change": "8.24%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0914",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil 55% Al-Zn coated steel import, South Korean-made, ddp Gulf Ports (MB-STE-0914)",
+      "priceMt": 2028,
+      "currency": "USD",
+      "rawPrice": "$2,028/MT (原 $92.0/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-17",
+      "symbol": "MB-STE-0915",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil 55% Al-Zn coated steel import, non-South Korean- made, ddp Gulf Ports (MB-STE-0915)",
+      "priceMt": 2072,
+      "currency": "USD",
+      "rawPrice": "$2,072/MT (原 $94.0/cwt)",
+      "change": "8.05%"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0915",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil 55% Al-Zn coated steel import, non-South Korean- made, ddp Gulf Ports (MB-STE-0915)",
+      "priceMt": 2072,
+      "currency": "USD",
+      "rawPrice": "$2,072/MT (原 $94.0/cwt) [上月均價]",
+      "change": "月均基準"
+    }
+  ],
+  "marketSummaries": [
+    {
+      "date": "2026-12-07",
+      "source": "Fastmarkets Steel prices & news Daily 20261207.pdf (16頁完整版)",
+      "macroPolicy": [
+        "巴西對中國熱軋課徵重稅（第1頁）：巴西政府於 12/2 正式對中國熱軋鋼材課徵 $221.05–530.37/MT 終裁反傾銷稅；2027 年初將實施全球最高 VAT 稅改，基準利率維持 13%–14% 高檔。",
+        "美國對韓熱軋反傾銷複查初裁（第2頁）：美國商務部 12/4 初裁 Hyundai Steel 傾銷差額 2.95%、POSCO 1.95%（疊加現行 50% 關稅），導致韓國 11 月輸美熱軋大減 4,524 噸至 15,542 噸。",
+        "中東荷姆茲海峽物流改道（第8–9頁）：EMSTEEL 改由阿曼灣側富查伊拉港（Fujairah）出口並將阿曼陸運球團比例拉高至 62%，蘇伊士運河周邊港雜與轉運成本上升。"
+      ],
+      "steelDynamics": [
+        "美國中西部熱軋漲破 $69.25/cwt（第2頁）：受供給緊縮與交期拉長影響，US Midwest HRC 漲至 $1,385/ST（$1,527/MT），US Mill CR 達 $80/cwt（$1,764/MT），服務中心因本土缺料積極尋求進口補庫，預計緊俏延續至 2027 Q1。",
+        "南美平材進口持穩、熱軋上限調漲（第1頁）：南美進口 CR 持穩於 $700–750/MT、HDG $805–830/MT、GL $920–950/MT；HRC 進口範圍上調 $20 至 $620–680/MT。",
+        "歐洲熱軋價格分化、冷軋進口微漲（第2–3、6頁）：北歐 HRC 指數 €802.81/MT（月漲 €38.81），義大利 €806.25/MT（月漲 €60.75）；北歐本土 CR 持穩 €910–920/MT，進口 CFR 漲 €12.5 至 €720–730/MT。",
+        "中國與東南亞現貨疲軟（第3–4頁）：華東 HRC 報 3,210–3,230 人民幣/噸，出口 FOB $481.03/MT；中國 NGOES 電磁鋼（SG50W800）跌 30–50 元至 $597–631/MT，印度 NGOES 進口持穩 $740–850/MT。"
+      ],
+      "competitorMoves": [
+        "越南 VinMetal 簽約新建 415 萬噸熱軋廠（第4頁）：與 Primetals 簽約於越南河靜興建年產 415 萬噸高階汽車外板級熱軋廠，中長期將加劇東南亞平材過剩壓力；越南鋼廠同步調漲銷往南美 HRC 報價。",
+        "越南和發與河靜鋼廠開出 12 月新盤（第3–4頁）：和發鋼鐵維持平盤（北越 $557.31/MT）；河靜鋼鐵（FHS）基價持平，1 萬噸以上大單微調漲 10–30 越南盾/公斤。",
+        "中國寶鋼即將公布 1 月電工鋼新盤（第3頁）：市場對寶鋼下週公布的 2027 年 1 月電磁鋼內銷盤價看法分歧，部分預期平盤穩市、部分預期降價搶單。"
+      ],
+      "taiwanAsia": [
+        "日韓台熱軋輸越報價持穩 $550/MT（第4頁）：Fastmarkets 評估日、韓、台產地 HRC 輸越 CFR 持平於 $550/MT（高於印尼料 $530–534/MT），日廠有意將下一輪報盤推升至 $550–560/MT。",
+        "東亞綠鋼溢價維持 20%–40%（第4頁）：東亞低碳綠鋼較一般 HRC 溢價 $110–220/MT，推算綠鋼基準價為 $660–770/MT CFR 越南，有利中鋼低碳鋼材（RC 系列）對歐美報價談判。",
+        "中鋼板胚報盤參與義大利市場（第6–7頁）：義大利進口板胚（CIF Italy）本週收斂上漲 $10 至 $590–600/MT（報盤來自中、越、台 2–3 月船期）。"
+      ],
+      "p15Action": "① 美加線：美國本土冷軋高達 $1,764/MT 且交期延至 Q1，台灣冷軋無 AD/CVD，是 P15 爭取 Q1/Q2 訂單與維持高毛利的最佳窗口；② 歐洲線：北歐進口 CR 漲至 €720–730/MT，可用 A-4 模組緊盯歐廠交貨價與實際碳排折讓空間；③ 南美線：巴西對中國 HRC 課重稅且越南報價調漲，可同步觀察南美客戶冷軋與鍍面補庫需求。"
+    }
+  ]
+};
+    if (typeof window.handleLogin !== "function") {
+      console.info("外部 js/app.js 未載入（本機開啟或路徑未對齊），自動啟用內嵌完整版引擎。");
+// js/app.js - V6.9 全模組拖曳上傳整併（支援多檔 .json）＆ 摘要／深入分析雙層視圖版
 
-  <!-- V6.10 全站任意頁面直接拖曳 .json 情報包轉發器 -->
+window.CURRENT_REGION = "ALL";
+window.CURRENT_PRODUCT = "CR";
+window.DB = {
+  lastUpdated: "",
+  orderSummary: {},
+  crOrders: [],
+  esOrders: [],
+  egOrders: [],
+  customers: [],
+  trackers: [],
+  quotas: [],
+  competitors: [],
+  tradePolicies: []
+};
+
+let leafletMap = null;
+let mapMarkersLayer = null;
+
+// ==================== 1. 登入與資料庫載入 ====================
+function handleLogin(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const errEl = document.getElementById("loginErrorMsg");
+  if (errEl) errEl.classList.add("hidden");
+  document.getElementById("loginOverlay")?.classList.add("hidden");
+  document.getElementById("appContainer")?.classList.remove("hidden");
+
+  if (document.getElementById("rememberMeCheckbox")?.checked) {
+    localStorage.setItem("p15_auth_ts", Date.now().toString());
+  }
+
+  loadDatabaseAndRender();
+}
+
+function logoutSystem() {
+  localStorage.removeItem("p15_auth_ts");
+  document.getElementById("loginOverlay")?.classList.remove("hidden");
+  document.getElementById("appContainer")?.classList.add("hidden");
+}
+
+async function loadDatabaseAndRender() {
+  const draftRaw = localStorage.getItem("p15_db_draft");
+  let loaded = false;
+
+  if (draftRaw) {
+    try {
+      window.DB = JSON.parse(draftRaw);
+      document.getElementById("publishBar")?.classList.remove("hidden");
+      loaded = true;
+    } catch (e) {}
+  }
+
+  if (!loaded) {
+    try {
+      const res = await fetch(`./data/db.json?t=${Date.now()}`);
+      if (res.ok) {
+        const remoteDb = await res.json();
+        window.DB = Object.assign({
+          lastUpdated: "",
+          orderSummary: {},
+          crOrders: [],
+          esOrders: [],
+          egOrders: [],
+          customers: [],
+          trackers: [],
+          quotas: [],
+          competitors: [],
+          tradePolicies: []
+        }, remoteDb);
+        loaded = true;
+      }
+    } catch (err) {
+      console.warn("讀取 data/db.json 失敗，改用內嵌基準資料庫:", err);
+    }
+    if (!loaded && window.__EMBEDDED_DB__) {
+      window.DB = Object.assign({
+        lastUpdated: "",
+        orderSummary: {},
+        crOrders: [],
+        esOrders: [],
+        egOrders: [],
+        customers: [],
+        trackers: [],
+        quotas: [],
+        competitors: [],
+        tradePolicies: []
+      }, JSON.parse(JSON.stringify(window.__EMBEDDED_DB__)));
+      loaded = true;
+    }
+  }
+
+  renderAllViews();
+}
+
+function renderAllViews() {
+  renderCustomers();
+  renderOrdersView();
+  renderTrackers();
+  renderQuotas();
+  if (typeof renderMarketPrices === "function") renderMarketPrices();
+  if (typeof renderTradeBarriers === "function") renderTradeBarriers();
+  if (leafletMap) renderMapMarkers();
+}
+
+// ==================== 2. 導覽與全域篩選 ====================
+function switchView(viewId) {
+  document.querySelectorAll('section[id^="view-"]').forEach(el => el.classList.add("hidden"));
+  const target = document.getElementById("view-" + viewId);
+  if (target) target.classList.remove("hidden");
+
+  document.querySelectorAll(".view-btn").forEach(btn => {
+    btn.classList.remove("bg-blue-100", "text-blue-900");
+    btn.classList.add("text-slate-600");
+  });
+  const activeBtn = document.getElementById("nav-" + viewId);
+  if (activeBtn) {
+    activeBtn.classList.remove("text-slate-600");
+    activeBtn.classList.add("bg-blue-100", "text-blue-900");
+  }
+
+  if (viewId === "calc-ddp" && typeof calcEUDDP === "function") {
+    calcEUDDP();
+    calcEUReverse();
+  }
+  if (viewId === "customers") renderCustomers();
+  if (viewId === "orders") renderOrdersView();
+  if (viewId === "market" && typeof renderMarketPrices === "function") renderMarketPrices();
+  if (viewId === "tracker") renderTrackers();
+  if (viewId === "map") {
+    setTimeout(() => {
+      initMap();
+      if (leafletMap) leafletMap.invalidateSize();
+    }, 100);
+  }
+  if (viewId === "policy") {
+    if (typeof renderTradeBarriers === "function") renderTradeBarriers();
+    renderQuotas();
+  }
+}
+
+function setRegionFilter(region) {
+  window.CURRENT_REGION = region;
+  document.querySelectorAll(".region-btn").forEach(btn => {
+    if (btn.dataset.region === region) {
+      btn.classList.remove("tab-inactive");
+      btn.classList.add("tab-active");
+    } else {
+      btn.classList.remove("tab-active");
+      btn.classList.add("tab-inactive");
+    }
+  });
+  renderAllViews();
+}
+
+function clearSearch() {
+  const el = document.getElementById("globalSearch");
+  if (el) el.value = "";
+  renderAllViews();
+}
+
+function matchesGlobalFilter(obj, regionField) {
+  const region = window.CURRENT_REGION || "ALL";
+  const search = (document.getElementById("globalSearch")?.value || "").trim().toLowerCase();
+  if (region !== "ALL" && regionField) {
+    const rVal = String(regionField);
+    const matchDirect = rVal.includes(region);
+    const matchNA = region === "北美" && (rVal.includes("美") || rVal.includes("加") || rVal.includes("NA"));
+    const matchEU = region === "歐洲" && (rVal.includes("歐") || rVal.includes("德") || rVal.includes("義") || rVal.includes("EU"));
+    const matchUK = region === "英國" && (rVal.includes("英") || rVal.includes("UK"));
+    const matchKR = region === "韓國" && (rVal.includes("韓") || rVal.includes("KR"));
+    const matchLatam = region === "中南美" && (rVal.includes("墨") || rVal.includes("巴") || rVal.includes("印") || rVal.includes("中南美"));
+    if (!matchDirect && !matchNA && !matchEU && !matchUK && !matchKR && !matchLatam) {
+      return false;
+    }
+  }
+  if (search && !JSON.stringify(obj).toLowerCase().includes(search)) {
+    return false;
+  }
+  return true;
+}
+
+// ==================== 3. B-1 客戶概況與雙向互動紀錄（含精簡摘要＋深入分析雙層視圖） ====================
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function toggleDeepAnalysis(panelId, btnId) {
+  const panel = document.getElementById(panelId);
+  const btn = document.getElementById(btnId);
+  if (!panel) return;
+  const isHidden = panel.classList.contains("hidden");
+  if (isHidden) {
+    panel.classList.remove("hidden");
+    if (btn) btn.innerHTML = "🔼 收合深入分析";
+  } else {
+    panel.classList.add("hidden");
+    if (btn) btn.innerHTML = "🔍 展開深入分析";
+  }
+}
+
+function renderDeepAnalysisBlock(deep, index) {
+  if (!deep) return "";
+  const panelId = `deep-panel-${index}`;
+  const btnId = `deep-btn-${index}`;
+
+  let innerHtml = "";
+  if (typeof deep === "string") {
+    innerHtml = `<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(deep)}</p>`;
+  } else if (typeof deep === "object") {
+    const sections = [
+      { key: "customerAndChannel", title: "1. 客戶定位、通路結構與談判現況", bg: "bg-white border-slate-200", titleColor: "text-slate-900" },
+      { key: "pricingAndLeadTime", title: "2. 價格走勢、交期節點與排程態度", bg: "bg-blue-50/70 border-blue-200", titleColor: "text-blue-950" },
+      { key: "barriersAndEPD", title: "3. 碳排 / EPD 實務與貿易壁壘觀察", bg: "bg-amber-50/70 border-amber-200", titleColor: "text-amber-950" },
+      { key: "actionAndStrategy", title: "4. 實務應對建議（「去哪裡賣」與談判切入點）", bg: "bg-emerald-50/70 border-emerald-200", titleColor: "text-emerald-950" }
+    ];
+
+    const blocks = sections
+      .filter(s => deep[s.key])
+      .map(s => `
+        <div class="p-3 rounded-lg border ${s.bg} space-y-1">
+          <div class="text-[11px] font-extrabold ${s.titleColor}">${s.title}</div>
+          <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(deep[s.key])}</p>
+        </div>
+      `);
+
+    const knownKeys = new Set(sections.map(s => s.key));
+    Object.entries(deep).forEach(([k, v]) => {
+      if (!knownKeys.has(k) && v) {
+        blocks.push(`
+          <div class="p-3 rounded-lg border bg-white border-slate-200 space-y-1">
+            <div class="text-[11px] font-extrabold text-slate-800">${escapeHtml(k)}</div>
+            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(String(v))}</p>
+          </div>
+        `);
+      }
+    });
+
+    innerHtml = `<div class="space-y-2 pt-2">${blocks.join("")}</div>`;
+  }
+
+  return `
+    <div class="pt-1.5">
+      <button type="button" id="${btnId}" onclick="toggleDeepAnalysis('${panelId}', '${btnId}')"
+        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition">
+        🔍 展開深入分析
+      </button>
+      <div id="${panelId}" class="hidden mt-2 p-3 rounded-xl bg-indigo-50/40 border border-indigo-200">
+        <div class="text-[11px] font-bold text-indigo-900 mb-1">📊 深度戰情與銷售策略拆解</div>
+        ${innerHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderCustomers() {
+  const grid = document.getElementById("customerGrid");
+  const countEl = document.getElementById("customerCount");
+  if (!grid) return;
+
+  const modeFilter = document.getElementById("interactionModeFilter")?.value || "ALL";
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+
+  const filtered = customers.filter(c => {
+    if (!matchesGlobalFilter(c, `${c.region || ""} ${c.country || ""}`)) return false;
+    if (modeFilter !== "ALL") {
+      const logs = JSON.stringify(c.interactions || []);
+      if (!logs.includes(modeFilter)) return false;
+    }
+    return true;
+  });
+
+  if (countEl) countEl.innerText = `（共 ${filtered.length} 家客戶）`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">目前篩選條件下無符合的客戶資料。</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(c => {
+    const logs = Array.isArray(c.interactions) ? c.interactions : [];
+    const latest = logs.length > 0 ? logs[0] : null;
+    const hasDeep = logs.some(l => l && l.deepAnalysis);
+    const realIndex = customers.indexOf(c);
+    const typeBadge = c.type ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(c.type)}</span>` : "";
+    const deepBadge = hasDeep ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">🔍 含深入分析</span>` : "";
+
+    return `
+      <div onclick="openCustomerModal(${realIndex})" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between space-y-3">
+        <div>
+          <div class="flex justify-between items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</span>
+              ${typeBadge}
+              ${deepBadge}
+            </div>
+            <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(c.visitDate || "")}</span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 mt-2">${escapeHtml(c.name || "未命名客戶")}</h3>
+          <p class="text-[11px] font-semibold text-teal-800 mt-1">${escapeHtml(c.annualDemand || "")}</p>
+          <p class="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">${escapeHtml(c.latestSummary || "點擊檢視精簡摘要與深入分析")}</p>
+        </div>
+        <div class="pt-2.5 border-t border-slate-100 text-[11px] text-slate-600">
+          ${latest
+            ? `<div class="font-semibold text-blue-900">${escapeHtml(latest.date || "")} ${escapeHtml(latest.mode || "")}（${escapeHtml(latest.location || "")}）</div><div class="truncate text-slate-500 mt-0.5">${escapeHtml(latest.summary || "")}</div>`
+            : `<span class="text-slate-400">重點追蹤客戶（尚無近期訪談紀錄）</span>`
+          }
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function openCustomerModal(idx) {
+  const c = (window.DB?.customers || [])[idx];
+  if (!c) return;
+  document.getElementById("modalBadge").innerText = `${c.region || ""} • ${c.country || ""} ${c.type ? "｜" + c.type : ""}`;
+  document.getElementById("modalTitle").innerText = c.name || "";
+  document.getElementById("modalSub").innerText = `${c.address || ""} ${c.visitDate ? "｜最近更新：" + c.visitDate : ""}`;
+
+  const ordersHtml = Array.isArray(c.orders) && c.orders.length > 0
+    ? `<div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b">
+              <th class="py-2 px-3">採購品項</th>
+              <th class="py-2 px-3 text-right">2024 (MT)</th>
+              <th class="py-2 px-3 text-right">2025 (MT)</th>
+              <th class="py-2 px-3 text-right font-bold text-blue-900">2026 (MT)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${c.orders.map(o => `
+              <tr>
+                <td class="py-2 px-3 font-semibold">${escapeHtml(o.product || "-")}</td>
+                <td class="py-2 px-3 text-right font-mono">${Number(o.y2024 || 0).toLocaleString()}</td>
+                <td class="py-2 px-3 text-right font-mono">${Number(o.y2025 || 0).toLocaleString()}</td>
+                <td class="py-2 px-3 text-right font-mono font-bold text-blue-900">${Number(o.y2026 || 0).toLocaleString()}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>`
+    : "";
+
+  const logs = Array.isArray(c.interactions) ? c.interactions : [];
+  const logsHtml = logs.length > 0
+    ? logs.map((l, lIdx) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-bold text-blue-950">
+            <span>${escapeHtml(l.date || "")} ${escapeHtml(l.mode || "")} ${l.location ? "＠ " + escapeHtml(l.location) : ""}</span>
+            ${l.notebookUrl ? `<a href="${escapeHtml(l.notebookUrl)}" target="_blank" class="text-[11px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded hover:bg-indigo-200">📓 開啟 NotebookLM 筆記</a>` : ""}
+          </div>
+          ${l.participants ? `<div class="text-[11px] text-slate-500">與會人員：${escapeHtml(l.participants)}</div>` : ""}
+          <div class="text-xs text-slate-800 leading-relaxed whitespace-pre-line"><span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 mr-1.5">精簡摘要</span>${escapeHtml(l.summary || "")}</div>
+          ${renderDeepAnalysisBlock(l.deepAnalysis, lIdx)}
+        </div>
+      `).join("")
+    : `<p class="text-xs text-slate-400">尚無詳細互動紀錄。</p>`;
+
+  document.getElementById("modalBody").innerHTML = `
+    <div class="space-y-2 text-xs bg-blue-50/70 p-4 rounded-xl border border-blue-100">
+      <div><span class="font-bold text-slate-700">規模與需求概況：</span><span class="text-teal-900 font-semibold">${escapeHtml(c.annualDemand || "-")}</span></div>
+      <div><span class="font-bold text-slate-700">最新戰情摘要：</span><span class="text-slate-800">${escapeHtml(c.latestSummary || "-")}</span></div>
+    </div>
+    ${ordersHtml}
+    <div class="space-y-2">
+      <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">互動與拜訪時間軸（支援摘要＋深入分析展開）</h4>
+      ${logsHtml}
+    </div>
+  `;
+  openModal("customerModal");
+}
+
+// 核心整併邏輯：接收已解析的 JSON 物件，回傳更新項目摘要陣列
+
+// ==================== V6.10 NotebookLM 情報包自動轉譯器 ====================
+function normalizeIncomingIntelJson(raw) {
+  const items = Array.isArray(raw)
+    ? raw
+    : (raw && raw.id && raw.customer && (raw.key_findings || raw.summary) ? [raw] : null);
+
+  if (!items || items.length === 0 || !items[0].customer) {
+    return raw; // 已是標準 { customers, trackers, tradePolicies, competitors } 格式
+  }
+
+  const customers = [];
+  const trackers = [];
+
+  items.forEach(item => {
+    const regionRaw = item.region || "全球";
+    let normRegion = "中南美";
+    if (regionRaw.includes("美") || regionRaw.includes("加")) normRegion = "北美";
+    else if (regionRaw.includes("歐")) normRegion = "歐洲";
+    else if (regionRaw.includes("英")) normRegion = "英國";
+    else if (regionRaw.includes("韓") || regionRaw.includes("日")) normRegion = "韓國";
+    else if (regionRaw.includes("中東") || regionRaw.includes("沙") || regionRaw.includes("阿聯")) normRegion = "中南美";
+
+    const findings = Array.isArray(item.key_findings) ? item.key_findings : [];
+    const deepObj = {};
+    findings.forEach(f => {
+      if (f && f.topic && f.details) {
+        deepObj[f.topic] = f.details;
+      }
+    });
+
+    const nbMatch = String(item.source || "").match(/https?:\/\/[^\s)]+/);
+    const notebookUrl = nbMatch ? nbMatch[0] : "";
+
+    customers.push({
+      id: item.id || `CUST-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      region: normRegion,
+      country: regionRaw,
+      name: item.customer,
+      type: item.type || "客戶來訪 / 市場情報",
+      visitDate: item.date || new Date().toISOString().slice(0, 10),
+      annualDemand: Array.isArray(item.tags) && item.tags.length > 0 ? `關鍵標籤：${item.tags.join("、")}` : "",
+      latestSummary: item.summary || "",
+      interactions: [
+        {
+          date: item.date || new Date().toISOString().slice(0, 10),
+          mode: "🏢 客戶來訪",
+          location: item.location || "高雄 / 線上訪談",
+          participants: item.participants || "P15 外銷團隊",
+          notebookUrl: notebookUrl,
+          summary: item.summary || "",
+          deepAnalysis: Object.keys(deepObj).length > 0 ? deepObj : undefined
+        }
+      ]
+    });
+
+    (Array.isArray(item.action_items) ? item.action_items : []).forEach((act, idx) => {
+      trackers.push({
+        id: `${item.id || "ACT"}-${idx + 1}`,
+        region: normRegion,
+        customer: item.customer,
+        category: "客戶來訪待辦",
+        title: act,
+        detail: `來源：${item.source || "NotebookLM 訪談情報包"}（${item.date || ""}）`,
+        pic: "中貿 P15",
+        status: "待處理"
+      });
+    });
+  });
+
+  return { customers, trackers };
+}
+
+function mergePackageObject(rawPkg) {
+  const pkg = normalizeIncomingIntelJson(rawPkg);
+  const stats = [];
+
+  if (Array.isArray(pkg.customers) && pkg.customers.length > 0) {
+    if (!window.DB.customers) window.DB.customers = [];
+    pkg.customers.forEach(newC => {
+      const existing = window.DB.customers.find(x =>
+        (x.id && newC.id && x.id === newC.id) ||
+        (x.name || "").trim().toLowerCase() === (newC.name || "").trim().toLowerCase()
+      );
+      if (existing) {
+        const oldLogs = Array.isArray(existing.interactions) ? existing.interactions : [];
+        const incomingLogs = Array.isArray(newC.interactions) ? newC.interactions : [];
+        const filteredOld = oldLogs.filter(o => !incomingLogs.some(n => n.date === o.date && n.location === o.location));
+        existing.interactions = [...incomingLogs, ...filteredOld];
+        if (newC.latestSummary) existing.latestSummary = newC.latestSummary;
+        if (newC.visitDate) existing.visitDate = newC.visitDate;
+        if (newC.annualDemand) existing.annualDemand = newC.annualDemand;
+        if (newC.type) existing.type = newC.type;
+      } else {
+        window.DB.customers.unshift(newC);
+      }
+    });
+    stats.push(`B-1 客戶動態 ${pkg.customers.length} 筆`);
+  }
+
+  if (Array.isArray(pkg.trackers) && pkg.trackers.length > 0) {
+    if (!window.DB.trackers) window.DB.trackers = [];
+    const existingIds = new Set(window.DB.trackers.map(t => t.id || t.title));
+    const freshTrackers = pkg.trackers.filter(t => !existingIds.has(t.id || t.title));
+    window.DB.trackers = [...freshTrackers, ...window.DB.trackers];
+    stats.push(`B-4 追蹤事項 ${freshTrackers.length} 筆`);
+  }
+
+  if (Array.isArray(pkg.tradePolicies) && pkg.tradePolicies.length > 0) {
+    if (!window.DB.tradePolicies) window.DB.tradePolicies = [];
+    pkg.tradePolicies.forEach(tp => {
+      const idx = window.DB.tradePolicies.findIndex(x => x.market === tp.market && x.issue === tp.issue);
+      if (idx >= 0) {
+        window.DB.tradePolicies[idx] = tp;
+      } else {
+        window.DB.tradePolicies.unshift(tp);
+      }
+    });
+    stats.push(`C-1 貿易壁壘動態 ${pkg.tradePolicies.length} 筆`);
+  }
+
+  if (Array.isArray(pkg.tradeBarriers) && pkg.tradeBarriers.length > 0 && typeof tradeBarriersData !== "undefined") {
+    pkg.tradeBarriers.forEach(tb => {
+      const idx = tradeBarriersData.findIndex(x => x.country === tb.country);
+      if (idx >= 0) tradeBarriersData[idx] = tb;
+      else tradeBarriersData.unshift(tb);
+    });
+    localStorage.setItem("p15_trade_barriers", JSON.stringify(tradeBarriersData));
+    stats.push(`C-1 國家壁壘庫 ${pkg.tradeBarriers.length} 筆`);
+  }
+
+  if (Array.isArray(pkg.competitors) && pkg.competitors.length > 0) {
+    if (!window.DB.competitors) window.DB.competitors = [];
+    pkg.competitors.forEach(comp => {
+      const idx = window.DB.competitors.findIndex(x => x.mill === comp.mill && x.product === comp.product);
+      if (idx >= 0) {
+        window.DB.competitors[idx] = comp;
+      } else {
+        window.DB.competitors.unshift(comp);
+      }
+    });
+    stats.push(`B-3 競品行情 ${pkg.competitors.length} 筆`);
+  }
+
+  return stats;
+}
+
+// 拖曳上傳 .json 處理函式（支援多檔同時拖入）
+function handleReportJsonDragOver(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("reportJsonDropZone")?.classList.add("border-emerald-700", "bg-emerald-100", "scale-[1.01]");
+}
+
+function handleReportJsonDragLeave(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("reportJsonDropZone")?.classList.remove("border-emerald-700", "bg-emerald-100", "scale-[1.01]");
+}
+
+function handleReportJsonDrop(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("reportJsonDropZone")?.classList.remove("border-emerald-700", "bg-emerald-100", "scale-[1.01]");
+  const files = event.dataTransfer?.files;
+  if (files && files.length > 0) {
+    processReportJsonFiles(files);
+  }
+}
+
+function handleReportJsonFileSelect(event) {
+  const files = event.target?.files;
+  if (files && files.length > 0) {
+    processReportJsonFiles(files);
+  }
+  if (event.target) event.target.value = "";
+}
+
+async function processReportJsonFiles(fileList) {
+  const statusEl = document.getElementById("reportDropStatus");
+  if (statusEl) statusEl.innerText = "⏳ 正在讀取並整併情報包檔案...";
+
+  const files = Array.from(fileList);
+  const allStats = [];
+  const fileNames = [];
+
+  try {
+    for (const file of files) {
+      if (!file.name.toLowerCase().endsWith(".json")) {
+        alert(`⚠️ 檔案「${file.name}」不是 .json 格式，已略過。`);
+        continue;
+      }
+      const text = await file.text();
+      const pkg = JSON.parse(text);
+      const stats = mergePackageObject(pkg);
+      allStats.push(...stats);
+      fileNames.push(file.name);
+    }
+
+    if (allStats.length === 0) {
+      if (statusEl) statusEl.innerText = "⚠️ 未偵測到有效情報欄位";
+      alert("⚠️ 檔案中未偵測到可整併的資料欄位（customers / trackers / tradePolicies / competitors）。");
+      return;
+    }
+
+    saveDraftToLocal();
+    renderAllViews();
+    if (statusEl) statusEl.innerText = `✅ 已整併 ${fileNames.join("、")}`;
+    closeModal("importReportModal");
+    alert(`✅ 已自動拖曳整併寫入本機草稿！\n• 匯入檔案：${fileNames.join("、")}\n• 更新內容：${allStats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存至線上平台。`);
+  } catch (err) {
+    if (statusEl) statusEl.innerText = "❌ 檔案解析失敗";
+    alert("❌ JSON 檔案解析失敗，請確認檔案格式正確：\n" + err.message);
+  }
+}
+
+function processReportImport() {
+  const raw = document.getElementById("reportImportJson")?.value || "";
+  try {
+    const pkg = JSON.parse(raw);
+    const stats = mergePackageObject(pkg);
+
+    if (stats.length === 0) {
+      alert("⚠️ 未偵測到可整併的資料欄位（customers / trackers / tradePolicies / competitors），請檢查 JSON 內容。");
+      return;
+    }
+
+    saveDraftToLocal();
+    renderAllViews();
+    document.getElementById("reportImportJson").value = "";
+    closeModal("importReportModal");
+    alert(`✅ 已自動分發寫入本機草稿！\n• 更新模組：${stats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存至線上平台。`);
+  } catch (e) {
+    alert("JSON 格式錯誤，請確認貼上的內容完整無缺：\n" + e.message);
+  }
+}
+
+// ==================== 4. B-2 遠國接單明細 ====================
+function setProductTab(prod) {
+  window.CURRENT_PRODUCT = prod;
+  ["CR", "ES", "EG"].forEach(p => {
+    const btn = document.getElementById("ptab-" + p);
+    if (!btn) return;
+    if (p === prod) {
+      btn.classList.remove("prod-inactive");
+      btn.classList.add("prod-active");
+    } else {
+      btn.classList.remove("prod-active");
+      btn.classList.add("prod-inactive");
+    }
+  });
+  renderOrdersView();
+}
+
+function renderOrdersView() {
+  const prod = window.CURRENT_PRODUCT || "CR";
+  const prodNames = { CR: "冷軋 (CR)", ES: "電磁鋼 (ES)", EG: "電鍍鋅 (EG)" };
+  const orderKeyMap = { CR: "crOrders", ES: "esOrders", EG: "egOrders" };
+
+  const titleEl = document.getElementById("orderTableTitle");
+  if (titleEl) titleEl.innerText = `B-2 | P15 遠國${prodNames[prod]} 客戶別跨季接單明細（MT）`;
+
+  const tsEl = document.getElementById("dataTimestampHint");
+  const updatedDate = window.DB?.orderSummary?.updatedAt || window.DB?.lastUpdated || "";
+  if (tsEl && updatedDate) {
+    tsEl.innerText = `📅 接單統計基準日：${updatedDate}`;
+  }
+
+  const cardsEl = document.getElementById("orderSummaryCards");
+  const summaryObj = window.DB?.orderSummary?.[prod];
+  if (cardsEl && summaryObj) {
+    const q4 = summaryObj.q4_2026 || {};
+    const q1 = summaryObj.q1_2027 || {};
+    cardsEl.innerHTML = `
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-1">
+        <div class="text-xs font-bold text-slate-500">2026 Q4 接單達成率</div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-2xl font-black text-blue-950">${Number(q4.confirmed || 0).toLocaleString()} <span class="text-xs font-normal text-slate-500">/ ${Number(q4.planned || 0).toLocaleString()} MT</span></span>
+          <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${q4.rate || "-"}</span>
+        </div>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-1">
+        <div class="text-xs font-bold text-slate-500">2027 Q1 預排與已確認量</div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-2xl font-black text-indigo-900">${Number(q1.confirmed || 0).toLocaleString()} <span class="text-xs font-normal text-slate-500">/ ${Number(q1.planned || 0).toLocaleString()} MT</span></span>
+          <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${q1.rate || "-"}</span>
+        </div>
+      </div>
+      <div class="bg-blue-50/70 p-4 rounded-xl border border-blue-200 shadow-sm flex flex-col justify-center">
+        <div class="text-xs font-bold text-blue-950 mb-1">📌 接單與額度戰情重點</div>
+        <div class="text-xs text-slate-700 leading-relaxed">${summaryObj.note || "-"}</div>
+      </div>
+    `;
+  }
+
+  const headEl = document.getElementById("orderTableHead");
+  const bodyEl = document.getElementById("orderTableBody");
+  const footEl = document.getElementById("orderTableFoot");
+  if (!headEl || !bodyEl) return;
+
+  const rawRows = Array.isArray(window.DB?.[orderKeyMap[prod]]) ? window.DB[orderKeyMap[prod]] : [];
+  const hideZero = document.getElementById("onlyActiveOrders")?.checked || false;
+
+  if (rawRows.length === 0) {
+    headEl.innerHTML = "";
+    bodyEl.innerHTML = `<tr><td class="p-6 text-center text-xs text-slate-500">尚無 ${prodNames[prod]} 接單明細資料。</td></tr>`;
+    if (footEl) footEl.innerHTML = "";
+    return;
+  }
+
+  const colLabelMap = {
+    q1_2026: "2026 Q1",
+    q2_2026: "2026 Q2",
+    q3_2026: "2026 Q3",
+    q4_2026: "2026 Q4",
+    nov_2026: "11月",
+    dec_2026: "12月",
+    jan_2027: "2027/1月",
+    q1_2027: "2027 Q1"
+  };
+
+  const sample = rawRows[0];
+  const periodKeys = Object.keys(sample).filter(k => !["region", "subRegion", "customer", "name", "note"].includes(k));
+  const quarterOnlyKeys = periodKeys.filter(k => k.startsWith("q"));
+
+  const filtered = rawRows.filter(r => {
+    if (!matchesGlobalFilter(r, `${r.region || ""} ${r.subRegion || ""}`)) return false;
+    if (hideZero) {
+      const sum = periodKeys.reduce((acc, k) => acc + (Number(r[k]) || 0), 0);
+      if (sum === 0) return false;
+    }
+    return true;
+  });
+
+  headEl.innerHTML = `
+    <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
+      <th class="py-2.5 px-3">區域</th>
+      <th class="py-2.5 px-3">國家/地區</th>
+      <th class="py-2.5 px-3">客戶名稱</th>
+      ${periodKeys.map(k => `<th class="py-2.5 px-3 text-right ${k.startsWith('q') ? 'font-bold text-slate-900' : 'text-slate-500 bg-slate-50'}">${colLabelMap[k] || k}</th>`).join("")}
+      <th class="py-2.5 px-3 text-right bg-blue-50 font-bold text-blue-950">各季合計</th>
+    </tr>
+  `;
+
+  const colTotals = {};
+  periodKeys.forEach(k => colTotals[k] = 0);
+  let grandTotal = 0;
+
+  bodyEl.innerHTML = filtered.map(r => {
+    let rowQuarterSum = 0;
+    const tds = periodKeys.map(k => {
+      const val = Number(r[k]) || 0;
+      if (quarterOnlyKeys.includes(k)) rowQuarterSum += val;
+      colTotals[k] += val;
+      const isSubMonth = !k.startsWith("q");
+      return `<td class="py-2 px-3 text-right font-mono text-xs ${isSubMonth ? 'text-slate-500 bg-slate-50/50' : 'font-semibold text-slate-800'}">${val > 0 ? val.toLocaleString() : "-"}</td>`;
+    }).join("");
+    grandTotal += rowQuarterSum;
+
+    return `
+      <tr class="hover:bg-slate-50">
+        <td class="py-2 px-3 text-xs font-semibold text-slate-600">${r.region || "-"}</td>
+        <td class="py-2 px-3 text-xs text-slate-500">${r.subRegion || "-"}</td>
+        <td class="py-2 px-3 text-xs font-bold text-slate-900">${r.customer || "-"}</td>
+        ${tds}
+        <td class="py-2 px-3 text-right font-mono text-xs font-bold bg-blue-50/70 text-blue-950">${rowQuarterSum.toLocaleString()}</td>
+      </tr>
+    `;
+  }).join("");
+
+  if (footEl) {
+    footEl.innerHTML = `
+      <tr>
+        <td class="py-2.5 px-3 text-xs" colspan="3">合計（${filtered.length} 筆）</td>
+        ${periodKeys.map(k => `<td class="py-2.5 px-3 text-right font-mono text-xs">${colTotals[k].toLocaleString()}</td>`).join("")}
+        <td class="py-2.5 px-3 text-right font-mono text-xs bg-blue-100 text-blue-950">${grandTotal.toLocaleString()}</td>
+      </tr>
+    `;
+  }
+}
+
+// ==================== 5. B-4 跨市場客戶追蹤總表 ====================
+function renderTrackers() {
+  const tbody = document.getElementById("trackerTableBody");
+  if (!tbody) return;
+  const statusFilter = document.getElementById("statusFilter")?.value || "ALL";
+  const list = Array.isArray(window.DB?.trackers) ? window.DB.trackers : [];
+
+  const filtered = list.filter(t => {
+    if (!matchesGlobalFilter(t, t.region || "")) return false;
+    if (statusFilter !== "ALL" && t.status !== statusFilter) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-500">目前無符合條件的追蹤事項。</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(t => {
+    const badge = t.status === "已完成" ? "bg-emerald-100 text-emerald-800" : (t.status === "進行中" ? "bg-blue-100 text-blue-800" : "bg-amber-100 text-amber-800");
+    return `
+      <tr class="hover:bg-slate-50 text-xs">
+        <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(t.region || "")}｜${escapeHtml(t.customer || "")}</td>
+        <td class="py-3 px-4 text-slate-600 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-medium">${escapeHtml(t.category || "-")}</span></td>
+        <td class="py-3 px-4">
+          <div class="font-bold text-slate-900">${escapeHtml(t.title || "")}</div>
+          <div class="text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(t.detail || "")}</div>
+        </td>
+        <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(t.pic || "P15")}</td>
+        <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded font-bold ${badge}">${escapeHtml(t.status || "待處理")}</span></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// ==================== 6. B-5 全球客戶防重疊地圖 ====================
+function initMap() {
+  const mapEl = document.getElementById("map");
+  if (!mapEl || typeof L === "undefined") return;
+  if (!leafletMap) {
+    leafletMap = L.map("map").setView([36.0, -15.0], 2);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(leafletMap);
+    mapMarkersLayer = L.layerGroup().addTo(leafletMap);
+  }
+  renderMapMarkers();
+}
+
+function renderMapMarkers() {
+  if (!leafletMap || !mapMarkersLayer) return;
+  mapMarkersLayer.clearLayers();
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const seenCoords = {};
+
+  customers.forEach(c => {
+    let lat = parseFloat(c.lat);
+    let lng = parseFloat(c.lng);
+    if (isNaN(lat) || isNaN(lng)) return;
+
+    const key = `${lat.toFixed(2)}_${lng.toFixed(2)}`;
+    const count = seenCoords[key] || 0;
+    seenCoords[key] = count + 1;
+    if (count > 0) {
+      const angle = count * 1.15;
+      lat += Math.sin(angle) * 0.06 * count;
+      lng += Math.cos(angle) * 0.06 * count;
+    }
+
+    const marker = L.marker([lat, lng]);
+    marker.bindPopup(`
+      <div style="min-width:180px;">
+        <div style="font-size:11px;color:#1e3a8a;font-weight:bold;">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</div>
+        <div style="font-size:13px;font-weight:bold;margin:2px 0;">${escapeHtml(c.name || "")}</div>
+        <div style="font-size:11px;color:#475569;">${escapeHtml(c.address || "")}</div>
+        <div style="font-size:11px;color:#0f766e;margin-top:4px;">${escapeHtml(c.annualDemand || "")}</div>
+      </div>
+    `);
+    marker.addTo(mapMarkersLayer);
+  });
+}
+
+function focusMapRegion(code) {
+  if (!leafletMap) initMap();
+  if (!leafletMap) return;
+  if (code === "NA") leafletMap.setView([38.5, -102.0], 4);
+  if (code === "EU") leafletMap.setView([50.5, 4.0], 5);
+}
+
+// ==================== 7. C-2 歐盟配額帳務結算 ====================
+function renderQuotas() {
+  const container = document.getElementById("quotaContainer");
+  if (!container) return;
+  const quotas = Array.isArray(window.DB?.quotas) ? window.DB.quotas : [];
+  if (quotas.length === 0) {
+    container.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">尚無配額結算資料。</div>`;
+    return;
+  }
+
+  container.innerHTML = quotas.map(q => `
+    <div class="space-y-3">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div class="text-sm font-bold text-blue-950">${escapeHtml(q.market || "歐盟配額結算")}</div>
+        <span class="text-xs text-slate-500">更新日期：${escapeHtml(q.updatedAt || "-")}</span>
+      </div>
+      ${q.note ? `<p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 p-3 rounded-xl font-medium">${escapeHtml(q.note)}</p>` : ""}
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b">
+              <th class="py-2.5 px-4">額度類別</th>
+              <th class="py-2.5 px-4">項目說明</th>
+              <th class="py-2.5 px-4 text-right">核配 / 總額度</th>
+              <th class="py-2.5 px-4 text-right">已使用 / 排隊量</th>
+              <th class="py-2.5 px-4 text-right bg-emerald-50 font-bold text-emerald-900">剩餘可用空間</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            ${(q.rows || []).map(r => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-bold text-slate-800">${escapeHtml(r.cat || "-")}</td>
+                <td class="py-2.5 px-4 text-slate-600">${escapeHtml(r.name || "-")}</td>
+                <td class="py-2.5 px-4 text-right font-mono font-semibold">${escapeHtml(r.quota || "-")}</td>
+                <td class="py-2.5 px-4 text-right font-mono text-slate-600">${escapeHtml(r.used || "-")}</td>
+                <td class="py-2.5 px-4 text-right font-mono font-extrabold text-emerald-700 bg-emerald-50/50">${escapeHtml(r.remain || "-")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `).join("");
+}
+
+// ==================== 8. Modals 與 GitHub 發布 ====================
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.remove("hidden");
+    el.classList.add("flex");
+  }
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add("hidden");
+    el.classList.remove("flex");
+  }
+}
+
+function saveDraftToLocal() {
+  localStorage.setItem("p15_db_draft", JSON.stringify(window.DB));
+  document.getElementById("publishBar")?.classList.remove("hidden");
+}
+
+function discardDraft() {
+  if (confirm("確定要捨棄本機草稿，還原為 GitHub 線上版 data/db.json 嗎？")) {
+    localStorage.removeItem("p15_db_draft");
+    document.getElementById("publishBar")?.classList.add("hidden");
+    loadDatabaseAndRender();
+  }
+}
+
+function openPublishModal() {
+  const saved = JSON.parse(localStorage.getItem("p15_gh_cfg") || "{}");
+  if (saved.owner) document.getElementById("gh-owner").value = saved.owner;
+  if (saved.repo) document.getElementById("gh-repo").value = saved.repo;
+  if (saved.token) document.getElementById("gh-token").value = saved.token;
+  openModal("publishModal");
+}
+
+async function pushToGitHub() {
+  const owner = document.getElementById("gh-owner").value.trim();
+  const repo = document.getElementById("gh-repo").value.trim();
+  const token = document.getElementById("gh-token").value.trim();
+  const statusEl = document.getElementById("publishStatus");
+  if (!owner || !repo || !token) {
+    alert("請完整填寫 GitHub Owner、Repo 與 Token！");
+    return;
+  }
+  localStorage.setItem("p15_gh_cfg", JSON.stringify({ owner, repo, token }));
+  statusEl.innerText = "⏳ 正在取得檔案 SHA 並寫入 GitHub...";
+
+  try {
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data/db.json`;
+    const getRes = await fetch(apiUrl, { headers: { Authorization: `token ${token}` } });
+    let sha = undefined;
+    if (getRes.ok) {
+      const info = await getRes.json();
+      sha = info.sha;
+    }
+    window.DB.lastUpdated = new Date().toISOString().slice(0, 10);
+    const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(window.DB, null, 2))));
+
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers: { Authorization: `token ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "Update data/db.json via P15 Dashboard", content: contentB64, sha })
+    });
+    if (!putRes.ok) throw new Error("GitHub API 回傳錯誤：" + putRes.status);
+
+    localStorage.removeItem("p15_db_draft");
+    document.getElementById("publishBar")?.classList.add("hidden");
+    statusEl.innerText = "✅ 發布成功！約 1 分鐘後線上版同步更新。";
+    setTimeout(() => closeModal("publishModal"), 1200);
+  } catch (err) {
+    statusEl.innerText = "❌ 發布失敗：" + err.message;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const pwdInput = document.getElementById("loginPasswordInput");
+  if (pwdInput) {
+    pwdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleLogin(e);
+    });
+  }
+  const searchEl = document.getElementById("globalSearch");
+  if (searchEl) {
+    searchEl.addEventListener("input", () => renderAllViews());
+  }
+  const ts = parseInt(localStorage.getItem("p15_auth_ts") || "0", 10);
+  if (ts && (Date.now() - ts < 7 * 86400 * 1000)) {
+    handleLogin();
+  }
+});
+
+
+// ==================== 9. 三道資料不遺失保護鎖 (V6.9) ====================
+async function ensureBaseDbLoadedBeforeMerge() {
+  if (!Array.isArray(window.DB?.customers) || window.DB.customers.length === 0) {
+    try {
+      const res = await fetch(`./data/db.json?t=${Date.now()}`);
+      if (res.ok) {
+        const remoteDb = await res.json();
+        window.DB = Object.assign({}, remoteDb, window.DB);
+        if (Array.isArray(remoteDb.customers) && remoteDb.customers.length > 0) {
+          window.DB.customers = remoteDb.customers;
+        }
+        if (Array.isArray(remoteDb.trackers) && (!window.DB.trackers || window.DB.trackers.length === 0)) {
+          window.DB.trackers = remoteDb.trackers;
+        }
+      }
+    } catch (e) {
+      console.warn("預先讀取線上資料庫失敗:", e);
+    }
+  }
+}
+
+function deepMergeDatabases(remoteDb, localDb) {
+  const base = JSON.parse(JSON.stringify(remoteDb || {}));
+  const incoming = JSON.parse(JSON.stringify(localDb || {}));
+
+  const mergedCustomers = Array.isArray(base.customers) ? [...base.customers] : [];
+  if (Array.isArray(incoming.customers)) {
+    incoming.customers.forEach(incC => {
+      const existing = mergedCustomers.find(x =>
+        (x.id && incC.id && x.id === incC.id) ||
+        (x.name || "").trim().toLowerCase() === (incC.name || "").trim().toLowerCase()
+      );
+      if (existing) {
+        const oldLogs = Array.isArray(existing.interactions) ? existing.interactions : [];
+        const newLogs = Array.isArray(incC.interactions) ? incC.interactions : [];
+        const filteredOld = oldLogs.filter(o => !newLogs.some(n => n.date === o.date && n.location === o.location));
+        existing.interactions = [...newLogs, ...filteredOld];
+        if (incC.latestSummary) existing.latestSummary = incC.latestSummary;
+        if (incC.visitDate) existing.visitDate = incC.visitDate;
+        if (incC.annualDemand) existing.annualDemand = incC.annualDemand;
+        if (incC.type) existing.type = incC.type;
+        if (Array.isArray(incC.orders) && incC.orders.length > 0) existing.orders = incC.orders;
+      } else {
+        mergedCustomers.unshift(incC);
+      }
+    });
+  }
+  base.customers = mergedCustomers;
+
+  const mergedTrackers = Array.isArray(base.trackers) ? [...base.trackers] : [];
+  if (Array.isArray(incoming.trackers)) {
+    const seenTrk = new Set(mergedTrackers.map(t => t.id || t.title));
+    incoming.trackers.slice().reverse().forEach(t => {
+      const key = t.id || t.title;
+      if (!seenTrk.has(key)) {
+        mergedTrackers.unshift(t);
+        seenTrk.add(key);
+      }
+    });
+  }
+  base.trackers = mergedTrackers;
+
+  const mergedPolicies = Array.isArray(base.tradePolicies) ? [...base.tradePolicies] : [];
+  if (Array.isArray(incoming.tradePolicies)) {
+    incoming.tradePolicies.slice().reverse().forEach(tp => {
+      const idx = mergedPolicies.findIndex(x => x.market === tp.market && x.issue === tp.issue);
+      if (idx >= 0) mergedPolicies[idx] = tp;
+      else mergedPolicies.unshift(tp);
+    });
+  }
+  base.tradePolicies = mergedPolicies;
+
+  const mergedComps = Array.isArray(base.competitors) ? [...base.competitors] : [];
+  if (Array.isArray(incoming.competitors)) {
+    incoming.competitors.slice().reverse().forEach(comp => {
+      const idx = mergedComps.findIndex(x => x.mill === comp.mill && x.product === comp.product);
+      if (idx >= 0) mergedComps[idx] = comp;
+      else mergedComps.unshift(comp);
+    });
+  }
+  base.competitors = mergedComps;
+
+  const histMap = new Map();
+  (Array.isArray(base.priceHistory) ? base.priceHistory : []).forEach(h => histMap.set(`${h.date}_${h.symbol}`, h));
+  (Array.isArray(incoming.priceHistory) ? incoming.priceHistory : []).forEach(h => histMap.set(`${h.date}_${h.symbol}`, h));
+  if (histMap.size > 0) {
+    base.priceHistory = Array.from(histMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  const sumMap = new Map();
+  (Array.isArray(base.marketSummaries) ? base.marketSummaries : []).forEach(s => sumMap.set(s.date, s));
+  (Array.isArray(incoming.marketSummaries) ? incoming.marketSummaries : []).forEach(s => sumMap.set(s.date, s));
+  if (sumMap.size > 0) {
+    base.marketSummaries = Array.from(sumMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  ["orderSummary", "crOrders", "esOrders", "egOrders", "quotas"].forEach(k => {
+    if (Array.isArray(incoming[k]) && incoming[k].length > 0) base[k] = incoming[k];
+    else if (incoming[k] && typeof incoming[k] === "object" && !Array.isArray(incoming[k]) && Object.keys(incoming[k]).length > 0) {
+      base[k] = incoming[k];
+    }
+  });
+
+  if (incoming.marketUpdatedAt) base.marketUpdatedAt = incoming.marketUpdatedAt;
+  if (incoming.marketSource) base.marketSource = incoming.marketSource;
+  base.lastUpdated = new Date().toISOString().slice(0, 10);
+  return base;
+}
+
+function downloadAutoBackupJson(dbObj) {
+  try {
+    const jsonStr = JSON.stringify(dbObj, null, 2);
+    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `db_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    console.warn("自動下載本機備份失敗:", e);
+  }
+}
+
+processReportJsonFiles = async function(fileList) {
+  const statusEl = document.getElementById("reportDropStatus");
+  if (statusEl) statusEl.innerText = "⏳ 正在核對線上底稿並讀取情報包檔案...";
+  await ensureBaseDbLoadedBeforeMerge();
+
+  const files = Array.from(fileList);
+  const allStats = [];
+  const fileNames = [];
+
+  try {
+    for (const file of files) {
+      if (!file.name.toLowerCase().endsWith(".json")) {
+        alert(`⚠️ 檔案「${file.name}」不是 .json 格式，已略過。`);
+        continue;
+      }
+      const text = await file.text();
+      const pkg = JSON.parse(text);
+      const stats = mergePackageObject(pkg);
+      allStats.push(...stats);
+      fileNames.push(file.name);
+    }
+
+    if (allStats.length === 0) {
+      if (statusEl) statusEl.innerText = "⚠️ 未偵測到有效情報欄位";
+      alert("⚠️ 檔案中未偵測到可整併的資料欄位（customers / trackers / tradePolicies / competitors）。");
+      return;
+    }
+
+    saveDraftToLocal();
+    renderAllViews();
+    if (statusEl) statusEl.innerText = `✅ 已整併 ${fileNames.join("、")}（目前共 ${window.DB.customers.length} 家客戶）`;
+    closeModal("importReportModal");
+    alert(`✅ 已安全整併寫入本機草稿！（目前資料庫共保留 ${window.DB.customers.length} 家客戶）\n• 匯入檔案：${fileNames.join("、")}\n• 更新內容：${allStats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存。`);
+  } catch (err) {
+    if (statusEl) statusEl.innerText = "❌ 檔案解析失敗";
+    alert("❌ JSON 檔案解析失敗，請確認檔案格式正確：\n" + err.message);
+  }
+};
+
+processReportImport = async function() {
+  const raw = document.getElementById("reportImportJson")?.value || "";
+  await ensureBaseDbLoadedBeforeMerge();
+  try {
+    const pkg = JSON.parse(raw);
+    const stats = mergePackageObject(pkg);
+
+    if (stats.length === 0) {
+      alert("⚠️ 未偵測到可整併的資料欄位（customers / trackers / tradePolicies / competitors），請檢查 JSON 內容。");
+      return;
+    }
+
+    saveDraftToLocal();
+    renderAllViews();
+    document.getElementById("reportImportJson").value = "";
+    closeModal("importReportModal");
+    alert(`✅ 已安全分發寫入本機草稿！（目前資料庫共保留 ${window.DB.customers.length} 家客戶）\n• 更新模組：${stats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存。`);
+  } catch (e) {
+    alert("JSON 格式錯誤，請確認貼上的內容完整無缺：\n" + e.message);
+  }
+};
+
+pushToGitHub = async function() {
+  const owner = document.getElementById("gh-owner").value.trim();
+  const repo = document.getElementById("gh-repo").value.trim();
+  const token = document.getElementById("gh-token").value.trim();
+  const statusEl = document.getElementById("publishStatus");
+  if (!owner || !repo || !token) {
+    alert("請完整填寫 GitHub Owner、Repo 與 Token！");
+    return;
+  }
+  localStorage.setItem("p15_gh_cfg", JSON.stringify({ owner, repo, token }));
+  statusEl.innerText = "⏳ [保護鎖 1/3] 正在抓取 GitHub 線上最新版並執行安全合併...";
+
+  try {
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data/db.json`;
+    const getRes = await fetch(apiUrl, { headers: { Authorization: `token ${token}` } });
+    let sha = undefined;
+    let remoteDb = null;
+
+    if (getRes.ok) {
+      const info = await getRes.json();
+      sha = info.sha;
+      const decodedStr = decodeURIComponent(escape(atob(info.content.replace(/\n/g, ""))));
+      remoteDb = JSON.parse(decodedStr);
+    }
+
+    const finalDb = remoteDb ? deepMergeDatabases(remoteDb, window.DB) : window.DB;
+
+    if (remoteDb) {
+      const oldCustLen = Array.isArray(remoteDb.customers) ? remoteDb.customers.length : 0;
+      const newCustLen = Array.isArray(finalDb.customers) ? finalDb.customers.length : 0;
+      const oldCrLen = Array.isArray(remoteDb.crOrders) ? remoteDb.crOrders.length : 0;
+      const newCrLen = Array.isArray(finalDb.crOrders) ? finalDb.crOrders.length : 0;
+
+      if (newCustLen < oldCustLen || newCrLen < oldCrLen) {
+        statusEl.innerText = `🛑 已攔截發布：合併後資料筆數少於線上版（客戶 ${newCustLen} < ${oldCustLen}），已阻止覆蓋！`;
+        alert(`🛑 資料保護鎖已攔截本次發布！\n\n偵測到準備寫入的資料筆數少於 GitHub 線上版：\n• 客戶數：${newCustLen} 筆（線上原為 ${oldCustLen} 筆）\n• 冷軋訂單：${newCrLen} 筆（線上原為 ${oldCrLen} 筆）\n\n系統已自動取消發布以保護您的既有資料。建議點擊黃色橫條的「還原為線上版」重新載入完整資料。`);
+        return;
+      }
+    }
+
+    statusEl.innerText = "⏳ [保護鎖 2/3] 驗證通過（共 " + (finalDb.customers?.length || 0) + " 家客戶），正在下載本機備份並寫入 GitHub...";
+    downloadAutoBackupJson(finalDb);
+
+    window.DB = finalDb;
+    const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(finalDb, null, 2))));
+
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers: { Authorization: `token ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: `Safe merge update data/db.json (${finalDb.customers?.length || 0} customers)`,
+        content: contentB64,
+        sha
+      })
+    });
+    if (!putRes.ok) throw new Error("GitHub API 回傳錯誤：" + putRes.status);
+
+    localStorage.removeItem("p15_db_draft");
+    document.getElementById("publishBar")?.classList.add("hidden");
+    renderAllViews();
+    statusEl.innerText = `✅ 安全發布成功！（已保留全部 ${finalDb.customers?.length || 0} 家客戶並自動下載備份檔）`;
+    setTimeout(() => closeModal("publishModal"), 1500);
+  } catch (err) {
+    statusEl.innerText = "❌ 發布失敗：" + err.message;
+  }
+};
+
+
+// Explicitly attach handlers to window
+window.handleLogin = handleLogin;
+window.logoutSystem = logoutSystem;
+window.switchView = switchView;
+window.setRegionFilter = setRegionFilter;
+window.clearSearch = clearSearch;
+window.renderCustomers = renderCustomers;
+window.openCustomerModal = openCustomerModal;
+window.toggleDeepAnalysis = toggleDeepAnalysis;
+window.handleReportJsonDragOver = handleReportJsonDragOver;
+window.handleReportJsonDragLeave = handleReportJsonDragLeave;
+window.handleReportJsonDrop = handleReportJsonDrop;
+window.handleReportJsonFileSelect = handleReportJsonFileSelect;
+window.processReportJsonFiles = processReportJsonFiles;
+window.processReportImport = processReportImport;
+window.setProductTab = setProductTab;
+window.renderOrdersView = renderOrdersView;
+window.renderTrackers = renderTrackers;
+window.focusMapRegion = focusMapRegion;
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.discardDraft = discardDraft;
+window.openPublishModal = openPublishModal;
+window.pushToGitHub = pushToGitHub;
+
+    }
+  </script>
+
+  <!-- V6.11 全站任意頁面直接拖曳 .json 情報包轉發器 -->
   <script>
   (function initGlobalJsonDropBridge() {
     const overlay = document.getElementById('globalJsonDropOverlay');
