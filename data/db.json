@@ -855,9 +855,9 @@
       "lat": 40.758,
       "lng": -73.9855,
       "address": "New York / US East Coast, USA",
-      "visitDate": "2026-12-01",
+      "visitDate": "2026-10-20",
       "annualDemand": "美國冷軋 Q4 接單 10,490 MT；另經營墨西哥與印度電磁鋼 (ES)，2026 Q1-Q4 累計 ES 達 32,140 MT。",
-      "latestSummary": "中鋼具嚴格控量守價策略，能規避反傾銷；但因中鋼不願擔任 IOR，對有 AD 的鍍面產品較難操作。需 EPD/CBAM 認證碳排數據。",
+      "latestSummary": "中鋼美加與墨印核心貿易夥伴；肯定中鋼控量守價避開反傾銷，正積極評估於美東南（Savannah）增設第 4 座倉庫據點，並洽談韓國鍍鋅複查暴增後的轉單機會。",
       "orders": [
         {
           "product": "冷軋 (CR) 美國",
@@ -878,8 +878,14 @@
           "mode": "✈️ 出差拜訪",
           "location": "洛杉磯地區, 加州, 美國",
           "participants": "Kenneth Weinstein, Jordanne English, Jerry (興鋼), 張超影, 李佳霖",
-          "summary": "中鋼具嚴格控量守價策略，能規避反傾銷；但因中鋼不願擔任 IOR，對有 AD 的鍍面產品較難操作。需 EPD/CBAM 認證碳排數據。",
-          "notebookUrl": "https://gemini.google.com/notebook/74a1190c-458f-442f-b7bb-165719b0bc06"
+          "notebookUrl": "https://notebook.google.com/notebook/74a1190c-458f-442f-b7bb-165719b0bc06",
+          "summary": "交流美國商務部（DOC）最新鍍面反傾銷複查結果（韓廠與部分台廠稅率暴增至 20%+，燁輝維持低稅率）、中鋼與 CSVC 協同報價節奏，以及 Metallia 擬於美東南 Savannah 擴增庫存據點。",
+          "deepAnalysis": {
+            "customerAndChannel": "Metallia 目前於洛杉磯（LA）、休士頓（Houston）及聖路易（St. Louis）設有庫存據點，為因應美東南製造業成長，正規劃於喬治亞州薩凡納（Savannah）增設新倉儲基地（輻射佛州、喬治亞及南北卡）。同時透過墨西哥辦公室緊密服務 Tesla 邊境供應鏈（電磁鋼）及北美大型服務中心（Ryerson、Samuel）。",
+            "pricingAndLeadTime": "美國本土鋼廠滿單且資料中心需求強勁（預期延續至少一年），支撐進口高價與庫存去化。中鋼與越南 CSVC 採取協同定價策略（維持合理價差避免互相踩踏），Metallia 願意承擔長達 6 個月的庫存週轉並以現貨倉儲支援美西客戶。",
+            "barriersAndEPD": "美國商務部（DOC）近期鍍面反傾銷行政複查初裁，韓國鋼廠（東國等）與台灣盛餘稅率從低位暴增至約 20%~22%，而燁輝（YP）稅率維持約 3.5% 以下具極強競爭力。此外，Metallia 提醒歐洲與北美大型終端（如資料中心機櫃）日益重視 CBAM 與 EPD 碳排數據，希望中鋼能加速提供經第三方查驗的標準化碳排數據。",
+            "actionAndStrategy": "維持中鋼冷軋穩健配額與守價策略以規避美國反傾銷調查；利用韓國鍍面稅率大漲的窗口，協助 Metallia 對接台灣低稅率鍍鋅資源；並追蹤中鋼 ESG/CBAM 查證數據釋出進度以支援客戶投標。"
+          }
         }
       ]
     },
@@ -915,16 +921,22 @@
       "lng": -118.2437,
       "address": "洛杉磯地區, 加州, 美國",
       "visitDate": "2026-10-21",
-      "annualDemand": "進軍 Phoenix 拓展資料中心/電池廠商機",
-      "latestSummary": "缺料恐慌甚於疫情期間。EG 出現供應大缺口，正接洽弘運/弘博鋼鐵 EG。本土鋼廠配額不足，G90 將轉向進口。中鋼優勢為齊全規格 (含 60 吋寬幅)。",
+      "annualDemand": "全美最大金屬服務中心集團（約 150 個據點），LA 分公司（Phoenix Metals 體系）98% 銷售為當日/隔日交貨，正積極進軍亞利桑那鳳凰城（Phoenix）拓展資料中心與電池廠商機。",
+      "latestSummary": "市場缺料恐慌甚於 2021 疫情期間；本土鋼廠 CSI 交期嚴重延誤且強推兩年長約，Reliance 計劃將國內配額留給特殊規格，常規冷軋與 G90 鍍鋅轉向進口，並急尋 EG 電鍍鋅替代貨源。",
       "interactions": [
         {
           "date": "2026-10-21",
           "mode": "✈️ 出差拜訪",
           "location": "洛杉磯地區, 加州, 美國",
           "participants": "Felipe Venegas, Lorena, Kenneth, Jordanne, Jerry, 張超影, 李佳霖",
-          "summary": "缺料恐慌甚於疫情期間。EG 出現供應大缺口，正接洽弘運/弘博鋼鐵 EG。本土鋼廠配額不足，G90 將轉向進口。中鋼優勢為齊全規格 (含 60 吋寬幅)。",
-          "notebookUrl": "https://gemini.google.com/notebook/c5a73a25-0c9c-4ea0-8f7d-6fff422ef39c"
+          "notebookUrl": "https://notebook.google.com/notebook/c5a73a25-0c9c-4ea0-8f7d-6fff422ef39c",
+          "summary": "LA 據點已併入 Phoenix Metals 系統；本土鋼廠嚴格縮減配額，12G~16G 庫存告急。因美西本地電鍍鋅塗裝線關閉出現大缺口，正接洽台灣弘運/弘博 EG；同時擬將部分國內 G90 鍍鋅額度轉為進口。",
+          "deepAnalysis": {
+            "customerAndChannel": "Reliance LA 據點已整合至集團旗下 Phoenix Metals 系統，95%~98% 訂單需隔日達（Next-day delivery），並與貿易商合作保稅寄售倉儲（每兩週盤點提貨）以優化財務報表。業務正積極向亞利桑那州鳳凰城（Phoenix）擴張（11 月派駐專職業務），搶攻當地資料中心與 Tesla 電池廠建設商機。",
+            "pricingAndLeadTime": "客戶形容當前北美供需緊繃與缺料恐慌「比 2021 年疫情期間更嚴峻」，本土鋼廠（如 CSI）不僅縮減配額、取消折扣，甚至針對 OEM 專案強硬要求簽署「2 年期鎖量合約」。Reliance 倉庫中 12G、14G、16G 冷軋已幾乎售罄，到港前即被預訂一空。",
+            "barriersAndEPD": "面對 50% Section 232 關稅，因美國本土鋼廠報價大幅拉高且交期失控，進口料仍具穩定套利空間。此外，美西當地冷軋塗裝/電鍍鋅加工廠（Continuous）關停電鍍鋅產線，導致加州卡車車體廠（偏好 EG 勝於 GA/GI 以利焊接與減重）面臨嚴重斷料。",
+            "actionAndStrategy": "把握 Reliance「國內配額留給特殊規格、常規尺寸轉向進口」的採購調整策略，穩定供應 12G~16G 及 60\" 寬幅冷軋；同步推進台灣弘運/弘博（使用中鋼基板）抗指紋 EG 電鍍鋅報價，搶佔美西卡車車體與資料中心機櫃缺口。"
+          }
         }
       ]
     },
@@ -938,16 +950,22 @@
       "lng": -118.2437,
       "address": "南加州, 美國",
       "visitDate": "2026-10-21",
-      "annualDemand": "每月穩定消耗約 800 噸 CR",
-      "latestSummary": "接獲資料中心支架訂單，急需 CR 及 GI，尋求 6 個月固定價格及期貨避險。全美缺料，當地鋼廠 CSI 嚴重延遲。將引進 CSVC P&O 替代 HR。",
+      "annualDemand": "南加州主力加工中心，每月穩定消耗約 800 MT 冷軋（CSB 為主，中鋼供厚規、CSVC 供薄規），近期酸洗料（P&O）採購量翻倍成長。",
+      "latestSummary": "接獲資料中心支架（Strut）大型專案（11G/12G 冷軋及重鍍鋅，月需約 400~500 噸），終端要求「6 個月固定價格」，正與貿易商探討結合期貨避險（Hedging）或買斷鎖價方案。",
       "interactions": [
         {
           "date": "2026-10-21",
           "mode": "✈️ 出差拜訪",
           "location": "南加州, 美國",
           "participants": "Erik Gamm, Tim Miller, Kenneth, Jordanne, Jerry, 張超影, 李佳霖",
-          "summary": "接獲資料中心支架訂單，急需 CR 及 GI，尋求 6 個月固定價格及期貨避險。全美缺料，當地鋼廠 CSI 嚴重延遲。將引進 CSVC P&O 替代 HR。",
-          "notebookUrl": "https://gemini.google.com/notebook/a8821b52-54ee-408f-8101-826211eb6ed8"
+          "notebookUrl": "https://notebook.google.com/notebook/a8821b52-54ee-408f-8101-826211eb6ed8",
+          "summary": "肯定期貨避險與中鋼厚規冷軋（11G/12G）品質；因本土鋼廠 CSI 交期嚴重延誤且熱軋短缺，Steelco 大幅增加 CSVC 酸洗料採購，並為資料中心支架訂單尋求 6 個月鎖價供應。",
+          "deepAnalysis": {
+            "customerAndChannel": "Steelco 為南加州中型敏捷加工中心，與中鋼集團合作逾 30 年，採購分工明確：厚規格冷軋（如 10G~12G）向台灣中鋼採購，薄規格冷軋與酸洗料（P&O）向越南 CSVC 採購（近期因美國熱軋缺貨，CSVC 酸洗料採購量翻倍）。近期剛獲資料中心支架（Strut，Grade 33 11G/12G）專案，月需求達 400~500 噸。",
+            "pricingAndLeadTime": "美國本土鋼廠 Nucor 採「每週/隔週小幅調漲」策略推升行情，CSI 則面臨嚴重交期延誤。針對資料中心支架專案，終端客戶要求「6 個月固定價格」以規避漲價風險；貿易商提出可透過「現貨採購＋期貨合約避險（Futures Hedge）」或「一次性買斷鎖價」為 Steelco 鎖定半年成本。",
+            "barriersAndEPD": "客戶認為美國 50% Section 232 關稅規則單純明確（遠勝歐洲複雜的配額與 CBAM 機制），且台灣冷軋無反傾銷稅，美西海運運費具競爭力。中鋼嚴格控管輸美月配額（約 5,000 噸）並守住高價區間，有效降低被美方啟動反傾銷調查的風險。",
+            "actionAndStrategy": "全力支援 Steelco 資料中心專案所需的 11G/12G（Grade 33 附 MTR 材質證明）厚規冷軋與 CSVC 酸洗料，協助貿易商核算 2,500~3,000 噸半年期鎖價訂單的可行船期（力拚 Q1 末至 4 月到港）。"
+          }
         }
       ]
     },
@@ -961,16 +979,22 @@
       "lng": -118.2437,
       "address": "南加州, 美國",
       "visitDate": "2026-10-21",
-      "annualDemand": "專注商業級、深衝材 CR/HR/PO/GI",
-      "latestSummary": "本土鋼廠 SDI 的 63-3/8 吋冷軋有軋入鏽皮問題，導致客戶報廢損失。客戶已向中鋼採購，肯定中鋼超寬冷軋表面品質，能滿足資料中心機櫃 (如 Schneider Electric) 要求。",
+      "annualDemand": "北美大型加工中心集團（全美約 25 處據點，約 50% 為汽車長約），商業級與深衝級（EDDS）平軋採購涵蓋 LA、休士頓及新墨西哥（服務美墨邊境客戶）。",
+      "latestSummary": "本土鋼廠 SDI 生產的 63-3/8\" 超寬冷軋發生「軋入鏽皮（Rolled-in scale）」烤漆起泡報廢事故（影響 Schneider Electric 資料中心機櫃訂單），客戶轉向中鋼採購超寬冷軋並計畫持續下單。",
       "interactions": [
         {
           "date": "2026-10-21",
           "mode": "✈️ 出差拜訪",
           "location": "南加州, 美國",
           "participants": "Robert Grattan, John Cler, Kenneth, Jordanne, Jerry, 張超影, 李佳霖",
-          "summary": "本土鋼廠 SDI 的 63-3/8 吋冷軋有軋入鏽皮問題，導致客戶報廢損失。客戶已向中鋼採購，肯定中鋼超寬冷軋表面品質，能滿足資料中心機櫃 (如 Schneider Electric) 要求。",
-          "notebookUrl": "https://gemini.google.com/notebook/b7a8748a-1db9-4057-8f03-d357341c9046"
+          "notebookUrl": "https://notebook.google.com/notebook/b7a8748a-1db9-4057-8f03-d357341c9046",
+          "summary": "本土鋼廠 SDI 超寬冷軋在 375°F 烤漆烘乾時發生鏽皮爆裂品質事故，SDI 已賠付數萬美元；因該批料供 Schneider Electric 資料中心機櫃，客戶高度肯定中鋼 63-3/8\" 超寬冷軋表面品質並將追加訂單。",
+          "deepAnalysis": {
+            "customerAndChannel": "Steel Technologies 在全美擁有約 25 個據點（美西原 Calstrip 體系），約 50% 為鋼廠直談的汽車用鋼，其餘 50% 商業級（CQ/EDDS/PO/GI）由區域團隊自主採購，並透過 LA 與休士頓港口轉運至新墨西哥州服務美墨邊境客戶。",
+            "pricingAndLeadTime": "因美國本土鋼廠交期長達 4~5 個月（2 月末至 3 月）且價格高昂，客戶今年大幅提高進口比例。中鋼近期已交付一批 63-3/8\" 超寬冷軋，客戶預計下月繼續向中鋼追加同規格訂單，並評估自 Eminence/Jeffersonville 據點採購 14G Grade 33/36 熱軋/冷軋。",
+            "barriersAndEPD": "重大品質轉單契機：美國本土大廠 SDI 供應的 63-3/8\"（用於分條成兩捲 31.5\" 提高成材率）冷軋，在終端客戶進行 375°F 烤漆烘乾時出現「軋入鏽皮爆裂（Pop-out）」瑕疵，導致供應 Schneider Electric 資料中心機櫃的零件整批報廢（SDI 已兩度賠償 US$38,000 與 US$22,000）。中鋼超寬冷軋表面潔淨度完美通過考驗。",
+            "actionAndStrategy": "把握 SDI 品質事故引發的轉單窗口，確保中鋼超寬冷軋（63\"~64\"）表面品質與交期穩定，鞏固 Schneider Electric 資料中心機櫃供應鏈份額；同步跟進其休士頓與新墨西哥廠的深衝材（EDDS）需求。"
+          }
         }
       ]
     },
@@ -984,16 +1008,22 @@
       "lng": -118.2437,
       "address": "洛杉磯地區, 加州, 美國",
       "visitDate": "2026-10-22",
-      "annualDemand": "專注平板裁切，80% 營收來自裁切鋼板",
-      "latestSummary": "因美墨邊境「Melt and Pour」關稅條款，墨西哥加工廠拒收進口料，採購結構反轉為以美國本土為主。留在境內的資料中心/機架訂單仍可用進口料。",
+      "annualDemand": "南加州老牌平板裁切中心（80% 營收來自平板 Sheet，外包分條），產品結構為鍍鋅/鍍鋁鋅 40~45%、冷軋 40~45%、熱軋/酸洗 10~15%（曾向中馬廠採購鍍鋅）。",
+      "latestSummary": "受美墨邊境「Melt and Pour（北美熔鑄）」關稅條款衝擊，超過 50% 位於墨西哥的客戶拒收非北美熔鑄進口料（否則回銷美國面臨 50% 關稅），導致 Staub 採購結構反轉為以美國本土鋼廠為主，僅美國境內資料中心機架客戶續用進口料。",
       "interactions": [
         {
           "date": "2026-10-22",
           "mode": "✈️ 出差拜訪",
           "location": "洛杉磯地區, 加州, 美國",
           "participants": "Jim Pelletier, Jordanne, Jerry, 張超影, 李佳霖",
-          "summary": "因美墨邊境「Melt and Pour」關稅條款，墨西哥加工廠拒收進口料，採購結構反轉為以美國本土為主。留在境內的資料中心/機架訂單仍可用進口料。",
-          "notebookUrl": "https://gemini.google.com/notebook/da547b16-5074-4a3b-9576-770bcd82be8f"
+          "notebookUrl": "https://notebook.google.com/notebook/da547b16-5074-4a3b-9576-770bcd82be8f",
+          "summary": "說明過去 16 個月採購結構從「進口為主」反轉為「本土為主」的關鍵原因：超過半數客戶已遷往墨西哥（Maquiladoras），受美國 Melt and Pour 原產地關稅限制無法使用亞洲鋼材；美國本土資料中心機架（Data Center Racks）與警車電子設備客戶則仍使用進口冷軋與鍍鋅。",
+          "deepAnalysis": {
+            "customerAndChannel": "Staub Metals 成立 47 年（已由大型集團收購 49% 股權），專注平板剪裁（佔營收 80%，Slitting 委外以降低人工與工傷風險），經營風格穩健保守、重視獲利底線。過去 10 年其超過 50% 的客戶已從洛杉磯南遷至墨西哥邊境（近期甚至有如 Samsung 家電等部分廠商進一步從墨西哥遷往泰國以降低成本）。",
+            "pricingAndLeadTime": "客戶偏好平穩市場，認為供給偏緊有利維持毛利；目前美西僅剩 CSI 一家主要本土鋼廠，本土鋼廠在年度合約談判中極為強勢（「Take it or leave it」），且配額受限。進口交期約 2~3 個月，近期台灣往 LA 船班已增至每月兩班，海運運力較先前改善。",
+            "barriersAndEPD": "美墨邊境「Melt and Pour（熔鑄地）」規定成為分水嶺：凡在墨西哥加工後回銷美國的產品，若非北美熔鑄鋼材將被課徵高達 50% 關稅，迫使墨西哥客戶全面改用美國本土料（甚至以前買過的中馬廠 CSCM 鍍鋅也因船期併船難度與熔鑄地限制而減少）。唯有留在美國境內製造的產品（如資料中心機櫃架、警車電腦機箱、醫療與博弈機台）仍可安心使用進口料。",
+            "actionAndStrategy": "精準鎖定 Staub 服務「美國境內終端製造（特別是資料中心機架與電子機箱）」的冷軋（10G~0.033\"）與 G90 鍍鋅訂單，避免在受 Melt and Pour 限制的墨西哥轉口訂單上耗費資源。"
+          }
         }
       ]
     },
@@ -1007,16 +1037,22 @@
       "lng": -118.2437,
       "address": "洛杉磯地區, 加州, 美國",
       "visitDate": "2026-10-22",
-      "annualDemand": "100% 專注平板類，GI 為最大宗，其次為 CR",
-      "latestSummary": "資料中心熱潮看旺 5~10 年。本土鋼廠談判強硬，客戶堅持保留 40% 進口比例。客戶指定深衝品質 (DDQ) 綁定中鋼集團，但中鋼無法供應 A60 GA。",
+      "annualDemand": "南加州知名平板加工中心（Triple-S Steel 集團成員，具 2 條整平線、1 條分條線及冷軋機），100% 專注平板類，目前採購比例約本土 60% / 進口 40%。",
+      "latestSummary": "看旺資料中心需求延續 5~10 年；因本土鋼廠談判強硬且轉向高價現貨，Maas-Hansen 堅持保留 40% 進口比例制衡本土鋼廠，且深衝材（DDQ）因沖壓成形表現優異而「指定綁定中鋼集團（CSC/CSVC）」。",
       "interactions": [
         {
           "date": "2026-10-22",
           "mode": "✈️ 出差拜訪",
           "location": "洛杉磯地區, 加州, 美國",
           "participants": "Leo Fragoso, Melanie Malloy, Jordanne, Jerry, 張超影, 李佳霖",
-          "summary": "資料中心熱潮看旺 5~10 年。本土鋼廠談判強硬，客戶堅持保留 40% 進口比例。客戶指定深衝品質 (DDQ) 綁定中鋼集團，但中鋼無法供應 A60 GA。",
-          "notebookUrl": "https://gemini.google.com/notebook/2565a06b-3b21-4f24-98c5-245aa54094ff"
+          "notebookUrl": "https://notebook.google.com/notebook/2565a06b-3b21-4f24-98c5-245aa54094ff",
+          "summary": "肯定中鋼與 CSVC 品質及交期，深衝品質（DDQ）已指定綁定中鋼集團；資料中心建設（Google 等伺服器機櫃）看旺 5~10 年，將持續維持 40% 進口採購；惟合金化鍍鋅（GA）因客戶需 A60 鍍層而中鋼僅供 A40，暫無法承接。",
+          "deepAnalysis": {
+            "customerAndChannel": "Maas-Hansen 隸屬大型鋼鐵集團 Triple-S Steel（集團正於佛州擴建新據點，全美各分公司透過統一系統協同調貨）。LA 廠配備整平線、分條線及緊公差冷軋機，產品以 G90 鍍鋅為最大宗，其次為冷軋（26G~10G，48\" 及 60\" 寬）與熱軋酸洗。",
+            "pricingAndLeadTime": "美國本土鋼廠為追求高毛利，刻意縮減合約量並將產能轉向高價現貨市場，對客戶態度強硬（「Gun to your head」）。Maas-Hansen 堅持維持「本土 60% / 進口 40%」的採購平衡以制衡本土鋼廠。此外，客戶希望將中鋼集團庫存明細改為「自動定期寄送（Auto-send）」，以便第一時間搶單。",
+            "barriersAndEPD": "技術與關稅雙重觀察：① 客戶終端進行深衝壓（Deep Draw, DDQ）加工時，發現美國本土料在模具中成形性遠不如中鋼集團（CSC/CSVC）材料，因此已將 DDQ 訂單指定綁定中鋼集團；② 合金化鍍鋅（GA）方面，美西客戶普遍指定 A60 鍍層（180g/m²），因中鋼產線上限為 A40，此部分暫無法切入；③ 資料中心需求（涵蓋加州與墨西哥邊境專案）預計將持續火熱 5~10 年。",
+            "actionAndStrategy": "建立對 Maas-Hansen 的「庫存與可供量清單自動定期發送機制」以加速成交；深耕其指定綁定的 DDQ 深衝冷軋與商業級冷軋（48\"/60\" 寬幅），並協調貿易商在報價略有落差時即時回饋以爭取訂單。"
+          }
         }
       ]
     },
@@ -1030,16 +1066,22 @@
       "lng": -117.435,
       "address": "Fontana, 加州, 美國",
       "visitDate": "2026-10-23",
-      "annualDemand": "製桶冷軋 70,000~80,000 噸 (全美)",
-      "latestSummary": "本土鋼廠優先供應資料中心，致製桶業嚴重遲交，開放進口。指定 Steelforce 為唯一進口通路，鎖定 CSC/CSVC 供 Fontana/Houston 廠。品質紅線：塗油量極低 (50mg/m2)、無粉塵黑斑、零針孔。",
+      "annualDemand": "全球工業包裝龍頭（總部休士頓），全美製桶冷軋年需求約 70,000~80,000 MT；Fontana 廠日耗約 4 捲（單捲上限 20 噸），主要規格為桶身 0.8/0.9mm、桶蓋底 1.0/1.1/1.2mm。",
+      "latestSummary": "美國本土鋼廠（如 CSI）因優先供應資料中心而對製桶業嚴重遲交（延誤數月），促使 Greif 打破過去 100% 本土採購慣例開放進口！已指定 Steelforce 為唯一進口通路，鎖定 CSC/CSVC 供貨 Fontana 與休士頓廠，品質紅線為「極低塗油量（50mg/m²）、零粉塵黑斑、零針孔」。",
       "interactions": [
         {
           "date": "2026-10-23",
           "mode": "✈️ 出差拜訪",
           "location": "Fontana, 加州, 美國",
-          "participants": "Kenya Franco, Angel, Paolo Pinto, 張超影, 李佳霖",
-          "summary": "本土鋼廠優先供應資料中心，致製桶業嚴重遲交，開放進口。指定 Steelforce 為唯一進口通路，鎖定 CSC/CSVC 供 Fontana/Houston 廠。品質紅線：塗油量極低 (50mg/m2)、無粉塵黑斑、零針孔。",
-          "notebookUrl": "https://gemini.google.com/notebook/af661358-41ac-42a3-bc89-306841739e21"
+          "participants": "Kenya Franco (品保/EHS 經理), Angel, Paolo Pinto (Steelforce VP), 張超影, 李佳霖",
+          "notebookUrl": "https://notebook.google.com/notebook/af661358-41ac-42a3-bc89-306841739e21",
+          "summary": "實地參觀 Fontana 製桶產線（55 加侖標準桶、142 加侖大桶及 10~28 加侖小桶）；本土鋼廠 CSI 交期嚴重延誤且明年難見改善，Greif 正式開放進口並指定 Steelforce 統籌全美 7~8 萬噸進口佈局，去年 CSVC 試單已通過驗證，現正推進 2027 年供貨。",
+          "deepAnalysis": {
+            "customerAndChannel": "Greif 為全美最大鋼桶製造商（年耗冷軋 7~8 萬噸），Fontana 廠鄰近 CSI，具備完整開平、塗裝（內外塗層與多色印刷）及三條製桶焊接線（標準 55 加侖、重型 142 加侖及小型桶），終端服務可口可樂、番茄醬食品廠（SQF 認證）及醫藥級客戶（含空運出口日本）。因本土鋼廠將冷軋產能優先調撥給高毛利的資料中心，製桶業被排擠在供應鏈最末端，Greif 採購主管 Alex 已獲准擴大進口並指定 Steelforce 為唯一進口代理渠道。",
+            "pricingAndLeadTime": "Fontana 廠每日消耗約 4 捲冷軋（天車吊重上限 20 MT），高頻規格為桶身 0.8~0.9 mm、桶蓋與桶底 1.0~1.2 mm（最薄 0.6 mm、最厚 1.4 mm）。因海運前置期約 5~6 個月，Steelforce 規劃透過加州 Rialto 的 MHX 倉庫建立 3 個月安全庫存緩衝（或於廠內寄售 20 捲安全庫存），以週為單位 48 小時內即時配送。",
+            "barriersAndEPD": "製桶業三大品質紅線（不可妥協）：① 塗油量極低（Dry / 50 mg/m² 以下）：Fontana 廠無清洗線，塗油過多會導致內外塗裝附著不良，但海運又需防鏽（中鋼已技術突破可降至 50 mg/m²，且雨天必須使用帆布覆蓋卡車）；② 零粉塵與黑斑（No black dust/soot）：避免食品/醫藥桶污染遭整批退貨；③ 零針孔（Zero pinholes）：產線無線上針孔檢測儀，僅靠末端氣壓測漏，針孔將造成嚴重客訴。去年 CSVC 試單已順利通過驗證。",
+            "actionAndStrategy": "全力配合 Steelforce 推進 2027 年 Greif Fontana 與休士頓廠冷軋合約；產線端嚴格落實「50 mg/m² 低塗油量、表面零黑粉、零針孔及單捲 ≤ 20 MT」品質管控，並於必要時安排中鋼墨西哥駐點技術人員（Mr. Parker）就近支援。"
+          }
         }
       ]
     },
@@ -1053,16 +1095,22 @@
       "lng": -118.2437,
       "address": "洛杉磯地區, 加州, 美國",
       "visitDate": "2026-10-23",
-      "annualDemand": "專精馬口鐵與製桶冷軋，擴展各類工業用鋼",
-      "latestSummary": "獲 Greif 指定為唯一進口通路。透過 MHX LLC 倉庫提供 3 個月安全庫存緩衝。提醒 232 關稅會放大台灣與越南之價差，且部分美東客戶對台海地緣政治有疑慮。",
+      "annualDemand": "比利時 Steelforce 與義大利 Padovani 家族合資之北美營運總部（Irvine 與 Pittsburgh 據點），目標 2027 年吃下 Greif 全美 7~8 萬噸冷軋進口份額，並擴展熱軋、鍍鋅、彩塗及長條材。",
+      "latestSummary": "已獲 Greif 指定為唯一進口通路，透過全美 MHX 物流網絡提供 3 個月安全庫存與透明成本報價，鎖定中鋼（CSC/CSVC）為美西與墨西哥灣區主力鋼廠；同時提醒越南料低價衝擊（考慮 50% 232 關稅放大價差）及部分客戶對台海地緣政治的備援考量。",
       "interactions": [
         {
           "date": "2026-10-23",
           "mode": "✈️ 出差拜訪",
           "location": "洛杉磯地區, 加州, 美國",
-          "participants": "Brion Talley, Paolo Pinto, Ren Saito, 張超影, 李佳霖",
-          "summary": "獲 Greif 指定為唯一進口通路。透過 MHX LLC 倉庫提供 3 個月安全庫存緩衝。提醒 232 關稅會放大台灣與越南之價差，且部分美東客戶對台海地緣政治有疑慮。",
-          "notebookUrl": "https://gemini.google.com/notebook/2fd18afc-d7cf-4cbf-abc1-dce9821ce8fa"
+          "participants": "Paolo Pinto (VP), Brion Talley (CEO), Ren Saito (工業產品總監), 張超影, 李佳霖",
+          "notebookUrl": "https://notebook.google.com/notebook/2fd18afc-d7cf-4cbf-abc1-dce9821ce8fa",
+          "summary": "剖析北美組織升級與 Greif 7~8 萬噸專案運作模式（透明成本結構＋3 個月在地庫存）；建議中鋼輸美冷軋維持市場佔比 3% 以內的安全水位避開反傾銷，並關注越南鋼廠低價傾銷與美國內陸運輸（紐奧良至芝加哥駁船 vs 鐵路）成本。",
+          "deepAnalysis": {
+            "customerAndChannel": "Steelforce America 由比利時 Steelforce 與歐洲馬口鐵世家 Padovani 家族合資創立，2026 年完成組織升級（由美籍 Brion Talley 任 CEO、原歐洲主管 Paolo Pinto 任 VP、前 JFE 高管 Ren Saito 掌工業鋼材），從傳統馬口鐵跨足冷軋、熱軋、鍍鋅與彩塗。目前已獲 Greif 指定為獨家進口窗口，目標將 Fontana 與休士頓成功模式複製至全美廠區（年潛力 7~8 萬噸）。",
+            "pricingAndLeadTime": "與 Greif 採「成本透明、低毛利高週轉」模式（2027 年擬從指數避險轉為全年固定鎖價採購），並透過全美 MHX 倉庫提供 3 個月安全庫存。物流上積極評估自紐奧良（NOLA）經密西西比河駁船（Barge，約 US$30~35/MT、耗時 28~30 天，可拼單 500 噸）運往芝加哥/中西部，以取代高昂的卡車（US$300/MT）或鐵路（US$140~150/MT）運費。",
+            "barriersAndEPD": "三大策略洞察：① 反傾銷安全線：貿易商普遍認為進口商將單一產品佔美國總進口量控制在 3% 以內，最能有效避開反傾銷立案（中鋼月控 5,000 噸極為穩健，反觀越南 POSCO-Vietnam、Nam Kim 近期放量過猛，恐在明年面臨反傾銷調查）；② 232 關稅放大價差：因 50% 關稅按 FOB 課徵，若中鋼 FOB 比越南高 US$50，含稅後價差會放大至 US$75，須靠越南運費較高（US$150~160 vs 台灣 US$110）與品質穩定度平衡；③ 少數美東客戶每年會提出台海地緣政治斷鏈疑慮，需以多元集團產地（台灣 CSC＋越南 CSVC）分散風險。",
+            "actionAndStrategy": "與 Steelforce 緊密配合執行 Greif 2027 年全美冷軋供應計畫（以 CSC 與 CSVC 雙基地支援美西與墨灣港口），同時開發 Schütz 等其他製桶大廠試單，並評估經 NOLA 駁船切入中西部重厚冷軋市場。"
+          }
         }
       ]
     },
@@ -1076,16 +1124,22 @@
       "lng": -122.9333,
       "address": "Delta, BC, 加拿大",
       "visitDate": "2026-10-20",
-      "annualDemand": "主力深衝材 (DDQ)",
-      "latestSummary": "加拿大市場拜訪，探討市場趨勢與採購計畫。",
+      "annualDemand": "加拿大月耗鋼材約 30,000 MT（加西最大服務中心，含美國據點共約 40,000 MT/月）；KG Dongbu 全球最大彩塗客戶（年採購約 70,000 MT）。",
+      "latestSummary": "加西最大進口鋼捲加工中心，高度肯定中鋼冷軋齊全尺寸（含 16G×60\"、12G×72\" 寬薄規格）；受惠於 Stelco 關停鍍鋅產線（月缺口 3~3.5 萬噸）及資料中心建設（Johnson Controls、Amazon 機箱），對鍍鋅與冷軋進口需求強勁。",
       "interactions": [
         {
           "date": "2026-10-20",
           "mode": "✈️ 出差拜訪",
           "location": "Vancouver, BC, 加拿大",
-          "participants": "Cascadia, 張超影, 李佳霖",
-          "summary": "加拿大市場拜訪，探討市場趨勢與採購計畫。",
-          "notebookUrl": "https://gemini.google.com/notebook/c487592f-4076-4efe-be68-b87f8e9a8e06"
+          "participants": "Cascadia 高層團隊、中鋼 P14/P15（張超影、李佳霖）",
+          "notebookUrl": "https://notebook.google.com/notebook/c487592f-4076-4efe-be68-b87f8e9a8e06",
+          "summary": "加西最大服務中心（月量 3 萬噸），長期維持 4~5 個月高庫存以應對波動；資料中心客戶（Johnson Controls 散熱室月供逾 3,000 噸、Amazon 大型配電箱）需求強勁，亟需齊全冷軋尺寸及 10G 鍍鋅/鍍鋁鋅補充 Stelco 停產缺口。",
+          "deepAnalysis": {
+            "customerAndChannel": "Cascadia 為加拿大西部最大鋼捲加工中心（加拿大月用 3 萬噸、美國 1 萬噸），採高庫存（4~5 個月）策略以確保供應確定性。與加東鋼廠（Stelco、ArcelorMittal Dofasco、Algoma）關係緊張，因其在 CITT 反傾銷聽證會公開反對加東鋼廠保護主義而遭配額削減與高價懲罰。主要終端亮點為資料中心，包括供應 Johnson Controls 冷卻機房（月供逾 3,000 噸）及 Amazon 大型配電控制箱（冷軋為主）。",
+            "pricingAndLeadTime": "客戶重視「供應穩定與規格齊全度」勝於極端低價，肯定中鋼能穩定供應 POSCO 忙碌時不願接單的寬薄規格（如 16G×60\"、12G×72\"）。海運方面，Cascadia 透過長期保證艙位合約（Liner Service）自日韓進口運費比現貨低 US$15~20/MT，台灣線則受限於運價結構（約 US$80/MT）。",
+            "barriersAndEPD": "Stelco 關閉加拿大鍍鋅產線造成每月 3~3.5 萬噸市場缺口，ArcelorMittal 嚴格配給，迫使加國買家轉向進口（韓國、台灣燁輝/盛餘、越南、BlueScope 澳洲）。客戶亦關注加拿大對各國防衛關稅與反傾銷稅率差異（如中鋼鍍鋅稅率高於燁輝 3.2% 與盛餘 10%），並指出部分資料中心組件在加拿大組裝後免稅銷往美國。",
+            "actionAndStrategy": "鞏固 Cascadia 作為中鋼在加拿大冷軋核心戰略客戶地位，持續供應寬薄特殊尺寸（60\"/72\"）並配合集團廠（燁輝、盛餘）協助尋求 10G 重鍍鋅與鍍鋁鋅補庫貨源；同時緊盯 Amazon 與資料中心機箱專案的預測波動風險。"
+          }
         }
       ]
     },
@@ -1289,6 +1343,66 @@
     }
   ],
   "trackers": [
+    {
+      "id": "TRK-US202610-01",
+      "region": "北美",
+      "customer": "Cascadia Metals",
+      "category": "商機/詢價",
+      "title": "供應 16G×60\"、12G×72\" 寬薄冷軋並協調集團廠支援 10G 鍍鋅/鍍鋁鋅",
+      "detail": "填補 Stelco 關閉加國鍍鋅產線後的市場缺口，支援其 Johnson Controls 與 Amazon 資料中心配電箱專案。",
+      "pic": "中貿 P15 / 集團廠",
+      "status": "進行中"
+    },
+    {
+      "id": "TRK-US202610-02",
+      "region": "北美",
+      "customer": "Metallia (美國 CR / 墨印 ES)",
+      "category": "貿易救濟/配額",
+      "title": "追蹤美東南 Savannah 新倉庫建置進度及 ESG/CBAM 碳排數據提供",
+      "detail": "把握韓廠鍍面複查稅率暴增至 20%+ 後的轉單機會，並提供經查驗碳排數據支援資料中心投標。",
+      "pic": "中貿 P15 / 中鋼 C54",
+      "status": "進行中"
+    },
+    {
+      "id": "TRK-US202610-03",
+      "region": "北美",
+      "customer": "Reliance Steel",
+      "category": "商機/詢價",
+      "title": "推進台灣弘運/弘博抗指紋 EG 電鍍鋅報價及鳳凰城（Phoenix）專案冷軋供料",
+      "detail": "補位美西本地電鍍鋅產線關停缺口，並供應 12G~16G 及 60\" 寬幅冷軋。",
+      "pic": "中貿 P15",
+      "status": "進行中"
+    },
+    {
+      "id": "TRK-US202610-04",
+      "region": "北美",
+      "customer": "Steel Technologies",
+      "category": "商機/詢價",
+      "title": "跟進 63-3/8\" 超寬冷軋追加訂單（取代 SDI 鏽皮瑕疵料）",
+      "detail": "確保超寬冷軋表面潔淨度符合 Schneider Electric 資料中心機櫃烤漆要求。",
+      "pic": "中貿 P15 / 產線",
+      "status": "進行中"
+    },
+    {
+      "id": "TRK-US202610-05",
+      "region": "北美",
+      "customer": "Maas-Hansen Steel",
+      "category": "商機/詢價",
+      "title": "建立中鋼集團庫存與可供量清單自動定期發送（Auto-send）機制",
+      "detail": "鞏固其指定綁定中鋼集團之 DDQ 深衝冷軋及 48\"/60\" 商業級冷軋訂單。",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "TRK-US202610-06",
+      "region": "北美",
+      "customer": "Greif Fontana / Steelforce America",
+      "category": "產品規格",
+      "title": "落實 2027 年全美製桶冷軋專案（塗油量 ≤ 50mg/m²、零黑粉、零針孔、單捲 ≤ 20 MT）",
+      "detail": "透過 Steelforce 供應 Fontana 與休士頓廠，同步跟進 Schütz 製桶試單及 NOLA 駁船進軍中西部可行性。",
+      "pic": "中貿 P15 / 產線",
+      "status": "進行中"
+    },
     {
       "id": "INTEL-20261126-SALZGITTER-1",
       "region": "北美",
