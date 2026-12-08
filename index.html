@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.9</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.10</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -38,9 +38,7 @@
         </label>
         <div id="loginErrorMsg" class="hidden text-xs text-red-600 font-semibold text-center">密碼錯誤，請重新輸入！</div>
         <button type="button" onclick="handleLogin({preventDefault: function(){}})" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-sm shadow transition">解鎖進入平台</button>
-        <div class="pt-1 text-center">
-          <button type="button" onclick="resetCorruptedStorage()" class="text-[11px] text-slate-400 hover:text-rose-600 underline">若無法解鎖或畫面空白，點此清除本機快取並重整</button>
-        </div>
+
       </div>
     </div>
   </div>
@@ -61,7 +59,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.9.4 穩定登入與全站拖曳版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.10 全站拖曳＆雙層戰情版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -935,48 +933,9 @@
   <script src="js/intel-barriers.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- V6.9.4 穩定登入救援 + 全站任意頁面直接拖曳 .json 入庫引擎 -->
+  <!-- V6.10 全站任意頁面直接拖曳 .json 情報包轉發器 -->
   <script>
-  function resetCorruptedStorage() {
-    try {
-      const keepKeys = ['gh_owner', 'gh_repo', 'gh_token', 'p15_gh_owner', 'p15_gh_repo', 'p15_gh_token'];
-      const saved = {};
-      keepKeys.forEach(k => { if (localStorage.getItem(k)) saved[k] = localStorage.getItem(k); });
-      localStorage.clear();
-      sessionStorage.clear();
-      Object.entries(saved).forEach(([k, v]) => localStorage.setItem(k, v));
-    } catch (e) {}
-    location.reload();
-  }
-
-  (function initSafetyAndFullSiteDrag() {
-    window.addEventListener('DOMContentLoaded', () => {
-      const pwdInput = document.getElementById('loginPasswordInput');
-      if (pwdInput) {
-        pwdInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && typeof window.handleLogin === 'function') {
-            window.handleLogin(e);
-          }
-        });
-      }
-
-      // 若外部 js/app.js 因本機單獨開啟 HTML 或舊版快取干擾而未註冊 handleLogin，提供自動救援與提示
-      if (typeof window.handleLogin !== 'function') {
-        const errBox = document.getElementById('loginErrorMsg');
-        if (errBox) {
-          errBox.classList.remove('hidden');
-          errBox.innerHTML = '⚠️ 外部腳本 <code>js/app.js</code> 未載入（若您在 GitHub Pages 線上版遇到此訊，請點下方「清除本機快取並重整」；若為本機開啟，點解鎖仍可進入預覽）。';
-        }
-        window.handleLogin = function(e) {
-          if (e && e.preventDefault) e.preventDefault();
-          const ov = document.getElementById('loginOverlay');
-          const app = document.getElementById('appContainer');
-          if (ov) ov.classList.add('hidden');
-          if (app) app.classList.remove('hidden');
-        };
-      }
-    });
-
+  (function initGlobalJsonDropBridge() {
     const overlay = document.getElementById('globalJsonDropOverlay');
     let dragDepth = 0;
 
@@ -995,205 +954,6 @@
       if (overlay) {
         overlay.classList.add('hidden');
         overlay.classList.remove('flex');
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function normalizeIntelPayload(raw) {
-      const items = Array.isArray(raw) ? raw : (raw && raw.id && raw.customer && raw.key_findings ? [raw] : null);
-      if (items && items.length > 0 && items[0].customer && (items[0].key_findings || items[0].summary)) {
-        const customers = [];
-        const trackers = [];
-        items.forEach(item => {
-          const regionRaw = item.region || '全球';
-          let normRegion = '中南美';
-          if (regionRaw.includes('美') || regionRaw.includes('加')) normRegion = '北美';
-          else if (regionRaw.includes('歐')) normRegion = '歐洲';
-          else if (regionRaw.includes('英')) normRegion = '英國';
-          else if (regionRaw.includes('韓') || regionRaw.includes('日')) normRegion = '韓國';
-
-          const findingsText = (item.key_findings || [])
-            .map(f => `【${f.topic}】${f.details}`)
-            .join('\n');
-
-          customers.push({
-            id: item.id || `CUST-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            name: item.customer,
-            customer: item.customer,
-            region: normRegion,
-            country: regionRaw,
-            mode: '🏢 客戶來訪',
-            visitDate: item.date || new Date().toISOString().slice(0, 10),
-            date: item.date || new Date().toISOString().slice(0, 10),
-            summary: item.summary || '',
-            notes: findingsText,
-            details: findingsText,
-            tags: item.tags || [],
-            source: item.source || 'NotebookLM JSON 匯入'
-          });
-
-          (item.action_items || []).forEach((act, idx) => {
-            trackers.push({
-              id: `${item.id || 'ACT'}-${idx + 1}`,
-              region: normRegion,
-              customer: item.customer,
-              category: '客戶來訪待辦',
-              item: act,
-              description: act,
-              owner: 'P15 外銷組',
-              status: '待處理',
-              date: item.date || ''
-            });
-          });
-        });
-        return { customers, trackers };
-      }
-      return raw;
-    }
-
-    // 安全獨立匯入：絕不破壞既有 localStorage 資料庫結構，並即時渲染卡片至畫面
-    async function safeStandaloneIngest(normalizedList) {
-      const allCustomers = [];
-      const allTrackers = [];
-      normalizedList.forEach(pkg => {
-        if (Array.isArray(pkg.customers)) allCustomers.push(...pkg.customers);
-        if (Array.isArray(pkg.trackers)) allTrackers.push(...pkg.trackers);
-      });
-
-      // 僅寫入獨立的擴充暫存區，不覆蓋 js/app.js 原生主資料庫結構
-      const EXTRA_KEY = 'p15_imported_intel_extra_v1';
-      let extraStore = { customers: [], trackers: [] };
-      try {
-        const prev = JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}');
-        if (Array.isArray(prev.customers)) extraStore.customers = prev.customers;
-        if (Array.isArray(prev.trackers)) extraStore.trackers = prev.trackers;
-      } catch (e) {}
-
-      const custMap = new Map(extraStore.customers.map(c => [c.id || `${c.name}_${c.date}`, c]));
-      allCustomers.forEach(c => custMap.set(c.id || `${c.name}_${c.date}`, c));
-      extraStore.customers = Array.from(custMap.values());
-
-      const trkMap = new Map(extraStore.trackers.map(t => [t.id || `${t.customer}_${t.item}`, t]));
-      allTrackers.forEach(t => trkMap.set(t.id || `${t.customer}_${t.item}`, t));
-      extraStore.trackers = Array.from(trkMap.values());
-
-      localStorage.setItem(EXTRA_KEY, JSON.stringify(extraStore));
-
-      // 切換至 B-1 客戶動態並渲染卡片
-      if (typeof window.switchView === 'function') {
-        window.switchView('customers');
-      } else {
-        document.querySelectorAll('main section').forEach(sec => sec.classList.add('hidden'));
-        const custSec = document.getElementById('view-customers');
-        if (custSec) custSec.classList.remove('hidden');
-      }
-
-      const grid = document.getElementById('customerGrid');
-      if (grid) {
-        extraStore.customers.slice().reverse().forEach(c => {
-          const existingCard = document.getElementById('card-' + c.id);
-          if (existingCard) existingCard.remove();
-
-          const card = document.createElement('div');
-          card.id = 'card-' + c.id;
-          card.className = 'bg-white rounded-xl shadow-sm border-2 border-emerald-500 p-4 space-y-2.5 hover:shadow-md transition';
-          const tagsHtml = (c.tags || []).slice(0, 6).map(t =>
-            `<span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[11px]">#${escapeHtml(t)}</span>`
-          ).join(' ');
-          card.innerHTML = `
-            <div class="flex justify-between items-start gap-2">
-              <div>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">${escapeHtml(c.mode || '🏢 客戶來訪')} • 已入庫</span>
-                <h3 class="text-base font-bold text-slate-900 mt-1">${escapeHtml(c.name)}</h3>
-                <p class="text-xs text-slate-500">${escapeHtml(c.country)} ｜ ${escapeHtml(c.date)}</p>
-              </div>
-              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">${escapeHtml(c.region)}</span>
-            </div>
-            <p class="text-xs text-slate-700 font-medium leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-100">${escapeHtml(c.summary)}</p>
-            <div class="text-xs text-slate-600 whitespace-pre-line leading-relaxed max-h-40 overflow-y-auto border-t pt-2">${escapeHtml(c.notes)}</div>
-            <div class="flex flex-wrap gap-1 pt-1">${tagsHtml}</div>
-          `;
-          grid.prepend(card);
-        });
-      }
-
-      const tbody = document.getElementById('trackerTableBody');
-      if (tbody) {
-        extraStore.trackers.slice().reverse().forEach(t => {
-          const rowId = 'trk-' + t.id;
-          const oldRow = document.getElementById(rowId);
-          if (oldRow) oldRow.remove();
-
-          const tr = document.createElement('tr');
-          tr.id = rowId;
-          tr.className = 'bg-emerald-50/40 hover:bg-slate-50 text-xs';
-          tr.innerHTML = `
-            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(t.region)} / ${escapeHtml(t.customer)}</td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-semibold">${escapeHtml(t.category)}</span></td>
-            <td class="py-3 px-4 text-slate-700">${escapeHtml(t.item)}</td>
-            <td class="py-3 px-4 text-slate-600">${escapeHtml(t.owner)}</td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">${escapeHtml(t.status)}</span></td>
-          `;
-          tbody.prepend(tr);
-        });
-      }
-
-      alert(`✅ 已成功匯入 ${allCustomers.length} 筆客戶動態與 ${allTrackers.length} 筆待辦事項至 B-1 與 B-4！`);
-    }
-
-    async function handleGlobalJsonFiles(fileList) {
-      const jsonFiles = Array.from(fileList || []).filter(f =>
-        f.name.toLowerCase().endsWith('.json') || f.type === 'application/json'
-      );
-      if (!jsonFiles.length) {
-        alert('⚠️ 偵測到的檔案不是 .json 格式，請拖曳 .json 情報包。');
-        return;
-      }
-
-      const dt = new DataTransfer();
-      const normalizedList = [];
-
-      for (const file of jsonFiles) {
-        try {
-          const text = await file.text();
-          const parsed = JSON.parse(text);
-          const normalized = normalizeIntelPayload(parsed);
-          normalizedList.push(normalized);
-          const convertedFile = new File(
-            [JSON.stringify(normalized, null, 2)],
-            file.name,
-            { type: 'application/json' }
-          );
-          dt.items.add(convertedFile);
-        } catch (err) {
-          alert(`❌ 檔案「${file.name}」JSON 格式錯誤：${err.message}`);
-          return;
-        }
-      }
-
-      if (typeof window.handleReportJsonDrop === 'function') {
-        const fakeEvent = {
-          preventDefault: function() {},
-          stopPropagation: function() {},
-          dataTransfer: { files: dt.files }
-        };
-        await window.handleReportJsonDrop(fakeEvent);
-        if (typeof window.switchView === 'function') window.switchView('customers');
-      } else if (typeof window.processReportImport === 'function') {
-        const firstText = await dt.files[0].text();
-        const textarea = document.getElementById('reportImportJson');
-        if (textarea) textarea.value = firstText;
-        window.processReportImport();
-        if (typeof window.switchView === 'function') window.switchView('customers');
-      } else {
-        await safeStandaloneIngest(normalizedList);
       }
     }
 
@@ -1224,15 +984,21 @@
     window.addEventListener('drop', async (e) => {
       if (!isUnlocked() || !hasFiles(e)) return;
       hideOverlay();
-
       if (e.target && e.target.closest && e.target.closest('#pdfDropZone')) return;
 
       e.preventDefault();
       e.stopPropagation();
 
       const files = e.dataTransfer ? e.dataTransfer.files : null;
-      if (files && files.length > 0) {
-        await handleGlobalJsonFiles(files);
+      if (!files || files.length === 0) return;
+
+      if (typeof window.processReportJsonFiles === 'function') {
+        await window.processReportJsonFiles(files);
+        if (typeof window.switchView === 'function') {
+          window.switchView('customers');
+        }
+      } else {
+        alert('⚠️ 請確認您是透過 GitHub Pages 線上網址開啟平台，且 js/app.js 已正確部署於同層 js/ 資料夾中。');
       }
     }, true);
   })();
