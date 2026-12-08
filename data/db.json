@@ -501,6 +501,122 @@
   ],
   "customers": [
     {
+      "id": "INTEL-20261126-SALZGITTER",
+      "region": "北美",
+      "country": "歐洲 / 英國 / 加拿大",
+      "name": "Salzgitter (沙士基達歐陸團隊)",
+      "type": "客戶來訪 / 市場情報",
+      "lat": 52.1508,
+      "lng": 10.3333,
+      "address": "Eisenhüttenstraße 99, 38239 Salzgitter, Germany",
+      "visitDate": "2026-11-26",
+      "annualDemand": "關鍵標籤：Salzgitter、沙士基達、歐盟配額、英國市場、加拿大市場、CBAM、SGS、20.7% AD",
+      "latestSummary": "Salzgitter 團隊來訪高雄，交流歐盟 2026/2027 防衛配額銜接策略、3/1 前裝船產證期限、英國與加拿大補位訂單（3 月船期 2,000 噸洽談），以及 CBAM 查證機構（SGS 核准、TÜV 尚未列入）最新規範。",
+      "interactions": [
+        {
+          "date": "2026-11-26",
+          "mode": "🏢 客戶來訪",
+          "location": "高雄 / 訪談紀錄",
+          "participants": "Salzgitter 代表、中貿 P15 團隊",
+          "notebookUrl": "https://notebook.google.com/notebook/09e487e7-f68e-4b57-bc83-5449388e0aa2",
+          "summary": "Salzgitter 團隊來訪高雄，交流歐盟 2026/2027 防衛配額銜接策略、3/1 前裝船產證期限、英國與加拿大補位訂單（3 月船期 2,000 噸洽談），以及 CBAM 查證機構（SGS 核准、TÜV 尚未列入）最新規範。",
+          "deepAnalysis": {
+            "歐盟配額銜接與 3 月預售策略": "台灣國貿署規定須於 3/1 前裝船並核發產證（對應 6/30 前清關之歐盟配額已全數售罄）。7/1 起新一年度配額預計 4~5 月公布（預期整體配額架構變動不大），客戶強烈建議中鋼於 3 月即啟動 4~5 月船期銷售、至少預售 50% 配額（中鋼季配額約 3.9 萬噸），避免等到 7 月才報價而錯失整個 Q3 交期。",
+            "英國與加拿大市場轉單補位": "因 6/30 前歐盟配額已滿，短期銷售重心轉向英國與加拿大。英國市場洽談冷軋（約 US$575/MT，1,000~1,400 噸）及 3 月船期 2,000 噸訂單；因中鋼 1 月排程已滿載至 2/10，目標力拚 4 月前抵港。",
+            "規格調整與歐盟 20.7% 反傾銷稅態度": "針對少量多樣且需新建 PSR 規範的特殊訂單（約 1,000 噸），雙方協調調降並改以 HC 料替代約 500 噸以縮短交期。客戶對歐盟 20.7% AD 態度謹慎，強調進口商（IOR）清關與稅負責任歸屬須明確界定。",
+            "CBAM 核准查證機構與表單要求": "歐盟更新認可查證機構名單，德國 TÜV 尚未列入核准清單，中鋼與 CSVC 均由已獲認可之 SGS（及 BV）執行查證，需配合提供工廠經緯度座標與完整 8 碼 HS Code 正式聲明文件。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "INTEL-20261112-BAOSTEEL",
+      "region": "韓國",
+      "country": "韓國 / 中國",
+      "name": "寶鋼集團 / 寶和首爾 (Baosteel / Baohe Seoul)",
+      "type": "客戶來訪 / 市場情報",
+      "lat": 37.5665,
+      "lng": 126.978,
+      "address": "Seoul, South Korea / Kaohsiung Office",
+      "visitDate": "2026-11-12",
+      "annualDemand": "關鍵標籤：寶鋼、Baosteel、韓國反傾銷、MIP地板價、POSCO、汽車高強鋼、內卷",
+      "latestSummary": "寶鋼高雄與寶和首爾所長來訪，深入交流韓國對中反傾銷（MIP 地板價＋配額機制、1/11 前終裁）、汽車高強鋼豁免經驗、韓國建商倒閉潮引發韓廠低價外溢，以及大陸鋼市內卷下的補位合作。",
+      "interactions": [
+        {
+          "date": "2026-11-12",
+          "mode": "🏢 客戶來訪",
+          "location": "高雄 / 訪談紀錄",
+          "participants": "寶鋼高雄所長 李偉、寶和首爾所長 李計政 (兼冷軋&汽車板業務)、中貿 P15 團隊",
+          "notebookUrl": "https://notebook.google.com/notebook/c847d14a-062e-427d-8ab2-27faa7c3bfab",
+          "summary": "寶鋼高雄與寶和首爾所長來訪，深入交流韓國對中反傾銷（MIP 地板價＋配額機制、1/11 前終裁）、汽車高強鋼豁免經驗、韓國建商倒閉潮引發韓廠低價外溢，以及大陸鋼市內卷下的補位合作。",
+          "deepAnalysis": {
+            "韓國反傾銷 MIP 機制與汽車高強鋼豁免": "韓國單軋廠（KG、SeAH、東國 CM）對中國板材、鍍鋅及彩塗鋼板發起反傾銷調查，預計 2027/1/11 前發布終裁，主要採「最低進口價格（MIP/地板價）＋配額」模式（如 CG 含 GL 額度約 40~45 萬噸）。因韓國單軋廠不具備高強度汽車鋼生產能力，寶鋼透過與身兼申請人的韓國汽車客戶協商，成功將高強汽車鋼列入豁免清單；韓國造船中厚板 90% 以上走保稅外銷亦不受影響。",
+            "韓國內需萎縮與 POSCO 低價外溢競爭": "韓國國內建商因負債比逾 90% 爆發倒閉潮，建築用鋼需求急凍，迫使韓廠轉向歐美與日本低價傾銷；例如 POSCO 在日本市場常採取低於對手 US$50/MT 的激進報價搶單。",
+            "大陸鋼市內卷與加工中心生存門檻": "中國大陸鋼鐵內銷價格嚴重內卷，鋼廠本業普遍虧損或僅能打平，企業獲利轉而仰賴非鋼業子公司與約占總產能 10% 的外銷業務；台灣銷陸鋼材已從過去百萬噸級萎縮至每年約 20 多萬噸。鋼鐵剪裁加工中心月出貨量須達 5,000~6,000 噸以上方能維持營運。",
+            "互補合作與海外投資保守策略": "雙方探討在韓國 MIP 實施後的非汽車用鋼與特定規格缺口尋求產品補位；鑑於過去在印度與東南亞加工廠投資多處於虧損狀態，鋼廠對未來海外重資產投資態度更趨謹慎。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "INTEL-20261110-JFE-NA",
+      "region": "北美",
+      "country": "北美 (美國 / 加拿大 / 墨西哥)",
+      "name": "JFE Shoji America (JFE 商事北美)",
+      "type": "客戶來訪 / 市場情報",
+      "lat": 33.7701,
+      "lng": -118.1937,
+      "address": "Long Beach, CA / Houston, TX, USA",
+      "visitDate": "2026-11-10",
+      "annualDemand": "關鍵標籤：JFE Shoji、JFE America、VEST Tube、232關稅、POSCO、美國市場、保稅倉儲、1.3mm",
+      "latestSummary": "JFE Shoji America 新任高層團隊來訪，剖析北美商業組織重組、第三方輕資產倉儲物流模式、美國高鋼價下的 2027 Q1 進口潮，以及韓國輸美暴增引發反傾銷請願後對 VEST Tube 的轉單契機。",
+      "interactions": [
+        {
+          "date": "2026-11-10",
+          "mode": "🏢 客戶來訪",
+          "location": "高雄 / 訪談紀錄",
+          "participants": "Larry Morell (VP of Sales), Matthew Brock (美西銷售/供應鏈/關稅經理), Brandon Kunkel (建築鋼材總監), Hirai Takashi (台北總經理), James Huang, 中貿 P15 協理江明瑋/經理張超影/管理師黃品豪",
+          "notebookUrl": "https://notebook.google.com/notebook/a3dcd466-2481-483e-bc42-7e9c83aabad9",
+          "summary": "JFE Shoji America 新任高層團隊來訪，剖析北美商業組織重組、第三方輕資產倉儲物流模式、美國高鋼價下的 2027 Q1 進口潮，以及韓國輸美暴增引發反傾銷請願後對 VEST Tube 的轉單契機。",
+          "deepAnalysis": {
+            "JFE 北美領導層換血與輕資產供應鏈": "CEO Nakamura 上任後完成北美商業團隊換血（銷售團隊共 19 人）。JFE 串接全球 58 家鋼廠、服務北美 115 家客戶，在美國採「第三方夥伴協同」模式（合作逾 60 處保稅倉儲，不重資產自建服務中心，僅於墨西哥設加工中心），吸收進口報關、保證金與延長帳期風險；旗下實體事業涵蓋鋼管廠 VEST Tube、管線分銷 Kelly Pipe（16 處據點）、建築龍骨 CEMCO 與新併購之 Studco。",
+            "美國高鋼價套利空間與 2027 Q1 進口高峰": "美國本土 HRC 攀升近 US$1,400/ST、CRC 達 US$1,600~1,700/ST，即使疊加 50% Section 232 關稅與約 10% AD，亞洲進口鋼材送達終端仍具顯著價格優勢。本土鋼廠滿單拒接中小現貨，買家自 8 月起大幅增加海外下單，預估 2027 Q1 迎來進口到港高峰（惟需防範油價推升美國內陸卡車運費風險）。",
+            "VEST Tube 採購現況與 POSCO 異常低價競爭": "旗下鋼管廠 VEST 年採購 80% HR（含 1.3mm 極薄輕量結構管需求）、20% CR。近期 POSCO（韓國及越南廠）報價與中鋼價差從 US$15~20 擴大至 11 月的 US$90~100/MT（甚至出現 POSCO HR 低於中鋼 CR），導致過去數月未能取得 VEST 訂單。",
+            "韓國輸美暴增引發制裁風險與轉單時程": "南韓輸美鋼鐵由年初月均 20 萬噸激增至逾 40 萬噸，美國本土鋼廠已正式向商務部（DOC）遞交請願書要求恢復配額或重稅；同時 50% 232 關稅因涉及全美庫存與鋼廠資產價值而高度固化。JFE 持續向 VEST 溝通單押 POSCO 的斷鏈風險，目標待 2027 年 1 月美國對韓調查明朗後，於 2~3 月重啟中鋼常態採購。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "INTEL-20261105-TOYOTA-TSUSHO",
+      "region": "北美",
+      "country": "北美 / 墨西哥 / 日本",
+      "name": "豐田通商 (Toyota Tsusho / 豐通)",
+      "type": "客戶來訪 / 市場情報",
+      "lat": 35.1709,
+      "lng": 136.8815,
+      "address": "Nagoya, Japan / Monterrey, Mexico (TSB)",
+      "visitDate": "2026-11-05",
+      "annualDemand": "關鍵標籤：豐田通商、Toyota Tsusho、電磁鋼、ES、NGOES、Hybrid、墨西哥TSB、20CS1200",
+      "latestSummary": "豐田通商來訪討論北美電磁鋼（ES）與冷軋市場趨勢，聚焦資料中心帶動 NGOES 成長、Toyota 北美油電混合車（Hybrid）動力總成用料規格（如 20CS1200），以及經由墨西哥 TSB 加工中心分條轉運美國之供應模式。",
+      "interactions": [
+        {
+          "date": "2026-11-05",
+          "mode": "🏢 客戶來訪",
+          "location": "高雄 / 訪談紀錄",
+          "participants": "豐田通商代表、中貿 P15 團隊",
+          "notebookUrl": "https://notebook.google.com/notebook/f36ba274-7dab-4ab9-9c3b-e9d2ad08f9ca",
+          "summary": "豐田通商來訪討論北美電磁鋼（ES）與冷軋市場趨勢，聚焦資料中心帶動 NGOES 成長、Toyota 北美油電混合車（Hybrid）動力總成用料規格（如 20CS1200），以及經由墨西哥 TSB 加工中心分條轉運美國之供應模式。",
+          "deepAnalysis": {
+            "資料中心與北美 Hybrid 車用電磁鋼需求": "資料中心建設帶動非方向性電磁鋼（NGOES）市場年增約 10%。車用方面，受限於北美長距離行駛特性，Toyota 策略仍以油電混合車（Hybrid）為核心（非純電 EV），目前與合資夥伴推進動力總成專案，預計明年初定案馬達用鋼規格（包含 20CS1200 等超薄高規電磁鋼）。",
+            "美國高規電磁鋼進口依賴與集團產能配置": "美國本土鋼廠在高規薄板電磁鋼產能受限，部分高階規格（如 M4 級別）仍高度依賴進口（當地報價逾 US$3,000/MT）；中鋼集團（台灣 CSC 三條產線及中鋼印度 CSCI）具備供應車用與高效馬達高規 NGOES 能力。",
+            "墨西哥 TSB 加工中心分條轉運模式": "中鋼對美直接銷售一般採 FOB/CFR（避免擔任 IOR 承擔 27.54% AD 風險）。針對需要分條（Slit Coils）的終端馬達廠，雙方探討由中貿（CSGT）出口母捲至墨西哥服務中心 TSB（Techno Steel Processing）分條加工後，再轉運至美國終端客戶（過去 2024 Q4 曾成交 245 噸、2025 Q1 成交 90 噸）。",
+            "墨西哥貿易商轉單法規與合規架構": "墨西哥海關法規限制跨國貿易商之間層層轉單（不可由台灣豐通賣日本豐通再轉墨西哥豐通），交易架構須由中貿（CSGT）直接對接墨西哥 TSB 或終端加工廠，並精算關稅與 DDP 落地成本。"
+          }
+        }
+      ]
+    },
+    {
       "id": "INTEL-20261127-HYUNDAI",
       "region": "北美",
       "country": "全球 / 美國 / 歐盟 / 日韓 / 墨西哥",
@@ -1145,6 +1261,106 @@
     }
   ],
   "trackers": [
+    {
+      "id": "INTEL-20261126-SALZGITTER-1",
+      "region": "北美",
+      "customer": "Salzgitter (沙士基達歐陸團隊)",
+      "category": "客戶來訪待辦",
+      "title": "推進英國 3 月船期 2,000 噸冷軋及 1,000~1,400 噸補庫訂單排程，確保 4 月前抵港",
+      "detail": "來源：NotebookLM: 11/26 SALGITTER來訪 (https://notebook.google.com/notebook/09e487e7-f68e-4b57-bc83-5449388e0aa2)（2026-11-26）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261126-SALZGITTER-2",
+      "region": "北美",
+      "customer": "Salzgitter (沙士基達歐陸團隊)",
+      "category": "客戶來訪待辦",
+      "title": "規劃 2027 年 3 月起啟動 7/1 歐盟新年度配額（4~5 月船期）預售作業，目標先鎖定至少 50% 季配額",
+      "detail": "來源：NotebookLM: 11/26 SALGITTER來訪 (https://notebook.google.com/notebook/09e487e7-f68e-4b57-bc83-5449388e0aa2)（2026-11-26）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261126-SALZGITTER-3",
+      "region": "北美",
+      "customer": "Salzgitter (沙士基達歐陸團隊)",
+      "category": "客戶來訪待辦",
+      "title": "彙整 SGS 查證之碳排聲明表單（含工廠經緯度與 8 碼 HS Code）提供予 Salzgitter 歐陸進口端",
+      "detail": "來源：NotebookLM: 11/26 SALGITTER來訪 (https://notebook.google.com/notebook/09e487e7-f68e-4b57-bc83-5449388e0aa2)（2026-11-26）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261112-BAOSTEEL-1",
+      "region": "韓國",
+      "customer": "寶鋼集團 / 寶和首爾 (Baosteel / Baohe Seoul)",
+      "category": "客戶來訪待辦",
+      "title": "密切追蹤 2027/1/11 韓國對中反傾銷終裁公告及 MIP 地板價水準，評估中鋼非汽車一般料與鍍面產品補位機會",
+      "detail": "來源：NotebookLM: 11/12 寶鋼來訪 (https://notebook.google.com/notebook/c847d14a-062e-427d-8ab2-27faa7c3bfab)（2026-11-12）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261112-BAOSTEEL-2",
+      "region": "韓國",
+      "customer": "寶鋼集團 / 寶和首爾 (Baosteel / Baohe Seoul)",
+      "category": "客戶來訪待辦",
+      "title": "監控韓國建商倒閉潮下 POSCO 與 Hyundai Steel 轉向歐美日市場的低價外溢衝擊",
+      "detail": "來源：NotebookLM: 11/12 寶鋼來訪 (https://notebook.google.com/notebook/c847d14a-062e-427d-8ab2-27faa7c3bfab)（2026-11-12）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261110-JFE-NA-1",
+      "region": "北美",
+      "customer": "JFE Shoji America (JFE 商事北美)",
+      "category": "客戶來訪待辦",
+      "title": "持續對接 JFE Shoji America 新任美西銷售與關稅主管 Matthew Brock 及建築總監 Brandon Kunkel，拓展建築塗鍍與工業用鋼報價",
+      "detail": "來源：NotebookLM: 11/10 JFE America來訪 (https://notebook.google.com/notebook/a3dcd466-2481-483e-bc42-7e9c83aabad9)（2026-11-10）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261110-JFE-NA-2",
+      "region": "北美",
+      "customer": "JFE Shoji America (JFE 商事北美)",
+      "category": "客戶來訪待辦",
+      "title": "緊盯 2027 年 1 月美國對韓鋼鐵反傾銷/配額請願案進展，準備於 2~3 月重啟對 VEST Tube 的熱冷軋常態供料",
+      "detail": "來源：NotebookLM: 11/10 JFE America來訪 (https://notebook.google.com/notebook/a3dcd466-2481-483e-bc42-7e9c83aabad9)（2026-11-10）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261110-JFE-NA-3",
+      "region": "北美",
+      "customer": "JFE Shoji America (JFE 商事北美)",
+      "category": "客戶來訪待辦",
+      "title": "針對 VEST 輕量結構管需求，評估 1.3mm 極薄板規格報價競爭力",
+      "detail": "來源：NotebookLM: 11/10 JFE America來訪 (https://notebook.google.com/notebook/a3dcd466-2481-483e-bc42-7e9c83aabad9)（2026-11-10）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261105-TOYOTA-TSUSHO-1",
+      "region": "北美",
+      "customer": "豐田通商 (Toyota Tsusho / 豐通)",
+      "category": "客戶來訪待辦",
+      "title": "追蹤 Toyota 北美 Hybrid 動力總成專案明年初定案之電磁鋼規格（如 20CS1200、50A800），協同車用團隊提出報價方案",
+      "detail": "來源：NotebookLM: 11/5 豐通 來討論ES TOYOTA TSUSHO (https://notebook.google.com/notebook/f36ba274-7dab-4ab9-9c3b-e9d2ad08f9ca)（2026-11-05）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
+    {
+      "id": "INTEL-20261105-TOYOTA-TSUSHO-2",
+      "region": "北美",
+      "customer": "豐田通商 (Toyota Tsusho / 豐通)",
+      "category": "客戶來訪待辦",
+      "title": "盤點過去與墨西哥 TSB（Techno Steel Processing）成交之規格與交易路徑，建立合規直供墨西哥加工分條轉運美國的報價模型",
+      "detail": "來源：NotebookLM: 11/5 豐通 來討論ES TOYOTA TSUSHO (https://notebook.google.com/notebook/f36ba274-7dab-4ab9-9c3b-e9d2ad08f9ca)（2026-11-05）",
+      "pic": "中貿 P15",
+      "status": "待處理"
+    },
     {
       "id": "INTEL-20261127-HYUNDAI-3",
       "region": "北美",
