@@ -71,7 +71,14 @@ async function loadDatabaseAndRender() {
         loaded = true;
       }
     } catch (err) {
-      console.warn("讀取 data/db.json 失敗:", err);
+      console.warn("讀取 data/db.json 失敗，改用內嵌基準資料庫:", err);
+    }
+    if (!loaded && window.__EMBEDDED_DB__) {
+      window.DB = Object.assign({
+        lastUpdated: "", orderSummary: {}, crOrders: [], esOrders: [], egOrders: [],
+        customers: [], trackers: [], quotas: [], competitors: [], tradePolicies: []
+      }, JSON.parse(JSON.stringify(window.__EMBEDDED_DB__)));
+      loaded = true;
     }
   }
 
@@ -396,12 +403,29 @@ function normalizeIncomingIntelJson(raw) {
     const nbMatch = String(item.source || "").match(/https?:\/\/[^\s)]+/);
     const notebookUrl = nbMatch ? nbMatch[0] : "";
 
+
+    let autoLat = item.lat || undefined;
+    let autoLng = item.lng || undefined;
+    if (!autoLat || !autoLng) {
+      if (regionRaw.includes("沙烏地") || regionRaw.includes("中東") || regionRaw.includes("UAE")) { autoLat = 26.4207; autoLng = 50.0888; }
+      else if (regionRaw.includes("韓")) { autoLat = 37.5665; autoLng = 126.9780; }
+      else if (regionRaw.includes("日")) { autoLat = 35.6762; autoLng = 139.6503; }
+      else if (regionRaw.includes("德")) { autoLat = 51.2277; autoLng = 6.7735; }
+      else if (regionRaw.includes("英")) { autoLat = 51.5074; autoLng = -0.1278; }
+      else if (regionRaw.includes("加")) { autoLat = 49.2827; autoLng = -123.1207; }
+      else if (regionRaw.includes("墨")) { autoLat = 25.6866; autoLng = -100.3161; }
+      else if (regionRaw.includes("美")) { autoLat = 34.0522; autoLng = -118.2437; }
+    }
+
     customers.push({
       id: item.id || `CUST-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       region: normRegion,
       country: regionRaw,
       name: item.customer,
       type: item.type || "客戶來訪 / 市場情報",
+      lat: autoLat,
+      lng: autoLng,
+      address: item.address || regionRaw,
       visitDate: item.date || new Date().toISOString().slice(0, 10),
       annualDemand: Array.isArray(item.tags) && item.tags.length > 0 ? `關鍵標籤：${item.tags.join("、")}` : "",
       latestSummary: item.summary || "",
