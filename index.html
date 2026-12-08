@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.11</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.12</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.11 獨立內嵌＋全站拖曳版｜請輸入密碼</p>
+        <p class="text-xs text-slate-500">V6.12 全模組零斷裂＋全站拖曳版｜請輸入密碼</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -59,7 +59,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.11 獨立內嵌＋全站拖曳版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.12 全模組零斷裂＋全站拖曳版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -925,14 +925,409 @@
     </div>
   </div>
 
-  <!-- 模組化載入外部 JS -->
+  <!-- 模組化載入外部 JS（GitHub Pages 線上版優先載入外部模組） -->
   <script src="js/calc-cr.js"></script>
   <script src="js/calc-eu.js"></script>
   <script src="js/calc-ddp.js"></script>
   <script src="js/calc-batch.js"></script>
   <script src="js/intel-barriers.js"></script>
   <script src="js/app.js"></script>
+
+  <!-- V6.12 雙模保底引擎：若直接在本機資料夾雙擊開啟 HTML 導致外部檔案無法載入，自動啟用完整內嵌模組 -->
   <script>
+    window.__EMBEDDED_PRICING__ = {
+  "meta": {
+    "title": "D-4 外銷美、加、墨冷軋鋼捲(不含汽車料)加價表",
+    "effectiveDate": "2026-12-02",
+    "currency": "USD/MT",
+    "note": "請核對各牌號 UE (非外露) 與 GP (一般用) 美金附價數值，修改後儲存即可即時生效"
+  },
+  "sizeGeneral": [
+    {
+      "minT": 0.3,
+      "maxT": 0.4,
+      "label": "0.3 ≤ T < 0.4 mm",
+      "extra": 37
+    },
+    {
+      "minT": 0.4,
+      "maxT": 0.5,
+      "label": "0.4 ≤ T < 0.5 mm",
+      "extra": 20
+    },
+    {
+      "minT": 0.5,
+      "maxT": 99.0,
+      "label": "0.5 ≤ T (標準基準)",
+      "extra": 0
+    }
+  ],
+  "sizeHighCarbon": [
+    {
+      "minT": 0.3,
+      "maxT": 0.32,
+      "label": "0.30 ≤ T < 0.32 mm",
+      "extra": 69
+    },
+    {
+      "minT": 0.32,
+      "maxT": 0.35,
+      "label": "0.32 ≤ T < 0.35 mm",
+      "extra": 61
+    },
+    {
+      "minT": 0.35,
+      "maxT": 0.4,
+      "label": "0.35 ≤ T < 0.40 mm",
+      "extra": 58
+    },
+    {
+      "minT": 0.4,
+      "maxT": 0.45,
+      "label": "0.40 ≤ T < 0.45 mm",
+      "extra": 55
+    },
+    {
+      "minT": 0.45,
+      "maxT": 0.5,
+      "label": "0.45 ≤ T < 0.50 mm",
+      "extra": 52
+    },
+    {
+      "minT": 0.5,
+      "maxT": 0.55,
+      "label": "0.50 ≤ T < 0.55 mm",
+      "extra": 48
+    },
+    {
+      "minT": 0.55,
+      "maxT": 0.6,
+      "label": "0.55 ≤ T < 0.60 mm",
+      "extra": 44
+    },
+    {
+      "minT": 0.6,
+      "maxT": 99.0,
+      "label": "0.60 ≤ T",
+      "extra": 35
+    }
+  ],
+  "grades": {
+    "ASTM_CS": {
+      "name": "ASTM A1008 CS TYPE A/B/C",
+      "cat": "CQ",
+      "UE": 0,
+      "GP": 10
+    },
+    "ASTM_DS": {
+      "name": "ASTM A1008 DS TYPE A/B",
+      "cat": "DQ",
+      "UE": 15,
+      "GP": 25
+    },
+    "ASTM_DDS": {
+      "name": "ASTM A1008 DDS",
+      "cat": "DDQ_TI",
+      "UE": 30,
+      "GP": 40
+    },
+    "ASTM_DDS_MOD": {
+      "name": "ASTM A1008 DDS MOD.",
+      "cat": "DDQ_TI",
+      "UE": 35,
+      "GP": 45
+    },
+    "ASTM_EDDS": {
+      "name": "ASTM A1008 EDDS",
+      "cat": "DDQ_TI",
+      "UE": 45,
+      "GP": 55
+    },
+    "HSLAS50": {
+      "name": "ASTM A1008 HSLAS Gr. 50",
+      "cat": "HSLAS50",
+      "UE": 30,
+      "GP": 40
+    },
+    "HSLAS55": {
+      "name": "ASTM A1008 HSLAS Gr. 55",
+      "cat": "HSLAS55",
+      "UE": 35,
+      "GP": 45
+    },
+    "HSLAS60": {
+      "name": "ASTM A1008 HSLAS Gr. 60",
+      "cat": "HSLAS60",
+      "UE": 45,
+      "GP": 55
+    },
+    "HSLASF50": {
+      "name": "ASTM A1008 HSLAS-F Gr. 50",
+      "cat": "HSLAS50",
+      "UE": 35,
+      "GP": 45
+    },
+    "HSLASF60": {
+      "name": "ASTM A1008 HSLAS-F Gr. 60",
+      "cat": "HSLAS60",
+      "UE": 50,
+      "GP": 60
+    },
+    "SS33": {
+      "name": "ASTM A1008 SS GRADE 33",
+      "cat": "SS33",
+      "UE": 10,
+      "GP": 20
+    },
+    "SPCC_CQ1": {
+      "name": "JIS SPCC (CQ1)",
+      "cat": "CQ",
+      "UE": 0,
+      "GP": 10
+    },
+    "SPCC_CQS": {
+      "name": "JIS SPCC (CQS)",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SPCC_CQ2": {
+      "name": "JIS SPCC (CQ2)",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SPCCT_CQ1": {
+      "name": "JIS SPCCT (CQ1)",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SPCCT_CQS": {
+      "name": "JIS SPCCT (CQS)",
+      "cat": "CQ",
+      "UE": 10,
+      "GP": 20
+    },
+    "SPCCT_CQ2": {
+      "name": "JIS SPCCT (CQ2)",
+      "cat": "CQ",
+      "UE": 10,
+      "GP": 20
+    },
+    "SPFC340": {
+      "name": "JIS G3135 SPFC340 (CSC CF 340R)",
+      "cat": "SPFC340",
+      "UE": 30,
+      "GP": 40
+    },
+    "SPFC370": {
+      "name": "JIS G3135 SPFC370 (CSC CF 370R)",
+      "cat": "SPFC370",
+      "UE": 35,
+      "GP": 45
+    },
+    "SPFC390": {
+      "name": "JIS G3135 SPFC390 (CSC CF 390R)",
+      "cat": "SPFC390",
+      "UE": 40,
+      "GP": 50
+    },
+    "SPFC440": {
+      "name": "JIS G3135 SPFC440 (CSC CF 440R)",
+      "cat": "SPFC440",
+      "UE": 50,
+      "GP": 60
+    },
+    "SL250Y": {
+      "name": "CSC SL250Y",
+      "cat": "SL250",
+      "UE": 25,
+      "GP": 35
+    },
+    "SL330Y": {
+      "name": "CSC SL330Y",
+      "cat": "SL330",
+      "UE": 35,
+      "GP": 45
+    },
+    "SL380Y": {
+      "name": "CSC SL380Y",
+      "cat": "SL380",
+      "UE": 45,
+      "GP": 55
+    },
+    "SL420Y": {
+      "name": "CSC SL420Y",
+      "cat": "SL420",
+      "UE": 55,
+      "GP": 65
+    },
+    "J2340_340XF": {
+      "name": "SAE J2340 340XF",
+      "cat": "HSLAS50",
+      "UE": 35,
+      "GP": 45
+    },
+    "J2340_420XF": {
+      "name": "SAE J2340 420XF",
+      "cat": "HSLAS60",
+      "UE": 50,
+      "GP": 60
+    },
+    "SAE1006": {
+      "name": "SAE 1006",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SAE1008": {
+      "name": "SAE 1008",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SAE1010": {
+      "name": "SAE 1010",
+      "cat": "CQ",
+      "UE": 5,
+      "GP": 15
+    },
+    "SAE1012": {
+      "name": "SAE 1012",
+      "cat": "CQ",
+      "UE": 10,
+      "GP": 20
+    },
+    "SAE1017": {
+      "name": "SAE 1017",
+      "cat": "CQ",
+      "UE": 15,
+      "GP": 25
+    },
+    "SAE1020M": {
+      "name": "SAE 1020M",
+      "cat": "CQ",
+      "UE": 20,
+      "GP": 30
+    },
+    "SAE1035": {
+      "name": "SAE 1035",
+      "cat": "S45CM",
+      "UE": 35,
+      "GP": 45
+    },
+    "SAE1045": {
+      "name": "SAE 1045",
+      "cat": "S45CM",
+      "UE": 45,
+      "GP": 55
+    },
+    "SAE1055": {
+      "name": "SAE 1055",
+      "cat": "S50CM",
+      "UE": 55,
+      "GP": 65
+    },
+    "SAE050XLF": {
+      "name": "SAE/AISI 050XLF",
+      "cat": "HSLAS50",
+      "UE": 35,
+      "GP": 45
+    },
+    "S45CM": {
+      "name": "S45CM / SAE 1045M",
+      "cat": "S45CM",
+      "UE": 50,
+      "GP": 60
+    },
+    "S50CM": {
+      "name": "S50CM / SAE 1050M",
+      "cat": "S50CM",
+      "UE": 55,
+      "GP": 65
+    },
+    "S60CM": {
+      "name": "S60CM",
+      "cat": "S60CM",
+      "UE": 65,
+      "GP": 75
+    },
+    "SPP": {
+      "name": "SPP (搪瓷鋼片)",
+      "cat": "SPP",
+      "UE": 40,
+      "GP": 50
+    },
+    "DC01": {
+      "name": "EN 10130 DC01",
+      "cat": "CQ",
+      "UE": 10,
+      "GP": 20
+    },
+    "DC03": {
+      "name": "EN 10130 DC03",
+      "cat": "DQ",
+      "UE": 20,
+      "GP": 30
+    },
+    "DC04": {
+      "name": "EN 10130 DC04",
+      "cat": "DDQ_TI",
+      "UE": 35,
+      "GP": 45
+    },
+    "DC05": {
+      "name": "EN 10130 DC05",
+      "cat": "DDQ_TI",
+      "UE": 45,
+      "GP": 55
+    },
+    "DC06": {
+      "name": "EN 10130 DC06 (IF)",
+      "cat": "DDQ_TI",
+      "UE": 55,
+      "GP": 65
+    },
+    "DC07": {
+      "name": "EN 10130 DC07 (IF)",
+      "cat": "DDQ_TI",
+      "UE": 65,
+      "GP": 75
+    }
+  },
+  "qtyDiscount": [
+    {
+      "minQty": 1001,
+      "label": "WT ≥ 1,001 MT",
+      "discount": -3
+    },
+    {
+      "minQty": 250,
+      "label": "250 ≤ WT ≤ 1,000 MT",
+      "discount": -2
+    },
+    {
+      "minQty": 0,
+      "label": "WT < 250 MT",
+      "discount": 0
+    }
+  ],
+  "processExtras": {
+    "R20": 25,
+    "R25": 15,
+    "R29": 10,
+    "Cut Edge": 10,
+    "ID (Full Hard)": -15,
+    "2D/4D Hardness": 10,
+    "SD Hardness": 5,
+    "1/4 JIS Table A": 15,
+    "ASCF": 10,
+    "表面品級 GE": 20,
+    "包裝碼 5PB68": 5,
+    "包裝碼 5PB37": 5
+  }
+};
     window.__EMBEDDED_DB__ = {
   "lastUpdated": "2026-12-08",
   "orderSummary": {
@@ -1459,7 +1854,10 @@
             "日韓貿易戰與墨西哥機會": "日韓相互課徵反傾銷稅，日本對韓國鍍鋅課徵 30% AD，導致韓國料退出日本市場，需求轉向具備 JIS 認證的台灣與越南鋼廠；同時日本也對台灣熱/冷軋展開反傾銷調查。墨西哥方面，當地車廠透過 PROSEC 計畫增加採購韓國車用鋼，且墨西哥擬對中國加徵反傾銷稅，可望釋出轉單空間。"
           }
         }
-      ]
+      ],
+      "lat": 37.5665,
+      "lng": 126.978,
+      "address": "Seoul, South Korea / Taipei New Office"
     },
     {
       "id": "INTEL-20261130-MITSUI-ME",
@@ -1485,7 +1883,10 @@
             "合作與併船策略（Combo Shipment）": "單筆冷軋 3,000 噸單獨租船運費高達 US$80~90/MT，且台灣至中東船期約 1~2 個月才一班。三井提議由中貿（CSGT）將中鋼冷軋/鍍面產品與燁輝（YP）的 HGI 併船（Combine Coil）出貨，放大單批噸數以降低運費並解決船期不穩問題。"
           }
         }
-      ]
+      ],
+      "lat": 26.4207,
+      "lng": 50.0888,
+      "address": "Dammam / Jeddah, Saudi Arabia & Dubai, UAE"
     },
     {
       "id": "CUST-EU-EMW",
@@ -4326,8 +4727,1774 @@
     }
   ]
 };
+  </script>
+  <script>
+    if (typeof window.evaluateCrSpec115Q4 !== "function") {
+// js/calc-cr.js - V8.1 115/4Q 全鋼種接單範圍完整檢核版（精簡無截斷）
+let crEngineInitialized = false;
+
+// 規則格式: [製程, 檢驗等級, 粗糙度, 最小厚, 最大厚, 最小寬, 最大寬, 備註]
+const SPEC_MATRIX_115Q4 = [
+  {
+    label: "SPP (搪瓷鋼片)",
+    patterns: ["SPP"],
+    rules: [
+      ["CAL", "UE", "35", 0.40, 0.59, 850, 1219, "大片料請訂內徑 610 mm、Min. Label Weight ≥ 10 MT"],
+      ["CAL", "UE", "35", 0.60, 0.90, 850, 1500, "大片料請訂內徑 610 mm、Min. Label Weight ≥ 10 MT"],
+      ["CAL", "UE", "35", 0.91, 1.00, 850, 1380, "大片料請訂內徑 610 mm、Min. Label Weight ≥ 10 MT"],
+      ["CAL", "UE", "35", 1.01, 1.20, 850, 1350, "大片料請訂內徑 610 mm、Min. Label Weight ≥ 10 MT"],
+      ["CAL", "UE", "35", 1.21, 1.40, 850, 1280, "大片料請訂內徑 610 mm、Min. Label Weight ≥ 10 MT"],
+      ["CAL", "UE", "35", 1.41, 2.00, 850, 1350, "大片料請訂內徑 610 mm、Min. Label Weight ≥ 10 MT"]
+    ]
+  },
+  {
+    label: "SEDDQ (DC06 / DC07 / JSC260G / SPCG-SD MR)",
+    patterns: ["DC06", "DC07", "JSC260G", "SPCG-SD MR", "SEDDQ"],
+    rules: [
+      ["CAL", "UE", "35", 0.60, 0.69, 850, 1676, "含硼鋼寬至 1676 mm（一般 1500 mm）"],
+      ["CAL", "UE", "35", 0.70, 0.79, 850, 1776, "含鈦鋼寬至 1776 mm"],
+      ["CAL", "UE", "35", 0.80, 1.00, 850, 1830, "含鈦鋼至 1830 mm（含硼鋼限 1676 mm）"],
+      ["CAL", "GP", "35", 0.60, 0.69, 850, 1400, ""],
+      ["CAL", "GP", "35", 0.70, 1.00, 850, 1676, ""]
+    ]
+  },
+  {
+    label: "JIS 深衝鋼 (SPCE-SD / SPCF-SD)",
+    patterns: ["SPCE", "SPCF"],
+    rules: [
+      ["CAL", "UE", "35", 0.41, 0.50, 850, 1250, ""],
+      ["CAL", "UE", "35", 0.51, 0.59, 850, 1350, ""],
+      ["CAL", "UE", "35", 0.60, 0.69, 850, 1500, ""],
+      ["CAL", "UE", "35", 0.70, 0.79, 850, 1776, "含鈦鋼至 1776 mm（含硼鋼限 1676 mm）"],
+      ["CAL", "UE", "35", 0.80, 1.60, 850, 1830, "0.80~1.00 含硼鋼限 1676 mm"],
+      ["CAL", "UE", "35", 1.61, 2.00, 850, 1676, ""],
+      ["BA",  "UE", "35", 0.40, 0.40, 850, 1219, ""],
+      ["BA",  "UE", "35", 0.41, 3.20, 780, 1250, "D3BF 2.00~3.20 mm 成品切邊寬度上限 1245 mm"],
+      ["CAL", "GP", "35", 0.40, 0.69, 850, 1400, "0.40 限 1219；0.41~0.50 限 1250；0.51~0.59 限 1350"],
+      ["CAL", "GP", "35", 0.70, 2.00, 850, 1676, ""],
+      ["BA",  "GP", "35", 0.40, 3.20, 780, 1250, "0.40 mm 寬度 850~1219 mm"],
+      ["CAL", "GE", "35", 0.40, 0.69, 850, 1400, "0.40 限 1219；0.41~0.50 限 1250；0.51~0.59 限 1325"],
+      ["CAL", "GE", "35", 0.70, 2.00, 850, 1676, ""]
+    ]
+  },
+  {
+    label: "EDDQ / DDQ (DDS / EDDS / DC04 / DC05 / SPCG / JSC270E~F)",
+    patterns: ["EDDS", "DC05", "SPCG", "JSC270F", "DDS", "DC04", "DDD", "JSC270E", "DDQ"],
+    rules: [
+      ["CAL", "UE", "35", 0.41, 0.50, 850, 1250, ""],
+      ["CAL", "UE", "35", 0.51, 0.59, 850, 1350, ""],
+      ["CAL", "UE", "35", 0.60, 0.69, 850, 1500, ""],
+      ["CAL", "UE", "35", 0.70, 0.79, 850, 1776, "含鈦鋼至 1776 mm（含硼鋼限 1676 mm）"],
+      ["CAL", "UE", "35", 0.80, 1.60, 850, 1830, "0.80~1.00 含硼鋼限 1676 mm"],
+      ["CAL", "UE", "35", 1.61, 2.00, 850, 1676, ""],
+      ["CAL", "GP", "35", 0.40, 0.69, 850, 1400, "0.40 限 1219；0.41~0.50 限 1250；0.51~0.59 限 1350"],
+      ["CAL", "GP", "35", 0.70, 2.00, 850, 1676, ""],
+      ["CAL", "GE", "35", 0.40, 0.69, 850, 1400, "0.40 限 1219；0.41~0.50 限 1250；0.51~0.59 限 1325"],
+      ["CAL", "GE", "35", 0.70, 2.00, 850, 1676, "EDDS/DC05 在 GE 3600 厚度上限為 1.00 mm"]
+    ]
+  },
+  {
+    label: "DQ (ASTM DS / A620 / EN DC03 / SPCD / JSC270D)",
+    patterns: ["SPCD", "ASTM_DS", "DS TYPE", "A1008 DS", "A620", "DC03", "JSC270D", "DQ"],
+    rules: [
+      ["CAL", "UE", "35", 0.40, 0.49, 850, 1250, "0.40 mm 寬度上限 1219 mm"],
+      ["CAL", "UE", "35", 0.50, 0.59, 850, 1410, ""],
+      ["CAL", "UE", "35", 0.60, 0.69, 850, 1630, ""],
+      ["CAL", "UE", "35", 0.70, 0.79, 850, 1750, "1751~1825 mm 須個別詢單"],
+      ["CAL", "UE", "35", 0.80, 1.60, 850, 1830, ""],
+      ["CAL", "UE", "35", 1.61, 2.00, 850, 1676, ""],
+      ["BA",  "UE", "35", 0.40, 3.20, 780, 1250, "僅限 JIS SPCD-SD (D2-F) BA 製程（0.40 mm 寬 850~1219 mm）"],
+      ["CAL", "GP", "35", 0.40, 0.69, 850, 1524, "0.40 限 1219；0.41~0.59 限 1410"],
+      ["CAL", "GP", "35", 0.70, 2.00, 850, 1676, ""],
+      ["BA",  "GP", "35", 0.40, 3.20, 780, 1250, "僅限 JIS SPCD-SD (D2-F) BA 製程"],
+      ["CAL", "GE", "35", 0.40, 0.69, 850, 1575, "0.40 限 1219；0.41~0.50 限 1250；0.50~0.59 限 1525"],
+      ["CAL", "GE", "35", 0.70, 2.00, 850, 1676, ""]
+    ]
+  },
+  {
+    label: "高強度結構鋼 (SL250Y ~ SL420Y 亮面板 Code 25)",
+    patterns: ["SL250", "SL290", "SL330", "SL370", "SL380", "SL420"],
+    rules: [
+      ["CAL", "UE", "25", 0.60, 2.20, 914, 1260, "SL250/290/420 上限 2.00 mm（寬 1219）；SL330 至 2.20 mm；SL370/380 寬至 1260"],
+      ["CAL", "GP", "25", 0.60, 2.20, 914, 1260, ""],
+      ["BA",  "UE", "25", 2.01, 2.30, 850, 1260, "僅限 SL250Y / SL330Y BA 亮面"],
+      ["BA",  "UE", "25", 2.31, 2.50, 850, 1160, "僅限 SL250Y / SL330Y BA 亮面"],
+      ["BA",  "UE", "25", 2.51, 2.70, 850, 1070, "僅限 SL250Y / SL330Y BA 亮面"],
+      ["BA",  "UE", "25", 2.71, 3.00, 850, 950,  "僅限 SL250Y / SL330Y BA 亮面"]
+    ]
+  },
+  {
+    label: "高強度低合金 / 汽車高強鋼 (HSLAS / HC-LA / YP / SPFC / JSC-W)",
+    patterns: ["HSLAS", "HC260", "HC300", "HC340", "HC380", "HC420", "CR340", "CR380", "CR420", "CR170", "CR210", "JSC340", "JSC370", "JSC390", "JSC440", "JSC490", "HC220", "SPFC"],
+    rules: [
+      ["CAL", "UE", "35", 0.50, 2.00, 850, 1676, "HC260LA 可至 0.50 mm；SPFC/JSC-W 寬度 ≥ 914 mm；HC420LA 寬上限 1350 mm"],
+      ["CAL", "GP", "35", 0.70, 2.00, 850, 1510, "HC420LA 寬上限 1350 mm"],
+      ["CAL", "GE", "35", 0.60, 1.20, 850, 1500, "僅限 CR170/210YP、JSC340P、HC220P 及指定 SPFC/JSC 規格"]
+    ]
+  },
+  {
+    label: "結構級 / 中高碳鋼 (SS33 / CF / S35CM~S50CM / A684)",
+    patterns: ["SS33", "SS GRADE 33", "CF370", "CF390", "S35CM", "S45CM", "S50CM", "S60CM", "A684"],
+    rules: [
+      ["BA", "UE", "35", 0.40, 2.50, 850, 1260, "SS33/CF370/390 為 0.55~2.50 mm；中高碳鋼寬 850~1000 mm 且硬度 > 85 HRB 不接 Code 35"],
+      ["BA", "UE", "25", 0.40, 2.50, 850, 1219, "中高碳鋼亮面 Code 25"],
+      ["BA", "UE", "20", 0.40, 2.50, 850, 1219, "中高碳鋼超亮面 Code 20"]
+    ]
+  },
+  {
+    label: "一般商業級 CQ (ASTM CS / SPCC / EN DC01 / A366 / JSC270C)",
+    patterns: ["ASTM_CS", "CS TYPE", "A1008 CS", "SPCC", "DC01", "A366", "JSC270C", "CQ1", "CQ2", "CQS", "CQ"],
+    rules: [
+      ["CAL", "UE", "35", 0.40, 0.49, 850, 1250, ""],
+      ["CAL", "UE", "35", 0.50, 0.59, 850, 1410, ""],
+      ["CAL", "UE", "35", 0.60, 0.69, 850, 1630, ""],
+      ["CAL", "UE", "35", 0.70, 0.79, 850, 1776, ""],
+      ["CAL", "UE", "35", 0.80, 1.60, 850, 1830, ""],
+      ["CAL", "UE", "35", 1.61, 2.00, 850, 1676, ""],
+      ["CAL", "UE", "35", 2.01, 2.30, 945, 1300, ""],
+      ["BA",  "UE", "35", 0.20, 0.34, 850, 1100, "0.20~0.249 限寬 1000（SPCC 每季限 500 噸）；0.25~0.299 限 1075；CQS 僅走 CAL"],
+      ["BA",  "UE", "35", 0.35, 3.20, 760, 1250, "0.35~0.40 寬 850~1219 mm；CQS 僅走 CAL（上限 2.30 mm）"],
+      ["CAL", "GP", "35", 0.50, 1.60, 850, 1350, "CQS 寬上限 1250 mm；T≥1.2 或 W≥1250 檢驗等級為 4620"],
+      ["BA",  "GP", "35", 0.30, 3.20, 780, 1260, "0.30~0.39 寬 850~1000；0.40 寬 850~1219；0.41~0.50 寬 780~1250"],
+      ["BA",  "UE", "25", 0.30, 2.00, 780, 1250, "0.30~0.40 寬 850~1219 mm；T > 1.6 mm 不保證清潔度"],
+      ["CAL", "UE", "25", 0.50, 1.59, 850, 1250, ""],
+      ["BA",  "GP", "25", 0.30, 2.00, 780, 1250, "T > 1.6 mm 不保證清潔度"],
+      ["BA",  "UE", "20", 0.40, 1.60, 780, 1250, "0.40 mm 寬 850~1219 mm"],
+      ["BA",  "GP", "20", 0.40, 1.60, 780, 1250, "0.40 mm 寬 850~1219 mm"]
+    ]
+  }
+];
+
+function evaluateCrSpec115Q4(thickMm, widthMm, gradeCode, gradeName, cat, surfCode, roughCode) {
+  const token = `${String(gradeCode || "")} ${String(gradeName || "")} ${String(cat || "")}`.toUpperCase();
+  const matchedSpec = SPEC_MATRIX_115Q4.find(s => s.patterns.some(p => token.includes(p.toUpperCase())));
+
+  if (!matchedSpec) {
+    if (thickMm < 0.20 || thickMm > 3.20 || widthMm < 760 || widthMm > 1830) {
+      return { status: "err", shortBadge: "❌ 超出接單範圍", messages: [`❌ 規格 ${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm 超出中鋼冷軋接單基本範圍（0.20~3.20 mm × 760~1830 mm）。`] };
+    }
+    return { status: "warn", shortBadge: "⚠️ 需核對專屬規範", messages: [`⚠️ 牌號「${gradeName || gradeCode}」未在自動對照表內，基本尺寸在 0.20~3.20 mm 內，報價前請核對 115/4Q 接單範圍表。`] };
+  }
+
+  const candidateRules = matchedSpec.rules.filter(r => (!surfCode || r[1] === surfCode) && (!roughCode || r[2] === roughCode));
+  const surfText = surfCode === "GE" ? "3600 (GE)" : (surfCode === "GP" ? "4600 (GP)" : "5600 (UE)");
+  const roughText = roughCode ? `Code ${roughCode}` : "對應粗糙度";
+
+  if (candidateRules.length === 0) {
+    const avail = Array.from(new Set(matchedSpec.rules.map(r => `${r[1]} / Code ${r[2]}`))).join("、");
+    return { status: "err", shortBadge: "❌ 無此等級/表面", messages: [`❌ 【${matchedSpec.label}】在 115/4Q 規範中未開放「${surfText} / ${roughText}」接單。`, `💡 可接單組合為：<b>${avail}</b>。`] };
+  }
+
+  const hitRules = candidateRules.filter(r => thickMm >= r[3] - 0.002 && thickMm <= r[4] + 0.002 && widthMm >= r[5] - 0.2 && widthMm <= r[6] + 0.2);
+
+  if (hitRules.length > 0) {
+    const routes = Array.from(new Set(hitRules.map(r => r[0])));
+    const routeNames = routes.map(rt => rt === "CAL" ? "CR-CAL（連續退火）" : "CR-BA（罩式退火）").join(" 或 ");
+    const notes = Array.from(new Set(hitRules.map(r => r[7]).filter(Boolean)));
+    const messages = [
+      `✅ 符合 115/4Q 接單範圍：【${matchedSpec.label}】${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm（${surfText}${roughCode ? " / Code " + roughCode : ""}）。`,
+      `💡 產製路由：可安排 <b>${routeNames}</b> 生產。`
+    ];
+    if (notes.length > 0) messages.push(`📌 規範備註：${notes.join("；")}`);
+    if (widthMm >= 1700) messages.push(`⚠️ 超寬板排程提示：寬度 ≥ 1,700 mm 需一併安排 ≥ 1,650 mm 搭接訂單，且每次排程需 ≥ 10 捲。`);
+    return { status: (notes.length > 0 || widthMm >= 1700) ? "warn" : "ok", shortBadge: `✅ ${routes.join("/")} 可製`, messages };
+  }
+
+  const thickMatched = candidateRules.filter(r => thickMm >= r[3] - 0.002 && thickMm <= r[4] + 0.002);
+  const minT = Math.min(...candidateRules.map(r => r[3]));
+  const maxT = Math.max(...candidateRules.map(r => r[4]));
+  const allowedRoutes = Array.from(new Set(candidateRules.map(r => r[0] === "CAL" ? "CR-CAL" : "CR-BA"))).join(" / ");
+
+  const errMsg = thickMatched.length > 0
+    ? `❌ 【${matchedSpec.label}】在厚度 ${thickMm.toFixed(3)} mm 下，允許接單寬度為 <b>${thickMatched.map(r => `${r[0]}: ${r[5]}~${r[6]} mm`).join("；")}</b>，目前 ${widthMm.toFixed(1)} mm 超出可製範圍。`
+    : `❌ 【${matchedSpec.label}】（僅限 ${allowedRoutes}，${surfText}${roughCode ? " / Code " + roughCode : ""}）可接單厚度為 <b>${minT.toFixed(2)} ~ ${maxT.toFixed(2)} mm</b>，目前 ${thickMm.toFixed(3)} mm 超出可製範圍。`;
+
+  return { status: "err", shortBadge: "❌ 超出可製範圍", messages: [errMsg] };
+}
+
+window.evaluateCrSpec115Q4 = evaluateCrSpec115Q4;
+
+function renderCapabilityAndCoilRules(alertId, coilId, thickMm, widthMm, gradeCode, cat, marketLabel, gradeName, surfCode, roughCode) {
+  const alertEl = document.getElementById(alertId);
+  const coilEl = document.getElementById(coilId);
+  if (!alertEl) return;
+
+  const res = evaluateCrSpec115Q4(thickMm, widthMm, gradeCode, gradeName, cat, surfCode, roughCode);
+  alertEl.className = res.status === "err"
+    ? "p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs font-semibold leading-relaxed"
+    : (res.status === "warn"
+      ? "p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold leading-relaxed"
+      : "p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-semibold leading-relaxed");
+  alertEl.innerHTML = res.messages.join("<br/>");
+
+  if (coilEl) {
+    let wtRule = "寬度 914~1219 mm：訂單重量上限最小值 ≥ 11 MT，下限最大值 ≤ 6 MT";
+    if (widthMm < 914) wtRule = "寬度 < 914 mm：訂單重量上限最小值 ≥ 10 MT，下限最大值 ≤ 5 MT";
+    else if (widthMm >= 1219 && widthMm < 1350) wtRule = "寬度 1219~1350 mm：訂單重量上限最小值 ≥ 12 MT，下限最大值 ≤ 7 MT";
+    else if (widthMm >= 1350) wtRule = "寬度 ≥ 1350 mm：訂單重量上限最小值 ≥ 13 MT，下限最大值 ≤ 8 MT";
+
+    coilEl.innerHTML = `
+      <div class="font-bold text-slate-800">📦 115/4Q 鋼捲單重與內徑規範參考：</div>
+      <div>• ${wtRule}（訂單上限減下限需 ≥ 3 MT）。</div>
+      <div>• 內徑 (ID)：#1CAL 皆採 508 mm；#2/#3CAL 雙相鋼及 ≥ 0.6 mm 鈍面板可選 610 mm（SPP 大片料建議訂 610 mm 且單重 ≥ 10 MT）。</div>
+    `;
+  }
+}
+
+window.renderCapabilityAndCoilRules = renderCapabilityAndCoilRules;
+
+async function initPricingEngine() {
+  const statusEl = document.getElementById("pricingTableStatus");
+  const gradeSelect = document.getElementById("calc-grade");
+  if (!gradeSelect) return;
+
+  const DEFAULT_CR_PRICING = {
+    version: "115/4Q 接單範圍 + D-4 美加冷軋附價基準（完整版）",
+    grades: [
+      { code: "ASTM_CS", name: "ASTM A1008 CS TYPE A/B/C", cat: "CQ", UE: 0, GP: 10 },
+      { code: "ASTM_DS", name: "ASTM A1008 DS TYPE A/B", cat: "DQ", UE: 15, GP: 25 },
+      { code: "ASTM_DDS", name: "ASTM A1008 DDS", cat: "DDQ_TI", UE: 30, GP: 40 },
+      { code: "ASTM_DDS_MOD", name: "ASTM A1008 DDS MOD.", cat: "DDQ_TI", UE: 35, GP: 45 },
+      { code: "ASTM_EDDS", name: "ASTM A1008 EDDS", cat: "DDQ_TI", UE: 45, GP: 55 },
+      { code: "HSLAS50", name: "ASTM A1008 HSLAS Gr. 50", cat: "HSLAS50", UE: 30, GP: 40 },
+      { code: "HSLAS55", name: "ASTM A1008 HSLAS Gr. 55", cat: "HSLAS55", UE: 35, GP: 45 },
+      { code: "HSLAS60", name: "ASTM A1008 HSLAS Gr. 60", cat: "HSLAS60", UE: 45, GP: 55 },
+      { code: "SS33", name: "ASTM A1008 SS GRADE 33", cat: "SS33", UE: 10, GP: 20 },
+      { code: "SL250Y", name: "CSC SL250Y", cat: "SL250", UE: 25, GP: 35 },
+      { code: "SL330Y", name: "CSC SL330Y", cat: "SL330", UE: 35, GP: 45 },
+      { code: "SL380Y", name: "CSC SL380Y", cat: "SL380", UE: 45, GP: 55 },
+      { code: "SL420Y", name: "CSC SL420Y", cat: "SL420", UE: 55, GP: 65 },
+      { code: "SPCC_CQ1", name: "JIS SPCC-SD (CQ1)", cat: "CQ", UE: 0, GP: 10 },
+      { code: "SPCD_SD", name: "JIS SPCD-SD (D2-F)", cat: "DQ", UE: 15, GP: 25 },
+      { code: "SPCE_SD", name: "JIS SPCE-SD (D3-F)", cat: "DDQ", UE: 30, GP: 40 },
+      { code: "SPP", name: "JIS G3133 SPP (搪瓷鋼)", cat: "SPP", UE: 25, GP: 35 },
+      { code: "DC01", name: "EN 10130 DC01", cat: "CQ", UE: 10, GP: 20 },
+      { code: "DC03", name: "EN 10130 DC03", cat: "DQ", UE: 20, GP: 30 },
+      { code: "DC04", name: "EN 10130 DC04", cat: "DDQ_TI", UE: 35, GP: 45 },
+      { code: "DC05", name: "EN 10130 DC05", cat: "DDQ_TI", UE: 45, GP: 55 },
+      { code: "DC06", name: "EN 10130 DC06 (SEDDQ)", cat: "SEDDQ", UE: 55, GP: 65 },
+      { code: "HC260LA", name: "EN 10268 HC260LA", cat: "HC260LA", UE: 30, GP: 40 },
+      { code: "HC300LA", name: "EN 10268 HC300LA", cat: "HC300LA", UE: 35, GP: 45 },
+      { code: "HC340LA", name: "EN 10268 HC340LA", cat: "HC340LA", UE: 40, GP: 50 },
+      { code: "HC420LA", name: "EN 10268 HC420LA", cat: "HC420LA", UE: 50, GP: 60 }
+    ],
+    sizeGeneral: [
+      { minT: 0.3, maxT: 0.4, label: "0.3 ≤ T < 0.4 mm", extra: 37 },
+      { minT: 0.4, maxT: 0.5, label: "0.4 ≤ T < 0.5 mm", extra: 20 },
+      { minT: 0.5, maxT: 99.0, label: "0.5 ≤ T (標準基準)", extra: 0 }
+    ],
+    qtyDiscount: [
+      { minQty: 1001, label: "WT ≥ 1,001 MT", discount: -3 },
+      { minQty: 250, label: "250 ≤ WT ≤ 1,000 MT", discount: -2 },
+      { minQty: 0, label: "WT < 250 MT", discount: 0 }
+    ],
+    processExtras: {
+      "R20": 25, "R25": 15, "R29": 10, "Cut Edge": 10, "ID (Full Hard)": -15,
+      "2D/4D Hardness": 10, "SD Hardness": 5, "1/4 JIS Table A": 15, "ASCF": 10,
+      "表面品級 GE": 20, "包裝碼 5PB68": 5, "包裝碼 5PB37": 5
+    }
+  };
+
+  let pData = JSON.parse(JSON.stringify(DEFAULT_CR_PRICING));
+  let loadedSource = "內建附價基準表";
+
+  try {
+    const res = await fetch(`./data/pricing.json?t=${Date.now()}`);
+    if (res.ok) {
+      const extData = await res.json();
+      if (extData.grades) {
+        pData.grades = Object.entries(extData.grades).map(([k, v]) => ({
+          code: k, name: v.name || k, cat: v.cat || "",
+          UE: v.UE !== undefined ? v.UE : 0, GP: v.GP !== undefined ? v.GP : 10
+        }));
+      }
+      if (extData.sizeGeneral) pData.sizeGeneral = extData.sizeGeneral;
+      if (extData.sizeHighCarbon) pData.sizeHighCarbon = extData.sizeHighCarbon;
+      if (extData.qtyDiscount) pData.qtyDiscount = extData.qtyDiscount;
+      if (extData.processExtras) pData.processExtras = extData.processExtras;
+      loadedSource = extData.meta?.title || "data/pricing.json";
+    }
+  } catch (err) {
+    if (window.__EMBEDDED_PRICING__) {
+      const extData = window.__EMBEDDED_PRICING__;
+      if (extData.grades) {
+        pData.grades = Object.entries(extData.grades).map(([k, v]) => ({
+          code: k, name: v.name || k, cat: v.cat || "",
+          UE: v.UE !== undefined ? v.UE : 0, GP: v.GP !== undefined ? v.GP : 10
+        }));
+      }
+      if (extData.sizeGeneral) pData.sizeGeneral = extData.sizeGeneral;
+      if (extData.sizeHighCarbon) pData.sizeHighCarbon = extData.sizeHighCarbon;
+      if (extData.qtyDiscount) pData.qtyDiscount = extData.qtyDiscount;
+      if (extData.processExtras) pData.processExtras = extData.processExtras;
+      loadedSource = extData.meta?.title || "內嵌 D-4 完整附價表";
+    }
+  }
+
+  pData.grades.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+  window.PRICING_DATA = pData;
+  window.PRICING_DATA.parsedGrades = pData.grades;
+
+  gradeSelect.innerHTML = pData.grades.map((g, idx) => `<option value="${idx}">${g.name} (+${g.UE > 0 ? '$' + g.UE : '$0'})</option>`).join("");
+
+  const procContainer = document.getElementById("processCheckboxList");
+  if (procContainer && pData.processExtras) {
+    procContainer.innerHTML = Object.entries(pData.processExtras).map(([pName, pVal]) => `
+      <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
+        <input type="checkbox" class="proc-checkbox rounded text-blue-900" data-label="${pName}" data-extra="${pVal}" onchange="recalculatePrice(true)" />
+        <span>${pName} (+$${pVal})</span>
+      </label>`).join("");
+  }
+
+  const baseEl = document.getElementById("p-base");
+  const freightEl = document.getElementById("p-freight");
+  if (baseEl && !parseFloat(baseEl.value)) baseEl.value = 760;
+  if (freightEl && !parseFloat(freightEl.value)) freightEl.value = 110;
+
+  if (statusEl) statusEl.innerText = `✅ 已載入：${loadedSource}（共 ${pData.grades.length} 項牌號｜115/4Q 全鋼種檢核已啟用）`;
+  crEngineInitialized = true;
+  syncInitialUnits();
+  recalculatePrice(true);
+  if (typeof initEuPricing === 'function') initEuPricing();
+}
+
+function syncInitialUnits() {
+  const thickMm = parseFloat(document.getElementById("calc-thick-mm")?.value) || 1.5;
+  const thickInEl = document.getElementById("calc-thick-in");
+  if (thickInEl && !thickInEl.value) thickInEl.value = (thickMm / 25.4).toFixed(4);
+}
+
+function onGaugeChange() {
+  const val = parseFloat(document.getElementById("calc-gauge")?.value);
+  if (!val) return;
+  document.getElementById("calc-thick-mm").value = val.toFixed(3);
+  document.getElementById("calc-thick-in").value = (val / 25.4).toFixed(4);
+  recalculatePrice(true);
+}
+
+function onThickInchInput() {
+  const inch = parseFloat(document.getElementById("calc-thick-in")?.value);
+  if (inch > 0) {
+    document.getElementById("calc-thick-mm").value = (inch * 25.4).toFixed(3);
+    const gEl = document.getElementById("calc-gauge");
+    if (gEl) gEl.value = "";
+    recalculatePrice(true);
+  }
+}
+
+function onThickMmInput() {
+  const mm = parseFloat(document.getElementById("calc-thick-mm")?.value);
+  if (mm > 0) {
+    document.getElementById("calc-thick-in").value = (mm / 25.4).toFixed(4);
+    const gEl = document.getElementById("calc-gauge");
+    if (gEl) gEl.value = "";
+    recalculatePrice(true);
+  }
+}
+
+function onWidthPresetChange() {
+  const val = parseFloat(document.getElementById("calc-width-preset")?.value);
+  if (!val) return;
+  document.getElementById("calc-width-mm").value = val.toFixed(1);
+  document.getElementById("calc-width-in").value = (val / 25.4).toFixed(2);
+  recalculatePrice(true);
+}
+
+function onWidthInchInput() {
+  const inch = parseFloat(document.getElementById("calc-width-in")?.value);
+  if (inch > 0) {
+    document.getElementById("calc-width-mm").value = (inch * 25.4).toFixed(1);
+    const pEl = document.getElementById("calc-width-preset");
+    if (pEl) pEl.value = "";
+    recalculatePrice(true);
+  }
+}
+
+function onWidthMmInput() {
+  const mm = parseFloat(document.getElementById("calc-width-mm")?.value);
+  if (mm > 0) {
+    document.getElementById("calc-width-in").value = (mm / 25.4).toFixed(2);
+    const pEl = document.getElementById("calc-width-preset");
+    if (pEl) pEl.value = "";
+    recalculatePrice(true);
+  }
+}
+
+function recalculatePrice(autoLookup) {
+  if (!window.PRICING_DATA || !window.PRICING_DATA.parsedGrades) return;
+  const pData = window.PRICING_DATA;
+  const gradeIdx = parseInt(document.getElementById("calc-grade")?.value, 10) || 0;
+  const gradeObj = pData.parsedGrades[gradeIdx] || pData.parsedGrades[0];
+  const surfCode = document.getElementById("calc-surface")?.value || "UE";
+  const roughCode = document.getElementById("calc-roughness")?.value || "35";
+  const thickMm = parseFloat(document.getElementById("calc-thick-mm")?.value) || 1.50;
+  const widthMm = parseFloat(document.getElementById("calc-width-mm")?.value) || 1219.2;
+  const qtyMt = parseFloat(document.getElementById("calc-qty")?.value) || 100;
+
+  renderCapabilityAndCoilRules("capabilityAlert", "coilRuleBox", thickMm, widthMm, gradeObj.code, gradeObj.cat, "美加冷軋", gradeObj.name, surfCode, roughCode);
+
+  if (autoLookup) {
+    const isHighCarbon = gradeObj.cat === "S45CM" || gradeObj.cat === "S50CM" || gradeObj.cat === "S60CM";
+    const sizeTiers = isHighCarbon && pData.sizeHighCarbon ? pData.sizeHighCarbon : pData.sizeGeneral;
+    const sizeMatch = sizeTiers.find(r => thickMm >= r.minT && thickMm < r.maxT) || { extra: 0, label: "標準基準" };
+    document.getElementById("p-size").value = Number(sizeMatch.extra || 0) + (widthMm > 1524 ? 15 : 0);
+    const thickLabelEl = document.getElementById("tier-thick-label");
+    if (thickLabelEl) thickLabelEl.innerText = sizeMatch.label + (widthMm > 1524 ? ' +超寬(+$15)' : '');
+
+    const gExtra = Number(surfCode === "GP" || surfCode === "GE" ? gradeObj.GP : gradeObj.UE);
+    document.getElementById("p-grade").value = gExtra;
+    const gradeLabelEl = document.getElementById("tier-grade-label");
+    if (gradeLabelEl) gradeLabelEl.innerText = `${gradeObj.name} (${surfCode})`;
+
+    const qtyMatch = pData.qtyDiscount.find(r => (r.minQty === 0 && qtyMt < 250) || (r.minQty === 250 && qtyMt >= 250 && qtyMt <= 1000) || (r.minQty === 1001 && qtyMt > 1000)) || { discount: 0, label: "無" };
+    document.getElementById("p-qty-disc").value = Number(qtyMatch.discount || 0);
+    const qtyLabelEl = document.getElementById("tier-qty-label");
+    if (qtyLabelEl) qtyLabelEl.innerText = qtyMatch.label;
+    const qtyHintEl = document.getElementById("qtyTierHint");
+    if (qtyHintEl) qtyHintEl.innerText = `目前數量級距：${qtyMatch.label}`;
+
+    let procExtra = 0;
+    const checkedLabels = [];
+    document.querySelectorAll(".proc-checkbox:checked").forEach(cb => {
+      procExtra += Number(cb.dataset.extra || 0);
+      checkedLabels.push(cb.dataset.label);
+    });
+    document.getElementById("p-proc").value = procExtra;
+    const procLabelEl = document.getElementById("tier-proc-label");
+    if (procLabelEl) procLabelEl.innerText = checkedLabels.length ? checkedLabels.join("、") : "無特殊勾選";
+  }
+
+  const base = parseFloat(document.getElementById("p-base")?.value) || 0;
+  const size = parseFloat(document.getElementById("p-size")?.value) || 0;
+  const grade = parseFloat(document.getElementById("p-grade")?.value) || 0;
+  const qtyDisc = parseFloat(document.getElementById("p-qty-disc")?.value) || 0;
+  const proc = parseFloat(document.getElementById("p-proc")?.value) || 0;
+  const freight = parseFloat(document.getElementById("p-freight")?.value) || 0;
+
+  const fob = base + size + grade + qtyDisc + proc;
+  const cfr = fob + freight;
+  document.getElementById("total-fob").innerText = `$${fob.toFixed(0)}`;
+  document.getElementById("total-cfr").innerText = `$${cfr.toFixed(0)}`;
+  const tonsEl = document.getElementById("total-tons-summary");
+  const amtEl = document.getElementById("total-amount-summary");
+  if (tonsEl) tonsEl.innerText = `總試算量：${qtyMt.toLocaleString()} MT`;
+  if (amtEl) amtEl.innerText = `預估 CFR 總金額：$${Math.round(cfr * qtyMt).toLocaleString()}`;
+}
+
+function resetCalculator() {
+  document.getElementById("calc-grade").selectedIndex = 0;
+  document.getElementById("calc-surface").value = "UE";
+  document.getElementById("calc-roughness").value = "35";
+  document.getElementById("calc-thick-mm").value = "1.50";
+  document.getElementById("calc-thick-in").value = (1.50 / 25.4).toFixed(4);
+  document.getElementById("calc-width-mm").value = "1219.2";
+  document.getElementById("calc-width-in").value = "48.00";
+  document.getElementById("calc-qty").value = "100";
+  document.getElementById("p-base").value = 760;
+  document.getElementById("p-freight").value = 110;
+  document.querySelectorAll(".proc-checkbox").forEach(cb => { cb.checked = false; });
+  recalculatePrice(true);
+  if (typeof initEuPricing === 'function') initEuPricing();
+}
+
+function copyQuoteSummary() {
+  if (!window.PRICING_DATA || !window.PRICING_DATA.parsedGrades) return;
+  const gradeIdx = parseInt(document.getElementById("calc-grade")?.value, 10) || 0;
+  const gradeObj = window.PRICING_DATA.parsedGrades[gradeIdx] || window.PRICING_DATA.parsedGrades[0];
+  const thickMm = document.getElementById("calc-thick-mm").value;
+  const thickIn = document.getElementById("calc-thick-in").value;
+  const widthMm = document.getElementById("calc-width-mm").value;
+  const widthIn = document.getElementById("calc-width-in").value;
+  const qty = document.getElementById("calc-qty").value;
+  const fob = document.getElementById("total-fob").innerText;
+  const cfr = document.getElementById("total-cfr").innerText;
+  const capability = document.getElementById("capabilityAlert")?.innerText || "";
+
+  const text = [
+    "【中貿國際 P15 | 美加冷軋鋼捲詢單試算摘要】",
+    `• 材質牌號：${gradeObj.name}`,
+    `• 規格尺寸：${thickMm} mm (${thickIn}") × ${widthMm} mm (${widthIn}")`,
+    `• 詢單數量：${qty} MT`,
+    `• 產製檢核：${capability}`,
+    `• 試算價格：FOB ${fob}/MT ｜ CFR ${cfr}/MT`
+  ].join("\n");
+
+  navigator.clipboard.writeText(text).then(() => alert("已複製試算摘要，可直接貼入信件或 Line！")).catch(() => alert(text));
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initPricingEngine);
+} else {
+  initPricingEngine();
+}
+
+    }
+  </script>
+  <script>
+    if (typeof window.initEuPricing !== "function") {
+// js/calc-eu.js - 歐洲獨立試算 (A-2) V7.1 含獨立保底牌號與 115/4Q 檢核
+
+const EU_FALLBACK_GRADES = [
+  { code: "DC01", name: "EN 10130 DC01", cat: "CQ", UE: 10, GP: 20 },
+  { code: "DC03", name: "EN 10130 DC03", cat: "DQ", UE: 20, GP: 30 },
+  { code: "DC04", name: "EN 10130 DC04", cat: "DDQ_TI", UE: 35, GP: 45 },
+  { code: "DC05", name: "EN 10130 DC05", cat: "DDQ_TI", UE: 45, GP: 55 },
+  { code: "DC06", name: "EN 10130 DC06 (SEDDQ)", cat: "SEDDQ", UE: 55, GP: 65 },
+  { code: "SPP", name: "JIS G3133 SPP (搪瓷鋼)", cat: "SPP", UE: 25, GP: 35 },
+  { code: "HC260LA", name: "EN 10268 HC260LA", cat: "HC260LA", UE: 30, GP: 40 },
+  { code: "HC300LA", name: "EN 10268 HC300LA", cat: "HC300LA", UE: 35, GP: 45 },
+  { code: "HC340LA", name: "EN 10268 HC340LA", cat: "HC340LA", UE: 40, GP: 50 },
+  { code: "HC420LA", name: "EN 10268 HC420LA", cat: "HC420LA", UE: 50, GP: 60 },
+  { code: "SL250Y", name: "CSC SL250Y", cat: "SL250", UE: 25, GP: 35 },
+  { code: "SL330Y", name: "CSC SL330Y", cat: "SL330", UE: 35, GP: 45 }
+];
+
+function getEuAvailableGrades() {
+  const pData = window.PRICING_DATA;
+  if (pData && Array.isArray(pData.parsedGrades) && pData.parsedGrades.length > 0) {
+    return pData.parsedGrades;
+  }
+  return EU_FALLBACK_GRADES;
+}
+
+function initEuPricing() {
+  const select = document.getElementById("eu-calc-grade");
+  if (!select) return;
+
+  const grades = getEuAvailableGrades();
+  select.innerHTML = grades.map((g, idx) => {
+    const extraVal = Number(g.UE || 0);
+    const sign = extraVal > 0 ? `+$${extraVal}` : (extraVal < 0 ? `-$${Math.abs(extraVal)}` : "$0");
+    return `<option value="${idx}">${g.name} (${sign})</option>`;
+  }).join("");
+  recalculateEuPrice(true);
+}
+
+function runEuCapabilityCheck(thickMm, widthMm, gradeCode, cat, gradeName, surfCode) {
+  if (typeof window.renderCapabilityAndCoilRules === "function") {
+    window.renderCapabilityAndCoilRules("euCapabilityAlert", "euCoilRuleBox", thickMm, widthMm, gradeCode, cat, "歐洲冷軋", gradeName, surfCode, null);
+    return;
+  }
+  const alertEl = document.getElementById("euCapabilityAlert");
+  if (alertEl) {
+    alertEl.className = "p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold leading-relaxed";
+    alertEl.innerText = "⚠️ 正在載入 115/4Q 接單檢核規則，請重新整理頁面。";
+  }
+}
+
+function recalculateEuPrice(autoLookup) {
+  const grades = getEuAvailableGrades();
+  const gradeIdx = parseInt(document.getElementById("eu-calc-grade")?.value, 10) || 0;
+  const gradeObj = grades[gradeIdx] || grades[0];
+
+  const surfCode = document.getElementById("eu-calc-surface")?.value || "UE";
+  const thickMm = parseFloat(document.getElementById("eu-calc-thick-mm")?.value) || 1.0;
+  const widthMm = parseFloat(document.getElementById("eu-calc-width-mm")?.value) || 1219.2;
+
+  runEuCapabilityCheck(thickMm, widthMm, gradeObj.code, gradeObj.cat, gradeObj.name, surfCode);
+
+  if (autoLookup) {
+    let sizeExtra = 0;
+    if (thickMm < 0.45) sizeExtra = 55;
+    else if (thickMm < 0.60) sizeExtra = 35;
+    else if (thickMm < 0.80) sizeExtra = 20;
+    else if (thickMm < 1.20) sizeExtra = 10;
+    if (widthMm > 1524) sizeExtra += 15;
+
+    document.getElementById("eu-p-size").value = sizeExtra;
+    const thickLabelEl = document.getElementById("eu-tier-thick-label");
+    if (thickLabelEl) thickLabelEl.innerText = `歐洲尺寸加價表 ${thickMm.toFixed(2)}mm` + (widthMm > 1524 ? ' +超寬(+$15)' : '');
+
+    const gradeExtra = Number(surfCode === "GP" || surfCode === "GE" ? gradeObj.GP : gradeObj.UE);
+    document.getElementById("eu-p-grade").value = gradeExtra;
+    const gradeLabelEl = document.getElementById("eu-tier-grade-label");
+    if (gradeLabelEl) gradeLabelEl.innerText = `${gradeObj.name} (${surfCode})`;
+  }
+
+  const base = parseFloat(document.getElementById("eu-p-base")?.value) || 0;
+  const size = parseFloat(document.getElementById("eu-p-size")?.value) || 0;
+  const grade = parseFloat(document.getElementById("eu-p-grade")?.value) || 0;
+  const freight = parseFloat(document.getElementById("eu-p-freight")?.value) || 0;
+
+  const fob = base + size + grade;
+  const cfr = fob + freight;
+
+  document.getElementById("eu-total-fob").innerText = `$${fob.toFixed(0)}`;
+  document.getElementById("eu-total-cfr").innerText = `$${cfr.toFixed(0)}`;
+}
+
+function resetEuCalculator() {
+  const select = document.getElementById("eu-calc-grade");
+  if (select) select.selectedIndex = 0;
+  document.getElementById("eu-calc-surface").value = "UE";
+  document.getElementById("eu-calc-thick-mm").value = "1.00";
+  document.getElementById("eu-calc-width-mm").value = "1219.2";
+  document.getElementById("eu-p-base").value = 760;
+  document.getElementById("eu-p-size").value = 0;
+  document.getElementById("eu-p-grade").value = 0;
+  document.getElementById("eu-p-freight").value = 80;
+  recalculateEuPrice(true);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initEuPricing);
+} else {
+  initEuPricing();
+}
+
+    }
+  </script>
+  <script>
+    if (typeof window.calcEUDDP !== "function") {
+// js/calc-ddp.js - A-4 獨立 DDP 計算與逆推 V5.5
+
+function calcEUDDP() {
+  const fobUsd = parseFloat(document.getElementById("ddp-fob-usd")?.value) || 0;
+  const freightUsd = parseFloat(document.getElementById("ddp-freight-usd")?.value) || 80;
+  const fx = parseFloat(document.getElementById("ddp-fx")?.value) || 1.05;
+  const marginUsd = parseFloat(document.getElementById("ddp-lugano-margin")?.value) || 5;
+  
+  const adPct = parseFloat(document.getElementById("ddp-ad-pct")?.value) || 0;
+  const cbam = parseFloat(document.getElementById("ddp-cbam")?.value) || 0;
+  const port = parseFloat(document.getElementById("ddp-port")?.value) || 0;
+  const clearance = parseFloat(document.getElementById("ddp-clearance")?.value) || 0;
+  const inland = parseFloat(document.getElementById("ddp-inland")?.value) || 0;
+  
+  const cifUsd = fobUsd + freightUsd + marginUsd;
+  const cifEur = cifUsd / fx;
+  const adCost = cifEur * (adPct / 100);
+  
+  const finalDdp = cifEur + adCost + cbam + port + clearance + inland;
+
+  if(document.getElementById("ddp-cif-usd-res")) document.getElementById("ddp-cif-usd-res").innerText = `$${cifUsd.toFixed(2)}`;
+  if(document.getElementById("res-cif")) document.getElementById("res-cif").innerText = `€${cifEur.toFixed(2)}`;
+  if(document.getElementById("res-ad")) document.getElementById("res-ad").innerText = `€${adCost.toFixed(2)}`;
+  if(document.getElementById("res-cbam-fwd")) document.getElementById("res-cbam-fwd").innerText = `€${cbam.toFixed(2)}`;
+  if(document.getElementById("res-port-fwd")) document.getElementById("res-port-fwd").innerText = `€${(port+clearance).toFixed(2)}`;
+  if(document.getElementById("res-inland-fwd")) document.getElementById("res-inland-fwd").innerText = `€${inland.toFixed(2)}`;
+  
+  if(document.getElementById("res-ddp")) document.getElementById("res-ddp").innerText = `€${finalDdp.toFixed(2)}`;
+}
+
+function applyLocalMillToTarget() {
+   const local = parseFloat(document.getElementById("ddp-local-mill-price").value) || 0;
+   const discount = parseFloat(document.getElementById("ddp-import-discount").value) || 0;
+   document.getElementById("ddp-target-ddp").value = local - discount;
+   calcEUReverse();
+}
+
+function calcEUReverse() {
+  const targetDdp = parseFloat(document.getElementById("ddp-target-ddp")?.value) || 0;
+  const freightUsd = parseFloat(document.getElementById("ddp-freight-usd")?.value) || 80;
+  const marginUsd = parseFloat(document.getElementById("ddp-lugano-margin")?.value) || 5;
+  const fx = parseFloat(document.getElementById("ddp-fx")?.value) || 1.05;
+  
+  const adPct = parseFloat(document.getElementById("ddp-ad-pct")?.value) || 0;
+  const cbam = parseFloat(document.getElementById("ddp-cbam")?.value) || 0;
+  const port = parseFloat(document.getElementById("ddp-port")?.value) || 0;
+  const clearance = parseFloat(document.getElementById("ddp-clearance")?.value) || 0;
+  const inland = parseFloat(document.getElementById("ddp-inland")?.value) || 0;
+
+  const nonCifCosts = cbam + port + clearance + inland;
+  const targetCifEur = (targetDdp - nonCifCosts) / (1 + adPct / 100);
+  const targetCifUsd = targetCifEur * fx;
+  const targetFobUsd = targetCifUsd - freightUsd - marginUsd;
+
+  if(document.getElementById("rev-non-cif-costs")) document.getElementById("rev-non-cif-costs").innerText = `- €${nonCifCosts.toFixed(2)}`;
+  if(document.getElementById("rev-cif-eur")) document.getElementById("rev-cif-eur").innerText = `€${targetCifEur.toFixed(2)}`;
+  if(document.getElementById("rev-cif-usd")) document.getElementById("rev-cif-usd").innerText = `$${targetCifUsd.toFixed(2)}`;
+  if(document.getElementById("rev-freight-margin")) document.getElementById("rev-freight-margin").innerText = `- $${(freightUsd + marginUsd).toFixed(2)}`;
+  if(document.getElementById("rev-fob-usd")) document.getElementById("rev-fob-usd").innerText = `$${Math.max(0, targetFobUsd).toFixed(2)}`;
+}
+
+    }
+  </script>
+  <script>
+    if (typeof window.runBatchPricingFromText !== "function") {
+// js/calc-batch.js - 批次多筆試算 (A-3) V7.1 支援 115/4Q 全鋼種即時檢核
+
+function getEuSizeExtra(thickMm, widthMm) {
+  let sizeExtra = 0;
+  if (thickMm < 0.45) sizeExtra = 55;
+  else if (thickMm < 0.60) sizeExtra = 35;
+  else if (thickMm < 0.80) sizeExtra = 20;
+  else if (thickMm < 1.20) sizeExtra = 10;
+  if (widthMm > 1524) sizeExtra += 15;
+  return sizeExtra;
+}
+
+function runBatchPricingFromText() {
+  const text = document.getElementById("batch-paste-input").value;
+  const lines = text.split('\n').filter(l => l.trim().length > 0);
+
+  const regionInputs = document.getElementsByName("batch-region");
+  let region = "NA";
+  for (let r of regionInputs) {
+    if (r.checked) region = r.value;
+  }
+
+  const baseFob = parseFloat(document.getElementById("batch-base-fob").value) || 760;
+  const freight = parseFloat(document.getElementById("batch-freight").value) || 110;
+  const tbody = document.getElementById("batchResultBody");
+  tbody.innerHTML = "";
+
+  const pData = window.PRICING_DATA;
+  const euData = window.EU_GRADES;
+  let validCount = 0;
+  let errCount = 0;
+
+  lines.forEach((line, index) => {
+    const parts = line.split(',').map(s => s.trim());
+    if (parts.length < 4) return;
+    const gradeRaw = parts[0];
+    let thickMm = parseFloat(parts[1]);
+
+    if (String(parts[1]).toUpperCase().includes('G')) {
+      const gaMap = { "10G": 3.416, "12G": 2.657, "14G": 1.897, "16G": 1.519, "18G": 1.214, "20G": 0.912, "22G": 0.759, "24G": 0.607, "26G": 0.455, "28G": 0.378 };
+      const key = String(parts[1]).toUpperCase().replace(/[^0-9G]/g, '');
+      if (gaMap[key]) thickMm = gaMap[key];
+    } else if (thickMm < 0.2) {
+      thickMm = thickMm * 25.4;
+    }
+
+    let widthMm = parseFloat(parts[2]);
+    if (widthMm < 100) widthMm = widthMm * 25.4;
+
+    const qty = parseFloat(parts[3]);
+    let sizeExtra = 0, gradeExtra = 0, qtyDisc = 0;
+    let matchedGrade = null;
+
+    if (region === "EU") {
+      sizeExtra = getEuSizeExtra(thickMm, widthMm);
+      matchedGrade = (pData?.parsedGrades || euData || []).find(g => g.name.toUpperCase().includes(gradeRaw.toUpperCase()) || g.code.toUpperCase().includes(gradeRaw.toUpperCase()));
+      gradeExtra = matchedGrade ? Number(matchedGrade.UE || 0) : 0;
+      qtyDisc = 0;
+    } else {
+      if (pData) {
+        matchedGrade = (pData.parsedGrades || []).find(g => g.name.toUpperCase().includes(gradeRaw.toUpperCase()) || g.code.toUpperCase().includes(gradeRaw.toUpperCase()));
+        if (matchedGrade) {
+          gradeExtra = Number(matchedGrade.UE || 0);
+          const isHighCarbon = matchedGrade.cat === "S45CM" || matchedGrade.cat === "S50CM" || matchedGrade.cat === "S60CM";
+          const sizeTiers = isHighCarbon && pData.sizeHighCarbon ? pData.sizeHighCarbon : (pData.sizeGeneral || []);
+          const sizeMatch = sizeTiers.find(r => thickMm >= r.minT && thickMm < r.maxT);
+          sizeExtra = sizeMatch ? Number(sizeMatch.extra || 0) : 0;
+          if (widthMm > 1524) sizeExtra += 15;
+        }
+        const qtyMatch = (pData.qtyDiscount || []).find(r => (r.minQty === 0 && qty < 250) || (r.minQty === 250 && qty >= 250 && qty <= 1000) || (r.minQty === 1001 && qty > 1000));
+        qtyDisc = qtyMatch ? Number(qtyMatch.discount || 0) : 0;
+      }
+    }
+
+    let checkBadge = "✅ 已檢核";
+    let checkColor = "text-emerald-700 font-semibold";
+    let checkDetail = "";
+    if (typeof window.evaluateCrSpec115Q4 === "function") {
+      const checkRes = window.evaluateCrSpec115Q4(
+        thickMm,
+        widthMm,
+        matchedGrade?.code || gradeRaw,
+        matchedGrade?.name || gradeRaw,
+        matchedGrade?.cat || "",
+        "UE",
+        null
+      );
+      checkBadge = checkRes.shortBadge;
+      checkDetail = checkRes.messages.join("\n").replace(/<[^>]*>/g, "");
+      if (checkRes.status === "err") {
+        checkColor = "text-rose-700 font-bold";
+        errCount++;
+      } else if (checkRes.status === "warn") {
+        checkColor = "text-amber-700 font-semibold";
+        validCount++;
+      } else {
+        validCount++;
+      }
+    }
+
+    const fob = baseFob + sizeExtra + gradeExtra + qtyDisc;
+    const cfr = fob + freight;
+
+    tbody.innerHTML += `
+      <tr class="${checkBadge.startsWith('❌') ? 'bg-rose-50/60' : ''}">
+        <td class="py-2.5 px-3 border-b border-slate-100">${index + 1}</td>
+        <td class="py-2.5 px-3 border-b border-slate-100 font-semibold">${gradeRaw}</td>
+        <td class="py-2.5 px-3 border-b border-slate-100 text-right">${thickMm.toFixed(3)}</td>
+        <td class="py-2.5 px-3 border-b border-slate-100 text-right">${widthMm.toFixed(1)}</td>
+        <td class="py-2.5 px-3 border-b border-slate-100 text-right">${qty}</td>
+        <td class="py-2.5 px-3 border-b border-slate-100 text-xs ${checkColor}" title="${checkDetail}">${checkBadge}</td>
+        <td class="py-2.5 px-3 border-b border-slate-100 text-right">+$${sizeExtra}</td>
+        <td class="py-2.5 px-3 border-b border-slate-100 text-right">+$${gradeExtra}</td>
+        <td class="py-2.5 px-3 border-b border-slate-100 text-right">${qtyDisc >= 0 ? '+$' + qtyDisc : '-$' + Math.abs(qtyDisc)}</td>
+        <td class="py-2.5 px-3 border-b border-slate-100 text-right font-bold bg-blue-50 text-blue-900">$${fob.toFixed(0)}</td>
+        <td class="py-2.5 px-3 border-b border-slate-100 text-right font-bold bg-emerald-50 text-emerald-900">$${cfr.toFixed(0)}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("batchSummaryBar").innerText = `✅ 批次換算完成 (${region} 模組)：共 ${lines.length} 筆（可製 ${validCount} 筆｜超規 ${errCount} 筆，滑鼠移至檢核欄位可看詳細原因）。`;
+}
+
+    }
+  </script>
+  <script>
+    if (typeof window.renderMarketPrices !== "function") {
+// js/intel-barriers.js - V6.6 全球行情長期趨勢圖 (Chart.js) + 每日新聞摘要庫 + Fastmarkets PDF 拖曳自動擷取 + 各國貿易壁壘庫
+
+const DEFAULT_FAST_PRICES = [
+  { region: "北美", country: "美國", mill: "Steel cold-rolled coil, fob mill US (MB-STE-0185)", product: "CR", price: "$1,764/MT (原 $80/cwt)", note: "[2026-12-03] 漲跌 1 (1.27%)" },
+  { region: "北美", country: "美國", mill: "Steel cold-rolled coil, import, ddp Houston (MB-STE-0181)", product: "CR", price: "$1,301–$1,356/MT (原 $1,180–$1,230/ST)", note: "[2026-12-02] 漲跌 -30 (-2.43%)" },
+  { region: "歐洲", country: "北歐", mill: "Steel cold-rolled coil domestic, exw Northern Europe (MB-STE-0026)", product: "CR", price: "€910–€920/MT", note: "[2026-12-02] 漲跌 0 (0.00%)" },
+  { region: "歐洲", country: "北歐", mill: "Steel cold-rolled coil import, cfr main port Northern Europe (MB-STE-0044)", product: "CR", price: "€720–€730/MT", note: "[2026-12-02] 漲跌 12.5 (1.75%)" }
+];
+
+const DEFAULT_TRADE_BARRIERS = [
+  {
+    region: "北美",
+    country: "🇺🇸 美國 (USA)",
+    badge: "232 關稅 50%｜冷軋 AD/CVD 0%",
+    badgeColor: "bg-amber-100 text-amber-900 border-amber-300",
+    tariffs: [
+      { item: "Section 232 鋼鐵關稅", rate: "50% (現行稅率)", status: "本土冷軋達 $1,600~1,700/ST，進口仍具套利空間" },
+      { item: "冷軋反傾銷 / 平衡稅 (AD/CVD)", rate: "0% (台灣不在課徵名單)", status: "優勢：韓國輸美暴增已引發本土鋼廠反傾銷請願" }
+    ],
+    pros: "① 台灣冷軋無 AD/CVD 懲罰性關稅，中鋼嚴格控量守價避開反傾銷調查；② 美國資料中心機櫃需求帶動缺料（SDI 寬幅鏽皮問題使客戶指定中鋼超寬冷軋）。",
+    cons: "① 50% 232 關稅墊高資金成本且放大台灣與越南價差；② 中鋼不願擔任 IOR，對有 AD 的鍍面產品較難操作。"
+  },
+  {
+    region: "歐洲",
+    country: "🇪🇺 歐盟 (European Union)",
+    badge: "AD 20.7% ＋ Cat.2 配額 ＋ CBAM",
+    badgeColor: "bg-rose-100 text-rose-900 border-rose-300",
+    tariffs: [
+      { item: "冷軋反傾銷稅 (AD)", rate: "20.7% (中鋼/中鴻)", status: "高壁壘；實績配額須於 2027/1/29 前報關" },
+      { item: "Cat.2 冷軋防衛配額", rate: "配額內 0% / 超額 50%", status: "2026/7 起免稅配額降至 1,830 萬噸，超額稅率調升至 50%" },
+      { item: "CBAM & Melt and Pour", rate: "暫估 €72/MT (Actual 查證中)", status: "2026/10 起須提熔鑄地證明，對中鋼一貫製程有利" }
+    ],
+    pros: "① 台灣享有獨立國別配額（含中鴻轉讓與自由額度共 24,198 MT 可用空間）；② SGS 查證 Actual Value 取代預設值後將大幅提升 DDP 競爭力；③ 2028/6 前評估以熔鑄地認定配額資格，有利中鋼一貫作業。",
+    cons: "① 20.7% AD 疊加超額 50% 關稅風險，船期與配額控管容錯率極低；② 德國客戶（如 Knauf, Duferco）要求 DDP 完稅報價並緊盯 CBAM 實際排碳。"
+  },
+  {
+    region: "英國",
+    country: "🇬🇧 英國 (United Kingdom)",
+    badge: "冷軋無配額限制｜AD 0%",
+    badgeColor: "bg-emerald-100 text-emerald-900 border-emerald-300",
+    tariffs: [
+      { item: "冷軋反傾銷稅 (AD)", rate: "0% (無對台冷軋 AD)", status: "重大優勢！省下 20.7% 稅負" },
+      { item: "UK 冷軋配額限制", rate: "無配額限制 (優先拓銷品項)", status: "英國 11/16 公布 M&P 申報規定，僅作資料蒐集" },
+      { item: "UK CBAM 預估", rate: "約 £17 ~ £31 / MT", status: "排放差異將直接反映到客戶到手價" }
+    ],
+    pros: "① 冷軋無配額限制且免徵 20.7% AD，為歐洲區最優先拓銷市場；② Tata Steel UK 轉型期間外購板材，AI 資料中心機櫃（Upton Steel）與熱軋轉冷軋需求強勁。",
+    cons: "① 杭鋼低價冷軋（CFR $670~680）成為一般級比價基準；② 英國加工後若再銷往歐盟，客戶會顧慮原產地追溯與歐盟 AD 連動。"
+  },
+  {
+    region: "韓國",
+    country: "🇰🇷 韓國 (South Korea)",
+    badge: "零關稅｜對中熱軋實施 MIP",
+    badgeColor: "bg-blue-100 text-blue-900 border-blue-300",
+    tariffs: [
+      { item: "MFN 基礎關稅 / 冷軋 AD", rate: "0% (自由貿易)", status: "船期短（2-3 天），補庫快速" },
+      { item: "對中國熱軋反傾銷 MIP", rate: "最低限價約 $731~737", status: "預計 1 月終裁，越南料趁勢搶進" }
+    ],
+    pros: "① 零關稅且交期極快；② 受惠於韓國對中國熱軋實施 MIP 限價，中鋼可評估二三級非汽車一般料及高規冷軋/電磁鋼補位機會。",
+    cons: "① 韓國本土 POSCO 與 Hyundai Steel 主導市場；② 越南低價材積極搶進韓國一般料市場。"
+  },
+  {
+    region: "中南美",
+    country: "🇮🇳 印度 & 🇧🇷 巴西 / 🇲🇽 墨西哥",
+    badge: "印度 BIS 認證｜美墨 Melt & Pour",
+    badgeColor: "bg-purple-100 text-purple-900 border-purple-300",
+    tariffs: [
+      { item: "印度 BIS / QCO 認證", rate: "BCD 7.5% ~ 15%", status: "強制認證門檻，中鋼已完整取證" },
+      { item: "美墨邊境 Melt & Pour", rate: "非北美熔鑄課徵高關稅", status: "墨西哥加工廠銷美須符合北美熔鑄規定" }
+    ],
+    pros: "① 中鋼具備完整印度 BIS 證書，在電磁鋼（Metallia 墨印線）與高規冷軋具穩定出貨實績；② 墨西哥內需製造業（如 Truper 工具鋼、家電）仍有進口需求。",
+    cons: "① 凡最終銷往美國的墨西哥加工訂單，因 Melt & Pour 條款會優先採用美國本土料源。"
+  }
+];
+
+let extraMarketPrices = JSON.parse(localStorage.getItem("p15_market_prices_extra")) || [];
+let extraPriceHistory = JSON.parse(localStorage.getItem("p15_price_history_extra")) || [];
+let extraMarketSummaries = JSON.parse(localStorage.getItem("p15_market_summaries_extra")) || [];
+let tradeBarriersData = JSON.parse(localStorage.getItem("p15_trade_barriers")) || DEFAULT_TRADE_BARRIERS;
+
+let currentChartProduct = "CR";
+let currentMarketTableMode = "LATEST";
+let priceChartInstance = null;
+
+// ==================== 1. 智慧單位換算與區域/產品辨識 ====================
+function detectRegionAndCountry(desc) {
+  const d = " " + desc.toLowerCase() + " ";
+  if (d.includes(" us ") || d.includes(" us,") || d.includes("midwest") || d.includes("houston") || d.includes("gulf") || d.includes("us south")) {
+    return { region: "北美", country: "美國" };
+  }
+  if (d.includes("canada")) return { region: "北美", country: "加拿大" };
+  if (d.includes(" uk ") || d.includes(" uk,") || d.includes("united kingdom")) return { region: "英國", country: "英國" };
+  if (d.includes("northern europe")) return { region: "歐洲", country: "北歐" };
+  if (d.includes("southern europe") || d.includes("italy") || d.includes("spain")) return { region: "歐洲", country: "南歐/義西" };
+  if (d.includes("europe")) return { region: "歐洲", country: "歐洲" };
+  if (d.includes("korea")) return { region: "韓國", country: "韓國" };
+  if (d.includes("brazil")) return { region: "中南美", country: "巴西" };
+  if (d.includes("south america") || d.includes("latin america")) return { region: "中南美", country: "南美/拉美" };
+  if (d.includes("mexico")) return { region: "中南美", country: "墨西哥" };
+  if (d.includes("india")) return { region: "中南美", country: "印度" };
+  if (d.includes("china")) return { region: "其他", country: "中國" };
+  if (d.includes("vietnam") || d.includes("southeast asia")) return { region: "其他", country: "越南/東南亞" };
+  if (d.includes("turkey") || d.includes("uae") || d.includes("saudi") || d.includes("jebel ali")) return { region: "其他", country: "土耳其/中東" };
+  return { region: "其他", country: "國際市場" };
+}
+
+function detectProductTag(desc, symbol) {
+  if (symbol && symbol.startsWith("MB-STS-")) return "OTHER";
+  const d = desc.toLowerCase();
+  if (["steel bar", "pipe", "tube", "plate", "wire rod", "rebar", "beam", "section", "billet", "slab"].some(k => d.includes(k))) {
+    return "OTHER";
+  }
+  if (d.includes("galvanized") || d.includes("galvalume") || d.includes("al-zn") || d.includes("prepainted")) return "HDG/GL";
+  if (d.includes("cold-rolled") || d.includes("cold rolled")) return "CR";
+  if (d.includes("hot-rolled") || d.includes("hot rolled")) return "HR";
+  return "OTHER";
+}
+
+function convertPriceToMtObject(desc, lowVal, highVal) {
+  const d = desc.toLowerCase();
+  const hasHigh = highVal !== null && !isNaN(highVal) && highVal !== lowVal;
+  const midVal = hasHigh ? (lowVal + highVal) / 2.0 : lowVal;
+  const fmtInt = (n) => Math.round(n).toLocaleString();
+
+  if (d.includes("$/cwt") || d.includes("usd/cwt")) {
+    const mtLow = Math.round(lowVal * 22.0462);
+    const mtMid = Math.round(midVal * 22.0462);
+    const origStr = hasHigh ? `$${lowVal}–${highVal}/cwt` : `$${lowVal}/cwt`;
+    const mtStr = hasHigh ? `$${fmtInt(mtLow)}–$${fmtInt(highVal * 22.0462)}/MT` : `$${fmtInt(mtLow)}/MT`;
+    return { priceMt: mtMid, currency: "USD", text: `${mtStr} (原 ${origStr})` };
+  }
+  if (d.includes("short ton") || d.includes("$/st")) {
+    const mtLow = Math.round(lowVal * 1.10231);
+    const mtMid = Math.round(midVal * 1.10231);
+    const origStr = hasHigh ? `$${lowVal.toLocaleString()}–$${highVal.toLocaleString()}/ST` : `$${lowVal.toLocaleString()}/ST`;
+    const mtStr = hasHigh ? `$${fmtInt(mtLow)}–$${fmtInt(highVal * 1.10231)}/MT` : `$${fmtInt(mtLow)}/MT`;
+    return { priceMt: mtMid, currency: "USD", text: `${mtStr} (原 ${origStr})` };
+  }
+  if (d.includes("€/tonne") || d.includes("eur/tonne")) {
+    const text = hasHigh ? `€${lowVal.toLocaleString()}–€${highVal.toLocaleString()}/MT` : `€${lowVal.toLocaleString()}/MT`;
+    return { priceMt: Math.round(midVal * 10) / 10, currency: "EUR", text };
+  }
+  if (d.includes("$/tonne") || d.includes("usd/tonne")) {
+    const text = hasHigh ? `$${lowVal.toLocaleString()}–$${highVal.toLocaleString()}/MT` : `$${lowVal.toLocaleString()}/MT`;
+    return { priceMt: Math.round(midVal * 10) / 10, currency: "USD", text };
+  }
+  let unit = " /MT";
+  if (d.includes("reais")) unit = " BRL/MT";
+  else if (d.includes("rupees")) unit = " INR/MT";
+  else if (d.includes("yuan")) unit = " RMB/MT";
+  const text = hasHigh ? `${lowVal.toLocaleString()}–${highVal.toLocaleString()}${unit}` : `${lowVal.toLocaleString()}${unit}`;
+  return { priceMt: midVal, currency: "LOCAL", text };
+}
+
+function parseEnDateToIso(s) {
+  const monthMap = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06", jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12" };
+  const m = s.match(/(\d{1,2})\s+([A-Za-z]{3})\s+(20\d{2})/);
+  if (m) {
+    return `${m.group ? m[3] : m[3]}-${monthMap[m[2].toLowerCase()] || "01"}-${m[1].padStart(2, "0")}`;
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+// 解析單頁或整段文字，同時回傳 { latestList, historyList }
+function parseFastmarketsBlockWithHistory(rawText) {
+  const latestList = [];
+  const historyList = [];
+  const lines = rawText.split("\n").map(l => l.trim()).filter(l => l);
+  const symbolRegex = /^(MB-[A-Z]{3}-\d{4})\b(.*)$/;
+  const hasSymbol = lines.some(l => symbolRegex.test(l));
+
+  if (hasSymbol) {
+    let blocks = [];
+    let current = null;
+    lines.forEach(line => {
+      const m = line.match(symbolRegex);
+      if (m) {
+        if (current) blocks.push(current);
+        current = { symbol: m[1], rest: [m[2].trim()].filter(Boolean) };
+      } else if (current) {
+        if (line.startsWith("This material is provided") || line.endsWith("prices")) {
+          blocks.push(current);
+          current = null;
+        } else {
+          current.rest.push(line);
+        }
+      }
+    });
+    if (current) blocks.push(current);
+
+    const monthMap = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06", jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12" };
+
+    blocks.forEach(b => {
+      const fullText = b.rest.join(" ");
+      const dateMatch = fullText.match(/(\d{1,2}\s+[A-Za-z]{3}\s+20\d{2})/);
+      if (!dateMatch) return;
+
+      const desc = fullText.slice(0, fullText.indexOf(dateMatch[0])).replace(/\|/g, " ").replace(/\s+/g, " ").trim();
+      const product = detectProductTag(desc, b.symbol);
+      if (product === "OTHER") return;
+
+      const isoDate = parseEnDateToIso(dateMatch[1]);
+      const afterDate = fullText.slice(fullText.indexOf(dateMatch[0]) + dateMatch[0].length);
+      const monthMatch = afterDate.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(20\d{2})\b/);
+      const priceZone = monthMatch ? afterDate.slice(0, afterDate.indexOf(monthMatch[0])) : afterDate;
+      const avgZone = monthMatch ? afterDate.slice(afterDate.indexOf(monthMatch[0]) + monthMatch[0].length) : "";
+      const avgIsoDate = monthMatch ? `${monthMatch[2]}-${monthMap[monthMatch[1].toLowerCase()]}-30` : null;
+
+      const changeMatch = priceZone.match(/([+-]?\d+(?:\.\d+)?)\s*\(([+-]?\d+(?:\.\d+)?%)\)/);
+      const changeStr = changeMatch ? `漲跌 ${changeMatch[1]} (${changeMatch[2]})` : "Fastmarkets 評估價";
+      const purePricePart = changeMatch ? priceZone.slice(0, priceZone.indexOf(changeMatch[0])) : priceZone;
+
+      const nums = (purePricePart.replace(/\|/g, " ").match(/\d+(?:\.\d+)?/g) || []).map(Number);
+      if (nums.length > 0 && desc) {
+        const lowVal = nums[0];
+        const highVal = nums.length >= 2 ? nums[1] : null;
+        const { region, country } = detectRegionAndCountry(desc);
+        const cleanDesc = desc.replace(/,\s*(?:\$\/cwt|\$\/short ton|€\/tonne|\$\/tonne|Reais\/tonne|rupees\/tonne|yuan\/tonne).*$/i, "");
+        const conv = convertPriceToMtObject(desc, lowVal, highVal);
+
+        latestList.push({
+          region,
+          country,
+          mill: `${cleanDesc} (${b.symbol})`,
+          product,
+          price: conv.text,
+          note: `[${isoDate}] ${changeStr}`
+        });
+
+        if (conv.currency === "USD" || conv.currency === "EUR") {
+          historyList.push({
+            date: isoDate,
+            symbol: b.symbol,
+            product,
+            region,
+            country,
+            label: `${cleanDesc} (${b.symbol})`,
+            priceMt: conv.priceMt,
+            currency: conv.currency,
+            rawPrice: conv.text,
+            change: changeMatch ? changeMatch[2] : "0.00%"
+          });
+
+          if (avgIsoDate && avgZone) {
+            const avgNums = (avgZone.replace(/\|/g, " ").match(/\d+(?:\.\d+)?/g) || []).map(Number);
+            if (avgNums.length > 0) {
+              const aConv = convertPriceToMtObject(desc, avgNums[0], avgNums.length >= 2 ? avgNums[1] : null);
+              historyList.push({
+                date: avgIsoDate,
+                symbol: b.symbol,
+                product,
+                region,
+                country,
+                label: `${cleanDesc} (${b.symbol})`,
+                priceMt: aConv.priceMt,
+                currency: aConv.currency,
+                rawPrice: `${aConv.text} [上月均價]`,
+                change: "月均基準"
+              });
+            }
+          }
+        }
+      }
+    });
+  }
+  return { latestList, historyList };
+}
+
+function mergePriceHistory(newEntries) {
+  const dbHist = Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
+  const map = new Map();
+  [...dbHist, ...extraPriceHistory].forEach(item => {
+    map.set(`${item.date}_${item.symbol}`, item);
+  });
+  newEntries.forEach(item => {
+    map.set(`${item.date}_${item.symbol}`, item);
+  });
+  const merged = Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+  extraPriceHistory = merged;
+  localStorage.setItem("p15_price_history_extra", JSON.stringify(merged));
+  if (window.DB) {
+    window.DB.priceHistory = merged;
+  }
+  return merged;
+}
+
+function getAllPriceHistory() {
+  if (extraPriceHistory.length > 0) return extraPriceHistory;
+  return Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
+}
+
+// ==================== 2. 長期價格走勢圖 (Chart.js) ====================
+function setChartProduct(prod) {
+  currentChartProduct = prod;
+  const idMap = { "CR": "chart-btn-CR", "HR": "chart-btn-HR", "HDG/GL": "chart-btn-HDG" };
+  Object.entries(idMap).forEach(([k, btnId]) => {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    if (k === prod) {
+      btn.className = "chart-prod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-900 text-white";
+    } else {
+      btn.className = "chart-prod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+    }
+  });
+  renderPriceTrendChart();
+}
+
+function renderPriceTrendChart() {
+  const canvas = document.getElementById("priceTrendCanvas");
+  if (!canvas || typeof Chart === "undefined") return;
+
+  const history = getAllPriceHistory();
+  const region = window.CURRENT_REGION || "ALL";
+
+  // 篩選當前選擇的鋼種 (CR / HR / HDG/GL)
+  let filtered = history.filter(h => h.product === currentChartProduct);
+  if (region !== "ALL") {
+    const regFiltered = filtered.filter(h => h.region && h.region.includes(region));
+    if (regFiltered.length > 0) filtered = regFiltered;
+  }
+
+  // 挑選核心指標代碼優先畫出（避免 20 條線重疊看不清）
+  const prioritySymbols = [
+    "MB-STE-0185", "MB-STE-0181", "MB-STE-0026", "MB-STE-0044", "MB-STE-0103", "MB-STE-0145", // CR
+    "MB-STE-0184", "MB-STE-0180", "MB-STE-0028", "MB-STE-0046", "MB-STE-0102", "MB-STE-0144", // HR
+    "MB-STE-0186", "MB-STE-0030", "MB-STE-0091", "MB-STE-0104", "MB-STE-0009"                 // HDG
+  ];
+
+  const allDates = Array.from(new Set(filtered.map(h => h.date))).sort();
+  const bySymbol = {};
+  filtered.forEach(item => {
+    if (!bySymbol[item.symbol]) {
+      bySymbol[item.symbol] = {
+        symbol: item.symbol,
+        label: item.label.replace(/\s*\(MB-STE-\d+\)/, ""),
+        currency: item.currency,
+        region: item.region,
+        points: {}
+      };
+    }
+    bySymbol[item.symbol].points[item.date] = item.priceMt;
+  });
+
+  let seriesList = Object.values(bySymbol);
+  seriesList.sort((a, b) => {
+    const ia = prioritySymbols.indexOf(a.symbol);
+    const ib = prioritySymbols.indexOf(b.symbol);
+    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+  });
+  seriesList = seriesList.slice(0, 7); // 最多同時呈現 7 條核心曲線
+
+  const palette = ["#1d4ed8", "#dc2626", "#059669", "#d97706", "#7c3aed", "#0891b2", "#4b5563"];
+  const datasets = seriesList.map((s, idx) => {
+    const color = palette[idx % palette.length];
+    return {
+      label: `${s.label} (${s.currency}/MT)`,
+      data: allDates.map(d => s.points[d] !== undefined ? s.points[d] : null),
+      borderColor: color,
+      backgroundColor: color + "22",
+      yAxisID: s.currency === "EUR" ? "yEUR" : "yUSD",
+      tension: 0.25,
+      spanGaps: true,
+      borderWidth: 2.5,
+      pointRadius: 4,
+      pointHoverRadius: 6
+    };
+  });
+
+  if (priceChartInstance) {
+    priceChartInstance.destroy();
+  }
+
+  priceChartInstance = new Chart(canvas, {
+    type: "line",
+    data: { labels: allDates, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toLocaleString() : "-"}`
+          }
+        }
+      },
+      scales: {
+        yUSD: {
+          type: "linear",
+          position: "left",
+          title: { display: true, text: "USD / MT", font: { size: 11, weight: "bold" } },
+          ticks: { font: { size: 10 } }
+        },
+        yEUR: {
+          type: "linear",
+          position: "right",
+          grid: { drawOnChartArea: false },
+          title: { display: true, text: "EUR / MT", font: { size: 11, weight: "bold" } },
+          ticks: { font: { size: 10 } }
+        },
+        x: { ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+function exportPriceHistoryCsv() {
+  const history = getAllPriceHistory();
+  if (!history.length) {
+    alert("目前尚無歷史價格資料可匯出。");
+    return;
+  }
+  const header = ["日期", "代碼", "鋼種", "區域", "國家", "報價指標", "公噸均價", "幣別", "原始報價區間", "漲跌幅"];
+  const rows = history.map(h => [
+    h.date, h.symbol, h.product, h.region, h.country,
+    `"${(h.label || "").replace(/"/g, '""')}"`,
+    h.priceMt, h.currency,
+    `"${(h.rawPrice || "").replace(/"/g, '""')}"`,
+    h.change || ""
+  ].join(","));
+  const csvContent = "\uFEFF" + [header.join(","), ...rows].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `P15_Fastmarkets_PriceHistory_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ==================== 3. 每日 Fastmarkets 重點新聞摘要庫 ====================
+function getAllMarketSummaries() {
+  const dbSums = Array.isArray(window.DB?.marketSummaries) ? window.DB.marketSummaries : [];
+  const map = new Map();
+  dbSums.forEach(s => map.set(s.date, s));
+  extraMarketSummaries.forEach(s => map.set(s.date, s));
+  return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function renderMarketSummaries() {
+  const selectEl = document.getElementById("summaryDateSelect");
+  const container = document.getElementById("marketSummaryContainer");
+  if (!selectEl || !container) return;
+
+  const summaries = getAllMarketSummaries();
+  if (summaries.length === 0) {
+    selectEl.innerHTML = `<option value="">尚無摘要</option>`;
+    container.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-slate-500 text-center">尚無新聞摘要（拖曳上傳 Fastmarkets PDF 或點擊右上角「新增 / 編輯當日摘要」即可建立）。</div>`;
+    return;
+  }
+
+  const prevVal = selectEl.value;
+  selectEl.innerHTML = summaries.map(s => `<option value="${s.date}">${s.date}（${s.source || "Fastmarkets"}）</option>`).join("");
+  if (prevVal && summaries.some(s => s.date === prevVal)) {
+    selectEl.value = prevVal;
+  }
+
+  const chosen = summaries.find(s => s.date === selectEl.value) || summaries[0];
+  const renderBullets = (arr) => {
+    if (!Array.isArray(arr) || arr.length === 0) return `<p class="text-slate-400">無重點紀錄</p>`;
+    return `<ul class="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">${arr.map(line => `<li>${line}</li>`).join("")}</ul>`;
+  };
+
+  container.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="font-extrabold text-slate-900 text-xs">1. 總體經濟與政策</div>
+        ${renderBullets(chosen.macroPolicy)}
+      </div>
+      <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-200 space-y-2">
+        <div class="font-extrabold text-blue-950 text-xs">2. 鋼鐵與產業動態</div>
+        ${renderBullets(chosen.steelDynamics)}
+      </div>
+      <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
+        <div class="font-extrabold text-amber-950 text-xs">3. 競爭鋼廠與企業動態</div>
+        ${renderBullets(chosen.competitorMoves)}
+      </div>
+      <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+        <div class="font-extrabold text-emerald-950 text-xs">4. 台灣與亞洲相關</div>
+        ${renderBullets(chosen.taiwanAsia)}
+      </div>
+    </div>
+    ${chosen.p15Action ? `
+      <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 leading-relaxed">
+        <span class="font-extrabold text-rose-800 mr-1">🎯 P15 業務行動建議：</span>${chosen.p15Action}
+      </div>
+    ` : ""}
+  `;
+}
+
+function openEditSummaryModal() {
+  const summaries = getAllMarketSummaries();
+  const selectEl = document.getElementById("summaryDateSelect");
+  const current = summaries.find(s => s.date === selectEl?.value) || summaries[0];
+
+  document.getElementById("sum-date").value = current?.date || new Date().toISOString().slice(0, 10);
+  document.getElementById("sum-source").value = current?.source || "Fastmarkets Steel prices & news Daily";
+  document.getElementById("sum-macro").value = (current?.macroPolicy || []).join("\n");
+  document.getElementById("sum-steel").value = (current?.steelDynamics || []).join("\n");
+  document.getElementById("sum-comp").value = (current?.competitorMoves || []).join("\n");
+  document.getElementById("sum-tw").value = (current?.taiwanAsia || []).join("\n");
+  document.getElementById("sum-action").value = current?.p15Action || "";
+  openModal("editSummaryModal");
+}
+
+function saveMarketSummaryForm() {
+  const date = document.getElementById("sum-date").value.trim();
+  if (!date) {
+    alert("請填寫報告日期！");
+    return;
+  }
+  const splitLines = (id) => document.getElementById(id).value.split("\n").map(l => l.trim()).filter(Boolean);
+  const newObj = {
+    date,
+    source: document.getElementById("sum-source").value.trim() || "Fastmarkets 日報",
+    macroPolicy: splitLines("sum-macro"),
+    steelDynamics: splitLines("sum-steel"),
+    competitorMoves: splitLines("sum-comp"),
+    taiwanAsia: splitLines("sum-tw"),
+    p15Action: document.getElementById("sum-action").value.trim()
+  };
+
+  extraMarketSummaries = [newObj, ...extraMarketSummaries.filter(s => s.date !== date)];
+  localStorage.setItem("p15_market_summaries_extra", JSON.stringify(extraMarketSummaries));
+
+  if (window.DB) {
+    window.DB.marketSummaries = getAllMarketSummaries();
+    if (typeof saveDraftToLocal === "function") saveDraftToLocal();
+  }
+
+  renderMarketSummaries();
+  document.getElementById("summaryDateSelect").value = date;
+  renderMarketSummaries();
+  closeModal("editSummaryModal");
+  alert("✅ 已儲存當日重點摘要！若要永久寫入 GitHub 供團隊共享，請點擊頂部「儲存並發布至 GitHub」。");
+}
+
+// 自動從 PDF 新聞內文萃取 4 大分類英文/重點快訊（供未來拖曳上傳 PDF 時自動生成摘要卡片）
+function autoExtractNewsSummaryFromPdfPages(pagesTextArray, reportDate, fileName) {
+  const newsText = pagesTextArray.slice(0, 7).join("\n");
+  const lines = newsText.split("\n").map(l => l.trim()).filter(l => l.length > 25 && !l.startsWith("This material") && !l.startsWith("Fastmarkets Global"));
+
+  const macro = [], steel = [], comp = [], tw = [];
+  lines.forEach(line => {
+    const low = line.toLowerCase();
+    if (macro.length < 4 && (low.includes("antidumping") || low.includes("anti-dumping") || low.includes("tariff") || low.includes("duty") || low.includes("duties") || low.includes("tax") || low.includes("cbam"))) {
+      macro.push(line);
+    } else if (tw.length < 4 && (low.includes("taiwan") || low.includes("vietnam") || low.includes("formosa") || low.includes("hoa phat") || low.includes("green steel"))) {
+      tw.push(line);
+    } else if (comp.length < 4 && (low.includes("baosteel") || low.includes("posco") || low.includes("hyundai") || low.includes("vinmetal") || low.includes("primetals") || low.includes("arcelor"))) {
+      comp.push(line);
+    } else if (steel.length < 4 && (low.includes("midwest") || low.includes("northern europe") || low.includes("cold-rolled") || low.includes("hot-rolled") || low.includes("galvanized"))) {
+      steel.push(line);
+    }
+  });
+
+  if (macro.length + steel.length + comp.length + tw.length === 0) return;
+
+  // 若資料庫已有該日期的手動中文精編摘要，則不覆蓋
+  const existingDb = (window.DB?.marketSummaries || []).find(s => s.date === reportDate);
+  if (existingDb) return;
+
+  const autoObj = {
+    date: reportDate,
+    source: `${fileName} (自動萃取)`,
+    macroPolicy: macro.length ? macro : ["本期無新增重大關稅裁決"],
+    steelDynamics: steel.length ? steel : ["詳見下方扁平材報價明細表"],
+    competitorMoves: comp.length ? comp : ["本期無新增主要競廠調盤公告"],
+    taiwanAsia: tw.length ? tw : ["亞洲區域行情持穩盤整"],
+    p15Action: "建議對照上方走勢圖觀察美歐最新價差變化，可點擊右上角「新增/編輯當日摘要」補充中文解析。"
+  };
+
+  extraMarketSummaries = [autoObj, ...extraMarketSummaries.filter(s => s.date !== reportDate)];
+  localStorage.setItem("p15_market_summaries_extra", JSON.stringify(extraMarketSummaries));
+  if (window.DB) {
+    window.DB.marketSummaries = getAllMarketSummaries();
+  }
+}
+
+// ==================== 4. 報價明細表渲染 ====================
+function setMarketTableMode(mode) {
+  currentMarketTableMode = mode;
+  const btnLatest = document.getElementById("tbl-mode-LATEST");
+  const btnHist = document.getElementById("tbl-mode-HISTORY");
+  if (btnLatest && btnHist) {
+    if (mode === "LATEST") {
+      btnLatest.className = "px-3 py-1 font-bold bg-blue-900 text-white";
+      btnHist.className = "px-3 py-1 font-semibold bg-white text-slate-700 hover:bg-slate-100";
+    } else {
+      btnHist.className = "px-3 py-1 font-bold bg-blue-900 text-white";
+      btnLatest.className = "px-3 py-1 font-semibold bg-white text-slate-700 hover:bg-slate-100";
+    }
+  }
+  renderMarketPrices();
+}
+
+function updateMarketDateBadge() {
+  const badgeEl = document.getElementById("marketDateBadge");
+  if (!badgeEl) return;
+  const localMeta = JSON.parse(localStorage.getItem("p15_market_meta") || "null");
+  const dbDate = window.DB?.marketUpdatedAt || window.DB?.lastUpdated || "2026-12-07";
+  const dbSource = window.DB?.marketSource || "data/db.json 線上資料庫";
+  const histCount = getAllPriceHistory().length;
+
+  if (localMeta && localMeta.date) {
+    badgeEl.innerText = `📅 目前基準日：${localMeta.date}（歷史庫已累積 ${histCount} 筆）`;
+  } else {
+    badgeEl.innerText = `📅 目前基準日：${dbDate}（歷史庫已累積 ${histCount} 筆｜${dbSource}）`;
+  }
+}
+
+function renderMarketPrices() {
+  updateMarketDateBadge();
+  renderPriceTrendChart();
+  renderMarketSummaries();
+
+  const tbody = document.getElementById("competitorTableBody");
+  if (!tbody) return;
+  const region = window.CURRENT_REGION || "ALL";
+  const search = (document.getElementById("globalSearch")?.value || "").toLowerCase();
+
+  let rowsToRender = [];
+  if (currentMarketTableMode === "HISTORY") {
+    const hist = getAllPriceHistory().slice().sort((a, b) => b.date.localeCompare(a.date));
+    rowsToRender = hist.map(h => ({
+      region: h.region,
+      country: h.country,
+      mill: h.label,
+      product: h.product,
+      price: h.rawPrice,
+      note: `[${h.date}] ${h.change}`
+    }));
+  } else {
+    const dbCompetitors = Array.isArray(window.DB?.competitors) ? window.DB.competitors : [];
+    rowsToRender = extraMarketPrices.length > 0
+      ? [...extraMarketPrices, ...dbCompetitors.filter(c => !String(c.mill || "").includes("(MB-STE-"))]
+      : (dbCompetitors.length > 0 ? dbCompetitors : DEFAULT_FAST_PRICES);
+  }
+
+  const filtered = rowsToRender.filter(item => {
+    if (region !== "ALL" && item.region && !item.region.includes(region)) return false;
+    if (search && !JSON.stringify(item).toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  tbody.innerHTML = filtered.map(item => `
+    <tr class="hover:bg-slate-50 transition">
+      <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">${item.region || "-"}</td>
+      <td class="py-2.5 px-4 font-semibold text-blue-900">
+        <span class="text-[11px] text-slate-500 block">${item.country || ""}</span>
+        <span>${item.mill || "-"}</span>
+      </td>
+      <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${item.product || "-"}</span></td>
+      <td class="py-2.5 px-4 font-extrabold text-emerald-800 whitespace-nowrap">${item.price || "-"}</td>
+      <td class="py-2.5 px-4 text-xs text-slate-600 leading-relaxed">${item.note || "-"}</td>
+    </tr>
+  `).join("");
+}
+
+// ==================== 5. 拖曳上傳 (Drag & Drop) 與 PDF 解析 ====================
+function handlePdfDragOver(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("pdfDropZone")?.classList.add("border-blue-700", "bg-blue-100", "scale-[1.01]");
+}
+
+function handlePdfDragLeave(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("pdfDropZone")?.classList.remove("border-blue-700", "bg-blue-100", "scale-[1.01]");
+}
+
+function handlePdfDrop(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("pdfDropZone")?.classList.remove("border-blue-700", "bg-blue-100", "scale-[1.01]");
+  const files = event.dataTransfer?.files;
+  if (files && files.length > 0) {
+    handleFastmarketsPdfUpload({ target: { files: [files[0]], value: "" } });
+  }
+}
+
+function extractReportDateFromFileOrText(fileName, fullText) {
+  const fnMatch = fileName.match(/(20\d{2})(\d{2})(\d{2})/);
+  if (fnMatch) return `${fnMatch[1]}-${fnMatch[2]}-${fnMatch[3]}`;
+  const monthMap = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06", jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12" };
+  const txtMatch = fullText.match(/(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d{2})/i);
+  if (txtMatch) {
+    return `${txtMatch[3]}-${monthMap[txtMatch[2].slice(0, 3).toLowerCase()] || "01"}-${txtMatch[1].padStart(2, "0")}`;
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+async function handleFastmarketsPdfUpload(event) {
+  const file = event.target?.files?.[0];
+  if (!file) return;
+
+  const statusEl = document.getElementById("pdfParseStatus");
+  if (statusEl) statusEl.innerText = "⏳ 正在解析 PDF 報價表與新聞摘要...";
+
+  const fname = file.name.toLowerCase();
+  if (fname.includes("amm news")) {
+    alert("⚠️ 您上傳的是「AMM news」（非鐵金屬與廢鋼日報），裡面不包含冷軋、熱軋與鍍鋅價格表！\n\n請改選檔名為「Fastmarkets Steel prices & news Daily ...pdf」的檔案。");
+    if (event.target) event.target.value = "";
+    if (statusEl) statusEl.innerText = "❌ 檔案不符（非 Steel prices & news）";
+    return;
+  }
+  if (fname.includes("steel news daily") && !fname.includes("prices")) {
+    alert("⚠️ 您上傳的是「Steel news Daily」（7 頁純新聞精簡版），裡面沒有完整價格表！\n\n請改選檔名為「Fastmarkets Steel prices & news Daily ...pdf」（約 16 頁完整版）的檔案。");
+    if (event.target) event.target.value = "";
+    if (statusEl) statusEl.innerText = "❌ 檔案不符（無價格表）";
+    return;
+  }
+
+  try {
+    if (!window.pdfjsLib) {
+      throw new Error("PDF 解析元件尚未載入完成，請確認網路連線後重新整理頁面。");
+    }
+
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+    let allLatest = [];
+    let allHistory = [];
+    let pagesTextArray = [];
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+      const textContent = await page.getTextContent();
+      const linesMap = {};
+      textContent.items.forEach(item => {
+        const y = Math.round(item.transform[5] / 4) * 4;
+        if (!linesMap[y]) linesMap[y] = [];
+        linesMap[y].push({ x: item.transform[4], str: item.str });
+      });
+
+      const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
+      const pageLines = sortedYs.map(y => {
+        return linesMap[y].sort((a, b) => a.x - b.x).map(i => i.str).join(" ").replace(/\s+/g, " ").trim();
+      }).filter(Boolean);
+
+      const pageText = pageLines.join("\n");
+      pagesTextArray.push(pageText);
+
+      if (pageText.includes("MB-STE-")) {
+        const { latestList, historyList } = parseFastmarketsBlockWithHistory(pageText);
+        allLatest.push(...latestList);
+        allHistory.push(...historyList);
+      }
+    }
+
+    const uniqueMap = new Map();
+    allLatest.forEach(item => {
+      const codeMatch = item.mill.match(/\((MB-[A-Z]{3}-\d{4})\)/);
+      const key = codeMatch ? codeMatch[1] : item.mill;
+      if (!uniqueMap.has(key)) uniqueMap.set(key, item);
+    });
+    const finalItems = Array.from(uniqueMap.values());
+
+    if (finalItems.length === 0) {
+      alert("⚠️ 未在 PDF 中偵測到冷軋 (CR)、熱軋 (HR) 或鍍鋅 (HDG/GL) 價格代碼。\n請確認上傳的是「Fastmarkets Steel prices & news Daily」完整版 PDF。");
+      if (statusEl) statusEl.innerText = "⚠️ 未找到扁平材價格表";
+    } else {
+      const reportDate = extractReportDateFromFileOrText(file.name, pagesTextArray[0] || "");
+      localStorage.setItem("p15_market_meta", JSON.stringify({ date: reportDate, source: file.name }));
+
+      extraMarketPrices = finalItems;
+      localStorage.setItem("p15_market_prices_extra", JSON.stringify(extraMarketPrices));
+
+      const totalHist = mergePriceHistory(allHistory);
+      autoExtractNewsSummaryFromPdfPages(pagesTextArray, reportDate, file.name);
+
+      if (window.DB) {
+        const oldManualCompetitors = (window.DB.competitors || []).filter(c => !String(c.mill || "").includes("(MB-STE-"));
+        window.DB.competitors = [...finalItems, ...oldManualCompetitors];
+        window.DB.marketUpdatedAt = reportDate;
+        window.DB.marketSource = file.name;
+        if (typeof saveDraftToLocal === "function") saveDraftToLocal();
+      }
+
+      renderMarketPrices();
+
+      const crCount = finalItems.filter(i => i.product === "CR").length;
+      const hrCount = finalItems.filter(i => i.product === "HR").length;
+      const hdgCount = finalItems.filter(i => i.product === "HDG/GL").length;
+      if (statusEl) statusEl.innerText = `✅ 已更新 ${reportDate} 報價（CR ${crCount} / HR ${hrCount} / HDG ${hdgCount}）｜歷史庫累計 ${totalHist.length} 筆`;
+      alert(`✅ PDF 解析與歷史累加完成！（基準日：${reportDate}）\n• 本次最新報價：CR ${crCount} 筆、HR ${hrCount} 筆、HDG/GL ${hdgCount} 筆\n• 歷史價格資料庫累計：${totalHist.length} 筆數據點（走勢圖已同步更新）\n• 每日新聞摘要已同步更新\n\n💡 請點擊網頁最上方「儲存並發布至 GitHub」將歷史數據與摘要永久保存上雲！`);
+    }
+  } catch (err) {
+    console.error("PDF 解析失敗:", err);
+    alert("❌ 解析 PDF 時發生錯誤：" + err.message);
+    if (statusEl) statusEl.innerText = "❌ 解析失敗";
+  } finally {
+    if (event.target) event.target.value = "";
+  }
+}
+
+function importFastmarketsText() {
+  const raw = document.getElementById("fastmarketsPasteInput")?.value || "";
+  if (!raw.trim()) return;
+  const parts = raw.split(",").map(s => s.trim());
+  if (parts.length >= 4) {
+    extraMarketPrices.unshift({
+      region: parts[0] || "北美",
+      country: parts[1] || "市場指標",
+      mill: parts[2] || "手動快貼",
+      product: parts[3] || "CR",
+      price: parts[4] || "-",
+      note: parts[5] || "手動快貼補充"
+    });
+    localStorage.setItem("p15_market_prices_extra", JSON.stringify(extraMarketPrices));
+    document.getElementById("fastmarketsPasteInput").value = "";
+    renderMarketPrices();
+  }
+}
+
+function resetMarketPrices() {
+  if (confirm("確定要清除本機瀏覽器暫存，還原為 GitHub 線上版 data/db.json 的歷史價格與摘要嗎？")) {
+    extraMarketPrices = [];
+    extraPriceHistory = [];
+    extraMarketSummaries = [];
+    localStorage.removeItem("p15_market_prices_extra");
+    localStorage.removeItem("p15_price_history_extra");
+    localStorage.removeItem("p15_market_summaries_extra");
+    localStorage.removeItem("p15_market_meta");
+    renderMarketPrices();
+  }
+}
+
+// ==================== 6. C-1 各國貿易壁壘與優劣勢戰情庫 ====================
+function renderTradeBarriers() {
+  const container = document.getElementById("policyContainer");
+  if (!container) return;
+  const region = window.CURRENT_REGION || "ALL";
+  const search = (document.getElementById("globalSearch")?.value || "").toLowerCase();
+
+  const dbPolicies = Array.isArray(window.DB?.tradePolicies) ? window.DB.tradePolicies : [];
+  const filteredDbPolicies = dbPolicies.filter(p => {
+    if (region !== "ALL") {
+      const m = p.market || "";
+      const matchNA = region === "北美" && (m.includes("美") || m.includes("US"));
+      const matchEU = region === "歐洲" && (m.includes("歐") || m.includes("EU"));
+      const matchUK = region === "英國" && (m.includes("英") || m.includes("UK"));
+      const matchKR = region === "韓國" && (m.includes("韓") || m.includes("KR"));
+      if (!m.includes(region) && !matchNA && !matchEU && !matchUK && !matchKR) return false;
+    }
+    if (search && !JSON.stringify(p).toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  let dbBannerHtml = "";
+  if (filteredDbPolicies.length > 0) {
+    dbBannerHtml = `
+      <div class="col-span-full bg-slate-900 text-white rounded-2xl p-5 shadow-md space-y-3">
+        <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+          <span class="text-xs font-extrabold text-amber-400 tracking-wider uppercase">📡 最新貿易政策與關稅動態快報（同步自 data/db.json）</span>
+          <span class="text-[11px] text-slate-400">更新日期：${window.DB?.lastUpdated || "2026-12-01"}</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          ${filteredDbPolicies.map(p => `
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-blue-300">${p.market || ""}</span>
+                <span class="text-[11px] font-bold text-amber-300">${p.issue || ""}</span>
+              </div>
+              <p class="text-slate-200 leading-relaxed pt-1">${p.detail || ""}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  const filteredBarriers = tradeBarriersData.filter(item => {
+    const matchRegion = region === "ALL" || item.region === region;
+    const matchSearch = !search || JSON.stringify(item).toLowerCase().includes(search);
+    return matchRegion && matchSearch;
+  });
+
+  const cardsHtml = filteredBarriers.map(b => `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4">
+      <div>
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3 mb-3">
+          <h3 class="text-base font-black text-slate-900">${b.country}</h3>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${b.badgeColor}">${b.badge}</span>
+        </div>
+        <div class="space-y-2 mb-4">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">📌 現行關稅與貿易壁壘明細</div>
+          <div class="bg-slate-50 rounded-xl border border-slate-200 divide-y divide-slate-200 text-xs">
+            ${b.tariffs.map(t => `
+              <div class="p-2.5 flex justify-between items-center gap-2">
+                <div>
+                  <span class="font-bold text-slate-800 block">${t.item}</span>
+                  <span class="text-[11px] text-slate-500">${t.status}</span>
+                </div>
+                <span class="font-extrabold text-rose-700 bg-rose-50 px-2 py-1 rounded border border-rose-200 shrink-0">${t.rate}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-xs pt-2 border-t border-slate-100">
+        <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 leading-relaxed">
+          <span class="font-extrabold text-emerald-800 block mb-1">✅ 中鋼 / 中貿競爭優勢 (Pros)：</span>
+          ${b.pros}
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-950 leading-relaxed">
+          <span class="font-extrabold text-amber-800 block mb-1">⚠️ 劣勢與接單風險提示 (Cons)：</span>
+          ${b.cons}
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  container.innerHTML = dbBannerHtml + cardsHtml;
+}
+
+function addNewBarrierRule() {
+  const region = document.getElementById("nb-region").value;
+  const country = document.getElementById("nb-country").value.trim();
+  const badge = document.getElementById("nb-badge").value.trim();
+  const tariffName = document.getElementById("nb-tariff-name").value.trim();
+  const tariffRate = document.getElementById("nb-tariff-rate").value.trim();
+  const pros = document.getElementById("nb-pros").value.trim();
+  const cons = document.getElementById("nb-cons").value.trim();
+
+  if (!country || !tariffName) {
+    alert("請填寫國家名稱與稅率項目！");
+    return;
+  }
+
+  tradeBarriersData.unshift({
+    region,
+    country,
+    badge: badge || "最新貿易壁壘更新",
+    badgeColor: "bg-blue-100 text-blue-900 border-blue-300",
+    tariffs: [{ item: tariffName, rate: tariffRate || "依公告", status: "手動新增追蹤" }],
+    pros: pros || "待補充優勢分析",
+    cons: cons || "待補充風險評估"
+  });
+
+  localStorage.setItem("p15_trade_barriers", JSON.stringify(tradeBarriersData));
+  renderTradeBarriers();
+  closeModal("addBarrierModal");
+  alert("✅ 已成功新增該國貿易壁壘與優劣勢分析！");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderMarketPrices();
+  renderTradeBarriers();
+});
+
+    }
+  </script>
+  <script>
     if (typeof window.handleLogin !== "function") {
-      console.info("外部 js/app.js 未載入（本機開啟或路徑未對齊），自動啟用內嵌完整版引擎。");
 // js/app.js - V6.9 全模組拖曳上傳整併（支援多檔 .json）＆ 摘要／深入分析雙層視圖版
 
 window.CURRENT_REGION = "ALL";
@@ -4405,16 +6572,8 @@ async function loadDatabaseAndRender() {
     }
     if (!loaded && window.__EMBEDDED_DB__) {
       window.DB = Object.assign({
-        lastUpdated: "",
-        orderSummary: {},
-        crOrders: [],
-        esOrders: [],
-        egOrders: [],
-        customers: [],
-        trackers: [],
-        quotas: [],
-        competitors: [],
-        tradePolicies: []
+        lastUpdated: "", orderSummary: {}, crOrders: [], esOrders: [], egOrders: [],
+        customers: [], trackers: [], quotas: [], competitors: [], tradePolicies: []
       }, JSON.parse(JSON.stringify(window.__EMBEDDED_DB__)));
       loaded = true;
     }
@@ -4741,12 +6900,29 @@ function normalizeIncomingIntelJson(raw) {
     const nbMatch = String(item.source || "").match(/https?:\/\/[^\s)]+/);
     const notebookUrl = nbMatch ? nbMatch[0] : "";
 
+
+    let autoLat = item.lat || undefined;
+    let autoLng = item.lng || undefined;
+    if (!autoLat || !autoLng) {
+      if (regionRaw.includes("沙烏地") || regionRaw.includes("中東") || regionRaw.includes("UAE")) { autoLat = 26.4207; autoLng = 50.0888; }
+      else if (regionRaw.includes("韓")) { autoLat = 37.5665; autoLng = 126.9780; }
+      else if (regionRaw.includes("日")) { autoLat = 35.6762; autoLng = 139.6503; }
+      else if (regionRaw.includes("德")) { autoLat = 51.2277; autoLng = 6.7735; }
+      else if (regionRaw.includes("英")) { autoLat = 51.5074; autoLng = -0.1278; }
+      else if (regionRaw.includes("加")) { autoLat = 49.2827; autoLng = -123.1207; }
+      else if (regionRaw.includes("墨")) { autoLat = 25.6866; autoLng = -100.3161; }
+      else if (regionRaw.includes("美")) { autoLat = 34.0522; autoLng = -118.2437; }
+    }
+
     customers.push({
       id: item.id || `CUST-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       region: normRegion,
       country: regionRaw,
       name: item.customer,
       type: item.type || "客戶來訪 / 市場情報",
+      lat: autoLat,
+      lng: autoLng,
+      address: item.address || regionRaw,
       visitDate: item.date || new Date().toISOString().slice(0, 10),
       annualDemand: Array.isArray(item.tags) && item.tags.length > 0 ? `關鍵標籤：${item.tags.join("、")}` : "",
       latestSummary: item.summary || "",
@@ -5600,7 +7776,7 @@ window.pushToGitHub = pushToGitHub;
     }
   </script>
 
-  <!-- V6.11 全站任意頁面直接拖曳 .json 情報包轉發器 -->
+  <!-- V6.12 全站任意頁面直接拖曳 .json 情報包轉發器 -->
   <script>
   (function initGlobalJsonDropBridge() {
     const overlay = document.getElementById('globalJsonDropOverlay');
@@ -5664,8 +7840,6 @@ window.pushToGitHub = pushToGitHub;
         if (typeof window.switchView === 'function') {
           window.switchView('customers');
         }
-      } else {
-        alert('⚠️ 請確認您是透過 GitHub Pages 線上網址開啟平台，且 js/app.js 已正確部署於同層 js/ 資料夾中。');
       }
     }, true);
   })();
