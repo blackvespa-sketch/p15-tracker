@@ -58,7 +58,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.9.1 全站拖曳修正版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.9.2 登入與拖曳雙修正版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -932,9 +932,35 @@
   <script src="js/intel-barriers.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- V6.9.1 全站任意頁面直接拖曳 .json 入庫引擎（直接對接 app.js 原生 handleReportJsonDrop） -->
+  <!-- V6.9.2 全站任意頁面直接拖曳 .json 入庫引擎 + 登入防呆診斷 -->
   <script>
-  (function initFullSiteJsonDragIngest() {
+  (function initSafetyAndFullSiteDrag() {
+    // 1. 若外部 js/app.js 未成功載入（例如在電腦下載資料夾直接雙擊開啟，或上傳檔名非 index.html），提供防呆提示與備援解鎖
+    window.addEventListener('DOMContentLoaded', () => {
+      const pwdInput = document.getElementById('loginPasswordInput');
+      if (pwdInput) {
+        pwdInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && typeof window.handleLogin === 'function') {
+            window.handleLogin(e);
+          }
+        });
+      }
+
+      if (typeof window.handleLogin !== 'function') {
+        const errBox = document.getElementById('loginErrorMsg');
+        if (errBox) {
+          errBox.classList.remove('hidden');
+          errBox.innerHTML = '⚠️ 偵測到外部腳本 <code>js/app.js</code> 未載入（請確認您是透過 <b>GitHub Pages 網址</b> 開啟，且檔案已命名為 <code>index.html</code> 並與 <code>js/</code> 資料夾放在同一層）。';
+        }
+        window.handleLogin = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          document.getElementById('loginOverlay').classList.add('hidden');
+          document.getElementById('appContainer').classList.remove('hidden');
+        };
+      }
+    });
+
+    // 2. 全站任意頁面直接拖曳 .json 情報包入庫
     const overlay = document.getElementById('globalJsonDropOverlay');
     let dragDepth = 0;
 
@@ -1059,7 +1085,7 @@
           window.switchView('customers');
         }
       } else {
-        alert(`⚠️ 尚未偵測到 js/app.js 的匯入函式（解析到 ${totalCustomers} 筆客戶、${totalTrackers} 筆待辦），請確認 js/app.js 是否已正確載入。`);
+        alert(`⚠️ 尚未偵測到 js/app.js 的匯入函式（已解析 ${totalCustomers} 筆客戶、${totalTrackers} 筆待辦），請確認是透過 GitHub Pages 網址開啟而非本機單獨開啟 HTML。`);
       }
     }
 
