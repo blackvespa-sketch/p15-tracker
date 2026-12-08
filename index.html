@@ -58,7 +58,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.9.2 登入與拖曳雙修正版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.9.3 獨立寫入與即時渲染版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -932,10 +932,9 @@
   <script src="js/intel-barriers.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- V6.9.2 全站任意頁面直接拖曳 .json 入庫引擎 + 登入防呆診斷 -->
+  <!-- V6.9.3 全站任意頁面直接拖曳 .json 入庫引擎（支援原生對接 + 獨立草稿寫入與卡片即時渲染） -->
   <script>
   (function initSafetyAndFullSiteDrag() {
-    // 1. 若外部 js/app.js 未成功載入（例如在電腦下載資料夾直接雙擊開啟，或上傳檔名非 index.html），提供防呆提示與備援解鎖
     window.addEventListener('DOMContentLoaded', () => {
       const pwdInput = document.getElementById('loginPasswordInput');
       if (pwdInput) {
@@ -945,22 +944,8 @@
           }
         });
       }
-
-      if (typeof window.handleLogin !== 'function') {
-        const errBox = document.getElementById('loginErrorMsg');
-        if (errBox) {
-          errBox.classList.remove('hidden');
-          errBox.innerHTML = '⚠️ 偵測到外部腳本 <code>js/app.js</code> 未載入（請確認您是透過 <b>GitHub Pages 網址</b> 開啟，且檔案已命名為 <code>index.html</code> 並與 <code>js/</code> 資料夾放在同一層）。';
-        }
-        window.handleLogin = function(e) {
-          if (e && e.preventDefault) e.preventDefault();
-          document.getElementById('loginOverlay').classList.add('hidden');
-          document.getElementById('appContainer').classList.remove('hidden');
-        };
-      }
     });
 
-    // 2. 全站任意頁面直接拖曳 .json 情報包入庫
     const overlay = document.getElementById('globalJsonDropOverlay');
     let dragDepth = 0;
 
@@ -980,6 +965,14 @@
         overlay.classList.add('hidden');
         overlay.classList.remove('flex');
       }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function normalizeIntelPayload(raw) {
@@ -1034,6 +1027,120 @@
       return raw;
     }
 
+    // 獨立寫入本機草稿並直接把新卡片與待辦渲染到畫面上（即使 js/app.js 函式未掛在 window 也能完整運作）
+    async function fallbackStandaloneIngest(normalizedList) {
+      const allCustomers = [];
+      const allTrackers = [];
+      normalizedList.forEach(pkg => {
+        if (Array.isArray(pkg.customers)) allCustomers.push(...pkg.customers);
+        if (Array.isArray(pkg.trackers)) allTrackers.push(...pkg.trackers);
+      });
+
+      // 1. 尋找現有 localStorage 中的資料庫草稿 key，若無則嘗試讀取線上 data/db.json 當基底
+      let targetKey = null;
+      let baseDb = null;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        const val = localStorage.getItem(k);
+        if (val && val.startsWith('{') && (val.includes('"customers"') || val.includes('"trackers"'))) {
+          try {
+            const parsed = JSON.parse(val);
+            if (parsed && typeof parsed === 'object') {
+              targetKey = k;
+              baseDb = parsed;
+              break;
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (!baseDb) {
+        try {
+          const resp = await fetch('data/db.json?t=' + Date.now());
+          if (resp.ok) baseDb = await resp.json();
+        } catch (e) {}
+      }
+      if (!baseDb || typeof baseDb !== 'object') baseDb = {};
+      if (!Array.isArray(baseDb.customers)) baseDb.customers = [];
+      if (!Array.isArray(baseDb.trackers)) baseDb.trackers = [];
+
+      // 2. 依 id 或客戶名稱+日期去重合併
+      const custMap = new Map(baseDb.customers.map(c => [c.id || `${c.name}_${c.date}`, c]));
+      allCustomers.forEach(c => custMap.set(c.id || `${c.name}_${c.date}`, c));
+      baseDb.customers = Array.from(custMap.values());
+
+      const trkMap = new Map(baseDb.trackers.map(t => [t.id || `${t.customer}_${t.item}`, t]));
+      allTrackers.forEach(t => trkMap.set(t.id || `${t.customer}_${t.item}`, t));
+      baseDb.trackers = Array.from(trkMap.values());
+
+      // 3. 寫回原偵測到的 key 以及通用 draft key
+      const serialized = JSON.stringify(baseDb);
+      if (targetKey) localStorage.setItem(targetKey, serialized);
+      localStorage.setItem('p15_db_draft', serialized);
+      localStorage.setItem('warroom_db_draft', serialized);
+
+      // 4. 顯示頂部黃色草稿發布列
+      const pubBar = document.getElementById('publishBar');
+      if (pubBar) pubBar.classList.remove('hidden');
+
+      // 5. 切換至 B-1 客戶動態，並將新匯入卡片置頂渲染至 #customerGrid
+      if (typeof window.switchView === 'function') {
+        window.switchView('customers');
+      } else {
+        document.querySelectorAll('main section').forEach(sec => sec.classList.add('hidden'));
+        const custSec = document.getElementById('view-customers');
+        if (custSec) custSec.classList.remove('hidden');
+      }
+
+      const grid = document.getElementById('customerGrid');
+      if (grid) {
+        allCustomers.slice().reverse().forEach(c => {
+          const existingCard = document.getElementById('card-' + c.id);
+          if (existingCard) existingCard.remove();
+
+          const card = document.createElement('div');
+          card.id = 'card-' + c.id;
+          card.className = 'bg-white rounded-xl shadow-sm border-2 border-emerald-500 p-4 space-y-2.5 hover:shadow-md transition';
+          const tagsHtml = (c.tags || []).slice(0, 6).map(t =>
+            `<span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[11px]">#${escapeHtml(t)}</span>`
+          ).join(' ');
+          card.innerHTML = `
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">${escapeHtml(c.mode || '🏢 客戶來訪')} • 新匯入</span>
+                <h3 class="text-base font-bold text-slate-900 mt-1">${escapeHtml(c.name)}</h3>
+                <p class="text-xs text-slate-500">${escapeHtml(c.country)} ｜ ${escapeHtml(c.date)}</p>
+              </div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">${escapeHtml(c.region)}</span>
+            </div>
+            <p class="text-xs text-slate-700 font-medium leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-100">${escapeHtml(c.summary)}</p>
+            <div class="text-xs text-slate-600 whitespace-pre-line leading-relaxed max-h-40 overflow-y-auto border-t pt-2">${escapeHtml(c.notes)}</div>
+            <div class="flex flex-wrap gap-1 pt-1">${tagsHtml}</div>
+          `;
+          grid.prepend(card);
+        });
+      }
+
+      // 6. 同步把待辦事項插入 B-4 追蹤總表
+      const tbody = document.getElementById('trackerTableBody');
+      if (tbody) {
+        allTrackers.slice().reverse().forEach(t => {
+          const tr = document.createElement('tr');
+          tr.className = 'bg-emerald-50/40 hover:bg-slate-50 text-xs';
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(t.region)} / ${escapeHtml(t.customer)}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-semibold">${escapeHtml(t.category)}</span></td>
+            <td class="py-3 px-4 text-slate-700">${escapeHtml(t.item)}</td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(t.owner)}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">${escapeHtml(t.status)}</span></td>
+          `;
+          tbody.prepend(tr);
+        });
+      }
+
+      alert(`✅ 已成功匯入 ${allCustomers.length} 筆客戶動態與 ${allTrackers.length} 筆待辦事項至 B-1 與 B-4！\n（若需跨裝置永久保存，請上傳 js/app.js 讓我為您綁定 GitHub 發布按鈕）`);
+    }
+
     async function handleGlobalJsonFiles(fileList) {
       const jsonFiles = Array.from(fileList || []).filter(f =>
         f.name.toLowerCase().endsWith('.json') || f.type === 'application/json'
@@ -1044,16 +1151,14 @@
       }
 
       const dt = new DataTransfer();
-      let totalCustomers = 0;
-      let totalTrackers = 0;
+      const normalizedList = [];
 
       for (const file of jsonFiles) {
         try {
           const text = await file.text();
           const parsed = JSON.parse(text);
           const normalized = normalizeIntelPayload(parsed);
-          totalCustomers += (normalized.customers || []).length;
-          totalTrackers += (normalized.trackers || []).length;
+          normalizedList.push(normalized);
           const convertedFile = new File(
             [JSON.stringify(normalized, null, 2)],
             file.name,
@@ -1066,6 +1171,7 @@
         }
       }
 
+      // 若 js/app.js 有暴露全域匯入函式則優先使用，否則執行獨立寫入與即時渲染引擎
       if (typeof window.handleReportJsonDrop === 'function') {
         const fakeEvent = {
           preventDefault: function() {},
@@ -1073,19 +1179,15 @@
           dataTransfer: { files: dt.files }
         };
         await window.handleReportJsonDrop(fakeEvent);
-        if (typeof window.switchView === 'function') {
-          window.switchView('customers');
-        }
+        if (typeof window.switchView === 'function') window.switchView('customers');
       } else if (typeof window.processReportImport === 'function') {
         const firstText = await dt.files[0].text();
         const textarea = document.getElementById('reportImportJson');
         if (textarea) textarea.value = firstText;
         window.processReportImport();
-        if (typeof window.switchView === 'function') {
-          window.switchView('customers');
-        }
+        if (typeof window.switchView === 'function') window.switchView('customers');
       } else {
-        alert(`⚠️ 尚未偵測到 js/app.js 的匯入函式（已解析 ${totalCustomers} 筆客戶、${totalTrackers} 筆待辦），請確認是透過 GitHub Pages 網址開啟而非本機單獨開啟 HTML。`);
+        await fallbackStandaloneIngest(normalizedList);
       }
     }
 
