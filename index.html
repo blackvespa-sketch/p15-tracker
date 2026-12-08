@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.8</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.9</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.8 全局戰情與拖曳整併版｜請輸入密碼</p>
+        <p class="text-xs text-slate-500">V6.9 全局戰情與全站拖曳入庫版｜請輸入密碼</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -42,18 +42,30 @@
     </div>
   </div>
 
+  <!-- 全站全域 JSON 拖曳入庫覆蓋層 (任何分頁直接拖入 .json 即可觸發) -->
+  <div id="globalJsonDropOverlay" class="fixed inset-0 bg-blue-950/85 z-50 hidden items-center justify-center p-6 backdrop-blur-sm pointer-events-none">
+    <div class="border-4 border-dashed border-emerald-400 bg-slate-900/80 rounded-3xl max-w-xl w-full p-10 text-center text-white shadow-2xl space-y-3">
+      <div class="text-5xl">📥✨</div>
+      <div class="text-xl font-extrabold tracking-wide text-emerald-300">放開滑鼠，立即全站匯入 JSON 情報包</div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        支援單檔或多檔 <code class="px-1.5 py-0.5 bg-slate-800 rounded text-emerald-300">.json</code> 同時拖曳，自動解析並分發至「B-1 客戶動態、B-3 競品情報、B-4 追蹤總表、C-1 貿易壁壘」寫入本機草稿。
+      </p>
+    </div>
+  </div>
+
   <div id="appContainer" class="hidden">
     <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-rose-600 px-2 py-0.5 rounded ml-1">V6.8 拖曳整併版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.9.1 全站拖曳修正版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
             <input id="globalSearch" type="text" placeholder="全站搜尋：客戶、國家、競品、待辦..." class="w-full px-3 py-1.5 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
             <button onclick="clearSearch()" class="px-2.5 py-1.5 text-xs bg-blue-800 hover:bg-blue-700 rounded-lg whitespace-nowrap">清除</button>
           </div>
+          <button onclick="openModal('importReportModal')" title="支援直接將 .json 拖曳至網頁任意處入庫" class="px-2.5 py-1.5 text-xs bg-emerald-700 hover:bg-emerald-600 text-white font-semibold rounded-lg whitespace-nowrap shadow-sm">📥 拖曳 JSON 入庫</button>
           <button onclick="logoutSystem()" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg whitespace-nowrap border border-slate-700">🔒 鎖定</button>
         </div>
       </div>
@@ -919,5 +931,177 @@
   <script src="js/calc-batch.js"></script>
   <script src="js/intel-barriers.js"></script>
   <script src="js/app.js"></script>
+
+  <!-- V6.9.1 全站任意頁面直接拖曳 .json 入庫引擎（直接對接 app.js 原生 handleReportJsonDrop） -->
+  <script>
+  (function initFullSiteJsonDragIngest() {
+    const overlay = document.getElementById('globalJsonDropOverlay');
+    let dragDepth = 0;
+
+    function isUnlocked() {
+      const app = document.getElementById('appContainer');
+      return app && !app.classList.contains('hidden');
+    }
+
+    function hasFiles(e) {
+      if (!e || !e.dataTransfer || !e.dataTransfer.types) return false;
+      return Array.from(e.dataTransfer.types).includes('Files');
+    }
+
+    function hideOverlay() {
+      dragDepth = 0;
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    }
+
+    function normalizeIntelPayload(raw) {
+      const items = Array.isArray(raw) ? raw : (raw && raw.id && raw.customer && raw.key_findings ? [raw] : null);
+      if (items && items.length > 0 && items[0].customer && (items[0].key_findings || items[0].summary)) {
+        const customers = [];
+        const trackers = [];
+        items.forEach(item => {
+          const regionRaw = item.region || '全球';
+          let normRegion = '中南美';
+          if (regionRaw.includes('美') || regionRaw.includes('加')) normRegion = '北美';
+          else if (regionRaw.includes('歐')) normRegion = '歐洲';
+          else if (regionRaw.includes('英')) normRegion = '英國';
+          else if (regionRaw.includes('韓') || regionRaw.includes('日')) normRegion = '韓國';
+
+          const findingsText = (item.key_findings || [])
+            .map(f => `【${f.topic}】${f.details}`)
+            .join('\n');
+
+          customers.push({
+            id: item.id || `CUST-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: item.customer,
+            customer: item.customer,
+            region: normRegion,
+            country: regionRaw,
+            mode: '🏢 客戶來訪',
+            visitDate: item.date || new Date().toISOString().slice(0, 10),
+            date: item.date || new Date().toISOString().slice(0, 10),
+            summary: item.summary || '',
+            notes: findingsText,
+            details: findingsText,
+            tags: item.tags || [],
+            source: item.source || 'NotebookLM JSON 匯入'
+          });
+
+          (item.action_items || []).forEach((act, idx) => {
+            trackers.push({
+              id: `${item.id || 'ACT'}-${idx + 1}`,
+              region: normRegion,
+              customer: item.customer,
+              category: '客戶來訪待辦',
+              item: act,
+              description: act,
+              owner: 'P15 外銷組',
+              status: '待處理',
+              date: item.date || ''
+            });
+          });
+        });
+        return { customers, trackers };
+      }
+      return raw;
+    }
+
+    async function handleGlobalJsonFiles(fileList) {
+      const jsonFiles = Array.from(fileList || []).filter(f =>
+        f.name.toLowerCase().endsWith('.json') || f.type === 'application/json'
+      );
+      if (!jsonFiles.length) {
+        alert('⚠️ 偵測到的檔案不是 .json 格式，請拖曳 .json 情報包。');
+        return;
+      }
+
+      const dt = new DataTransfer();
+      let totalCustomers = 0;
+      let totalTrackers = 0;
+
+      for (const file of jsonFiles) {
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const normalized = normalizeIntelPayload(parsed);
+          totalCustomers += (normalized.customers || []).length;
+          totalTrackers += (normalized.trackers || []).length;
+          const convertedFile = new File(
+            [JSON.stringify(normalized, null, 2)],
+            file.name,
+            { type: 'application/json' }
+          );
+          dt.items.add(convertedFile);
+        } catch (err) {
+          alert(`❌ 檔案「${file.name}」JSON 格式錯誤：${err.message}`);
+          return;
+        }
+      }
+
+      if (typeof window.handleReportJsonDrop === 'function') {
+        const fakeEvent = {
+          preventDefault: function() {},
+          stopPropagation: function() {},
+          dataTransfer: { files: dt.files }
+        };
+        await window.handleReportJsonDrop(fakeEvent);
+        if (typeof window.switchView === 'function') {
+          window.switchView('customers');
+        }
+      } else if (typeof window.processReportImport === 'function') {
+        const firstText = await dt.files[0].text();
+        const textarea = document.getElementById('reportImportJson');
+        if (textarea) textarea.value = firstText;
+        window.processReportImport();
+        if (typeof window.switchView === 'function') {
+          window.switchView('customers');
+        }
+      } else {
+        alert(`⚠️ 尚未偵測到 js/app.js 的匯入函式（解析到 ${totalCustomers} 筆客戶、${totalTrackers} 筆待辦），請確認 js/app.js 是否已正確載入。`);
+      }
+    }
+
+    window.addEventListener('dragenter', (e) => {
+      if (!isUnlocked() || !hasFiles(e)) return;
+      if (e.target && e.target.closest && e.target.closest('#pdfDropZone')) return;
+      e.preventDefault();
+      dragDepth++;
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+    }, true);
+
+    window.addEventListener('dragover', (e) => {
+      if (!isUnlocked() || !hasFiles(e)) return;
+      if (e.target && e.target.closest && e.target.closest('#pdfDropZone')) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    }, true);
+
+    window.addEventListener('dragleave', (e) => {
+      if (!isUnlocked() || !hasFiles(e)) return;
+      dragDepth--;
+      if (dragDepth <= 0) hideOverlay();
+    }, true);
+
+    window.addEventListener('drop', async (e) => {
+      if (!isUnlocked() || !hasFiles(e)) return;
+      hideOverlay();
+
+      if (e.target && e.target.closest && e.target.closest('#pdfDropZone')) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const files = e.dataTransfer ? e.dataTransfer.files : null;
+      if (files && files.length > 0) {
+        await handleGlobalJsonFiles(files);
+      }
+    }, true);
+  })();
+  </script>
 </body>
 </html>
