@@ -1,4 +1,4 @@
-// js/app.js - V6.8 全模組拖曳上傳整併（支援多檔 .json）＆ 摘要／深入分析雙層視圖版
+// js/app.js - V6.9 全模組拖曳上傳整併（支援多檔 .json）＆ 摘要／深入分析雙層視圖版
 
 window.CURRENT_REGION = "ALL";
 window.CURRENT_PRODUCT = "CR";
@@ -890,3 +890,258 @@ document.addEventListener("DOMContentLoaded", () => {
     handleLogin();
   }
 });
+
+
+// ==================== 9. 三道資料不遺失保護鎖 (V6.9) ====================
+async function ensureBaseDbLoadedBeforeMerge() {
+  if (!Array.isArray(window.DB?.customers) || window.DB.customers.length === 0) {
+    try {
+      const res = await fetch(`./data/db.json?t=${Date.now()}`);
+      if (res.ok) {
+        const remoteDb = await res.json();
+        window.DB = Object.assign({}, remoteDb, window.DB);
+        if (Array.isArray(remoteDb.customers) && remoteDb.customers.length > 0) {
+          window.DB.customers = remoteDb.customers;
+        }
+        if (Array.isArray(remoteDb.trackers) && (!window.DB.trackers || window.DB.trackers.length === 0)) {
+          window.DB.trackers = remoteDb.trackers;
+        }
+      }
+    } catch (e) {
+      console.warn("預先讀取線上資料庫失敗:", e);
+    }
+  }
+}
+
+function deepMergeDatabases(remoteDb, localDb) {
+  const base = JSON.parse(JSON.stringify(remoteDb || {}));
+  const incoming = JSON.parse(JSON.stringify(localDb || {}));
+
+  const mergedCustomers = Array.isArray(base.customers) ? [...base.customers] : [];
+  if (Array.isArray(incoming.customers)) {
+    incoming.customers.forEach(incC => {
+      const existing = mergedCustomers.find(x =>
+        (x.id && incC.id && x.id === incC.id) ||
+        (x.name || "").trim().toLowerCase() === (incC.name || "").trim().toLowerCase()
+      );
+      if (existing) {
+        const oldLogs = Array.isArray(existing.interactions) ? existing.interactions : [];
+        const newLogs = Array.isArray(incC.interactions) ? incC.interactions : [];
+        const filteredOld = oldLogs.filter(o => !newLogs.some(n => n.date === o.date && n.location === o.location));
+        existing.interactions = [...newLogs, ...filteredOld];
+        if (incC.latestSummary) existing.latestSummary = incC.latestSummary;
+        if (incC.visitDate) existing.visitDate = incC.visitDate;
+        if (incC.annualDemand) existing.annualDemand = incC.annualDemand;
+        if (incC.type) existing.type = incC.type;
+        if (Array.isArray(incC.orders) && incC.orders.length > 0) existing.orders = incC.orders;
+      } else {
+        mergedCustomers.unshift(incC);
+      }
+    });
+  }
+  base.customers = mergedCustomers;
+
+  const mergedTrackers = Array.isArray(base.trackers) ? [...base.trackers] : [];
+  if (Array.isArray(incoming.trackers)) {
+    const seenTrk = new Set(mergedTrackers.map(t => t.id || t.title));
+    incoming.trackers.slice().reverse().forEach(t => {
+      const key = t.id || t.title;
+      if (!seenTrk.has(key)) {
+        mergedTrackers.unshift(t);
+        seenTrk.add(key);
+      }
+    });
+  }
+  base.trackers = mergedTrackers;
+
+  const mergedPolicies = Array.isArray(base.tradePolicies) ? [...base.tradePolicies] : [];
+  if (Array.isArray(incoming.tradePolicies)) {
+    incoming.tradePolicies.slice().reverse().forEach(tp => {
+      const idx = mergedPolicies.findIndex(x => x.market === tp.market && x.issue === tp.issue);
+      if (idx >= 0) mergedPolicies[idx] = tp;
+      else mergedPolicies.unshift(tp);
+    });
+  }
+  base.tradePolicies = mergedPolicies;
+
+  const mergedComps = Array.isArray(base.competitors) ? [...base.competitors] : [];
+  if (Array.isArray(incoming.competitors)) {
+    incoming.competitors.slice().reverse().forEach(comp => {
+      const idx = mergedComps.findIndex(x => x.mill === comp.mill && x.product === comp.product);
+      if (idx >= 0) mergedComps[idx] = comp;
+      else mergedComps.unshift(comp);
+    });
+  }
+  base.competitors = mergedComps;
+
+  const histMap = new Map();
+  (Array.isArray(base.priceHistory) ? base.priceHistory : []).forEach(h => histMap.set(`${h.date}_${h.symbol}`, h));
+  (Array.isArray(incoming.priceHistory) ? incoming.priceHistory : []).forEach(h => histMap.set(`${h.date}_${h.symbol}`, h));
+  if (histMap.size > 0) {
+    base.priceHistory = Array.from(histMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  const sumMap = new Map();
+  (Array.isArray(base.marketSummaries) ? base.marketSummaries : []).forEach(s => sumMap.set(s.date, s));
+  (Array.isArray(incoming.marketSummaries) ? incoming.marketSummaries : []).forEach(s => sumMap.set(s.date, s));
+  if (sumMap.size > 0) {
+    base.marketSummaries = Array.from(sumMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  ["orderSummary", "crOrders", "esOrders", "egOrders", "quotas"].forEach(k => {
+    if (Array.isArray(incoming[k]) && incoming[k].length > 0) base[k] = incoming[k];
+    else if (incoming[k] && typeof incoming[k] === "object" && !Array.isArray(incoming[k]) && Object.keys(incoming[k]).length > 0) {
+      base[k] = incoming[k];
+    }
+  });
+
+  if (incoming.marketUpdatedAt) base.marketUpdatedAt = incoming.marketUpdatedAt;
+  if (incoming.marketSource) base.marketSource = incoming.marketSource;
+  base.lastUpdated = new Date().toISOString().slice(0, 10);
+  return base;
+}
+
+function downloadAutoBackupJson(dbObj) {
+  try {
+    const jsonStr = JSON.stringify(dbObj, null, 2);
+    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `db_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    console.warn("自動下載本機備份失敗:", e);
+  }
+}
+
+processReportJsonFiles = async function(fileList) {
+  const statusEl = document.getElementById("reportDropStatus");
+  if (statusEl) statusEl.innerText = "⏳ 正在核對線上底稿並讀取情報包檔案...";
+  await ensureBaseDbLoadedBeforeMerge();
+
+  const files = Array.from(fileList);
+  const allStats = [];
+  const fileNames = [];
+
+  try {
+    for (const file of files) {
+      if (!file.name.toLowerCase().endsWith(".json")) {
+        alert(`⚠️ 檔案「${file.name}」不是 .json 格式，已略過。`);
+        continue;
+      }
+      const text = await file.text();
+      const pkg = JSON.parse(text);
+      const stats = mergePackageObject(pkg);
+      allStats.push(...stats);
+      fileNames.push(file.name);
+    }
+
+    if (allStats.length === 0) {
+      if (statusEl) statusEl.innerText = "⚠️ 未偵測到有效情報欄位";
+      alert("⚠️ 檔案中未偵測到可整併的資料欄位（customers / trackers / tradePolicies / competitors）。");
+      return;
+    }
+
+    saveDraftToLocal();
+    renderAllViews();
+    if (statusEl) statusEl.innerText = `✅ 已整併 ${fileNames.join("、")}（目前共 ${window.DB.customers.length} 家客戶）`;
+    closeModal("importReportModal");
+    alert(`✅ 已安全整併寫入本機草稿！（目前資料庫共保留 ${window.DB.customers.length} 家客戶）\n• 匯入檔案：${fileNames.join("、")}\n• 更新內容：${allStats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存。`);
+  } catch (err) {
+    if (statusEl) statusEl.innerText = "❌ 檔案解析失敗";
+    alert("❌ JSON 檔案解析失敗，請確認檔案格式正確：\n" + err.message);
+  }
+};
+
+processReportImport = async function() {
+  const raw = document.getElementById("reportImportJson")?.value || "";
+  await ensureBaseDbLoadedBeforeMerge();
+  try {
+    const pkg = JSON.parse(raw);
+    const stats = mergePackageObject(pkg);
+
+    if (stats.length === 0) {
+      alert("⚠️ 未偵測到可整併的資料欄位（customers / trackers / tradePolicies / competitors），請檢查 JSON 內容。");
+      return;
+    }
+
+    saveDraftToLocal();
+    renderAllViews();
+    document.getElementById("reportImportJson").value = "";
+    closeModal("importReportModal");
+    alert(`✅ 已安全分發寫入本機草稿！（目前資料庫共保留 ${window.DB.customers.length} 家客戶）\n• 更新模組：${stats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存。`);
+  } catch (e) {
+    alert("JSON 格式錯誤，請確認貼上的內容完整無缺：\n" + e.message);
+  }
+};
+
+pushToGitHub = async function() {
+  const owner = document.getElementById("gh-owner").value.trim();
+  const repo = document.getElementById("gh-repo").value.trim();
+  const token = document.getElementById("gh-token").value.trim();
+  const statusEl = document.getElementById("publishStatus");
+  if (!owner || !repo || !token) {
+    alert("請完整填寫 GitHub Owner、Repo 與 Token！");
+    return;
+  }
+  localStorage.setItem("p15_gh_cfg", JSON.stringify({ owner, repo, token }));
+  statusEl.innerText = "⏳ [保護鎖 1/3] 正在抓取 GitHub 線上最新版並執行安全合併...";
+
+  try {
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data/db.json`;
+    const getRes = await fetch(apiUrl, { headers: { Authorization: `token ${token}` } });
+    let sha = undefined;
+    let remoteDb = null;
+
+    if (getRes.ok) {
+      const info = await getRes.json();
+      sha = info.sha;
+      const decodedStr = decodeURIComponent(escape(atob(info.content.replace(/\n/g, ""))));
+      remoteDb = JSON.parse(decodedStr);
+    }
+
+    const finalDb = remoteDb ? deepMergeDatabases(remoteDb, window.DB) : window.DB;
+
+    if (remoteDb) {
+      const oldCustLen = Array.isArray(remoteDb.customers) ? remoteDb.customers.length : 0;
+      const newCustLen = Array.isArray(finalDb.customers) ? finalDb.customers.length : 0;
+      const oldCrLen = Array.isArray(remoteDb.crOrders) ? remoteDb.crOrders.length : 0;
+      const newCrLen = Array.isArray(finalDb.crOrders) ? finalDb.crOrders.length : 0;
+
+      if (newCustLen < oldCustLen || newCrLen < oldCrLen) {
+        statusEl.innerText = `🛑 已攔截發布：合併後資料筆數少於線上版（客戶 ${newCustLen} < ${oldCustLen}），已阻止覆蓋！`;
+        alert(`🛑 資料保護鎖已攔截本次發布！\n\n偵測到準備寫入的資料筆數少於 GitHub 線上版：\n• 客戶數：${newCustLen} 筆（線上原為 ${oldCustLen} 筆）\n• 冷軋訂單：${newCrLen} 筆（線上原為 ${oldCrLen} 筆）\n\n系統已自動取消發布以保護您的既有資料。建議點擊黃色橫條的「還原為線上版」重新載入完整資料。`);
+        return;
+      }
+    }
+
+    statusEl.innerText = "⏳ [保護鎖 2/3] 驗證通過（共 " + (finalDb.customers?.length || 0) + " 家客戶），正在下載本機備份並寫入 GitHub...";
+    downloadAutoBackupJson(finalDb);
+
+    window.DB = finalDb;
+    const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(finalDb, null, 2))));
+
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers: { Authorization: `token ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: `Safe merge update data/db.json (${finalDb.customers?.length || 0} customers)`,
+        content: contentB64,
+        sha
+      })
+    });
+    if (!putRes.ok) throw new Error("GitHub API 回傳錯誤：" + putRes.status);
+
+    localStorage.removeItem("p15_db_draft");
+    document.getElementById("publishBar")?.classList.add("hidden");
+    renderAllViews();
+    statusEl.innerText = `✅ 安全發布成功！（已保留全部 ${finalDb.customers?.length || 0} 家客戶並自動下載備份檔）`;
+    setTimeout(() => closeModal("publishModal"), 1500);
+  } catch (err) {
+    statusEl.innerText = "❌ 發布失敗：" + err.message;
+  }
+};
