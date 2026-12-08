@@ -362,7 +362,81 @@ function openCustomerModal(idx) {
 }
 
 // 核心整併邏輯：接收已解析的 JSON 物件，回傳更新項目摘要陣列
-function mergePackageObject(pkg) {
+
+// ==================== V6.10 NotebookLM 情報包自動轉譯器 ====================
+function normalizeIncomingIntelJson(raw) {
+  const items = Array.isArray(raw)
+    ? raw
+    : (raw && raw.id && raw.customer && (raw.key_findings || raw.summary) ? [raw] : null);
+
+  if (!items || items.length === 0 || !items[0].customer) {
+    return raw; // 已是標準 { customers, trackers, tradePolicies, competitors } 格式
+  }
+
+  const customers = [];
+  const trackers = [];
+
+  items.forEach(item => {
+    const regionRaw = item.region || "全球";
+    let normRegion = "中南美";
+    if (regionRaw.includes("美") || regionRaw.includes("加")) normRegion = "北美";
+    else if (regionRaw.includes("歐")) normRegion = "歐洲";
+    else if (regionRaw.includes("英")) normRegion = "英國";
+    else if (regionRaw.includes("韓") || regionRaw.includes("日")) normRegion = "韓國";
+    else if (regionRaw.includes("中東") || regionRaw.includes("沙") || regionRaw.includes("阿聯")) normRegion = "中南美";
+
+    const findings = Array.isArray(item.key_findings) ? item.key_findings : [];
+    const deepObj = {};
+    findings.forEach(f => {
+      if (f && f.topic && f.details) {
+        deepObj[f.topic] = f.details;
+      }
+    });
+
+    const nbMatch = String(item.source || "").match(/https?:\/\/[^\s)]+/);
+    const notebookUrl = nbMatch ? nbMatch[0] : "";
+
+    customers.push({
+      id: item.id || `CUST-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      region: normRegion,
+      country: regionRaw,
+      name: item.customer,
+      type: item.type || "客戶來訪 / 市場情報",
+      visitDate: item.date || new Date().toISOString().slice(0, 10),
+      annualDemand: Array.isArray(item.tags) && item.tags.length > 0 ? `關鍵標籤：${item.tags.join("、")}` : "",
+      latestSummary: item.summary || "",
+      interactions: [
+        {
+          date: item.date || new Date().toISOString().slice(0, 10),
+          mode: "🏢 客戶來訪",
+          location: item.location || "高雄 / 線上訪談",
+          participants: item.participants || "P15 外銷團隊",
+          notebookUrl: notebookUrl,
+          summary: item.summary || "",
+          deepAnalysis: Object.keys(deepObj).length > 0 ? deepObj : undefined
+        }
+      ]
+    });
+
+    (Array.isArray(item.action_items) ? item.action_items : []).forEach((act, idx) => {
+      trackers.push({
+        id: `${item.id || "ACT"}-${idx + 1}`,
+        region: normRegion,
+        customer: item.customer,
+        category: "客戶來訪待辦",
+        title: act,
+        detail: `來源：${item.source || "NotebookLM 訪談情報包"}（${item.date || ""}）`,
+        pic: "中貿 P15",
+        status: "待處理"
+      });
+    });
+  });
+
+  return { customers, trackers };
+}
+
+function mergePackageObject(rawPkg) {
+  const pkg = normalizeIncomingIntelJson(rawPkg);
   const stats = [];
 
   if (Array.isArray(pkg.customers) && pkg.customers.length > 0) {
@@ -881,6 +955,12 @@ async function pushToGitHub() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const pwdInput = document.getElementById("loginPasswordInput");
+  if (pwdInput) {
+    pwdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleLogin(e);
+    });
+  }
   const searchEl = document.getElementById("globalSearch");
   if (searchEl) {
     searchEl.addEventListener("input", () => renderAllViews());
@@ -1145,3 +1225,29 @@ pushToGitHub = async function() {
     statusEl.innerText = "❌ 發布失敗：" + err.message;
   }
 };
+
+
+// Explicitly attach handlers to window
+window.handleLogin = handleLogin;
+window.logoutSystem = logoutSystem;
+window.switchView = switchView;
+window.setRegionFilter = setRegionFilter;
+window.clearSearch = clearSearch;
+window.renderCustomers = renderCustomers;
+window.openCustomerModal = openCustomerModal;
+window.toggleDeepAnalysis = toggleDeepAnalysis;
+window.handleReportJsonDragOver = handleReportJsonDragOver;
+window.handleReportJsonDragLeave = handleReportJsonDragLeave;
+window.handleReportJsonDrop = handleReportJsonDrop;
+window.handleReportJsonFileSelect = handleReportJsonFileSelect;
+window.processReportJsonFiles = processReportJsonFiles;
+window.processReportImport = processReportImport;
+window.setProductTab = setProductTab;
+window.renderOrdersView = renderOrdersView;
+window.renderTrackers = renderTrackers;
+window.focusMapRegion = focusMapRegion;
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.discardDraft = discardDraft;
+window.openPublishModal = openPublishModal;
+window.pushToGitHub = pushToGitHub;
