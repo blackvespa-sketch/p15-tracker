@@ -52,10 +52,16 @@ function runBatchPricingFromText() {
     let matchedGrade = null;
 
     if (region === "EU") {
-      sizeExtra = getEuSizeExtra(thickMm, widthMm);
-      matchedGrade = (pData?.parsedGrades || euData || []).find(g => g.name.toUpperCase().includes(gradeRaw.toUpperCase()) || g.code.toUpperCase().includes(gradeRaw.toUpperCase()));
+      if (typeof window.lookupD2SizeExtra === "function") {
+        sizeExtra = window.lookupD2SizeExtra(thickMm, widthMm, false).extra;
+      } else {
+        sizeExtra = getEuSizeExtra(thickMm, widthMm);
+      }
+      const euCatalog = window.D2_EU_PRICING?.grades || pData?.parsedGrades || euData || [];
+      matchedGrade = euCatalog.find(g => g.name.toUpperCase().includes(gradeRaw.toUpperCase()) || g.code.toUpperCase().includes(gradeRaw.toUpperCase()));
       gradeExtra = matchedGrade ? Number(matchedGrade.UE || 0) : 0;
-      qtyDisc = 0;
+      const minLot = matchedGrade?.highCarbon ? 10 : 15;
+      qtyDisc = qty < minLot ? 10 : 0;
     } else {
       if (pData) {
         matchedGrade = (pData.parsedGrades || []).find(g => g.name.toUpperCase().includes(gradeRaw.toUpperCase()) || g.code.toUpperCase().includes(gradeRaw.toUpperCase()));
