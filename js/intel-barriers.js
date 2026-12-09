@@ -127,30 +127,43 @@ async function generateSummaryViaLocalGemini(compactNewsText, reportDate, fileNa
 
   const prompt = [
     `請根據以下已淨化之 Fastmarkets 新聞純文字，為中貿國際 P15（扁平材外銷：冷軋 CR、電磁鋼 ES、電鍍鋅 EG）產出繁體中文重點摘要與 P15 業務建議。`,
-    `請嚴格回傳合法 JSON（不要包含 \`\`\`json 標記以外的文字），格式如下：`,
+    `請嚴格回傳合法 JSON，格式如下：`,
     `{"date":"${reportDate}","source":"${fileName} (Gemini 摘要)","macroPolicy":[""],"steelDynamics":[""],"competitorMoves":[""],"taiwanAsia":[""],"p15Action":""}`,
     ``,
     compactNewsText
   ].join("\n");
 
-  const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
-    })
-  });
+  const candidateModels = ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-2.5-flash"];
+  let lastError = null;
 
-  if (!resp.ok) {
-    throw new Error(`Gemini API 回應 HTTP ${resp.status}`);
+  for (const model of candidateModels) {
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+        })
+      }
+    );
+
+    if (resp.ok) {
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const cleaned = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
+      return JSON.parse(cleaned);
+    }
+
+    lastError = new Error(`模型 ${model} 回應 HTTP ${resp.status}`);
+    if (resp.status !== 404) {
+      throw lastError;
+    }
   }
-  const data = await resp.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-  const cleaned = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
-  return JSON.parse(cleaned);
-}
 
+  throw lastError || new Error("所有候選 Gemini 模型皆回應 404");
+}
 // ==================== 1. 智慧單位換算與區域/產品辨識 ====================
 function detectRegionAndCountry(desc) {
   const d = " " + desc.toLowerCase() + " ";
