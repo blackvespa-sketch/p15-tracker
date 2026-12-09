@@ -507,8 +507,7 @@ function copyCompactNewsPromptForAi() {
   const cachedText = cleanNewsCache[date] || current?.cleanNewsText || "";
 
   if (!cachedText) {
-    alert("⚠️ 目前選取的日期尚無本機淨化新聞純文字快取。
-請先將當日 Fastmarkets PDF 拖曳至上方虛線框（瀏覽器會自動在 0 Token 下剝除 10 頁價格表並修復雙欄斷行），再點擊此按鈕！");
+    alert("⚠️ 目前選取的日期尚無本機淨化新聞純文字快取。\n請先將當日 Fastmarkets PDF 拖曳至上方虛線框（瀏覽器會自動在 0 Token 下剝除 10 頁價格表並修復雙欄斷行），再點擊此按鈕！");
     return;
   }
 
@@ -1064,8 +1063,24 @@ function addNewBarrierRule() {
   alert("✅ 已成功新增該國貿易壁壘與優劣勢分析！");
 }
 
+window.setChartProduct = setChartProduct;
+window.renderPriceTrendChart = renderPriceTrendChart;
+window.exportPriceHistoryCsv = exportPriceHistoryCsv;
+window.renderMarketSummaries = renderMarketSummaries;
 window.copyCompactNewsPromptForAi = copyCompactNewsPromptForAi;
 window.applySummaryJsonPaste = applySummaryJsonPaste;
+window.openEditSummaryModal = openEditSummaryModal;
+window.saveMarketSummaryForm = saveMarketSummaryForm;
+window.setMarketTableMode = setMarketTableMode;
+window.renderMarketPrices = renderMarketPrices;
+window.handlePdfDragOver = handlePdfDragOver;
+window.handlePdfDragLeave = handlePdfDragLeave;
+window.handlePdfDrop = handlePdfDrop;
+window.handleFastmarketsPdfUpload = handleFastmarketsPdfUpload;
+window.importFastmarketsText = importFastmarketsText;
+window.resetMarketPrices = resetMarketPrices;
+window.renderTradeBarriers = renderTradeBarriers;
+window.addNewBarrierRule = addNewBarrierRule;
 
 document.addEventListener("DOMContentLoaded", () => {
   renderMarketPrices();
