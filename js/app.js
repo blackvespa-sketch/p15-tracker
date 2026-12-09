@@ -20,19 +20,19 @@ let mapMarkersLayer = null;
 
 const B5_TILE_PROVIDERS = [
   {
-    name: "CartoDB Positron",
-    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    options: { attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 19 }
-  },
-  {
     name: "Esri World Street Map",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
     options: { attribution: "Tiles &copy; Esri", maxZoom: 19 }
   },
   {
-    name: "OSM Fallback",
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    options: { attribution: "&copy; OpenStreetMap contributors", maxZoom: 19 }
+    name: "CartoDB Voyager",
+    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+    options: { attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 19 }
+  },
+  {
+    name: "CartoDB Positron (Fallback)",
+    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    options: { attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 19 }
   }
 ];
 
