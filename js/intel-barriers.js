@@ -1,4 +1,4 @@
-// js/intel-barriers.js - V6.6 全球行情長期趨勢圖 (Chart.js) + 每日新聞摘要庫 + Fastmarkets PDF 拖曳自動擷取 + 各國貿易壁壘庫
+// js/intel-barriers.js - V6.16 全球行情長期趨勢圖 (Chart.js) + 每日新聞摘要庫 + Fastmarkets PDF 拖曳自動擷取 + 本機 Gemini API Key + 各國貿易壁壘庫
 
 const DEFAULT_FAST_PRICES = [
   { region: "北美", country: "美國", mill: "Steel cold-rolled coil, fob mill US (MB-STE-0185)", product: "CR", price: "$1,764/MT (原 $80/cwt)", note: "[2026-12-03] 漲跌 1 (1.27%)" },
@@ -72,14 +72,84 @@ const DEFAULT_TRADE_BARRIERS = [
   }
 ];
 
+const LOCAL_GEMINI_KEY_STORAGE = "p15_local_gemini_api_key_v1";
+
 let extraMarketPrices = JSON.parse(localStorage.getItem("p15_market_prices_extra")) || [];
 let extraPriceHistory = JSON.parse(localStorage.getItem("p15_price_history_extra")) || [];
 let extraMarketSummaries = JSON.parse(localStorage.getItem("p15_market_summaries_extra")) || [];
 let tradeBarriersData = JSON.parse(localStorage.getItem("p15_trade_barriers")) || DEFAULT_TRADE_BARRIERS;
+let cleanNewsCache = JSON.parse(localStorage.getItem("p15_clean_news_cache") || "{}");
 
 let currentChartProduct = "CR";
 let currentMarketTableMode = "LATEST";
 let priceChartInstance = null;
+
+// ==================== 0. 本機 Gemini API Key 管理（僅存瀏覽器 localStorage） ====================
+function getLocalGeminiApiKey() {
+  return (localStorage.getItem(LOCAL_GEMINI_KEY_STORAGE) || "").trim();
+}
+
+function syncLocalGeminiKeyInput() {
+  const input = document.getElementById("localGeminiApiKeyInput");
+  const status = document.getElementById("localGeminiKeyStatus");
+  const key = getLocalGeminiApiKey();
+  if (input) input.value = key;
+  if (status) {
+    status.innerText = key
+      ? `✅ 已設定本機 Gemini API Key（僅存於本機 localStorage，不會上傳 GitHub）`
+      : `ℹ️ 未設定本機 Key（目前使用「一鍵複製精簡新聞」搭配外部 Gemini 對話框，省約 85% Token）`;
+  }
+}
+
+function saveLocalGeminiApiKey() {
+  const input = document.getElementById("localGeminiApiKeyInput");
+  const val = (input?.value || "").trim();
+  if (!val) {
+    localStorage.removeItem(LOCAL_GEMINI_KEY_STORAGE);
+    syncLocalGeminiKeyInput();
+    alert("已清除本機 Gemini API Key。");
+    return;
+  }
+  localStorage.setItem(LOCAL_GEMINI_KEY_STORAGE, val);
+  syncLocalGeminiKeyInput();
+  alert("✅ 已儲存本機 Gemini API Key（僅存於此瀏覽器 localStorage，不會寫入 GitHub 儲存庫）。");
+}
+
+function clearLocalGeminiApiKey() {
+  localStorage.removeItem(LOCAL_GEMINI_KEY_STORAGE);
+  syncLocalGeminiKeyInput();
+  alert("已移除本機 Gemini API Key。");
+}
+
+async function generateSummaryViaLocalGemini(compactNewsText, reportDate, fileName) {
+  const apiKey = getLocalGeminiApiKey();
+  if (!apiKey || !compactNewsText) return null;
+
+  const prompt = [
+    `請根據以下已淨化之 Fastmarkets 新聞純文字，為中貿國際 P15（扁平材外銷：冷軋 CR、電磁鋼 ES、電鍍鋅 EG）產出繁體中文重點摘要與 P15 業務建議。`,
+    `請嚴格回傳合法 JSON（不要包含 \`\`\`json 標記以外的文字），格式如下：`,
+    `{"date":"${reportDate}","source":"${fileName} (Gemini 摘要)","macroPolicy":[""],"steelDynamics":[""],"competitorMoves":[""],"taiwanAsia":[""],"p15Action":""}`,
+    ``,
+    compactNewsText
+  ].join("\n");
+
+  const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+    })
+  });
+
+  if (!resp.ok) {
+    throw new Error(`Gemini API 回應 HTTP ${resp.status}`);
+  }
+  const data = await resp.json();
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const cleaned = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
+  return JSON.parse(cleaned);
+}
 
 // ==================== 1. 智慧單位換算與區域/產品辨識 ====================
 function detectRegionAndCountry(desc) {
@@ -155,12 +225,11 @@ function parseEnDateToIso(s) {
   const monthMap = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06", jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12" };
   const m = s.match(/(\d{1,2})\s+([A-Za-z]{3})\s+(20\d{2})/);
   if (m) {
-    return `${m.group ? m[3] : m[3]}-${monthMap[m[2].toLowerCase()] || "01"}-${m[1].padStart(2, "0")}`;
+    return `${m[3]}-${monthMap[m[2].toLowerCase()] || "01"}-${m[1].padStart(2, "0")}`;
   }
   return new Date().toISOString().slice(0, 10);
 }
 
-// 解析單頁或整段文字，同時回傳 { latestList, historyList }
 function parseFastmarketsBlockWithHistory(rawText) {
   const latestList = [];
   const historyList = [];
@@ -311,18 +380,16 @@ function renderPriceTrendChart() {
   const history = getAllPriceHistory();
   const region = window.CURRENT_REGION || "ALL";
 
-  // 篩選當前選擇的鋼種 (CR / HR / HDG/GL)
   let filtered = history.filter(h => h.product === currentChartProduct);
   if (region !== "ALL") {
     const regFiltered = filtered.filter(h => h.region && h.region.includes(region));
     if (regFiltered.length > 0) filtered = regFiltered;
   }
 
-  // 挑選核心指標代碼優先畫出（避免 20 條線重疊看不清）
   const prioritySymbols = [
-    "MB-STE-0185", "MB-STE-0181", "MB-STE-0026", "MB-STE-0044", "MB-STE-0103", "MB-STE-0145", // CR
-    "MB-STE-0184", "MB-STE-0180", "MB-STE-0028", "MB-STE-0046", "MB-STE-0102", "MB-STE-0144", // HR
-    "MB-STE-0186", "MB-STE-0030", "MB-STE-0091", "MB-STE-0104", "MB-STE-0009"                 // HDG
+    "MB-STE-0185", "MB-STE-0181", "MB-STE-0026", "MB-STE-0044", "MB-STE-0103", "MB-STE-0145",
+    "MB-STE-0184", "MB-STE-0180", "MB-STE-0028", "MB-STE-0046", "MB-STE-0102", "MB-STE-0144",
+    "MB-STE-0186", "MB-STE-0030", "MB-STE-0091", "MB-STE-0104", "MB-STE-0009"
   ];
 
   const allDates = Array.from(new Set(filtered.map(h => h.date))).sort();
@@ -346,7 +413,7 @@ function renderPriceTrendChart() {
     const ib = prioritySymbols.indexOf(b.symbol);
     return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
   });
-  seriesList = seriesList.slice(0, 7); // 最多同時呈現 7 條核心曲線
+  seriesList = seriesList.slice(0, 7);
 
   const palette = ["#1d4ed8", "#dc2626", "#059669", "#d97706", "#7c3aed", "#0891b2", "#4b5563"];
   const datasets = seriesList.map((s, idx) => {
@@ -428,9 +495,7 @@ function exportPriceHistoryCsv() {
   URL.revokeObjectURL(url);
 }
 
-// ==================== 3. 每日 Fastmarkets 重點新聞摘要庫（含分欄淨化＋省 85% Token AI 協作） ====================
-let cleanNewsCache = JSON.parse(localStorage.getItem("p15_clean_news_cache") || "{}");
-
+// ==================== 3. 每日 Fastmarkets 重點新聞摘要庫 ====================
 function getAllMarketSummaries() {
   const dbSums = Array.isArray(window.DB?.marketSummaries) ? window.DB.marketSummaries : [];
   const map = new Map();
@@ -440,6 +505,7 @@ function getAllMarketSummaries() {
 }
 
 function renderMarketSummaries() {
+  syncLocalGeminiKeyInput();
   const selectEl = document.getElementById("summaryDateSelect");
   const container = document.getElementById("marketSummaryContainer");
   if (!selectEl || !container) return;
@@ -466,7 +532,7 @@ function renderMarketSummaries() {
   const isAutoDraft = String(chosen.source || "").includes("自動萃取");
   const autoNotice = isAutoDraft
     ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 flex flex-wrap items-center justify-between gap-2">
-        <span>💡 <b>目前為離線分欄快篩版（0 Token）：</b>若要升級為 12/7 同等級中文精編＋P15 業務建議，請點右上角「<b>📋 複製精簡新聞給 AI（省 85% Token）</b>」，再將結果貼回「新增/編輯當日摘要」。</span>
+        <span>💡 <b>目前為離線分欄快篩版：</b>若已設定本機 Gemini API Key，拖曳 PDF 時會自動產出中文四大摘要與 P15 建議；未設定 Key 也可點「<b>📋 複製精簡新聞給 AI（省 85% Token）</b>」後貼回。</span>
        </div>`
     : "";
 
@@ -507,28 +573,20 @@ function copyCompactNewsPromptForAi() {
   const cachedText = cleanNewsCache[date] || current?.cleanNewsText || "";
 
   if (!cachedText) {
-    alert("⚠️ 目前選取的日期尚無本機淨化新聞純文字快取。\n請先將當日 Fastmarkets PDF 拖曳至上方虛線框（瀏覽器會自動在 0 Token 下剝除 10 頁價格表並修復雙欄斷行），再點擊此按鈕！");
+    alert("⚠️ 目前選取的日期尚無本機淨化新聞純文字快取。\n請先將當日 Fastmarkets PDF 拖曳至上方虛線框，再點擊此按鈕！");
     return;
   }
 
   const promptText = [
-    `請將以下已去除價格表的 Fastmarkets 精簡新聞純文字，整理為中貿國際 P15（扁平材外銷：冷軋 CR、電磁鋼 ES、電鍍鋅 EG）戰情摘要，嚴格輸出為純 JSON 格式（不要加多餘廢話），欄位如下：`,
-    `{`,
-    `  "date": "${date}",`,
-    `  "source": "${source}",`,
-    `  "macroPolicy": ["總經與關稅/反傾銷/CBAM重點（繁體中文，附頁碼）"],`,
-    `  "steelDynamics": ["美歐亞冷熱軋/鍍面/電磁鋼供需與價格動態（繁體中文）"],`,
-    `  "competitorMoves": ["主要競廠 POSCO/Hyundai/寶鋼/越南鋼廠動態（繁體中文）"],`,
-    `  "taiwanAsia": ["台灣與亞洲區域相關動態（繁體中文）"],`,
-    `  "p15Action": "針對美加線、歐洲/英國線、南美/亞洲線的 P15 具體業務行動建議"`,
-    `}`,
+    `請將以下已去除價格表的 Fastmarkets 精簡新聞純文字，整理為中貿國際 P15（扁平材外銷：冷軋 CR、電磁鋼 ES、電鍍鋅 EG）戰情摘要，嚴格輸出為純 JSON 格式，欄位如下：`,
+    `{"date":"${date}","source":"${source}","macroPolicy":[""],"steelDynamics":[""],"competitorMoves":[""],"taiwanAsia":[""],"p15Action":""}`,
     ``,
     `--- 以下為已淨化之新聞純文字（共 ${cachedText.length} 字元，已省去約 85% PDF 表格 Token） ---`,
     cachedText
   ].join("\n");
 
   navigator.clipboard.writeText(promptText).then(() => {
-    alert(`✅ 已複製「精簡新聞＋AI 指令」至剪貼簿！（僅 ${cachedText.length} 字元，省去約 85% Token）\n\n下一步：\n1. 貼到 Gemini 對話框送出（無需再上傳整份 PDF）\n2. 複製 Gemini 回覆的 JSON，回到本頁點「➕ 新增 / 編輯當日摘要」一鍵貼上填入！`);
+    alert(`✅ 已複製「精簡新聞＋AI 指令」至剪貼簿！（僅 ${cachedText.length} 字元，省去約 85% Token）`);
   }).catch(() => {
     prompt("請全選複製以下文字貼給 Gemini：", promptText);
   });
@@ -574,6 +632,16 @@ function openEditSummaryModal() {
   openModal("editSummaryModal");
 }
 
+function upsertMarketSummaryObject(summaryObj) {
+  if (!summaryObj || !summaryObj.date) return;
+  extraMarketSummaries = [summaryObj, ...extraMarketSummaries.filter(s => s.date !== summaryObj.date)];
+  localStorage.setItem("p15_market_summaries_extra", JSON.stringify(extraMarketSummaries));
+  if (window.DB) {
+    window.DB.marketSummaries = getAllMarketSummaries();
+    if (typeof saveDraftToLocal === "function") saveDraftToLocal();
+  }
+}
+
 function saveMarketSummaryForm() {
   const date = document.getElementById("sum-date").value.trim();
   if (!date) {
@@ -591,49 +659,43 @@ function saveMarketSummaryForm() {
     p15Action: document.getElementById("sum-action").value.trim()
   };
 
-  extraMarketSummaries = [newObj, ...extraMarketSummaries.filter(s => s.date !== date)];
-  localStorage.setItem("p15_market_summaries_extra", JSON.stringify(extraMarketSummaries));
-
-  if (window.DB) {
-    window.DB.marketSummaries = getAllMarketSummaries();
-    if (typeof saveDraftToLocal === "function") saveDraftToLocal();
+  upsertMarketSummaryObject(newObj);
+  renderMarketSummaries();
+  const selectEl = document.getElementById("summaryDateSelect");
+  if (selectEl) {
+    selectEl.value = date;
+    renderMarketSummaries();
   }
-
-  renderMarketSummaries();
-  document.getElementById("summaryDateSelect").value = date;
-  renderMarketSummaries();
   closeModal("editSummaryModal");
   alert("✅ 已儲存當日重點摘要！若要永久寫入 GitHub 供團隊共享，請點擊頂部「儲存並發布至 GitHub」。");
 }
 
-// 升級版分欄還原＋完整句重組（解決雙欄版面左右串行與斷句問題，並快取精簡純文字供 AI 省 85% Token 使用）
 function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, fileName) {
   const cleanParagraphs = [];
 
   columnAwarePagesArray.slice(0, 7).forEach((pageColsText, pIdx) => {
     const rawLines = pageColsText.split("\n").map(l => l.trim()).filter(l => {
-      if (l.length < 18) return false;
+      if (l.length < 16) return false;
       if (l.startsWith("This material is provided") || l.startsWith("Fastmarkets Global") || l.startsWith("Steel prices & news")) return false;
       if (/^Page \d+ of \d+$/i.test(l) || /^\d{1,2} [A-Za-z]+ 20\d{2}$/.test(l)) return false;
       return true;
     });
 
-    // 將同一欄內未結束的斷行自動拼接成完整句子
     let buffer = "";
     rawLines.forEach(line => {
+      const normalizedLine = line.replace(/([A-Za-z])-\s+([a-z])/g, "$1$2");
       if (!buffer) {
-        buffer = line;
-      } else if (!/[.!?。”"]$/.test(buffer) && /^[a-z0-9($€£¥,"'—–-]/.test(line)) {
-        buffer += " " + line;
+        buffer = normalizedLine;
+      } else if (!/[.!?。”"]$/.test(buffer) && /^[a-z0-9($€£¥,"'—–-]/.test(normalizedLine)) {
+        buffer += " " + normalizedLine;
       } else {
         cleanParagraphs.push(`[P.${pIdx + 1}] ${buffer}`);
-        buffer = line;
+        buffer = normalizedLine;
       }
     });
     if (buffer) cleanParagraphs.push(`[P.${pIdx + 1}] ${buffer}`);
   });
 
-  // 儲存精簡純文字快取（上限 6500 字元，供一鍵複製給 AI，省去約 85% Token）
   const compactNewsText = cleanParagraphs.join("\n").slice(0, 6500);
   cleanNewsCache[reportDate] = compactNewsText;
   localStorage.setItem("p15_clean_news_cache", JSON.stringify(cleanNewsCache));
@@ -641,7 +703,7 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
   const macro = [], steel = [], comp = [], tw = [];
   cleanParagraphs.forEach(p => {
     const low = p.toLowerCase();
-    if (p.length < 35) return;
+    if (p.length < 32) return;
     if (macro.length < 4 && (low.includes("antidumping") || low.includes("anti-dumping") || low.includes("tariff") || low.includes("duty") || low.includes("duties") || low.includes("safeguard") || low.includes("cbam") || low.includes("quota"))) {
       macro.push(p);
     } else if (tw.length < 4 && (low.includes("taiwan") || low.includes("vietnam") || low.includes("formosa") || low.includes("hoa phat") || low.includes("csc") || low.includes("china steel"))) {
@@ -653,13 +715,9 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
     }
   });
 
-  if (macro.length + steel.length + comp.length + tw.length === 0) return;
-
-  // 若資料庫已有該日期的手動中文精編摘要，則僅更新 cleanNewsText 不覆蓋中文摘要
   const existingDb = (window.DB?.marketSummaries || []).find(s => s.date === reportDate);
   if (existingDb) {
     existingDb.cleanNewsText = compactNewsText;
-    return;
   }
 
   const autoObj = {
@@ -670,7 +728,7 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
     steelDynamics: steel.length ? steel : ["詳見下方扁平材報價明細表"],
     competitorMoves: comp.length ? comp : ["本期無新增主要競廠調盤公告"],
     taiwanAsia: tw.length ? tw : ["亞洲區域行情持穩盤整"],
-    p15Action: "點擊右上角「📋 複製精簡新聞給 AI（省 85% Token）」貼給 Gemini，即可 5 秒產生完整中文精編與 P15 業務建議。"
+    p15Action: "已設定本機 Gemini API Key 者將自動產出中文摘要；未設定者可點「📋 複製精簡新聞給 AI（省 85% Token）」貼回。"
   };
 
   extraMarketSummaries = [autoObj, ...extraMarketSummaries.filter(s => s.date !== reportDate)];
@@ -678,6 +736,7 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
   if (window.DB) {
     window.DB.marketSummaries = getAllMarketSummaries();
   }
+  return compactNewsText;
 }
 
 // ==================== 4. 報價明細表渲染 ====================
@@ -885,7 +944,30 @@ async function handleFastmarketsPdfUpload(event) {
       localStorage.setItem("p15_market_prices_extra", JSON.stringify(extraMarketPrices));
 
       const totalHist = mergePriceHistory(allHistory);
-      autoExtractNewsSummaryFromPdfPages(columnAwareNewsArray, reportDate, file.name);
+      const compactNewsText = autoExtractNewsSummaryFromPdfPages(columnAwareNewsArray, reportDate, file.name);
+
+      let aiSummaryGenerated = false;
+      if (getLocalGeminiApiKey() && compactNewsText) {
+        if (statusEl) statusEl.innerText = "🤖 正在透過本機 Gemini API Key 產出中文四大摘要與 P15 建議...";
+        try {
+          const aiObj = await generateSummaryViaLocalGemini(compactNewsText, reportDate, file.name);
+          if (aiObj) {
+            upsertMarketSummaryObject({
+              date: aiObj.date || reportDate,
+              source: aiObj.source || `${file.name} (Gemini 摘要)`,
+              cleanNewsText: compactNewsText,
+              macroPolicy: Array.isArray(aiObj.macroPolicy) ? aiObj.macroPolicy : [],
+              steelDynamics: Array.isArray(aiObj.steelDynamics) ? aiObj.steelDynamics : [],
+              competitorMoves: Array.isArray(aiObj.competitorMoves) ? aiObj.competitorMoves : [],
+              taiwanAsia: Array.isArray(aiObj.taiwanAsia) ? aiObj.taiwanAsia : [],
+              p15Action: aiObj.p15Action || ""
+            });
+            aiSummaryGenerated = true;
+          }
+        } catch (aiErr) {
+          console.warn("本機 Gemini 摘要呼叫略過（保留離線快篩摘要）:", aiErr);
+        }
+      }
 
       if (window.DB) {
         const oldManualCompetitors = (window.DB.competitors || []).filter(c => !String(c.mill || "").includes("(MB-STE-"));
@@ -896,12 +978,15 @@ async function handleFastmarketsPdfUpload(event) {
       }
 
       renderMarketPrices();
+      if (typeof checkStaleDataReminder === "function") checkStaleDataReminder();
 
       const crCount = finalItems.filter(i => i.product === "CR").length;
       const hrCount = finalItems.filter(i => i.product === "HR").length;
       const hdgCount = finalItems.filter(i => i.product === "HDG/GL").length;
-      if (statusEl) statusEl.innerText = `✅ 已更新 ${reportDate} 報價（CR ${crCount} / HR ${hrCount} / HDG ${hdgCount}）｜歷史庫累計 ${totalHist.length} 筆`;
-      alert(`✅ PDF 解析與歷史累加完成！（基準日：${reportDate}）\n• 本次最新報價：CR ${crCount} 筆、HR ${hrCount} 筆、HDG/GL ${hdgCount} 筆\n• 歷史價格資料庫累計：${totalHist.length} 筆數據點（走勢圖已同步更新）\n• 每日新聞摘要已同步更新\n\n💡 請點擊網頁最上方「儲存並發布至 GitHub」將歷史數據與摘要永久保存上雲！`);
+      if (statusEl) {
+        statusEl.innerText = `✅ 已更新 ${reportDate} 報價（CR ${crCount} / HR ${hrCount} / HDG ${hdgCount}）｜歷史庫累計 ${totalHist.length} 筆${aiSummaryGenerated ? "｜已產出中文四大摘要" : ""}`;
+      }
+      alert(`✅ PDF 解析與歷史累加完成！（基準日：${reportDate}）\n• 本次最新報價：CR ${crCount} 筆、HR ${hrCount} 筆、HDG/GL ${hdgCount} 筆\n• 歷史價格資料庫累計：${totalHist.length} 筆數據點\n• 新聞摘要：${aiSummaryGenerated ? "已透過本機 Gemini API Key 自動產出中文四大摘要與 P15 建議" : "已建立精簡快取（可一鍵複製省 85% Token）"}`);
     }
   } catch (err) {
     console.error("PDF 解析失敗:", err);
@@ -936,9 +1021,11 @@ function resetMarketPrices() {
     extraMarketPrices = [];
     extraPriceHistory = [];
     extraMarketSummaries = [];
+    cleanNewsCache = {};
     localStorage.removeItem("p15_market_prices_extra");
     localStorage.removeItem("p15_price_history_extra");
     localStorage.removeItem("p15_market_summaries_extra");
+    localStorage.removeItem("p15_clean_news_cache");
     localStorage.removeItem("p15_market_meta");
     renderMarketPrices();
   }
@@ -971,7 +1058,7 @@ function renderTradeBarriers() {
       <div class="col-span-full bg-slate-900 text-white rounded-2xl p-5 shadow-md space-y-3">
         <div class="flex justify-between items-center border-b border-slate-700 pb-2">
           <span class="text-xs font-extrabold text-amber-400 tracking-wider uppercase">📡 最新貿易政策與關稅動態快報（同步自 data/db.json）</span>
-          <span class="text-[11px] text-slate-400">更新日期：${window.DB?.lastUpdated || "2026-12-01"}</span>
+          <span class="text-[11px] text-slate-400">更新日期：${window.DB?.lastUpdated || "2026-12-07"}</span>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           ${filteredDbPolicies.map(p => `
@@ -1063,6 +1150,10 @@ function addNewBarrierRule() {
   alert("✅ 已成功新增該國貿易壁壘與優劣勢分析！");
 }
 
+window.getLocalGeminiApiKey = getLocalGeminiApiKey;
+window.syncLocalGeminiKeyInput = syncLocalGeminiKeyInput;
+window.saveLocalGeminiApiKey = saveLocalGeminiApiKey;
+window.clearLocalGeminiApiKey = clearLocalGeminiApiKey;
 window.setChartProduct = setChartProduct;
 window.renderPriceTrendChart = renderPriceTrendChart;
 window.exportPriceHistoryCsv = exportPriceHistoryCsv;
@@ -1083,6 +1174,7 @@ window.renderTradeBarriers = renderTradeBarriers;
 window.addNewBarrierRule = addNewBarrierRule;
 
 document.addEventListener("DOMContentLoaded", () => {
+  syncLocalGeminiKeyInput();
   renderMarketPrices();
   renderTradeBarriers();
 });

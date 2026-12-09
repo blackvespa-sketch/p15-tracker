@@ -1,4 +1,4 @@
-// js/app.js - V6.9 全模組拖曳上傳整併（支援多檔 .json）＆ 摘要／深入分析雙層視圖版
+// js/app.js - V6.16 全模組拖曳上傳整併 + B-5 穩定底圖備援 + 逾 2 天未更新提醒 + 雙層視圖版
 
 window.CURRENT_REGION = "ALL";
 window.CURRENT_PRODUCT = "CR";
@@ -17,6 +17,79 @@ window.DB = {
 
 let leafletMap = null;
 let mapMarkersLayer = null;
+
+const B5_TILE_PROVIDERS = [
+  {
+    name: "CartoDB Positron",
+    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    options: { attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 19 }
+  },
+  {
+    name: "Esri World Street Map",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    options: { attribution: "Tiles &copy; Esri", maxZoom: 19 }
+  },
+  {
+    name: "OSM Fallback",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    options: { attribution: "&copy; OpenStreetMap contributors", maxZoom: 19 }
+  }
+];
+
+function applyB5TileLayer(map, providerIndex = 0) {
+  if (!map || providerIndex >= B5_TILE_PROVIDERS.length || typeof L === "undefined") return null;
+  if (map._b5TileLayer) {
+    map.removeLayer(map._b5TileLayer);
+  }
+  const provider = B5_TILE_PROVIDERS[providerIndex];
+  let tileErrorCount = 0;
+  let hasSwitched = false;
+
+  const layer = L.tileLayer(provider.url, provider.options);
+  layer.on("tileerror", () => {
+    tileErrorCount += 1;
+    if (!hasSwitched && tileErrorCount >= 3 && providerIndex + 1 < B5_TILE_PROVIDERS.length) {
+      hasSwitched = true;
+      console.warn(`[B-5 Map] ${provider.name} 載入異常，自動切換至 ${B5_TILE_PROVIDERS[providerIndex + 1].name}`);
+      applyB5TileLayer(map, providerIndex + 1);
+    }
+  });
+
+  layer.addTo(map);
+  map._b5TileLayer = layer;
+  return layer;
+}
+
+function dismissStaleBanner() {
+  sessionStorage.setItem("p15_stale_banner_dismissed", "1");
+  document.getElementById("staleDataBanner")?.classList.add("hidden");
+}
+
+function checkStaleDataReminder() {
+  const banner = document.getElementById("staleDataBanner");
+  const textEl = document.getElementById("staleDataText");
+  if (!banner || !textEl) return;
+
+  if (sessionStorage.getItem("p15_stale_banner_dismissed") === "1") {
+    banner.classList.add("hidden");
+    return;
+  }
+
+  const localMeta = JSON.parse(localStorage.getItem("p15_market_meta") || "null");
+  const latestDateStr = localMeta?.date || window.DB?.marketUpdatedAt || window.DB?.lastUpdated || "";
+  if (!latestDateStr) return;
+
+  const parsed = Date.parse(`${latestDateStr}T00:00:00`);
+  if (Number.isNaN(parsed)) return;
+
+  const diffDays = (Date.now() - parsed) / (1000 * 60 * 60 * 24);
+  if (diffDays > 2) {
+    textEl.innerHTML = `⚠️ <b>行情資料已超過 2 天未更新：</b>目前最新基準日為 <b>${latestDateStr}</b>（距今約 ${diffDays.toFixed(1)} 天），建議盡快拖曳上傳最新 Fastmarkets PDF 或匯入 JSON 情報。`;
+    banner.classList.remove("hidden");
+  } else {
+    banner.classList.add("hidden");
+  }
+}
 
 // ==================== 1. 登入與資料庫載入 ====================
 function handleLogin(e) {
@@ -86,6 +159,7 @@ async function loadDatabaseAndRender() {
 }
 
 function renderAllViews() {
+  checkStaleDataReminder();
   renderCustomers();
   renderOrdersView();
   renderTrackers();
@@ -172,7 +246,7 @@ function matchesGlobalFilter(obj, regionField) {
   return true;
 }
 
-// ==================== 3. B-1 客戶概況與雙向互動紀錄（含精簡摘要＋深入分析雙層視圖） ====================
+// ==================== 3. B-1 客戶概況與雙向互動紀錄 ====================
 function escapeHtml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
@@ -368,8 +442,6 @@ function openCustomerModal(idx) {
   openModal("customerModal");
 }
 
-// 核心整併邏輯：接收已解析的 JSON 物件，回傳更新項目摘要陣列
-
 // ==================== V6.10 NotebookLM 情報包自動轉譯器 ====================
 function normalizeIncomingIntelJson(raw) {
   const items = Array.isArray(raw)
@@ -377,7 +449,7 @@ function normalizeIncomingIntelJson(raw) {
     : (raw && raw.id && raw.customer && (raw.key_findings || raw.summary) ? [raw] : null);
 
   if (!items || items.length === 0 || !items[0].customer) {
-    return raw; // 已是標準 { customers, trackers, tradePolicies, competitors } 格式
+    return raw;
   }
 
   const customers = [];
@@ -402,7 +474,6 @@ function normalizeIncomingIntelJson(raw) {
 
     const nbMatch = String(item.source || "").match(/https?:\/\/[^\s)]+/);
     const notebookUrl = nbMatch ? nbMatch[0] : "";
-
 
     let autoLat = item.lat || undefined;
     let autoLng = item.lng || undefined;
@@ -533,7 +604,6 @@ function mergePackageObject(rawPkg) {
   return stats;
 }
 
-// 拖曳上傳 .json 處理函式（支援多檔同時拖入）
 function handleReportJsonDragOver(event) {
   event.preventDefault();
   event.stopPropagation();
@@ -808,10 +878,10 @@ function initMap() {
   if (!mapEl || typeof L === "undefined") return;
   if (!leafletMap) {
     leafletMap = L.map("map").setView([36.0, -15.0], 2);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors"
-    }).addTo(leafletMap);
+    applyB5TileLayer(leafletMap, 0);
     mapMarkersLayer = L.layerGroup().addTo(leafletMap);
+  } else if (!leafletMap._b5TileLayer) {
+    applyB5TileLayer(leafletMap, 0);
   }
   renderMapMarkers();
 }
@@ -989,14 +1059,14 @@ document.addEventListener("DOMContentLoaded", () => {
   if (searchEl) {
     searchEl.addEventListener("input", () => renderAllViews());
   }
+  checkStaleDataReminder();
   const ts = parseInt(localStorage.getItem("p15_auth_ts") || "0", 10);
   if (ts && (Date.now() - ts < 7 * 86400 * 1000)) {
     handleLogin();
   }
 });
 
-
-// ==================== 9. 三道資料不遺失保護鎖 (V6.9) ====================
+// ==================== 9. 三道資料不遺失保護鎖 (V6.16) ====================
 async function ensureBaseDbLoadedBeforeMerge() {
   if (!Array.isArray(window.DB?.customers) || window.DB.customers.length === 0) {
     try {
@@ -1250,8 +1320,6 @@ pushToGitHub = async function() {
   }
 };
 
-
-// Explicitly attach handlers to window
 window.handleLogin = handleLogin;
 window.logoutSystem = logoutSystem;
 window.switchView = switchView;
@@ -1275,3 +1343,5 @@ window.closeModal = closeModal;
 window.discardDraft = discardDraft;
 window.openPublishModal = openPublishModal;
 window.pushToGitHub = pushToGitHub;
+window.dismissStaleBanner = dismissStaleBanner;
+window.checkStaleDataReminder = checkStaleDataReminder;
