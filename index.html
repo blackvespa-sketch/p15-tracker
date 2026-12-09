@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.14</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.15</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.14 分欄淨化＋省85%Token摘要協作版｜請輸入密碼</p>
+        <p class="text-xs text-slate-500">V6.15 拖曳修復＋2天未更新提醒版｜請輸入密碼</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -59,7 +59,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.14 分欄淨化＋省85%Token摘要協作版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.15 拖曳修復＋2天未更新提醒版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -81,6 +81,18 @@
         <div class="flex items-center gap-2">
           <button onclick="discardDraft()" class="px-2.5 py-1 bg-white border border-amber-400 rounded hover:bg-amber-50">還原為線上版</button>
           <button onclick="openPublishModal()" class="px-3 py-1 bg-blue-900 text-white font-bold rounded hover:bg-blue-800 shadow-sm">儲存並發布至 GitHub</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 超過 2 天未更新資料自動提醒橫幅 -->
+    <div id="staleDataBanner" class="hidden bg-rose-50 border-b border-rose-300 text-rose-950 px-4 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 text-xs">
+        <div id="staleDataText" class="leading-relaxed"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="switchView('market')" class="px-2.5 py-1 bg-rose-700 hover:bg-rose-600 text-white font-bold rounded shadow-sm">前往 B-3 上傳日報</button>
+          <button type="button" onclick="openModal('importReportModal')" class="px-2.5 py-1 bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 font-semibold rounded">匯入 JSON 情報</button>
+          <button type="button" onclick="dismissStaleBanner()" class="px-2 py-1 text-rose-500 hover:text-rose-800 font-bold" title="本次登入暫時關閉提醒">✕</button>
         </div>
       </div>
     </div>
@@ -993,7 +1005,7 @@
   <script src="js/intel-barriers.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- V6.14 雙模保底引擎：若直接在本機資料夾雙擊開啟 HTML 導致外部檔案無法載入，自動啟用完整內嵌模組 -->
+  <!-- V6.15 雙模保底引擎：若直接在本機資料夾雙擊開啟 HTML 導致外部檔案無法載入，自動啟用完整內嵌模組 -->
   <script>
     window.__EMBEDDED_PRICING__ = {
   "meta": {
@@ -6471,7 +6483,7 @@ function runBatchPricingFromText() {
     }
   </script>
   <script>
-    if (typeof window.copyCompactNewsPromptForAi !== "function") {
+    if (typeof window.handlePdfDrop !== "function") {
 // js/intel-barriers.js - V6.6 全球行情長期趨勢圖 (Chart.js) + 每日新聞摘要庫 + Fastmarkets PDF 拖曳自動擷取 + 各國貿易壁壘庫
 
 const DEFAULT_FAST_PRICES = [
@@ -6981,8 +6993,7 @@ function copyCompactNewsPromptForAi() {
   const cachedText = cleanNewsCache[date] || current?.cleanNewsText || "";
 
   if (!cachedText) {
-    alert("⚠️ 目前選取的日期尚無本機淨化新聞純文字快取。
-請先將當日 Fastmarkets PDF 拖曳至上方虛線框（瀏覽器會自動在 0 Token 下剝除 10 頁價格表並修復雙欄斷行），再點擊此按鈕！");
+    alert("⚠️ 目前選取的日期尚無本機淨化新聞純文字快取。\n請先將當日 Fastmarkets PDF 拖曳至上方虛線框（瀏覽器會自動在 0 Token 下剝除 10 頁價格表並修復雙欄斷行），再點擊此按鈕！");
     return;
   }
 
@@ -7538,8 +7549,24 @@ function addNewBarrierRule() {
   alert("✅ 已成功新增該國貿易壁壘與優劣勢分析！");
 }
 
+window.setChartProduct = setChartProduct;
+window.renderPriceTrendChart = renderPriceTrendChart;
+window.exportPriceHistoryCsv = exportPriceHistoryCsv;
+window.renderMarketSummaries = renderMarketSummaries;
 window.copyCompactNewsPromptForAi = copyCompactNewsPromptForAi;
 window.applySummaryJsonPaste = applySummaryJsonPaste;
+window.openEditSummaryModal = openEditSummaryModal;
+window.saveMarketSummaryForm = saveMarketSummaryForm;
+window.setMarketTableMode = setMarketTableMode;
+window.renderMarketPrices = renderMarketPrices;
+window.handlePdfDragOver = handlePdfDragOver;
+window.handlePdfDragLeave = handlePdfDragLeave;
+window.handlePdfDrop = handlePdfDrop;
+window.handleFastmarketsPdfUpload = handleFastmarketsPdfUpload;
+window.importFastmarketsText = importFastmarketsText;
+window.resetMarketPrices = resetMarketPrices;
+window.renderTradeBarriers = renderTradeBarriers;
+window.addNewBarrierRule = addNewBarrierRule;
 
 document.addEventListener("DOMContentLoaded", () => {
   renderMarketPrices();
@@ -7592,52 +7619,55 @@ function logoutSystem() {
 }
 
 async function loadDatabaseAndRender() {
-  const draftRaw = localStorage.getItem("p15_db_draft");
-  let loaded = false;
+  let baseDb = null;
 
+  try {
+    const res = await fetch(`./data/db.json?t=${Date.now()}`);
+    if (res.ok) {
+      baseDb = await res.json();
+    }
+  } catch (err) {
+    console.warn("讀取 data/db.json 失敗，改用內嵌基準資料庫:", err);
+  }
+
+  if (!baseDb && window.__EMBEDDED_DB__) {
+    baseDb = JSON.parse(JSON.stringify(window.__EMBEDDED_DB__));
+  }
+
+  const defaultShell = {
+    lastUpdated: "",
+    orderSummary: {},
+    crOrders: [],
+    esOrders: [],
+    egOrders: [],
+    customers: [],
+    trackers: [],
+    quotas: [],
+    competitors: [],
+    tradePolicies: [],
+    priceHistory: [],
+    marketSummaries: []
+  };
+
+  let mergedDb = Object.assign({}, defaultShell, baseDb || {});
+
+  const draftRaw = localStorage.getItem("p15_db_draft");
   if (draftRaw) {
     try {
-      window.DB = JSON.parse(draftRaw);
+      const draftObj = JSON.parse(draftRaw);
+      mergedDb = typeof deepMergeDatabases === "function"
+        ? deepMergeDatabases(mergedDb, draftObj)
+        : Object.assign({}, mergedDb, draftObj);
       document.getElementById("publishBar")?.classList.remove("hidden");
-      loaded = true;
     } catch (e) {}
   }
 
-  if (!loaded) {
-    try {
-      const res = await fetch(`./data/db.json?t=${Date.now()}`);
-      if (res.ok) {
-        const remoteDb = await res.json();
-        window.DB = Object.assign({
-          lastUpdated: "",
-          orderSummary: {},
-          crOrders: [],
-          esOrders: [],
-          egOrders: [],
-          customers: [],
-          trackers: [],
-          quotas: [],
-          competitors: [],
-          tradePolicies: []
-        }, remoteDb);
-        loaded = true;
-      }
-    } catch (err) {
-      console.warn("讀取 data/db.json 失敗，改用內嵌基準資料庫:", err);
-    }
-    if (!loaded && window.__EMBEDDED_DB__) {
-      window.DB = Object.assign({
-        lastUpdated: "", orderSummary: {}, crOrders: [], esOrders: [], egOrders: [],
-        customers: [], trackers: [], quotas: [], competitors: [], tradePolicies: []
-      }, JSON.parse(JSON.stringify(window.__EMBEDDED_DB__)));
-      loaded = true;
-    }
-  }
-
+  window.DB = mergedDb;
   renderAllViews();
 }
 
 function renderAllViews() {
+  checkStaleDataReminder();
   renderCustomers();
   renderOrdersView();
   renderTrackers();
@@ -8803,7 +8833,63 @@ pushToGitHub = async function() {
 };
 
 
+
+// ==================== 自動檢查資料更新時效（超過 2 天自動提醒橫幅） ====================
+function parseIsoDateLocal(dateStr) {
+  if (!dateStr || typeof dateStr !== "string") return null;
+  const m = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function checkStaleDataReminder() {
+  const banner = document.getElementById("staleDataBanner");
+  const textEl = document.getElementById("staleDataText");
+  if (!banner || !textEl) return;
+
+  if (sessionStorage.getItem("p15_dismiss_stale") === "1") {
+    banner.classList.add("hidden");
+    return;
+  }
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const msPerDay = 86400 * 1000;
+
+  const localMeta = JSON.parse(localStorage.getItem("p15_market_meta") || "null");
+  const mktDateStr = (localMeta && localMeta.date) || window.DB?.marketUpdatedAt || "";
+  const dbDateStr = window.DB?.lastUpdated || "";
+
+  const mktDate = parseIsoDateLocal(mktDateStr);
+  const dbDate = parseIsoDateLocal(dbDateStr);
+
+  const mktDiff = mktDate ? Math.floor((today - mktDate) / msPerDay) : 999;
+  const dbDiff = dbDate ? Math.floor((today - dbDate) / msPerDay) : 999;
+
+  if (mktDiff > 2 || dbDiff > 2) {
+    const parts = [];
+    if (mktDiff > 2) {
+      parts.push(`Fastmarkets 行情與新聞基準日為 <b>${mktDateStr || "未知"}</b>（已逾 <b>${mktDiff}</b> 天未更新）`);
+    }
+    if (dbDiff > 2) {
+      parts.push(`戰情庫資料基準日為 <b>${dbDateStr || "未知"}</b>（已逾 <b>${dbDiff}</b> 天未更新）`);
+    }
+    textEl.innerHTML = `⏰ <b>資料更新提醒：</b>${parts.join("；")}，建議立即補充最新日報或客戶訪談情報包以保持戰情同步！`;
+    banner.classList.remove("hidden");
+  } else {
+    banner.classList.add("hidden");
+  }
+}
+
+function dismissStaleBanner() {
+  sessionStorage.setItem("p15_dismiss_stale", "1");
+  document.getElementById("staleDataBanner")?.classList.add("hidden");
+}
+
 // Explicitly attach handlers to window
+window.checkStaleDataReminder = checkStaleDataReminder;
+window.dismissStaleBanner = dismissStaleBanner;
 window.handleLogin = handleLogin;
 window.logoutSystem = logoutSystem;
 window.switchView = switchView;
@@ -8831,9 +8917,9 @@ window.pushToGitHub = pushToGitHub;
     }
   </script>
 
-  <!-- V6.14 全站任意頁面直接拖曳 .json 情報包轉發器 -->
+  <!-- V6.15 全站智慧拖曳轉發器（自動區分 .pdf Fastmarkets 日報 與 .json 客戶情報包） -->
   <script>
-  (function initGlobalJsonDropBridge() {
+  (function initGlobalSmartDropBridge() {
     const overlay = document.getElementById('globalJsonDropOverlay');
     let dragDepth = 0;
 
@@ -8847,6 +8933,14 @@ window.pushToGitHub = pushToGitHub;
       return Array.from(e.dataTransfer.types).includes('Files');
     }
 
+    function isPdfZoneOrMarket(target) {
+      if (!target || !target.closest) return false;
+      if (target.closest('#pdfDropZone')) return true;
+      const marketView = document.getElementById('view-market');
+      if (marketView && !marketView.classList.contains('hidden') && target.closest('#view-market')) return true;
+      return false;
+    }
+
     function hideOverlay() {
       dragDepth = 0;
       if (overlay) {
@@ -8857,8 +8951,11 @@ window.pushToGitHub = pushToGitHub;
 
     window.addEventListener('dragenter', (e) => {
       if (!isUnlocked() || !hasFiles(e)) return;
-      if (e.target && e.target.closest && e.target.closest('#pdfDropZone')) return;
       e.preventDefault();
+      if (isPdfZoneOrMarket(e.target)) {
+        hideOverlay();
+        return;
+      }
       dragDepth++;
       if (overlay) {
         overlay.classList.remove('hidden');
@@ -8868,9 +8965,11 @@ window.pushToGitHub = pushToGitHub;
 
     window.addEventListener('dragover', (e) => {
       if (!isUnlocked() || !hasFiles(e)) return;
-      if (e.target && e.target.closest && e.target.closest('#pdfDropZone')) return;
       e.preventDefault();
       if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      if (isPdfZoneOrMarket(e.target)) {
+        hideOverlay();
+      }
     }, true);
 
     window.addEventListener('dragleave', (e) => {
@@ -8882,13 +8981,25 @@ window.pushToGitHub = pushToGitHub;
     window.addEventListener('drop', async (e) => {
       if (!isUnlocked() || !hasFiles(e)) return;
       hideOverlay();
-      if (e.target && e.target.closest && e.target.closest('#pdfDropZone')) return;
+
+      const files = e.dataTransfer ? Array.from(e.dataTransfer.files || []) : [];
+      if (files.length === 0) return;
+
+      // 若在 B-3 或拖入的是 .pdf，直接交給 Fastmarkets PDF 解析器
+      const pdfFile = files.find(f => f.name.toLowerCase().endsWith('.pdf'));
+      if (pdfFile || isPdfZoneOrMarket(e.target)) {
+        e.preventDefault();
+        e.stopPropagation();
+        const targetPdf = pdfFile || files[0];
+        if (typeof window.switchView === 'function') window.switchView('market');
+        if (typeof window.handleFastmarketsPdfUpload === 'function') {
+          await window.handleFastmarketsPdfUpload({ target: { files: [targetPdf], value: '' } });
+        }
+        return;
+      }
 
       e.preventDefault();
       e.stopPropagation();
-
-      const files = e.dataTransfer ? e.dataTransfer.files : null;
-      if (!files || files.length === 0) return;
 
       if (typeof window.processReportJsonFiles === 'function') {
         await window.processReportJsonFiles(files);
