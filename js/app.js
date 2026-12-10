@@ -698,37 +698,44 @@ async function processReportImport() {
   }
 }
 
-// ==================== 4. B-2 遠國接單明細（Excel 去機密一鍵匯入 ＋ 多維度交叉查詢分析） ====================
+// ==================== 4. B-2 遠國接單明細（Excel 去機密一鍵匯入 ＋ 標籤式多維度交叉查詢 ＋ 鎖定近期交期） ====================
 window.B2_STATE = {
   selectedProducts: ["CR"],
+  selectedSubRegion: "ALL",
   selectedCustomers: [],
+  customerSearch: "",
+  onlyActiveChipCustomers: false,
+  timeMode: "QUARTER", // "QUARTER" or "MONTH"
   startPeriod: "q1_2026",
   endPeriod: "q1_2027",
+  startMonth: "feb_2026",
+  endMonth: "apr_2027",
   compareFrom: "q4_2026",
-  compareTo: "q1_2027"
+  compareTo: "q1_2027",
+  showHistoryCols: false // 預設限縮 2026 Q1~Q3 歷史欄位，優先鎖定 2026 Q4 ~ 2027 Q1 近期交期
 };
 
 const B2_PERIOD_ORDER = [
-  { key: "q1_2026", label: "2026 Q1", isQuarter: true },
-  { key: "feb_2026", label: "26/2月", isQuarter: false },
-  { key: "mar_2026", label: "26/3月", isQuarter: false },
-  { key: "apr_2026", label: "26/4月", isQuarter: false },
-  { key: "q2_2026", label: "2026 Q2", isQuarter: true },
-  { key: "may_2026", label: "26/5月", isQuarter: false },
-  { key: "jun_2026", label: "26/6月", isQuarter: false },
-  { key: "jul_2026", label: "26/7月", isQuarter: false },
-  { key: "q3_2026", label: "2026 Q3", isQuarter: true },
-  { key: "aug_2026", label: "26/8月", isQuarter: false },
-  { key: "sep_2026", label: "26/9月", isQuarter: false },
-  { key: "oct_2026", label: "26/10月", isQuarter: false },
-  { key: "q4_2026", label: "2026 Q4", isQuarter: true },
-  { key: "nov_2026", label: "26/11月", isQuarter: false },
-  { key: "dec_2026", label: "26/12月", isQuarter: false },
-  { key: "jan_2027", label: "27/1月", isQuarter: false },
-  { key: "q1_2027", label: "2027 Q1", isQuarter: true },
-  { key: "feb_2027", label: "27/2月", isQuarter: false },
-  { key: "mar_2027", label: "27/3月", isQuarter: false },
-  { key: "apr_2027", label: "27/4月", isQuarter: false }
+  { key: "q1_2026", label: "2026 Q1", isQuarter: true, isRecent: false },
+  { key: "feb_2026", label: "26/2月", isQuarter: false, isRecent: false },
+  { key: "mar_2026", label: "26/3月", isQuarter: false, isRecent: false },
+  { key: "apr_2026", label: "26/4月", isQuarter: false, isRecent: false },
+  { key: "q2_2026", label: "2026 Q2", isQuarter: true, isRecent: false },
+  { key: "may_2026", label: "26/5月", isQuarter: false, isRecent: false },
+  { key: "jun_2026", label: "26/6月", isQuarter: false, isRecent: false },
+  { key: "jul_2026", label: "26/7月", isQuarter: false, isRecent: false },
+  { key: "q3_2026", label: "2026 Q3", isQuarter: true, isRecent: false },
+  { key: "aug_2026", label: "26/8月", isQuarter: false, isRecent: false },
+  { key: "sep_2026", label: "26/9月", isQuarter: false, isRecent: false },
+  { key: "oct_2026", label: "26/10月", isQuarter: false, isRecent: false },
+  { key: "q4_2026", label: "2026 Q4", isQuarter: true, isRecent: true },
+  { key: "nov_2026", label: "26/11月", isQuarter: false, isRecent: true },
+  { key: "dec_2026", label: "26/12月", isQuarter: false, isRecent: true },
+  { key: "jan_2027", label: "27/1月", isQuarter: false, isRecent: true },
+  { key: "q1_2027", label: "2027 Q1", isQuarter: true, isRecent: true },
+  { key: "feb_2027", label: "27/2月", isQuarter: false, isRecent: true },
+  { key: "mar_2027", label: "27/3月", isQuarter: false, isRecent: true },
+  { key: "apr_2027", label: "27/4月", isQuarter: false, isRecent: true }
 ];
 
 function normalizeOrderRegion(rawRegion) {
@@ -779,7 +786,6 @@ function handleB2ExcelSelect(e) {
   if (e.target) e.target.value = "";
 }
 
-// 解析《P15遠國報價接單資料.xlsx》並 100% 剔除所有 PRICE / 價格欄位
 async function processB2OrdersExcelFile(file) {
   const statusEl = document.getElementById("b2ExcelStatus");
   if (statusEl) statusEl.innerText = "⏳ 正在讀取 Excel 並自動過濾所有機密價格欄位...";
@@ -797,7 +803,6 @@ async function processB2OrdersExcelFile(file) {
     const ws = wb.Sheets[q1SheetName];
     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
 
-    // 1. 偵測更新日期（僅讀取純日期，絕不讀取任何價格欄）
     let updatedDate = new Date().toISOString().slice(0, 10);
     for (let r = 0; r < Math.min(5, rows.length); r++) {
       const row = rows[r] || [];
@@ -814,7 +819,6 @@ async function processB2OrdersExcelFile(file) {
       }
     }
 
-    // 2. 分段定位 CR、ES、EG 區塊（嚴格白名單：只抓 QTY 欄索引，跳過所有 PRICE 欄）
     let esHeaderRow = rows.findIndex(r => (r || []).some(v => String(v || "").includes("遠國ES")));
     let egHeaderRow = rows.findIndex(r => (r || []).some(v => String(v || "").includes("遠國EG")));
     if (esHeaderRow === -1) esHeaderRow = rows.length;
@@ -827,8 +831,6 @@ async function processB2OrdersExcelFile(file) {
       return skipNames.some(k => s.includes(k));
     };
 
-    // 解析 CR (Rows 5 .. esHeaderRow - 1) & EG (Rows egHeaderRow + 3 .. end)
-    // 注意：這裡只讀取數量欄位 (0-based index: 2,3,5,7, 10,11,13,15, 18,19,21,23, 26,27,29,31, 36,37,39,41)，完全不碰 PRICE 欄位 (4,6,8, 12,14,16, 20,22,24, 28,30,32, 38,40,42)
     function parseMultiQuarterGrid(startRow, endRow) {
       const custMap = new Map();
       let curLeftRegion = "";
@@ -848,22 +850,18 @@ async function processB2OrdersExcelFile(file) {
             subRegion: norm.subRegion,
             customer: leftCust
           };
-          // 2027 Q1 QTY only (skipping PRICE cols 4, 6, 8)
           rec.q1_2027 = numVal(row[2]);
           rec.apr_2027 = numVal(row[3]);
           rec.mar_2027 = numVal(row[5]);
           rec.feb_2027 = numVal(row[7]);
-          // 2026 Q4 QTY only (skipping PRICE cols 12, 14, 16)
           rec.q4_2026 = numVal(row[10]);
           rec.jan_2027 = numVal(row[11]);
           rec.dec_2026 = numVal(row[13]);
           rec.nov_2026 = numVal(row[15]);
-          // 2026 Q3 QTY only (skipping PRICE cols 20, 22, 24)
           rec.q3_2026 = numVal(row[18]);
           rec.oct_2026 = numVal(row[19]);
           rec.sep_2026 = numVal(row[21]);
           rec.aug_2026 = numVal(row[23]);
-          // 2026 Q2 QTY only (skipping PRICE cols 28, 30, 32)
           rec.q2_2026 = numVal(row[26]);
           rec.jul_2026 = numVal(row[27]);
           rec.jun_2026 = numVal(row[29]);
@@ -871,7 +869,6 @@ async function processB2OrdersExcelFile(file) {
           custMap.set(key, rec);
         }
 
-        // 右側 2026 Q1 QTY only (skipping PRICE cols 38, 40, 42)
         const rightCust = String(row[35] || "").trim();
         if (rightCust && !isSkipCustomer(rightCust)) {
           const normR = normalizeOrderRegion(curRightRegion);
@@ -915,7 +912,6 @@ async function processB2OrdersExcelFile(file) {
     const parsedCr = parseMultiQuarterGrid(5, esHeaderRow);
     const parsedEg = egHeaderRow < rows.length ? parseMultiQuarterGrid(egHeaderRow + 3, rows.length) : [];
 
-    // 解析 ES (Rows esHeaderRow + 3 .. egHeaderRow - 1，僅讀取 QTY 欄 index 2, 10, 18, 26, 36，跳過 PRICE 欄 3, 11, 19, 27, 37)
     const parsedEs = [];
     if (esHeaderRow < egHeaderRow) {
       let curEsRegion = "";
@@ -938,7 +934,6 @@ async function processB2OrdersExcelFile(file) {
       }
     }
 
-    // 擷取規劃量與確認量彙總（不含任何單價）
     let crQ1Plan = 99400, crQ4Plan = 76800;
     for (let r = 5; r < esHeaderRow; r++) {
       const row = rows[r] || [];
@@ -954,7 +949,6 @@ async function processB2OrdersExcelFile(file) {
     const egQ1Conf = parsedEg.reduce((s, x) => s + (x.q1_2027 || 0), 0);
     const egQ4Conf = parsedEg.reduce((s, x) => s + (x.q4_2026 || 0), 0);
 
-    // 同步解析《歐盟接單》工作表的純噸數額度（剔除 Col E FOB價格）
     let quotaNote = window.DB?.orderSummary?.CR?.note || "";
     const euSheetName = wb.SheetNames.find(n => n.includes("歐盟接單"));
     if (euSheetName) {
@@ -1028,7 +1022,6 @@ async function processB2OrdersExcelFile(file) {
   }
 }
 
-// 取得跨鋼種合併後的標準化接單資料列
 function getNormalizedB2OrderRows() {
   const map = {
     CR: Array.isArray(window.DB?.crOrders) ? window.DB.crOrders : [],
@@ -1044,6 +1037,19 @@ function getNormalizedB2OrderRows() {
   return out;
 }
 
+function matchesB2RegionAndSubRegion(r) {
+  if (!matchesGlobalFilter(r, `${r.region || ""} ${r.subRegion || ""}`)) return false;
+  const sub = window.B2_STATE.selectedSubRegion || "ALL";
+  if (sub === "ALL") return true;
+  const combined = `${r.region || ""} ${r.subRegion || ""}`;
+  return combined.includes(sub);
+}
+
+function setB2SubRegion(sub) {
+  window.B2_STATE.selectedSubRegion = sub;
+  renderOrdersView();
+}
+
 function toggleB2ProductFilter(prod) {
   const cur = window.B2_STATE.selectedProducts;
   if (cur.includes(prod)) {
@@ -1056,17 +1062,52 @@ function toggleB2ProductFilter(prod) {
   renderOrdersView();
 }
 
-function onB2QueryFilterChange() {
-  const custSel = document.getElementById("b2-customer-select");
-  if (custSel) {
-    window.B2_STATE.selectedCustomers = Array.from(custSel.selectedOptions).map(o => o.value).filter(Boolean);
+function setB2TimeMode(mode) {
+  window.B2_STATE.timeMode = mode;
+  renderOrdersView();
+}
+
+function toggleB2HistoryCols() {
+  window.B2_STATE.showHistoryCols = !window.B2_STATE.showHistoryCols;
+  renderOrdersView();
+}
+
+function onB2CustomerSearchInput(val) {
+  window.B2_STATE.customerSearch = String(val || "");
+  renderB2AnalyticsDashboard();
+}
+
+function toggleB2CustomerChip(custName) {
+  const cur = window.B2_STATE.selectedCustomers;
+  if (cur.includes(custName)) {
+    window.B2_STATE.selectedCustomers = cur.filter(c => c !== custName);
+  } else {
+    window.B2_STATE.selectedCustomers = [...cur, custName];
   }
+  renderOrdersView();
+}
+
+function clearB2CustomerSelection() {
+  window.B2_STATE.selectedCustomers = [];
+  renderOrdersView();
+}
+
+function toggleB2ActiveChipOnly() {
+  window.B2_STATE.onlyActiveChipCustomers = !window.B2_STATE.onlyActiveChipCustomers;
+  renderB2AnalyticsDashboard();
+}
+
+function onB2QueryFilterChange() {
   const startEl = document.getElementById("b2-start-period");
   const endEl = document.getElementById("b2-end-period");
+  const startMEl = document.getElementById("b2-start-month");
+  const endMEl = document.getElementById("b2-end-month");
   const cmpFromEl = document.getElementById("b2-compare-from");
   const cmpToEl = document.getElementById("b2-compare-to");
   if (startEl) window.B2_STATE.startPeriod = startEl.value;
   if (endEl) window.B2_STATE.endPeriod = endEl.value;
+  if (startMEl) window.B2_STATE.startMonth = startMEl.value;
+  if (endMEl) window.B2_STATE.endMonth = endMEl.value;
   if (cmpFromEl) window.B2_STATE.compareFrom = cmpFromEl.value;
   if (cmpToEl) window.B2_STATE.compareTo = cmpToEl.value;
   renderOrdersView();
@@ -1074,20 +1115,34 @@ function onB2QueryFilterChange() {
 
 function resetB2QueryFilters() {
   window.B2_STATE.selectedProducts = ["CR"];
+  window.B2_STATE.selectedSubRegion = "ALL";
   window.B2_STATE.selectedCustomers = [];
+  window.B2_STATE.customerSearch = "";
+  window.B2_STATE.timeMode = "QUARTER";
   window.B2_STATE.startPeriod = "q1_2026";
   window.B2_STATE.endPeriod = "q1_2027";
+  window.B2_STATE.startMonth = "feb_2026";
+  window.B2_STATE.endMonth = "apr_2027";
   window.B2_STATE.compareFrom = "q4_2026";
   window.B2_STATE.compareTo = "q1_2027";
-  const custSel = document.getElementById("b2-customer-select");
-  if (custSel) Array.from(custSel.options).forEach(o => { o.selected = false; });
+  const searchBox = document.getElementById("b2-customer-search");
+  if (searchBox) searchBox.value = "";
   renderOrdersView();
 }
 
-function getSelectedQuarterKeysInRange(startKey, endKey) {
+function getActiveTimeKeys() {
+  if (window.B2_STATE.timeMode === "MONTH") {
+    const mList = B2_PERIOD_ORDER.filter(p => !p.isQuarter);
+    let i1 = mList.findIndex(p => p.key === window.B2_STATE.startMonth);
+    let i2 = mList.findIndex(p => p.key === window.B2_STATE.endMonth);
+    if (i1 === -1) i1 = 0;
+    if (i2 === -1) i2 = mList.length - 1;
+    if (i1 > i2) [i1, i2] = [i2, i1];
+    return mList.slice(i1, i2 + 1).map(p => p.key);
+  }
   const qList = B2_PERIOD_ORDER.filter(p => p.isQuarter);
-  let i1 = qList.findIndex(p => p.key === startKey);
-  let i2 = qList.findIndex(p => p.key === endKey);
+  let i1 = qList.findIndex(p => p.key === window.B2_STATE.startPeriod);
+  let i2 = qList.findIndex(p => p.key === window.B2_STATE.endPeriod);
   if (i1 === -1) i1 = 0;
   if (i2 === -1) i2 = qList.length - 1;
   if (i1 > i2) [i1, i2] = [i2, i1];
@@ -1114,31 +1169,63 @@ function setProductTab(prod) {
 function renderB2AnalyticsDashboard() {
   const allRows = getNormalizedB2OrderRows();
   const selProds = window.B2_STATE.selectedProducts;
+  const selSub = window.B2_STATE.selectedSubRegion;
 
-  // 同步鋼種複選按鈕樣式
+  // 1. 鋼種複選按鈕樣式
   ["CR", "ES", "EG"].forEach(p => {
     const btn = document.getElementById("b2-mprod-" + p);
     if (!btn) return;
-    if (selProds.includes(p)) {
-      btn.className = "px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white border border-teal-700";
-    } else {
-      btn.className = "px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100";
-    }
+    btn.className = selProds.includes(p)
+      ? "px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white border border-teal-700 shadow-sm"
+      : "px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100";
   });
 
-  // 填充客戶多選清單（依目前全站市場篩選）
-  const custSel = document.getElementById("b2-customer-select");
-  const regionFilteredAll = allRows.filter(r => matchesGlobalFilter(r, `${r.region || ""} ${r.subRegion || ""}`));
-  const uniqueCustomers = Array.from(new Set(regionFilteredAll.map(r => r.customer).filter(Boolean))).sort((a, b) => a.localeCompare(b, "zh-Hant"));
-  if (custSel) {
-    const prevSelected = new Set(window.B2_STATE.selectedCustomers);
-    custSel.innerHTML = uniqueCustomers.map(c => `<option value="${escapeHtml(c)}" ${prevSelected.has(c) ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
+  // 2. 國別/地區快速膠囊列
+  const subBar = document.getElementById("b2-subregion-bar");
+  const subList = [
+    { key: "ALL", label: "🌐 全部地區/國別" },
+    { key: "歐洲", label: "🇪🇺 歐洲" },
+    { key: "英國", label: "🇬🇧 英國" },
+    { key: "美國", label: "🇺🇸 美國" },
+    { key: "加拿大", label: "🇨🇦 加拿大" },
+    { key: "巴西", label: "🇧🇷 巴西" },
+    { key: "墨西哥", label: "🇲🇽 墨西哥" },
+    { key: "印度", label: "🇮🇳 印度" },
+    { key: "韓國", label: "🇰🇷 韓國" },
+    { key: "其他", label: "🌏 其他" }
+  ];
+  if (subBar) {
+    subBar.innerHTML = subList.map(s => {
+      const act = selSub === s.key;
+      return `<button type="button" onclick="setB2SubRegion('${s.key}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition ${act ? "bg-blue-900 text-white border-blue-900 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}">${s.label}</button>`;
+    }).join("");
   }
 
-  // 填充期間選單
+  // 3. 期間模式切換（季別 vs 月份）
   const qOptions = B2_PERIOD_ORDER.filter(p => p.isQuarter);
+  const mOptions = B2_PERIOD_ORDER.filter(p => !p.isQuarter);
+  const btnModeQ = document.getElementById("b2-tmode-QUARTER");
+  const btnModeM = document.getElementById("b2-tmode-MONTH");
+  const boxQ = document.getElementById("b2-quarter-range-box");
+  const boxM = document.getElementById("b2-month-range-box");
+  if (btnModeQ && btnModeM && boxQ && boxM) {
+    if (window.B2_STATE.timeMode === "MONTH") {
+      btnModeM.className = "px-2.5 py-1 rounded text-[11px] font-bold bg-blue-900 text-white";
+      btnModeQ.className = "px-2.5 py-1 rounded text-[11px] font-semibold text-slate-600 hover:bg-slate-200";
+      boxQ.classList.add("hidden");
+      boxM.classList.remove("hidden");
+    } else {
+      btnModeQ.className = "px-2.5 py-1 rounded text-[11px] font-bold bg-blue-900 text-white";
+      btnModeM.className = "px-2.5 py-1 rounded text-[11px] font-semibold text-slate-600 hover:bg-slate-200";
+      boxM.classList.add("hidden");
+      boxQ.classList.remove("hidden");
+    }
+  }
+
   const startSel = document.getElementById("b2-start-period");
   const endSel = document.getElementById("b2-end-period");
+  const startMSel = document.getElementById("b2-start-month");
+  const endMSel = document.getElementById("b2-end-month");
   const cmpFromSel = document.getElementById("b2-compare-from");
   const cmpToSel = document.getElementById("b2-compare-to");
   if (startSel && startSel.options.length === 0) {
@@ -1147,73 +1234,121 @@ function renderB2AnalyticsDashboard() {
     cmpFromSel.innerHTML = qOptions.map(q => `<option value="${q.key}">${q.label}</option>`).join("");
     cmpToSel.innerHTML = qOptions.map(q => `<option value="${q.key}">${q.label}</option>`).join("");
   }
+  if (startMSel && startMSel.options.length === 0) {
+    startMSel.innerHTML = mOptions.map(m => `<option value="${m.key}">${m.label}</option>`).join("");
+    endMSel.innerHTML = mOptions.map(m => `<option value="${m.key}">${m.label}</option>`).join("");
+  }
   if (startSel) startSel.value = window.B2_STATE.startPeriod;
   if (endSel) endSel.value = window.B2_STATE.endPeriod;
+  if (startMSel) startMSel.value = window.B2_STATE.startMonth;
+  if (endMSel) endMSel.value = window.B2_STATE.endMonth;
   if (cmpFromSel) cmpFromSel.value = window.B2_STATE.compareFrom;
   if (cmpToSel) cmpToSel.value = window.B2_STATE.compareTo;
 
-  const activeQKeys = getSelectedQuarterKeysInRange(window.B2_STATE.startPeriod, window.B2_STATE.endPeriod);
-  const selCusts = window.B2_STATE.selectedCustomers;
-
-  // 計算「選定產品 × 全站區域」總盤量，以及「選定客戶」在選定期間的總量
+  const activeTimeKeys = getActiveTimeKeys();
+  const regionFilteredAll = allRows.filter(matchesB2RegionAndSubRegion);
   const prodRegionRows = regionFilteredAll.filter(r => selProds.includes(r.product));
-  const marketTotalMt = prodRegionRows.reduce((sum, r) => sum + activeQKeys.reduce((acc, qk) => acc + numVal(r[qk]), 0), 0);
 
-  const targetRows = selCusts.length > 0
-    ? prodRegionRows.filter(r => selCusts.includes(r.customer))
-    : prodRegionRows;
-
-  const targetTotalMt = targetRows.reduce((sum, r) => sum + activeQKeys.reduce((acc, qk) => acc + numVal(r[qk]), 0), 0);
-  const monthsCount = activeQKeys.length * 3;
-  const monthlyAvgMt = monthsCount > 0 ? Math.round(targetTotalMt / monthsCount) : 0;
-  const sharePct = marketTotalMt > 0 ? ((targetTotalMt / marketTotalMt) * 100).toFixed(1) : "0.0";
-
-  // 客戶彙總排行（跨選定鋼種合併同客戶）
+  // 4. 客戶彙總排行（跨選定鋼種合併同客戶）
   const byCustMap = new Map();
   prodRegionRows.forEach(r => {
-    const qty = activeQKeys.reduce((acc, qk) => acc + numVal(r[qk]), 0);
+    const qty = activeTimeKeys.reduce((acc, k) => acc + numVal(r[k]), 0);
     const prevQty = numVal(r[window.B2_STATE.compareFrom]);
     const currQty = numVal(r[window.B2_STATE.compareTo]);
-    const entry = byCustMap.get(r.customer) || { customer: r.customer, region: r.region, total: 0, prev: 0, curr: 0, prods: new Set() };
+    const entry = byCustMap.get(r.customer) || {
+      customer: r.customer,
+      region: r.region,
+      subRegion: r.subRegion,
+      total: 0,
+      prev: 0,
+      curr: 0
+    };
     entry.total += qty;
     entry.prev += prevQty;
     entry.curr += currQty;
-    if (qty > 0 || currQty > 0) entry.prods.add(r.product);
     byCustMap.set(r.customer, entry);
   });
 
   const custRankList = Array.from(byCustMap.values()).sort((a, b) => b.total - a.total);
+  const selCusts = window.B2_STATE.selectedCustomers;
+
+  // 渲染已選客戶頂部標籤列 & 可搜尋點選膠囊清單
+  const selectedTagsEl = document.getElementById("b2-selected-tags");
+  if (selectedTagsEl) {
+    if (selCusts.length === 0) {
+      selectedTagsEl.innerHTML = `<span class="text-[11px] text-slate-400">目前未限定客戶（統計此區全部客戶，點擊下方膠囊可單選或多選）</span>`;
+    } else {
+      selectedTagsEl.innerHTML = selCusts.map(c =>
+        `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-900 text-white">
+          <span>${escapeHtml(c)}</span>
+          <button type="button" onclick="toggleB2CustomerChip('${escapeHtml(c).replace(/'/g, "\\'")}')" class="hover:text-amber-300 font-black">&times;</button>
+        </span>`
+      ).join("") + `<button type="button" onclick="clearB2CustomerSelection()" class="text-[11px] text-rose-600 hover:underline font-bold ml-1">清除全部</button>`;
+    }
+  }
+
+  const chipsBox = document.getElementById("b2-customer-chips");
+  if (chipsBox) {
+    const kw = window.B2_STATE.customerSearch.trim().toLowerCase();
+    const visibleChips = custRankList.filter(item => {
+      if (kw && !item.customer.toLowerCase().includes(kw) && !(item.subRegion || "").toLowerCase().includes(kw)) return false;
+      if (window.B2_STATE.onlyActiveChipCustomers && item.total === 0 && !selCusts.includes(item.customer)) return false;
+      return true;
+    });
+    chipsBox.innerHTML = visibleChips.map(item => {
+      const isSel = selCusts.includes(item.customer);
+      const badgeText = item.total > 0 ? `${item.total.toLocaleString()} MT` : "0";
+      return `
+        <button type="button" onclick="toggleB2CustomerChip('${escapeHtml(item.customer).replace(/'/g, "\\'")}')"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition ${isSel ? "bg-blue-900 text-white border-blue-900 shadow-sm" : "bg-white text-slate-700 border-slate-200 hover:border-blue-400 hover:bg-blue-50"}">
+          <span class="text-[10px] ${isSel ? "text-blue-200" : "text-slate-400"}">${escapeHtml(item.subRegion || item.region || "")}</span>
+          <span>${escapeHtml(item.customer)}</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono ${isSel ? "bg-blue-700 text-amber-200" : (item.total > 0 ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-400")}">${badgeText}</span>
+        </button>
+      `;
+    }).join("") || `<span class="text-xs text-slate-400 p-2">無符合條件的客戶</span>`;
+  }
+
+  const marketTotalMt = prodRegionRows.reduce((sum, r) => sum + activeTimeKeys.reduce((acc, k) => acc + numVal(r[k]), 0), 0);
+  const targetRows = selCusts.length > 0 ? prodRegionRows.filter(r => selCusts.includes(r.customer)) : prodRegionRows;
+  const targetTotalMt = targetRows.reduce((sum, r) => sum + activeTimeKeys.reduce((acc, k) => acc + numVal(r[k]), 0), 0);
+
+  const monthsCount = window.B2_STATE.timeMode === "MONTH" ? activeTimeKeys.length : activeTimeKeys.length * 3;
+  const monthlyAvgMt = monthsCount > 0 ? Math.round(targetTotalMt / monthsCount) : 0;
+  const sharePct = marketTotalMt > 0 ? ((targetTotalMt / marketTotalMt) * 100).toFixed(1) : "0.0";
+
   const top5 = custRankList.filter(c => c.total > 0).slice(0, 5);
   const top3Sum = top5.slice(0, 3).reduce((s, c) => s + c.total, 0);
   const cr3Pct = marketTotalMt > 0 ? ((top3Sum / marketTotalMt) * 100).toFixed(1) : "0.0";
 
-  // 斷單風險（前期 > 0 且本期 == 0）與放量成長（本期 > 前期）
   const stoppedList = custRankList.filter(c => c.prev > 0 && c.curr === 0).sort((a, b) => b.prev - a.prev);
   const growingList = custRankList.filter(c => c.curr > c.prev).sort((a, b) => (b.curr - b.prev) - (a.curr - a.prev));
 
   const kpiEl = document.getElementById("b2-query-kpis");
   if (kpiEl) {
-    const custTitle = selCusts.length > 0 ? selCusts.join("、") : "全部客戶";
-    const periodLabel = `${qOptions.find(q => q.key === activeQKeys[0])?.label || ""} ~ ${qOptions.find(q => q.key === activeQKeys[activeQKeys.length - 1])?.label || ""}`;
+    const subLabel = selSub === "ALL" ? "全遠國" : selSub;
+    const custTitle = selCusts.length > 0 ? selCusts.join("、") : `${subLabel}全部客戶`;
+    const labelMap = Object.fromEntries(B2_PERIOD_ORDER.map(p => [p.key, p.label]));
+    const periodLabel = `${labelMap[activeTimeKeys[0]] || ""} ~ ${labelMap[activeTimeKeys[activeTimeKeys.length - 1]] || ""}`;
     kpiEl.innerHTML = `
       <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
-        <div class="text-[11px] font-bold text-blue-800">🎯 篩選條件累計接單（${escapeHtml(selProds.join("+"))}）</div>
+        <div class="text-[11px] font-bold text-blue-800">🎯 ${escapeHtml(subLabel)}｜${escapeHtml(selProds.join("+"))} 累計接單</div>
         <div class="text-2xl font-black text-blue-950">${targetTotalMt.toLocaleString()} <span class="text-xs font-normal text-slate-600">MT</span></div>
         <div class="text-[11px] text-slate-600 truncate" title="${escapeHtml(custTitle)}">對象：${escapeHtml(custTitle)}（${periodLabel}）</div>
       </div>
       <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
-        <div class="text-[11px] font-bold text-emerald-800">📊 佔選定市場比重 & 月均拉貨</div>
+        <div class="text-[11px] font-bold text-emerald-800">📊 佔該區比重 & 月均拉貨</div>
         <div class="text-2xl font-black text-emerald-900">${sharePct}% <span class="text-xs font-normal text-slate-600">（約 ${monthlyAvgMt.toLocaleString()} MT/月）</span></div>
-        <div class="text-[11px] text-slate-600">該區同鋼種總量：${marketTotalMt.toLocaleString()} MT｜CR3 集中度：${cr3Pct}%</div>
+        <div class="text-[11px] text-slate-600">${escapeHtml(subLabel)}總盤：${marketTotalMt.toLocaleString()} MT｜CR3 集中度：${cr3Pct}%</div>
       </div>
       <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
-        <div class="text-[11px] font-bold text-amber-900">🏆 區間 Top 3 客戶</div>
+        <div class="text-[11px] font-bold text-amber-900">🏆 ${escapeHtml(subLabel)} Top 3 客戶</div>
         <div class="text-xs text-slate-800 space-y-0.5 pt-0.5">
           ${top5.slice(0, 3).map((c, i) => `<div class="flex justify-between"><span>${i + 1}. <b>${escapeHtml(c.customer)}</b></span><span class="font-mono font-bold">${c.total.toLocaleString()} MT</span></div>`).join("") || "<span class='text-slate-400'>無接單紀錄</span>"}
         </div>
       </div>
       <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
-        <div class="text-[11px] font-bold text-rose-900">⚠️ 季比異動（${qOptions.find(q => q.key === window.B2_STATE.compareFrom)?.label} &rarr; ${qOptions.find(q => q.key === window.B2_STATE.compareTo)?.label}）</div>
+        <div class="text-[11px] font-bold text-rose-900">⚠️ 季比異動（${labelMap[window.B2_STATE.compareFrom] || ""} &rarr; ${labelMap[window.B2_STATE.compareTo] || ""}）</div>
         <div class="text-xs text-slate-700 leading-relaxed">
           <div>• <b>前期有單、本期掛零：</b>${stoppedList.length} 家${stoppedList.length ? `（如 ${escapeHtml(stoppedList[0].customer)} -${stoppedList[0].prev.toLocaleString()} MT）` : ""}</div>
           <div>• <b>季增放量成長：</b>${growingList.length} 家${growingList.length ? `（如 ${escapeHtml(growingList[0].customer)} +${(growingList[0].curr - growingList[0].prev).toLocaleString()} MT）` : ""}</div>
@@ -1223,9 +1358,10 @@ function renderB2AnalyticsDashboard() {
   }
 
   window.__LAST_B2_QUERY_SUMMARY__ = {
+    subRegion: selSub === "ALL" ? "全遠國" : selSub,
     products: selProds.join("+"),
     customers: selCusts.length > 0 ? selCusts.join("、") : "全部客戶",
-    periodRange: `${activeQKeys[0]} ~ ${activeQKeys[activeQKeys.length - 1]}`,
+    periodRange: `${activeTimeKeys[0]} ~ ${activeTimeKeys[activeTimeKeys.length - 1]}`,
     totalMt: targetTotalMt,
     sharePct,
     monthlyAvgMt,
@@ -1238,7 +1374,7 @@ function copyB2QuerySummary() {
   if (!s) return;
   const lines = [
     "【中貿國際 P15 | 遠國接單交叉統計摘要（純數量版）】",
-    `• 篩選鋼種：${s.products}`,
+    `• 地區/國別：${s.subRegion}｜鋼種：${s.products}`,
     `• 篩選客戶：${s.customers}`,
     `• 統計期間：${s.periodRange}`,
     `• 累計接單總量：${s.totalMt.toLocaleString()} MT（月均 ${s.monthlyAvgMt.toLocaleString()} MT｜佔比 ${s.sharePct}%）`,
@@ -1253,14 +1389,23 @@ function renderOrdersView() {
   const prod = window.CURRENT_PRODUCT || "CR";
   const prodNames = { CR: "冷軋 (CR)", ES: "電磁鋼 (ES)", EG: "電鍍鋅 (EG)" };
   const orderKeyMap = { CR: "crOrders", ES: "esOrders", EG: "egOrders" };
+  const subLabel = window.B2_STATE.selectedSubRegion === "ALL" ? "" : `【${window.B2_STATE.selectedSubRegion}】`;
 
   const titleEl = document.getElementById("orderTableTitle");
-  if (titleEl) titleEl.innerText = `B-2 | P15 遠國${prodNames[prod]} 客戶別跨季接單明細（MT｜已過濾機密單價）`;
+  if (titleEl) titleEl.innerText = `B-2 | P15 遠國${subLabel}${prodNames[prod]} 客戶別交期接單明細（MT）`;
+
+  // 更新歷史欄位展開/收合按鈕文字
+  const histToggleBtn = document.getElementById("b2-toggle-history-btn");
+  if (histToggleBtn) {
+    histToggleBtn.innerText = window.B2_STATE.showHistoryCols
+      ? "📁 收合歷史季別（鎖定 2026 Q4 ~ 2027 Q1 近期交期）"
+      : "📂 展開歷史季別（2026 Q1 ~ Q3）";
+  }
 
   const tsEl = document.getElementById("dataTimestampHint");
   const updatedDate = window.DB?.orderSummary?.updatedAt || window.DB?.lastUpdated || "";
   if (tsEl && updatedDate) {
-    tsEl.innerText = `📅 接單統計基準日：${updatedDate}`;
+    tsEl.innerText = `📅 接單統計基準日：${updatedDate}（目前表格優先鎖定 2026 Q4 ~ 2027 Q1 近期交期月份）`;
   }
 
   const cardsEl = document.getElementById("orderSummaryCards");
@@ -1307,22 +1452,25 @@ function renderOrdersView() {
   }
 
   const colLabelMap = {
-    q1_2026: "2026 Q1", feb_2026: "2月", mar_2026: "3月", apr_2026: "4月",
-    q2_2026: "2026 Q2", may_2026: "5月", jun_2026: "6月", jul_2026: "7月",
-    q3_2026: "2026 Q3", aug_2026: "8月", sep_2026: "9月", oct_2026: "10月",
-    q4_2026: "2026 Q4", nov_2026: "11月", dec_2026: "12月", jan_2027: "27/1月",
+    q1_2026: "2026 Q1", feb_2026: "26/2月", mar_2026: "26/3月", apr_2026: "26/4月",
+    q2_2026: "2026 Q2", may_2026: "26/5月", jun_2026: "26/6月", jul_2026: "26/7月",
+    q3_2026: "2026 Q3", aug_2026: "26/8月", sep_2026: "26/9月", oct_2026: "26/10月",
+    q4_2026: "2026 Q4", nov_2026: "26/11月", dec_2026: "26/12月", jan_2027: "27/1月",
     q1_2027: "2027 Q1", feb_2027: "27/2月", mar_2027: "27/3月", apr_2027: "27/4月"
   };
 
-  // 僅顯示有實際數字的欄位或季度欄位，讓表格精簡好讀
-  const allPossibleKeys = B2_PERIOD_ORDER.map(p => p.key);
-  const periodKeys = allPossibleKeys.filter(k =>
+  // 若未展開歷史季別，只顯示 isRecent (2026 Q4 ~ 2027 Q1) 的欄位；展開後才顯示全部歷史季度
+  const candidateMeta = window.B2_STATE.showHistoryCols
+    ? B2_PERIOD_ORDER
+    : B2_PERIOD_ORDER.filter(p => p.isRecent);
+
+  const periodKeys = candidateMeta.map(p => p.key).filter(k =>
     k.startsWith("q") ? rawRows.some(r => r[k] !== undefined) : rawRows.some(r => numVal(r[k]) > 0)
   );
-  const activeQKeys = getSelectedQuarterKeysInRange(window.B2_STATE.startPeriod, window.B2_STATE.endPeriod);
+  const activeTimeKeys = getActiveTimeKeys();
 
   const filtered = rawRows.filter(r => {
-    if (!matchesGlobalFilter(r, `${r.region || ""} ${r.subRegion || ""}`)) return false;
+    if (!matchesB2RegionAndSubRegion(r)) return false;
     if (selCusts.length > 0 && !selCusts.includes(r.customer)) return false;
     if (hideZero) {
       const sum = periodKeys.reduce((acc, k) => acc + numVal(r[k]), 0);
@@ -1333,10 +1481,10 @@ function renderOrdersView() {
 
   headEl.innerHTML = `
     <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
-      <th class="py-2.5 px-3">區域</th>
+      <th class="py-2.5 px-3 sticky left-0 bg-slate-100 z-10">區域</th>
       <th class="py-2.5 px-3">國家/地區</th>
       <th class="py-2.5 px-3">客戶名稱</th>
-      ${periodKeys.map(k => `<th class="py-2.5 px-3 text-right ${k.startsWith("q") ? "font-bold text-slate-900" : "text-slate-500 bg-slate-50"}">${colLabelMap[k] || k}</th>`).join("")}
+      ${periodKeys.map(k => `<th class="py-2.5 px-3 text-right ${k.startsWith("q") ? "font-bold text-slate-900 bg-slate-200/60" : "text-slate-600"}">${colLabelMap[k] || k}</th>`).join("")}
       <th class="py-2.5 px-3 text-right bg-blue-50 font-bold text-blue-950">選定期間合計</th>
     </tr>
   `;
@@ -1347,17 +1495,17 @@ function renderOrdersView() {
 
   bodyEl.innerHTML = filtered.map(r => {
     let rowSelectedRangeSum = 0;
-    activeQKeys.forEach(qk => { rowSelectedRangeSum += numVal(r[qk]); });
+    activeTimeKeys.forEach(k => { rowSelectedRangeSum += numVal(r[k]); });
     const tds = periodKeys.map(k => {
       const val = numVal(r[k]);
       colTotals[k] += val;
-      const isSubMonth = !k.startsWith("q");
-      return `<td class="py-2 px-3 text-right font-mono text-xs ${isSubMonth ? "text-slate-500 bg-slate-50/50" : "font-semibold text-slate-800"}">${val > 0 ? val.toLocaleString() : "-"}</td>`;
+      const isQuarter = k.startsWith("q");
+      return `<td class="py-2 px-3 text-right font-mono text-xs ${isQuarter ? "font-bold text-slate-900 bg-slate-50" : "text-slate-600"}">${val > 0 ? val.toLocaleString() : "-"}</td>`;
     }).join("");
     grandTotal += rowSelectedRangeSum;
 
     return `
-      <tr class="hover:bg-slate-50">
+      <tr class="hover:bg-blue-50/40">
         <td class="py-2 px-3 text-xs font-semibold text-slate-600">${escapeHtml(r.region || "-")}</td>
         <td class="py-2 px-3 text-xs text-slate-500">${escapeHtml(r.subRegion || "-")}</td>
         <td class="py-2 px-3 text-xs font-bold text-slate-900">${escapeHtml(r.customer || "-")}</td>
@@ -1383,7 +1531,14 @@ window.handleB2ExcelDragLeave = handleB2ExcelDragLeave;
 window.handleB2ExcelDrop = handleB2ExcelDrop;
 window.handleB2ExcelSelect = handleB2ExcelSelect;
 window.processB2OrdersExcelFile = processB2OrdersExcelFile;
+window.setB2SubRegion = setB2SubRegion;
 window.toggleB2ProductFilter = toggleB2ProductFilter;
+window.setB2TimeMode = setB2TimeMode;
+window.toggleB2HistoryCols = toggleB2HistoryCols;
+window.onB2CustomerSearchInput = onB2CustomerSearchInput;
+window.toggleB2CustomerChip = toggleB2CustomerChip;
+window.clearB2CustomerSelection = clearB2CustomerSelection;
+window.toggleB2ActiveChipOnly = toggleB2ActiveChipOnly;
 window.onB2QueryFilterChange = onB2QueryFilterChange;
 window.resetB2QueryFilters = resetB2QueryFilters;
 window.copyB2QuerySummary = copyB2QuerySummary;
