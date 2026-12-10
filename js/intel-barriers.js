@@ -1078,92 +1078,566 @@ function resetMarketPrices() {
   }
 }
 
-function renderTradeBarriers() {
-  const container = document.getElementById("policyContainer");
-  if (!container) return;
-  const region = window.CURRENT_REGION || "ALL";
-  const search = (document.getElementById("globalSearch")?.value || "").toLowerCase();
+// ==================== C-1 各國 AD / 關稅查詢 ＋ 雙 Excel 拖曳同步 ＋ 銷售決策 SWOT 戰情引擎 ====================
+window.C1_STATE = {
+  marketFilter: "ALL",
+  productFilter: "CR",
+  exporterFilter: "台灣",
+  keyword: "",
+  swotProduct: "CR",
+  swotMarket: "ALL"
+};
 
-  const dbPolicies = Array.isArray(window.DB?.tradePolicies) ? window.DB.tradePolicies : [];
-  const filteredDbPolicies = dbPolicies.filter(p => {
-    if (region !== "ALL") {
-      const m = p.market || "";
-      const matchNA = region === "北美" && (m.includes("美") || m.includes("US"));
-      const matchEU = region === "歐洲" && (m.includes("歐") || m.includes("EU"));
-      const matchUK = region === "英國" && (m.includes("英") || m.includes("UK"));
-      const matchKR = region === "韓國" && (m.includes("韓") || m.includes("KR"));
-      if (!m.includes(region) && !matchNA && !matchEU && !matchUK && !matchKR) return false;
+const C1_MARKET_PROFILES = {
+  "🇺🇸 美國": {
+    region: "北美",
+    baseTariff: "232 關稅 50%（所有國家一致）",
+    twAdvantage: "台灣冷軋 (CR) AD/CVD 0%（零反傾銷稅），鍍面舊案中鋼 0.71%；中國 CR 合計逾 531%、日本 CR 121.35%、韓國銷美暴增遭提告調查。",
+    weakness: "50% 232 關稅墊高資金成本；HR 有 29.14% AD、ES 有 27.54% AD；中鋼不擔任 IOR。",
+    opportunity: "美國本土 CR 高達 $1,764/MT 且交期延至 Q1，資料中心機櫃與超寬冷軋（如 SDI 鏽皮轉單）缺口極大，台灣 CR 為進口首選。",
+    threat: "美國商務部強化 PMS（特殊市場狀況）認定與反規避查核（嚴防中國底材轉運）。",
+    priority: "HIGH"
+  },
+  "🇪🇺 歐盟": {
+    region: "歐洲",
+    baseTariff: "Cat.2 配額內 0%（超額 50%）＋ CBAM",
+    twAdvantage: "台灣享有獨立國家配額（含中鴻轉讓與自由額度），且一貫高爐製程具備 Melt & Pour 原產地優勢；SGS 查證 CBAM Actual Value 遠低於預設值 €96。",
+    weakness: "冷軋面臨 20.7% AD 稅（中鋼/中鴻），配額總量縮減且 2026/7 新制若超額將面臨 AD + 50% SG 疊加。",
+    opportunity: "俄白鋼材禁入且日韓受限，北歐進口 CR 報價回升至 €720–730/MT；高品級冷軋、電鍍鋅 EG（無 AD）與電磁鋼 ES（3B 國家配額）具高毛利空間。",
+    threat: "配額搶報關時程緊迫（3/1 前裝船期限），且買方要求提供經第三方查證之 CBAM 實際排碳數據。",
+    priority: "MEDIUM"
+  },
+  "🇬🇧 英國": {
+    region: "英國",
+    baseTariff: "冷軋 (CR) 無配額限制、AD 0%",
+    twAdvantage: "英國自 2025 年起取消冷軋防衛配額限制且對台 AD 0%（比歐盟省下 20.7% 稅負）；Tata Steel UK 轉型單軋廠後進口依賴度高達 99%。",
+    weakness: "中國冷軋 AD 屆期後重返英國市場形成一般級低價比價壓力；2027 年起實施 UK CBAM。",
+    opportunity: "AI 資料中心機櫃（Upton Steel 每月 500 噸 DC01）與 3.0mm 厚規冷軋（日韓供應受限）為台灣最強利基切入點。",
+    threat: "英國公共工程採購提高本土鋼材比重，且加工後再轉銷歐盟須留意原產地規則。",
+    priority: "HIGH"
+  },
+  "🇨🇦 加拿大": {
+    region: "北美",
+    baseTariff: "非 FTA 國 TRQ 配額（超額 50%）＋ 中國熔鑄 25%",
+    twAdvantage: "台灣冷軋無 AD/CVD（中國 CR 103.5%、越南 CR 105.7%、韓國 CR 64.3% 均遭重課）；加拿大對中國熔鑄鋼材加徵 25% 附加稅。",
+    weakness: "非 FTA 國季配額縮減（冷軋單國季上限約 3,454 MT）採先搶先贏，超出課 50%；鍍面 CG/EG 台灣 Others 稅率 33.2%。",
+    opportunity: "加西服務中心（Cascadia 等）因 Stelco 關停產線與資料中心專案，對 16G×60\"、12G×72\" 寬薄冷軋需求強勁，可搶占每季初免稅配額窗口。",
+    threat: "加拿大政府擬縮短複查週期並推動 Buy Canadian 國產優先政策。",
+    priority: "MEDIUM"
+  },
+  "🇧🇷 巴西": {
+    region: "中南美",
+    baseTariff: "TRQ 配額內 10.8%~12.6% / 配額外 25%~35%",
+    twAdvantage: "巴西於 2026 年對中國熱軋 ($221–530/MT)、冷軋 ($322–641/MT)、鍍面 ($284–709/MT) 全面課徵高額反傾銷稅，大幅排除中國低價貨。",
+    weakness: "非配額內超額關稅達 25%~35%，且需配合當地進口商之 4 個月滾動配額（Inciso I / II）；ES 中鋼有 $90/MT AD（POSCO $0）。",
+    opportunity: "中國被重稅排除後，巴西經銷商急尋冷軋與鍍面替代貨源，台灣高品質冷軋具顯著轉單切入機會。",
+    threat: "巴西正研擬效法歐盟導入 Melt & Pour 熔鑄地溯源制度。",
+    priority: "HIGH"
+  },
+  "🇲🇽 墨西哥": {
+    region: "中南美",
+    baseTariff: "非 FTA 臨時關稅 10%~35%（PROSEC/IMMEX 豁免）",
+    twAdvantage: "墨西哥對中國 HR ($305–355/MT)、越南 HR ($272–286/MT)、中國 CR (66%~103%)、韓國 CR (60.4%) 課徵重稅，且台灣 CR/HR 無 AD。",
+    weakness: "台灣與墨西哥無 FTA，一般進口適用 10%~35% 臨時關稅；鍍面 EG/GI 中鋼有 22.26% AD。",
+    opportunity: "鎖定具備 PROSEC 或 IMMEX 加工出口資格之墨西哥客戶（如家電、工具機、分條中心），可享 0% 關稅進口中鋼冷軋與電磁鋼。",
+    threat: "銷往美國之墨國加工件受美墨邊境 Melt & Pour 規範限制，且墨國嚴審進口鋼廠白名單。",
+    priority: "MEDIUM"
+  },
+  "🇮🇳 印度": {
+    region: "中南美",
+    baseTariff: "MFN 7.5%+社福捐 0.75%（高於 MIP 門檻免徵 SG）",
+    twAdvantage: "中鋼具備完整印度 BIS 強制認證；高階冷軋（CIF > $824/MT）與電磁鋼 ES（排除在防衛稅外）可免徵 11.5% 防衛稅，且印度對中國 ES 課徵 $223–415/MT AD。",
+    weakness: "台灣無 FTA 須負擔 8.25% 基礎關稅（日韓東協 0%）；印度海關嚴格要求前段製程原料 MTC 溯源。",
+    opportunity: "配合中鋼印度子公司 CSCI 供應高規電磁鋼 ES 與車用/家電冷軋，避開低價競爭。",
+    threat: "BIS 認證與前段原料品證書查核行政門檻高。",
+    priority: "MEDIUM"
+  },
+  "🇰🇷 韓國": {
+    region: "韓國",
+    baseTariff: "MFN 0%（零關稅）＋ 對中日熱軋課徵 AD/MIP",
+    twAdvantage: "零關稅且船期僅 2~3 天；韓國對中國與日本熱軋課徵 28%~33.5% 反傾銷稅／MIP 限價，對中國鍍鋅課徵 22%~33.7% 臨時 AD。",
+    weakness: "POSCO 與 Hyundai Steel 本土供應鏈強大，且越南料積極搶進韓國一般市場。",
+    opportunity: "切入韓國二三級非汽車用冷軋、熱軋與高規電鍍鋅補庫缺口。",
+    threat: "韓國本土建商景氣偏弱，韓廠內銷轉外銷壓力外溢至周邊市場。",
+    priority: "MEDIUM"
+  },
+  "🇦🇺 澳洲": {
+    region: "大洋洲",
+    baseTariff: "MFN 0%~5%（台灣 CR/HR/PLT 關稅 0%）",
+    twAdvantage: "澳洲對中國熱軋課徵 38.1%~82.4% 雙反稅（中鋼僅 3.2% AD），對中國盤元課 39.5% AD，台灣冷軋 0% 關稅且無 AD。",
+    weakness: "鍍鋅 CG 中鋼有 8.6% AD（CSVC 0%）；澳洲鋼鐵協會申請緊急防衛配額。",
+    opportunity: "澳洲買家重視品質，中鋼熱軋（3.2% AD）與冷軋在澳洲結構管與服務中心具高度替代中國料優勢。",
+    threat: "澳洲核准中國超寬版熱軋（≥1,580mm）豁免 AD，須防範局部規格比價。",
+    priority: "HIGH"
+  },
+  "🇹🇭 泰國": {
+    region: "東南亞",
+    baseTariff: "MFN 5%（日韓中東協 FTA 0%）",
+    twAdvantage: "中鋼熱軋 AD 僅 3.45%（遠低於中國 30.91%、越南 24.38%~42.34%、韓國 13.58%~58.85%）；中鋼冷軋 AD 8.8% 低於中國 20.11% 與越南 14.35%。",
+    weakness: "台灣無 FTA 須負擔 5% 基礎關稅（日韓東協 0%）。",
+    opportunity: "泰國汽車與家電供應鏈密集，厚板 >50mm 與高規冷軋/電磁鋼具穩定利基。",
+    threat: "中國鋼廠透過添加合金元素規避稅則（泰國已擴大反規避課稅）。",
+    priority: "LOW"
+  }
+};
+
+function getC1TariffMatrix() {
+  if (Array.isArray(window.DB?.tariffMatrix) && window.DB.tariffMatrix.length > 0) {
+    return window.DB.tariffMatrix;
+  }
+  return Array.isArray(window.__EMBEDDED_TRADE_DATA__?.tariffMatrix) ? window.__EMBEDDED_TRADE_DATA__.tariffMatrix : [];
+}
+
+function getC1WeeklyCases() {
+  if (Array.isArray(window.DB?.c54Cases) && window.DB.c54Cases.length > 0) {
+    return window.DB.c54Cases;
+  }
+  return Array.isArray(window.__EMBEDDED_TRADE_DATA__?.c54Cases) ? window.__EMBEDDED_TRADE_DATA__.c54Cases : [];
+}
+
+function setC1Filter(key, val) {
+  window.C1_STATE[key] = val;
+  renderTradeBarriers();
+}
+
+function onC1KeywordInput(val) {
+  window.C1_STATE.keyword = String(val || "");
+  renderTradeBarriers();
+}
+
+function handleC1ExcelDragOver(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("c1ExcelDropZone")?.classList.add("border-blue-700", "bg-blue-100");
+}
+
+function handleC1ExcelDragLeave(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("c1ExcelDropZone")?.classList.remove("border-blue-700", "bg-blue-100");
+}
+
+function handleC1ExcelDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("c1ExcelDropZone")?.classList.remove("border-blue-700", "bg-blue-100");
+  const files = e.dataTransfer?.files;
+  if (files && files.length > 0) {
+    processC1TradeExcelFiles(files);
+  }
+}
+
+function handleC1ExcelSelect(e) {
+  const files = e.target?.files;
+  if (files && files.length > 0) {
+    processC1TradeExcelFiles(files);
+  }
+  if (e.target) e.target.value = "";
+}
+
+function fmtExcelRateJs(val) {
+  if (val === null || val === undefined || val === "") return "";
+  if (typeof val === "number") {
+    if (val === 0) return "0%";
+    if (Math.abs(val) > 0 && Math.abs(val) <= 6.0) {
+      return `${parseFloat((val * 100).toFixed(2))}%`;
     }
-    if (search && !JSON.stringify(p).toLowerCase().includes(search)) return false;
-    return true;
-  });
+    return String(val);
+  }
+  return String(val).trim();
+}
 
-  let dbBannerHtml = "";
-  if (filteredDbPolicies.length > 0) {
-    dbBannerHtml = `
-      <div class="col-span-full bg-slate-900 text-white rounded-2xl p-5 shadow-md space-y-3">
-        <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-          <span class="text-xs font-extrabold text-amber-400 tracking-wider uppercase">📡 最新貿易政策與關稅動態快報（同步自 data/db.json）</span>
-          <span class="text-[11px] text-slate-400">更新日期：${window.DB?.lastUpdated || "2026-12-01"}</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          ${filteredDbPolicies.map(p => `
-            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5 space-y-1">
-              <div class="flex justify-between items-center">
-                <span class="font-bold text-blue-300">${p.market || ""}</span>
-                <span class="text-[11px] font-bold text-amber-300">${p.issue || ""}</span>
-              </div>
-              <p class="text-slate-200 leading-relaxed pt-1">${p.detail || ""}</p>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-    `;
+function normC1ProductJs(p) {
+  const s = String(p || "").toUpperCase().replace(/\n/g, " ").trim();
+  if (!s) return "";
+  if (s.includes("NGO") || s.includes("NOE") || s.includes("ES") || s.includes("電磁")) return "ES";
+  if (s.includes("PLATE") || s.includes("PLT") || s.includes("鋼板") || s === "PL") return "PLT";
+  if (s.includes("HR/PO") || s.includes("PLATE/ HR")) return "HR/PO";
+  if (s.includes("HR") || s.includes("熱軋")) return "HR";
+  if (s.includes("PO") || s.includes("酸洗")) return "PO";
+  if (s.includes("CR") || s.includes("冷軋")) return "CR";
+  if (s.includes("EG") && (s.includes("GI") || s.includes("CG"))) return "EG/GI";
+  if (s.includes("EG") || s.includes("電鍍")) return "EG";
+  if (s.includes("GI") || s.includes("CG") || s.includes("GA") || s.includes("GL") || s.includes("鍍")) return "GI/CG";
+  if (s.includes("WR") || s.includes("盤元") || s.includes("線材")) return "WR";
+  if (s.includes("PP") || s.includes("彩塗")) return "PP";
+  if (s.includes("ALL") || s.includes("全")) return "ALL";
+  return s;
+}
+
+function normC1ExporterJs(e) {
+  const s = String(e || "").replace(/\*+|\(.*?\)|（.*?）/g, "").trim();
+  const low = s.toLowerCase();
+  if (!s) return "";
+  if (s.includes("台") || low.includes("taiwan")) return "台灣";
+  if (s.includes("大陸") || s.includes("中國") || low.includes("china")) return "中國大陸";
+  if (s.includes("韓") || low.includes("korea")) return "韓國";
+  if (s.includes("日") || low.includes("japan")) return "日本";
+  if (s.includes("越") || low.includes("vietnam")) return "越南";
+  if (s.includes("印") || low.includes("india")) return "印度";
+  if (s.includes("歐") || low.includes("eu")) return "歐盟";
+  if (s.includes("俄") || low.includes("russia")) return "俄羅斯";
+  if (s.includes("土") || low.includes("turkey")) return "土耳其";
+  if (s.includes("巴") || low.includes("brazil")) return "巴西";
+  if (s.includes("美") || low.includes("usa")) return "美國";
+  if (s.includes("加") || low.includes("canada")) return "加拿大";
+  if (s.includes("墨") || low.includes("mexico")) return "墨西哥";
+  if (s.includes("馬") || low.includes("malaysia")) return "馬來西亞";
+  return s;
+}
+
+async function processC1TradeExcelFiles(fileList) {
+  const statusEl = document.getElementById("c1ExcelStatus");
+  if (statusEl) statusEl.innerText = "⏳ 正在解析貿易障礙 Excel 檔案...";
+
+  if (typeof XLSX === "undefined") {
+    alert("Excel 解析元件 (SheetJS) 尚未載入完成，請重新整理頁面後再試。");
+    return;
   }
 
-  const filteredBarriers = tradeBarriersData.filter(item => {
-    const matchRegion = region === "ALL" || item.region === region;
-    const matchSearch = !search || JSON.stringify(item).toLowerCase().includes(search);
-    return matchRegion && matchSearch;
-  });
+  await ensureBaseDbLoadedBeforeMerge();
+  const summaryMsgs = [];
 
-  const cardsHtml = filteredBarriers.map(b => `
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4">
-      <div>
-        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3 mb-3">
-          <h3 class="text-base font-black text-slate-900">${b.country}</h3>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${b.badgeColor}">${b.badge}</span>
-        </div>
-        <div class="space-y-2 mb-4">
-          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">📌 現行關稅與貿易壁壘明細</div>
-          <div class="bg-slate-50 rounded-xl border border-slate-200 divide-y divide-slate-200 text-xs">
-            ${b.tariffs.map(t => `
-              <div class="p-2.5 flex justify-between items-center gap-2">
-                <div>
-                  <span class="font-bold text-slate-800 block">${t.item}</span>
-                  <span class="text-[11px] text-slate-500">${t.status}</span>
-                </div>
-                <span class="font-extrabold text-rose-700 bg-rose-50 px-2 py-1 rounded border border-rose-200 shrink-0">${t.rate}</span>
-              </div>
-            `).join("")}
+  try {
+    for (const file of Array.from(fileList)) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+
+      // 判斷是否為「C54每周更新貿易障礙表.xlsx」（含 YYYY.MM.DD 工作表）
+      const datedSheets = wb.SheetNames.filter(n => /^20\d{2}\.\d{2}\.\d{2}$/.test(n.trim())).sort();
+      if (datedSheets.length > 0) {
+        const latestSheet = datedSheets[datedSheets.length - 1];
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[latestSheet], { header: 1, defval: null });
+        const headers = (rows[1] || []).map(h => String(h || "").trim());
+        const parsedCases = [];
+        for (let r = 2; r < rows.length; r++) {
+          const row = rows[r] || [];
+          if (!row.some(v => v !== null && v !== "")) continue;
+          const obj = {};
+          headers.forEach((h, i) => { if (h) obj[h] = row[i]; });
+          const country = String(obj["發起國"] || "").trim();
+          const prodRaw = String(obj["鋼品"] || "").trim();
+          const mtype = String(obj["型態"] || "").trim();
+          if (!country && !prodRaw && !mtype) continue;
+          parsedCases.push({
+            sheetDate: latestSheet.replace(/\./g, "-"),
+            region: String(obj["區域"] || "遠國").trim(),
+            country,
+            productRaw: prodRaw.replace(/\n/g, " "),
+            product: normC1ProductJs(prodRaw),
+            measureType: mtype.replace(/\n/g, " "),
+            targetCountries: String(obj["目標國"] || "").replace(/\n/g, " ").trim(),
+            affectsGroup: String(obj["影響集團"] || "").trim(),
+            cscAd: String(obj["中鋼AD"] || "").trim(),
+            opportunity: String(obj["商機"] || "").trim(),
+            millRates: String(obj["鋼廠稅率"] || "").trim(),
+            status: String(obj["狀態"] || "").trim(),
+            description: String(obj["說明"] || "").trim().slice(0, 450),
+            cscAnalysis: String(obj["中鋼應對/分析"] || "").trim().slice(0, 450),
+            docRef: String(obj["中鋼文號/參考文獻"] || obj["文號"] || "").trim()
+          });
+        }
+        if (parsedCases.length > 0) {
+          window.DB.c54Cases = parsedCases;
+          window.DB.c54WeeklyDate = latestSheet.replace(/\./g, "-");
+          summaryMsgs.push(`C54 每週動態（${latestSheet}）共 ${parsedCases.length} 筆`);
+        }
+      }
+
+      // 判斷是否為「中鋼主要外銷市場貿易障礙彙整表(By 國別).xlsx」
+      const countryConfigs = [
+        ["USA (CSC)", "🇺🇸 美國", "北美"],
+        ["EU", "🇪🇺 歐盟", "歐洲"],
+        ["UK", "🇬🇧 英國", "英國"],
+        ["Canada", "🇨🇦 加拿大", "北美"],
+        ["Brazil 2026", "🇧🇷 巴西", "中南美"],
+        ["Mexico", "🇲🇽 墨西哥", "中南美"],
+        ["India", "🇮🇳 印度", "中南美"],
+        ["South Korea", "🇰🇷 韓國", "韓國"],
+        ["Japan", "🇯🇵 日本", "東北亞"],
+        ["Australia", "🇦🇺 澳洲", "大洋洲"],
+        ["Thailand", "🇹🇭 泰國", "東南亞"],
+        ["Indonesia", "🇮🇩 印尼", "東南亞"],
+        ["Vietnam", "🇻🇳 越南", "東南亞"],
+        ["Philippines", "🇵🇭 菲律賓", "東南亞"],
+        ["Malaysia", "🇲🇾 馬來西亞", "東南亞"],
+        ["South Africa", "🇿🇦 南非", "非洲"],
+        ["China ", "🇨🇳 中國大陸", "中國"]
+      ];
+      const matchedCountrySheets = countryConfigs.filter(([sn]) => wb.SheetNames.includes(sn));
+      if (matchedCountrySheets.length > 0) {
+        const parsedTariffs = [];
+        matchedCountrySheets.forEach(([sname, cLabel, regLabel]) => {
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sname], { header: 1, defval: null });
+          let hIdx = -1;
+          for (let r = 0; r < Math.min(6, rows.length); r++) {
+            if ((rows[r] || []).some(c => String(c || "").includes("產品別"))) { hIdx = r; break; }
+          }
+          if (hIdx === -1) return;
+          const colNames = (rows[hIdx] || []).map(c => String(c || "").replace(/\n/g, " ").trim());
+          const srcCol = colNames.findIndex(h => h.includes("進口來源"));
+          const millCol = colNames.findIndex(h => h.includes("鋼廠"));
+          const tariffCol = colNames.findIndex(h => (h.includes("關稅") || h.includes("配額內關稅")) && !h.includes("232") && !h.includes("301") && !h.includes("Fentaynl") && !h.includes("對等") && !h.includes("熔煉"));
+          const s232Col = colNames.findIndex(h => h.includes("232"));
+          const adCol = colNames.findIndex(h => h.includes("反傾銷") && !h.includes("說明") && !h.includes("號碼") && !h.includes("HS"));
+          const cvdCol = colNames.findIndex(h => h.includes("反補貼") && !h.includes("號碼"));
+          const sgCol = colNames.findIndex(h => h.includes("防衛措施") || h.includes("配額外關稅"));
+          const noteCol = colNames.findIndex(h => h.includes("備註") || h.includes("說明"));
+
+          let curProdRaw = "", curSubType = "", curExporter = "", curTariff = "", curS232 = "", curSg = "";
+          for (let r = hIdx + 1; r < Math.min(rows.length, 140); r++) {
+            const vals = rows[r] || [];
+            if (!vals.some(v => v !== null && v !== "")) continue;
+            const c0 = String(vals[0] || "").trim();
+            if (["註", "備註", "最後修訂", "資料來源", "FTA"].some(k => c0.startsWith(k))) break;
+            if (c0) { curProdRaw = c0.replace(/\n/g, " "); curSubType = ""; }
+            const c1 = String(vals[1] || "").trim();
+            if (c1 && srcCol > 1) curSubType = c1.replace(/\n/g, " ");
+            const cSrc = String(vals[srcCol >= 0 ? srcCol : 2] || "").trim();
+            if (cSrc) {
+              if (cSrc.includes(":") && cSrc.length > 30) continue;
+              curExporter = normC1ExporterJs(cSrc);
+              curTariff = ""; curS232 = ""; curSg = "";
+            }
+            if (!curProdRaw || !curExporter) continue;
+            if (tariffCol >= 0 && vals[tariffCol] !== null && vals[tariffCol] !== "") curTariff = fmtExcelRateJs(vals[tariffCol]);
+            if (s232Col >= 0 && vals[s232Col] !== null && vals[s232Col] !== "") curS232 = fmtExcelRateJs(vals[s232Col]);
+            if (sgCol >= 0 && vals[sgCol] !== null && vals[sgCol] !== "") curSg = fmtExcelRateJs(vals[sgCol]);
+
+            parsedTariffs.push({
+              market: cLabel,
+              region: regLabel,
+              product: normC1ProductJs(curProdRaw),
+              productRaw: curProdRaw,
+              subType: curSubType,
+              exporter: curExporter,
+              mill: millCol >= 0 ? String(vals[millCol] || "ALL").replace(/\n/g, " ").strip?.() || String(vals[millCol] || "ALL").replace(/\n/g, " ").trim() : "ALL",
+              mfnTariff: curTariff || "0%",
+              extraTariff: curS232,
+              adRate: (adCol >= 0 ? fmtExcelRateJs(vals[adCol]) : "") || "0% (無)",
+              cvdRate: cvdCol >= 0 ? fmtExcelRateJs(vals[cvdCol]) : "",
+              safeguard: curSg,
+              note: noteCol >= 0 ? String(vals[noteCol] || "").replace(/\n/g, " ").trim().slice(0, 220) : ""
+            });
+          }
+        });
+        if (parsedTariffs.length > 0) {
+          window.DB.tariffMatrix = parsedTariffs;
+          summaryMsgs.push(`By 國別關稅與 AD 矩陣（${matchedCountrySheets.length} 國）共 ${parsedTariffs.length} 筆`);
+        }
+      }
+    }
+
+    if (summaryMsgs.length === 0) {
+      throw new Error("未偵測到 C54 每週貿易障礙表或 By 國別貿易障礙彙整表的標準工作表格式。");
+    }
+
+    saveDraftToLocal();
+    renderAllViews();
+    if (statusEl) statusEl.innerText = `✅ 已同步更新：${summaryMsgs.join(" ＋ ")}（可按頂部「儲存並發布至 GitHub」永久保存）`;
+    alert(`✅ 貿易障礙資料庫同步更新完成！\n• 更新項目：${summaryMsgs.join("\n• ")}\n\n💡 下方稅率查詢器與銷售決策 SWOT 儀表板已即時連動更新！`);
+  } catch (err) {
+    console.error("C-1 Excel 解析失敗:", err);
+    if (statusEl) statusEl.innerText = "❌ 匯入失敗：" + err.message;
+    alert("❌ 貿易障礙 Excel 解析失敗：" + err.message);
+  }
+}
+
+function renderC1DecisionAndSwot() {
+  const swotBox = document.getElementById("c1SwotDashboard");
+  if (!swotBox) return;
+
+  const prod = window.C1_STATE.swotProduct || "CR";
+  const mkt = window.C1_STATE.swotMarket || "ALL";
+  const prodNames = { CR: "冷軋 (CR)", ES: "電磁鋼 (ES)", GI: "鍍面鋼捲 (EG/GI)", HR: "熱軋 (HR)", PLT: "鋼板 (PLT)" };
+
+  // 結合 B-2 接單統計與 C-1 市場 profile 產出推薦優先級與 SWOT
+  const crOrders = Array.isArray(window.DB?.crOrders) ? window.DB.crOrders : [];
+  const esOrders = Array.isArray(window.DB?.esOrders) ? window.DB.esOrders : [];
+
+  const marketEntries = Object.entries(C1_MARKET_PROFILES).filter(([k]) => mkt === "ALL" || k === mkt);
+
+  const cardsHtml = marketEntries.map(([mName, prof]) => {
+    const badgeCls = prof.priority === "HIGH"
+      ? "bg-emerald-100 text-emerald-900 border-emerald-300"
+      : (prof.priority === "MEDIUM" ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-slate-100 text-slate-700 border-slate-300");
+    const badgeText = prof.priority === "HIGH" ? "🟢 優先強攻（高稅率差／高利基）" : (prof.priority === "MEDIUM" ? "🟡 配額內精準接單" : "⚪ 選擇性利基接單");
+
+    // 計算 B-2 該市場最新接單量
+    const cleanKey = mName.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
+    const matchedCr = crOrders.filter(r => `${r.region} ${r.subRegion}`.includes(cleanKey));
+    const q1Mt = matchedCr.reduce((s, r) => s + numVal(r.q1_2027), 0);
+    const q4Mt = matchedCr.reduce((s, r) => s + numVal(r.q4_2026), 0);
+
+    return `
+      <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-sm space-y-2.5 flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap justify-between items-center gap-1.5 border-b border-slate-100 pb-2">
+            <span class="text-sm font-black text-slate-900">${mName}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded border ${badgeCls}">${badgeText}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-1.5 flex justify-between">
+            <span>基礎關稅/壁壘：<b>${prof.baseTariff}</b></span>
+            ${(q1Mt > 0 || q4Mt > 0) ? `<span class="text-blue-900 font-bold">B-2 CR 27Q1: ${q1Mt.toLocaleString()} MT</span>` : ""}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5 text-xs">
+            <div class="p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-200">
+              <div class="font-extrabold text-emerald-900 text-[11px]">S 優勢 (Strengths)</div>
+              <p class="text-slate-700 mt-0.5 leading-relaxed">${prof.twAdvantage}</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-rose-50/80 border border-rose-200">
+              <div class="font-extrabold text-rose-900 text-[11px]">W 劣勢 (Weaknesses)</div>
+              <p class="text-slate-700 mt-0.5 leading-relaxed">${prof.weakness}</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-blue-50/80 border border-blue-200">
+              <div class="font-extrabold text-blue-950 text-[11px]">O 機會 (Opportunities)</div>
+              <p class="text-slate-700 mt-0.5 leading-relaxed">${prof.opportunity}</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-amber-50/80 border border-amber-200">
+              <div class="font-extrabold text-amber-950 text-[11px]">T 威脅 (Threats)</div>
+              <p class="text-slate-700 mt-0.5 leading-relaxed">${prof.threat}</p>
+            </div>
           </div>
         </div>
       </div>
+    `;
+  }).join("");
 
-      <div class="space-y-2.5 text-xs pt-2 border-t border-slate-100">
-        <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 leading-relaxed">
-          <span class="font-extrabold text-emerald-800 block mb-1">✅ 中鋼 / 中貿競爭優勢 (Pros)：</span>
-          ${b.pros}
-        </div>
-        <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-950 leading-relaxed">
-          <span class="font-extrabold text-amber-800 block mb-1">⚠️ 劣勢與接單風險提示 (Cons)：</span>
-          ${b.cons}
-        </div>
-      </div>
-    </div>
-  `).join("");
+  swotBox.innerHTML = cardsHtml;
+}
 
-  container.innerHTML = dbBannerHtml + cardsHtml;
+function copyC1SwotSummary() {
+  const mkt = window.C1_STATE.swotMarket || "ALL";
+  const entries = Object.entries(C1_MARKET_PROFILES).filter(([k]) => mkt === "ALL" || k === mkt).slice(0, 5);
+  const lines = [
+    "【中貿國際 P15 | 全球外銷市場壁壘與 SWOT 決策摘要】",
+    ...entries.map(([m, p]) => `■ ${m}（${p.baseTariff}）\n  • 優勢/機會：${p.twAdvantage} ${p.opportunity}\n  • 風險/注意：${p.weakness}`)
+  ];
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("已複製 SWOT 決策摘要！")).catch(() => alert(lines.join("\n")));
+}
+
+function renderTradeBarriers() {
+  const container = document.getElementById("policyContainer");
+  if (!container) return;
+
+  const tariffMatrix = getC1TariffMatrix();
+  const c54Cases = getC1WeeklyCases();
+
+  // 更新 C-1 資料庫狀態列
+  const statusHint = document.getElementById("c1DbSyncHint");
+  if (statusHint) {
+    const wDate = window.DB?.c54WeeklyDate || trade_data_date_fallback();
+    statusHint.innerText = `📊 已載入：By 國別稅率矩陣 ${tariffMatrix.length} 筆（涵蓋 17 國）＋ C54 每週動態 ${c54Cases.length} 筆（基準日：${wDate}）`;
+  }
+
+  // 渲染 SWOT 戰情儀表板
+  renderC1DecisionAndSwot();
+
+  // 渲染快速查稅器結果
+  const queryBody = document.getElementById("c1TariffQueryBody");
+  const querySummary = document.getElementById("c1TariffQuerySummary");
+  if (queryBody) {
+    const mFilter = window.C1_STATE.marketFilter || "ALL";
+    const pFilter = window.C1_STATE.productFilter || "ALL";
+    const eFilter = window.C1_STATE.exporterFilter || "ALL";
+    const kw = (window.C1_STATE.keyword || "").trim().toLowerCase();
+
+    const matched = tariffMatrix.filter(r => {
+      if (mFilter !== "ALL" && r.market !== mFilter) return false;
+      if (pFilter !== "ALL") {
+        if (pFilter === "GI/CG") {
+          if (!["GI/CG", "EG/GI", "EG"].includes(r.product)) return false;
+        } else if (pFilter === "HR") {
+          if (!["HR", "HR/PO", "PO"].includes(r.product)) return false;
+        } else if (r.product !== pFilter) {
+          return false;
+        }
+      }
+      if (eFilter !== "ALL" && r.exporter !== eFilter) return false;
+      if (kw) {
+        const tokens = kw.split(/\s+/).filter(Boolean);
+        const blob = JSON.stringify(r).toLowerCase();
+        if (!tokens.every(t => blob.includes(t))) return false;
+      }
+      return true;
+    });
+
+    if (querySummary) {
+      const mText = mFilter === "ALL" ? "全部進口國" : mFilter;
+      const pText = pFilter === "ALL" ? "全部鋼品" : pFilter;
+      const eText = eFilter === "ALL" ? "全部出口來源國（含競爭國對比）" : eFilter;
+      querySummary.innerHTML = `🔍 查詢條件：<b>${mText}</b> × <b>${pText}</b> × <b>${eText}</b>｜共找到 <b>${matched.length}</b> 筆稅率與貿易救濟紀錄`;
+    }
+
+    queryBody.innerHTML = matched.slice(0, 120).map(r => {
+      const isTw = r.exporter === "台灣";
+      const hasAd = r.adRate && r.adRate !== "0% (無)" && r.adRate !== "0%";
+      return `
+        <tr class="${isTw ? "bg-blue-50/40" : "hover:bg-slate-50"} text-xs">
+          <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(r.market)}</td>
+          <td class="py-2.5 px-3 font-semibold text-blue-900 whitespace-nowrap">${escapeHtml(r.productRaw)}${r.subType ? ` <span class="text-[10px] text-slate-500">(${escapeHtml(r.subType)})</span>` : ""}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded font-bold ${isTw ? "bg-blue-900 text-white" : "bg-slate-100 text-slate-700"}">${escapeHtml(r.exporter)}</span>
+          </td>
+          <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(r.mill || "ALL")}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${escapeHtml(r.mfnTariff || "0%")}${r.extraTariff ? `<div class="text-[10px] text-amber-800">232/附加: ${escapeHtml(r.extraTariff)}</div>` : ""}</td>
+          <td class="py-2.5 px-3 font-mono font-extrabold ${hasAd ? "text-rose-700" : "text-emerald-700"}">${escapeHtml(r.adRate || "0% (無)")}${r.cvdRate ? `<div class="text-[10px] text-rose-600">CVD: ${escapeHtml(r.cvdRate)}</div>` : ""}</td>
+          <td class="py-2.5 px-3 text-[11px] text-slate-600 max-w-xs">${escapeHtml(r.safeguard || r.note || "-")}</td>
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="7" class="p-6 text-center text-xs text-slate-400">無符合篩選條件的稅率紀錄，請放寬篩選條件或清除關鍵字。</td></tr>`;
+  }
+
+  // 渲染 C54 每週最新動態卡片（依市場與關鍵字過濾）
+  const mFilter = window.C1_STATE.marketFilter || "ALL";
+  const pFilter = window.C1_STATE.productFilter || "ALL";
+  const kw = (window.C1_STATE.keyword || "").trim().toLowerCase();
+
+  const filteredC54 = c54Cases.filter(c => {
+    if (mFilter !== "ALL") {
+      const cleanM = mFilter.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
+      if (!c.country.includes(cleanM)) return false;
+    }
+    if (pFilter !== "ALL" && c.product !== "ALL" && c.product !== pFilter) return false;
+    if (kw) {
+      const tokens = kw.split(/\s+/).filter(Boolean);
+      const blob = JSON.stringify(c).toLowerCase();
+      if (!tokens.every(t => blob.includes(t))) return false;
+    }
+    return true;
+  });
+
+  const c54ListEl = document.getElementById("c54WeeklyCasesGrid");
+  if (c54ListEl) {
+    c54ListEl.innerHTML = filteredC54.slice(0, 30).map(c => {
+      const isOpp = c.opportunity === "Y";
+      const isCscAd = c.cscAd === "Y";
+      return `
+        <div class="p-4 rounded-xl border ${isCscAd ? "border-rose-300 bg-rose-50/40" : (isOpp ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200 bg-white")} space-y-2 text-xs">
+          <div class="flex flex-wrap justify-between items-center gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="font-black text-slate-900">${escapeHtml(c.country)}</span>
+              <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-bold">${escapeHtml(c.productRaw)}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(c.measureType)}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              ${isCscAd ? `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold text-[10px]">⚠️ 涉中鋼AD</span>` : ""}
+              ${isOpp ? `<span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">✨ 轉單商機</span>` : ""}
+              ${c.status ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">${escapeHtml(c.status)}</span>` : ""}
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-600"><b>涉案／目標國：</b>${escapeHtml(c.targetCountries || "-")}</div>
+          ${c.millRates ? `<div class="p-2 rounded bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-line">${escapeHtml(c.millRates)}</div>` : ""}
+          ${c.description ? `<p class="text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(c.description)}</p>` : ""}
+          ${c.cscAnalysis ? `<div class="p-2 rounded bg-blue-50/80 border border-blue-200 text-blue-950 leading-relaxed whitespace-pre-line"><b>💡 中鋼應對／分析：</b>${escapeHtml(c.cscAnalysis)}</div>` : ""}
+        </div>
+      `;
+    }).join("") || `<div class="col-span-full p-6 text-center text-xs text-slate-400">目前篩選條件下無 C54 每週動態紀錄。</div>`;
+  }
+}
+
+function trade_data_date_fallback() {
+  return window.__EMBEDDED_TRADE_DATA__?.c54WeeklyDate || "2026-12-11";
 }
 
 function addNewBarrierRule() {
@@ -1180,21 +1654,37 @@ function addNewBarrierRule() {
     return;
   }
 
-  tradeBarriersData.unshift({
+  if (!Array.isArray(window.DB.tariffMatrix)) window.DB.tariffMatrix = [...getC1TariffMatrix()];
+  window.DB.tariffMatrix.unshift({
+    market: country,
     region,
-    country,
-    badge: badge || "最新貿易壁壘更新",
-    badgeColor: "bg-blue-100 text-blue-900 border-blue-300",
-    tariffs: [{ item: tariffName, rate: tariffRate || "依公告", status: "手動新增追蹤" }],
-    pros: pros || "待補充優勢分析",
-    cons: cons || "待補充風險評估"
+    product: normC1ProductJs(tariffName),
+    productRaw: tariffName,
+    subType: "",
+    exporter: "台灣",
+    mill: "中鋼/台廠",
+    mfnTariff: tariffRate || "依公告",
+    extraTariff: "",
+    adRate: badge || "0% (無)",
+    cvdRate: "",
+    safeguard: "",
+    note: `優勢：${pros}｜風險：${cons}`
   });
 
-  localStorage.setItem("p15_trade_barriers", JSON.stringify(tradeBarriersData));
+  if (typeof saveDraftToLocal === "function") saveDraftToLocal();
   renderTradeBarriers();
   closeModal("addBarrierModal");
-  alert("✅ 已成功新增該國貿易壁壘與優劣勢分析！");
+  alert("✅ 已成功新增該國稅率與分析紀錄！");
 }
+
+window.setC1Filter = setC1Filter;
+window.onC1KeywordInput = onC1KeywordInput;
+window.handleC1ExcelDragOver = handleC1ExcelDragOver;
+window.handleC1ExcelDragLeave = handleC1ExcelDragLeave;
+window.handleC1ExcelDrop = handleC1ExcelDrop;
+window.handleC1ExcelSelect = handleC1ExcelSelect;
+window.processC1TradeExcelFiles = processC1TradeExcelFiles;
+window.copyC1SwotSummary = copyC1SwotSummary;
 
 window.getLocalGeminiApiKey = getLocalGeminiApiKey;
 window.syncLocalGeminiKeyInput = syncLocalGeminiKeyInput;

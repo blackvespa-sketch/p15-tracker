@@ -110,20 +110,20 @@ function renderCapabilityAndCoilRules(alertId, coilId, thickMm, widthMm, gradeCo
   }
 }
 
-// 修正 D-4 製程／切邊／粗糙度加價基準（Cut Edge = $5, R20 = $8, R25 = $5, R29 = $3）
+// 修正 D-4 製程／切邊／粗糙度／硬度／包裝加價基準（依據 2026/12/2 官方 D-4 附價表）
 const D4_CORRECTED_PROCESS_EXTRAS = {
-  "Cut Edge": 5,
   "R20": 8,
-  "R25": 5,
-  "R29": 3,
-  "ID (Full Hard)": -15,
-  "2D/4D Hardness": 10,
-  "SD Hardness": 5,
-  "1/4 JIS Table A": 15,
-  "ASCF": 10,
-  "表面品級 GE": 20,
+  "R25": 4,
+  "R29": 6,
+  "Cut Edge": 5,
+  "1D (Full Hard)": -10,
+  "2D/4D Hardness": 20,
+  "8D Hardness": 10,
+  "Thickness 1/4 JIS Table A": 7,
+  "ASCF": -30,
+  "表面品級 GE": 30,
   "包裝碼 5PB68": 5,
-  "包裝碼 5PB37": 5
+  "包裝碼 5PB37": 0
 };
 
 async function initPricingEngine() {
@@ -138,20 +138,15 @@ async function initPricingEngine() {
   } catch (e) {}
 
   const pData = JSON.parse(JSON.stringify(extData || {}));
-  // 確保 D-4 關鍵製程與表面加價數值精準無誤（Cut Edge = 5, R20 = 8, R25 = 5, R29 = 3）
-  pData.processExtras = Object.assign({}, D4_CORRECTED_PROCESS_EXTRAS, pData.processExtras || {}, {
-    "Cut Edge": 5,
-    "R20": 8,
-    "R25": 5,
-    "R29": 3
-  });
+  // 確保 D-4 製程與其他加價數值與 2026/12/2 官方表 100% 一致
+  pData.processExtras = Object.assign({}, D4_CORRECTED_PROCESS_EXTRAS, pData.processExtras || {}, D4_CORRECTED_PROCESS_EXTRAS);
 
   pData.parsedGrades = Object.entries(pData.grades || {}).map(([k, v]) => ({
     code: k,
     name: v.name || k,
     cat: v.cat || "",
     UE: Number(v.UE ?? 0),
-    GP: Number(v.GP ?? 10)
+    GP: (v.GP === null || v.GP === undefined || v.GP === "-") ? null : Number(v.GP)
   })).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
 
   window.PRICING_DATA = pData;
@@ -175,7 +170,7 @@ async function initPricingEngine() {
   }
 
   if (statusEl) {
-    statusEl.innerText = `✅ 已載入：${pData.meta?.title || "D-4 附價表"}（共 ${pData.parsedGrades.length} 項牌號｜Cut Edge $5 / R20 $8 已校準）`;
+    statusEl.innerText = `✅ 已載入：${pData.meta?.title || "D-4 附價表"}（共 ${pData.parsedGrades.length} 項牌號｜2026/12/2 官方 D-4 全鋼種與製程附價已校準）`;
   }
   onThickMmInput();
   onWidthMmInput();
@@ -246,8 +241,21 @@ function recalculatePrice(autoLookup) {
     document.getElementById("p-size").value = Number(sizeMatch.extra || 0) + (widthMm > 1524 ? 15 : 0);
     document.getElementById("tier-thick-label").innerText = sizeMatch.label + (widthMm > 1524 ? " +超寬(+$15)" : "");
 
-    document.getElementById("p-grade").value = Number(surfCode === "GP" || surfCode === "GE" ? gradeObj.GP : gradeObj.UE);
-    document.getElementById("tier-grade-label").innerText = `${gradeObj.name} (${surfCode})`;
+    let resolvedGradeExtra = gradeObj.UE;
+    let gradeNote = `${gradeObj.name} (${surfCode})`;
+    if (surfCode === "GP") {
+      if (gradeObj.GP === null) {
+        resolvedGradeExtra = gradeObj.UE;
+        gradeNote = `${gradeObj.name} (⚠️ D-4無GP附價，暫帶UE $${gradeObj.UE})`;
+      } else {
+        resolvedGradeExtra = gradeObj.GP;
+      }
+    } else if (surfCode === "GE") {
+      resolvedGradeExtra = gradeObj.UE + 30;
+      gradeNote = `${gradeObj.name} (GE = UE $${gradeObj.UE} + $30)`;
+    }
+    document.getElementById("p-grade").value = Number(resolvedGradeExtra);
+    document.getElementById("tier-grade-label").innerText = gradeNote;
 
     const qtyMatch = pData.qtyDiscount.find(r =>
       (r.minQty === 0 && qtyMt < 250) ||

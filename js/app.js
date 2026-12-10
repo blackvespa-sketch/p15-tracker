@@ -698,7 +698,7 @@ async function processReportImport() {
   }
 }
 
-// ==================== 4. B-2 遠國接單明細（Excel 去機密一鍵匯入 ＋ 標籤式多維度交叉查詢 ＋ 鎖定近期交期） ====================
+// ==================== 4. B-2 遠國接單明細（預設鎖定最新季度 ＋ 最新交期靠左排序 ＋ 上下雙向地區連動 ＋ 佔比圓餅圖與長條圖） ====================
 window.B2_STATE = {
   selectedProducts: ["CR"],
   selectedSubRegion: "ALL",
@@ -706,37 +706,107 @@ window.B2_STATE = {
   customerSearch: "",
   onlyActiveChipCustomers: false,
   timeMode: "QUARTER", // "QUARTER" or "MONTH"
-  startPeriod: "q1_2026",
+  startPeriod: "q1_2027",
   endPeriod: "q1_2027",
-  startMonth: "feb_2026",
+  startMonth: "feb_2027",
   endMonth: "apr_2027",
   compareFrom: "q4_2026",
   compareTo: "q1_2027",
-  showHistoryCols: false // 預設限縮 2026 Q1~Q3 歷史欄位，優先鎖定 2026 Q4 ~ 2027 Q1 近期交期
+  showHistoryCols: false, // 預設收合 2026 Q1~Q3，優先鎖定最新 2027 Q1 與 2026 Q4
+  periodInitialized: false
 };
 
-const B2_PERIOD_ORDER = [
-  { key: "q1_2026", label: "2026 Q1", isQuarter: true, isRecent: false },
-  { key: "feb_2026", label: "26/2月", isQuarter: false, isRecent: false },
-  { key: "mar_2026", label: "26/3月", isQuarter: false, isRecent: false },
-  { key: "apr_2026", label: "26/4月", isQuarter: false, isRecent: false },
-  { key: "q2_2026", label: "2026 Q2", isQuarter: true, isRecent: false },
-  { key: "may_2026", label: "26/5月", isQuarter: false, isRecent: false },
-  { key: "jun_2026", label: "26/6月", isQuarter: false, isRecent: false },
-  { key: "jul_2026", label: "26/7月", isQuarter: false, isRecent: false },
-  { key: "q3_2026", label: "2026 Q3", isQuarter: true, isRecent: false },
-  { key: "aug_2026", label: "26/8月", isQuarter: false, isRecent: false },
-  { key: "sep_2026", label: "26/9月", isQuarter: false, isRecent: false },
-  { key: "oct_2026", label: "26/10月", isQuarter: false, isRecent: false },
-  { key: "q4_2026", label: "2026 Q4", isQuarter: true, isRecent: true },
-  { key: "nov_2026", label: "26/11月", isQuarter: false, isRecent: true },
-  { key: "dec_2026", label: "26/12月", isQuarter: false, isRecent: true },
-  { key: "jan_2027", label: "27/1月", isQuarter: false, isRecent: true },
+// 明細表欄位順序：越靠近左邊客戶名稱的是最新交期（最新在左、往右遞減）
+const B2_TABLE_COLS_NEWEST_FIRST = [
   { key: "q1_2027", label: "2027 Q1", isQuarter: true, isRecent: true },
   { key: "feb_2027", label: "27/2月", isQuarter: false, isRecent: true },
   { key: "mar_2027", label: "27/3月", isQuarter: false, isRecent: true },
-  { key: "apr_2027", label: "27/4月", isQuarter: false, isRecent: true }
+  { key: "apr_2027", label: "27/4月", isQuarter: false, isRecent: true },
+  { key: "q4_2026", label: "2026 Q4", isQuarter: true, isRecent: true },
+  { key: "jan_2027", label: "27/1月", isQuarter: false, isRecent: true },
+  { key: "dec_2026", label: "26/12月", isQuarter: false, isRecent: true },
+  { key: "nov_2026", label: "26/11月", isQuarter: false, isRecent: true },
+  { key: "q3_2026", label: "2026 Q3", isQuarter: true, isRecent: false },
+  { key: "oct_2026", label: "26/10月", isQuarter: false, isRecent: false },
+  { key: "sep_2026", label: "26/9月", isQuarter: false, isRecent: false },
+  { key: "aug_2026", label: "26/8月", isQuarter: false, isRecent: false },
+  { key: "q2_2026", label: "2026 Q2", isQuarter: true, isRecent: false },
+  { key: "jul_2026", label: "26/7月", isQuarter: false, isRecent: false },
+  { key: "jun_2026", label: "26/6月", isQuarter: false, isRecent: false },
+  { key: "may_2026", label: "26/5月", isQuarter: false, isRecent: false },
+  { key: "q1_2026", label: "2026 Q1", isQuarter: true, isRecent: false },
+  { key: "apr_2026", label: "26/4月", isQuarter: false, isRecent: false },
+  { key: "mar_2026", label: "26/3月", isQuarter: false, isRecent: false },
+  { key: "feb_2026", label: "26/2月", isQuarter: false, isRecent: false }
 ];
+
+// 時間軸順序（供區間下拉與月份區間切片使用）
+const B2_CHRONO_ORDER = [
+  { key: "q1_2026", label: "2026 Q1", isQuarter: true },
+  { key: "feb_2026", label: "26/2月", isQuarter: false },
+  { key: "mar_2026", label: "26/3月", isQuarter: false },
+  { key: "apr_2026", label: "26/4月", isQuarter: false },
+  { key: "q2_2026", label: "2026 Q2", isQuarter: true },
+  { key: "may_2026", label: "26/5月", isQuarter: false },
+  { key: "jun_2026", label: "26/6月", isQuarter: false },
+  { key: "jul_2026", label: "26/7月", isQuarter: false },
+  { key: "q3_2026", label: "2026 Q3", isQuarter: true },
+  { key: "aug_2026", label: "26/8月", isQuarter: false },
+  { key: "sep_2026", label: "26/9月", isQuarter: false },
+  { key: "oct_2026", label: "26/10月", isQuarter: false },
+  { key: "q4_2026", label: "2026 Q4", isQuarter: true },
+  { key: "nov_2026", label: "26/11月", isQuarter: false },
+  { key: "dec_2026", label: "26/12月", isQuarter: false },
+  { key: "jan_2027", label: "27/1月", isQuarter: false },
+  { key: "q1_2027", label: "2027 Q1", isQuarter: true },
+  { key: "feb_2027", label: "27/2月", isQuarter: false },
+  { key: "mar_2027", label: "27/3月", isQuarter: false },
+  { key: "apr_2027", label: "27/4月", isQuarter: false }
+];
+
+let b2RegionChartInstance = null;
+let b2CustomerChartInstance = null;
+
+function detectAndApplyLatestB2Period(forceReset) {
+  if (!forceReset && window.B2_STATE.periodInitialized) return;
+  const allRows = getNormalizedB2OrderRows();
+  const qCandidates = ["q1_2027", "q4_2026", "q3_2026", "q2_2026", "q1_2026"];
+  let latestQ = "q1_2027";
+  for (const qk of qCandidates) {
+    if (allRows.some(r => numVal(r[qk]) > 0)) {
+      latestQ = qk;
+      break;
+    }
+  }
+  window.B2_STATE.startPeriod = latestQ;
+  window.B2_STATE.endPeriod = latestQ;
+  if (latestQ === "q1_2027") {
+    window.B2_STATE.startMonth = "feb_2027";
+    window.B2_STATE.endMonth = "apr_2027";
+    window.B2_STATE.compareFrom = "q4_2026";
+    window.B2_STATE.compareTo = "q1_2027";
+  } else if (latestQ === "q4_2026") {
+    window.B2_STATE.startMonth = "nov_2026";
+    window.B2_STATE.endMonth = "jan_2027";
+    window.B2_STATE.compareFrom = "q3_2026";
+    window.B2_STATE.compareTo = "q4_2026";
+  }
+  window.B2_STATE.periodInitialized = true;
+}
+
+function applyB2PeriodPreset(preset) {
+  window.B2_STATE.timeMode = "QUARTER";
+  if (preset === "LATEST") {
+    detectAndApplyLatestB2Period(true);
+  } else if (preset === "RECENT2") {
+    window.B2_STATE.startPeriod = "q4_2026";
+    window.B2_STATE.endPeriod = "q1_2027";
+  } else if (preset === "ALL") {
+    window.B2_STATE.startPeriod = "q1_2026";
+    window.B2_STATE.endPeriod = "q1_2027";
+  }
+  renderOrdersView();
+}
 
 function normalizeOrderRegion(rawRegion) {
   const s = String(rawRegion || "").trim();
@@ -934,7 +1004,7 @@ async function processB2OrdersExcelFile(file) {
       }
     }
 
-    let crQ1Plan = 99400, crQ4Plan = 76800;
+    let crQ1Plan = 75700, crQ4Plan = 76800;
     for (let r = 5; r < esHeaderRow; r++) {
       const row = rows[r] || [];
       if (String(row[1] || "").includes("規劃量")) {
@@ -997,24 +1067,27 @@ async function processB2OrdersExcelFile(file) {
       ES: {
         name: "電磁鋼 (ES)",
         q4_2026: { planned: 15400, confirmed: esQ4Conf, diff: esQ4Conf - 15400, rate: ((esQ4Conf / 15400) * 100).toFixed(2) + "%" },
-        q1_2027: { planned: 12000, confirmed: esQ1Conf, diff: esQ1Conf - 12000, rate: ((esQ1Conf / 12000) * 100).toFixed(2) + "%" },
+        q1_2027: { planned: 15400, confirmed: esQ1Conf, diff: esQ1Conf - 15400, rate: ((esQ1Conf / 15400) * 100).toFixed(2) + "%" },
         note: "主力集中於歐洲 Ardemagni 及墨印 Metallia（已去除價格資訊）。"
       },
       EG: {
         name: "電鍍鋅 (EG)",
         q4_2026: { planned: 0, confirmed: egQ4Conf, diff: egQ4Conf, rate: "-" },
-        q1_2027: { planned: 2400, confirmed: egQ1Conf, diff: egQ1Conf - 2400, rate: ((egQ1Conf / 2400) * 100).toFixed(2) + "%" },
+        q1_2027: { planned: 0, confirmed: egQ1Conf, diff: egQ1Conf, rate: "-" },
         note: "歐洲 Duferco 與韓國 Younsan Metal、盛新持續追蹤中。"
       }
     };
+
+    // 自動將統計期間預設鎖定到最新一季（例如 2027 Q1 ~ 2027 Q1）
+    detectAndApplyLatestB2Period(true);
 
     saveDraftToLocal();
     renderAllViews();
 
     if (statusEl) {
-      statusEl.innerText = `✅ 已安全匯入 ${updatedDate} 接單明細（CR ${parsedCr.length} 筆 / ES ${parsedEs.length} 筆 / EG ${parsedEg.length} 筆）｜所有 PRICE 單價欄已全數剔除！`;
+      statusEl.innerText = `✅ 已安全匯入 ${updatedDate} 接單明細（CR ${parsedCr.length} 筆｜2027 Q1 合計 ${crQ1Conf.toLocaleString()} MT）｜已鎖定最新季度！`;
     }
-    alert(`✅ Excel 接單資料匯入完成（基準日：${updatedDate}）！\n• 已更新：CR ${parsedCr.length} 筆、ES ${parsedEs.length} 筆、EG ${parsedEg.length} 筆\n• 安全過濾：所有 FOB / PRICE 機密單價欄位已完全剔除，僅保留純噸數 (MT)\n\n💡 確認數據無誤後，可點擊頂部「儲存並發布至 GitHub」與團隊共享。`);
+    alert(`✅ Excel 接單資料匯入完成（基準日：${updatedDate}）！\n• 已更新：CR ${parsedCr.length} 筆（2027 Q1 合計 ${crQ1Conf.toLocaleString()} MT）、ES ${parsedEs.length} 筆、EG ${parsedEg.length} 筆\n• 統計期間已自動鎖定最新季度，且所有 PRICE 單價欄已完全剔除。`);
   } catch (err) {
     console.error("B-2 Excel 匯入失敗:", err);
     if (statusEl) statusEl.innerText = "❌ 匯入失敗：" + err.message;
@@ -1119,12 +1192,7 @@ function resetB2QueryFilters() {
   window.B2_STATE.selectedCustomers = [];
   window.B2_STATE.customerSearch = "";
   window.B2_STATE.timeMode = "QUARTER";
-  window.B2_STATE.startPeriod = "q1_2026";
-  window.B2_STATE.endPeriod = "q1_2027";
-  window.B2_STATE.startMonth = "feb_2026";
-  window.B2_STATE.endMonth = "apr_2027";
-  window.B2_STATE.compareFrom = "q4_2026";
-  window.B2_STATE.compareTo = "q1_2027";
+  detectAndApplyLatestB2Period(true);
   const searchBox = document.getElementById("b2-customer-search");
   if (searchBox) searchBox.value = "";
   renderOrdersView();
@@ -1132,7 +1200,7 @@ function resetB2QueryFilters() {
 
 function getActiveTimeKeys() {
   if (window.B2_STATE.timeMode === "MONTH") {
-    const mList = B2_PERIOD_ORDER.filter(p => !p.isQuarter);
+    const mList = B2_CHRONO_ORDER.filter(p => !p.isQuarter);
     let i1 = mList.findIndex(p => p.key === window.B2_STATE.startMonth);
     let i2 = mList.findIndex(p => p.key === window.B2_STATE.endMonth);
     if (i1 === -1) i1 = 0;
@@ -1140,7 +1208,7 @@ function getActiveTimeKeys() {
     if (i1 > i2) [i1, i2] = [i2, i1];
     return mList.slice(i1, i2 + 1).map(p => p.key);
   }
-  const qList = B2_PERIOD_ORDER.filter(p => p.isQuarter);
+  const qList = B2_CHRONO_ORDER.filter(p => p.isQuarter);
   let i1 = qList.findIndex(p => p.key === window.B2_STATE.startPeriod);
   let i2 = qList.findIndex(p => p.key === window.B2_STATE.endPeriod);
   if (i1 === -1) i1 = 0;
@@ -1166,7 +1234,112 @@ function setProductTab(prod) {
   renderOrdersView();
 }
 
+function renderB2SubRegionPills(containerId) {
+  const bar = document.getElementById(containerId);
+  if (!bar) return;
+  const selSub = window.B2_STATE.selectedSubRegion;
+  const subList = [
+    { key: "ALL", label: "🌐 全部地區/國別" },
+    { key: "歐洲", label: "🇪🇺 歐洲" },
+    { key: "英國", label: "🇬🇧 英國" },
+    { key: "美國", label: "🇺🇸 美國" },
+    { key: "加拿大", label: "🇨🇦 加拿大" },
+    { key: "巴西", label: "🇧🇷 巴西" },
+    { key: "墨西哥", label: "🇲🇽 墨西哥" },
+    { key: "印度", label: "🇮🇳 印度" },
+    { key: "韓國", label: "🇰🇷 韓國" },
+    { key: "其他", label: "🌏 其他" }
+  ];
+  bar.innerHTML = subList.map(s => {
+    const act = selSub === s.key;
+    return `<button type="button" onclick="setB2SubRegion('${s.key}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition ${act ? "bg-blue-900 text-white border-blue-900 shadow-sm" : "bg-white text-slate-700 border-slate-200 hover:bg-blue-50"}">${s.label}</button>`;
+  }).join("");
+}
+
+function renderB2Charts(allProdRowsForChart, custRankList, activeTimeKeys) {
+  if (typeof Chart === "undefined") return;
+
+  // 1. 各國/地區接單佔比圓餅圖（依選定鋼種與期間統計全部地區分布）
+  const regCanvas = document.getElementById("b2RegionChartCanvas");
+  if (regCanvas) {
+    const regTotals = new Map();
+    allProdRowsForChart.forEach(r => {
+      const mt = activeTimeKeys.reduce((acc, k) => acc + numVal(r[k]), 0);
+      if (mt <= 0) return;
+      const lbl = r.subRegion || r.region || "其他";
+      regTotals.set(lbl, (regTotals.get(lbl) || 0) + mt);
+    });
+    const regEntries = Array.from(regTotals.entries()).sort((a, b) => b[1] - a[1]);
+    if (b2RegionChartInstance) b2RegionChartInstance.destroy();
+    b2RegionChartInstance = new Chart(regCanvas, {
+      type: "doughnut",
+      data: {
+        labels: regEntries.length ? regEntries.map(e => e[0]) : ["無接單"],
+        datasets: [{
+          data: regEntries.length ? regEntries.map(e => e[1]) : [1],
+          backgroundColor: ["#1e3a8a", "#0f766e", "#2563eb", "#d97706", "#7c3aed", "#059669", "#dc2626", "#64748b"],
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "right", labels: { boxWidth: 12, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : "0.0";
+                return ` ${ctx.label}: ${Number(ctx.parsed).toLocaleString()} MT (${pct}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // 2. Top 10 客戶接單排行長條圖
+  const custCanvas = document.getElementById("b2CustomerChartCanvas");
+  if (custCanvas) {
+    const top10 = custRankList.filter(c => c.total > 0).slice(0, 10);
+    if (b2CustomerChartInstance) b2CustomerChartInstance.destroy();
+    b2CustomerChartInstance = new Chart(custCanvas, {
+      type: "bar",
+      data: {
+        labels: top10.length ? top10.map(c => `${c.customer} (${c.subRegion || c.region})`) : ["無接單"],
+        datasets: [{
+          label: "接單量 (MT)",
+          data: top10.length ? top10.map(c => c.total) : [0],
+          backgroundColor: "#1d4ed8",
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${Number(ctx.parsed.x).toLocaleString()} MT`
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { font: { size: 10 } } },
+          y: { ticks: { font: { size: 11, weight: "bold" } } }
+        }
+      }
+    });
+  }
+}
+
 function renderB2AnalyticsDashboard() {
+  detectAndApplyLatestB2Period(false);
+
   const allRows = getNormalizedB2OrderRows();
   const selProds = window.B2_STATE.selectedProducts;
   const selSub = window.B2_STATE.selectedSubRegion;
@@ -1180,30 +1353,13 @@ function renderB2AnalyticsDashboard() {
       : "px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100";
   });
 
-  // 2. 國別/地區快速膠囊列
-  const subBar = document.getElementById("b2-subregion-bar");
-  const subList = [
-    { key: "ALL", label: "🌐 全部地區/國別" },
-    { key: "歐洲", label: "🇪🇺 歐洲" },
-    { key: "英國", label: "🇬🇧 英國" },
-    { key: "美國", label: "🇺🇸 美國" },
-    { key: "加拿大", label: "🇨🇦 加拿大" },
-    { key: "巴西", label: "🇧🇷 巴西" },
-    { key: "墨西哥", label: "🇲🇽 墨西哥" },
-    { key: "印度", label: "🇮🇳 印度" },
-    { key: "韓國", label: "🇰🇷 韓國" },
-    { key: "其他", label: "🌏 其他" }
-  ];
-  if (subBar) {
-    subBar.innerHTML = subList.map(s => {
-      const act = selSub === s.key;
-      return `<button type="button" onclick="setB2SubRegion('${s.key}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition ${act ? "bg-blue-900 text-white border-blue-900 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}">${s.label}</button>`;
-    }).join("");
-  }
+  // 2. 上下雙向同步渲染國別/地區膠囊列
+  renderB2SubRegionPills("b2-subregion-bar");
+  renderB2SubRegionPills("b2-table-subregion-bar");
 
   // 3. 期間模式切換（季別 vs 月份）
-  const qOptions = B2_PERIOD_ORDER.filter(p => p.isQuarter);
-  const mOptions = B2_PERIOD_ORDER.filter(p => !p.isQuarter);
+  const qOptions = B2_CHRONO_ORDER.filter(p => p.isQuarter);
+  const mOptions = B2_CHRONO_ORDER.filter(p => !p.isQuarter);
   const btnModeQ = document.getElementById("b2-tmode-QUARTER");
   const btnModeM = document.getElementById("b2-tmode-MONTH");
   const boxQ = document.getElementById("b2-quarter-range-box");
@@ -1246,8 +1402,8 @@ function renderB2AnalyticsDashboard() {
   if (cmpToSel) cmpToSel.value = window.B2_STATE.compareTo;
 
   const activeTimeKeys = getActiveTimeKeys();
-  const regionFilteredAll = allRows.filter(matchesB2RegionAndSubRegion);
-  const prodRegionRows = regionFilteredAll.filter(r => selProds.includes(r.product));
+  const allProdOnlyRows = allRows.filter(r => selProds.includes(r.product));
+  const prodRegionRows = allProdOnlyRows.filter(matchesB2RegionAndSubRegion);
 
   // 4. 客戶彙總排行（跨選定鋼種合併同客戶）
   const byCustMap = new Map();
@@ -1328,8 +1484,10 @@ function renderB2AnalyticsDashboard() {
   if (kpiEl) {
     const subLabel = selSub === "ALL" ? "全遠國" : selSub;
     const custTitle = selCusts.length > 0 ? selCusts.join("、") : `${subLabel}全部客戶`;
-    const labelMap = Object.fromEntries(B2_PERIOD_ORDER.map(p => [p.key, p.label]));
-    const periodLabel = `${labelMap[activeTimeKeys[0]] || ""} ~ ${labelMap[activeTimeKeys[activeTimeKeys.length - 1]] || ""}`;
+    const labelMap = Object.fromEntries(B2_CHRONO_ORDER.map(p => [p.key, p.label]));
+    const periodLabel = activeTimeKeys[0] === activeTimeKeys[activeTimeKeys.length - 1]
+      ? (labelMap[activeTimeKeys[0]] || "")
+      : `${labelMap[activeTimeKeys[0]] || ""} ~ ${labelMap[activeTimeKeys[activeTimeKeys.length - 1]] || ""}`;
     kpiEl.innerHTML = `
       <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
         <div class="text-[11px] font-bold text-blue-800">🎯 ${escapeHtml(subLabel)}｜${escapeHtml(selProds.join("+"))} 累計接單</div>
@@ -1356,6 +1514,9 @@ function renderB2AnalyticsDashboard() {
       </div>
     `;
   }
+
+  // 5. 渲染視覺化佔比圓餅圖與 Top 10 長條圖
+  renderB2Charts(allProdOnlyRows, custRankList, activeTimeKeys);
 
   window.__LAST_B2_QUERY_SUMMARY__ = {
     subRegion: selSub === "ALL" ? "全遠國" : selSub,
@@ -1394,18 +1555,17 @@ function renderOrdersView() {
   const titleEl = document.getElementById("orderTableTitle");
   if (titleEl) titleEl.innerText = `B-2 | P15 遠國${subLabel}${prodNames[prod]} 客戶別交期接單明細（MT）`;
 
-  // 更新歷史欄位展開/收合按鈕文字
   const histToggleBtn = document.getElementById("b2-toggle-history-btn");
   if (histToggleBtn) {
     histToggleBtn.innerText = window.B2_STATE.showHistoryCols
-      ? "📁 收合歷史季別（鎖定 2026 Q4 ~ 2027 Q1 近期交期）"
-      : "📂 展開歷史季別（2026 Q1 ~ Q3）";
+      ? "📁 收合歷史季別（鎖定 2027 Q1 ~ 2026 Q4 近期交期）"
+      : "📂 展開歷史季別（2026 Q3 ~ Q1）";
   }
 
   const tsEl = document.getElementById("dataTimestampHint");
   const updatedDate = window.DB?.orderSummary?.updatedAt || window.DB?.lastUpdated || "";
   if (tsEl && updatedDate) {
-    tsEl.innerText = `📅 接單統計基準日：${updatedDate}（目前表格優先鎖定 2026 Q4 ~ 2027 Q1 近期交期月份）`;
+    tsEl.innerText = `📅 接單統計基準日：${updatedDate}（最新交期 2027 Q1 排在最左側緊鄰客戶名稱，往右依序為 2026 Q4 以前）`;
   }
 
   const cardsEl = document.getElementById("orderSummaryCards");
@@ -1414,18 +1574,18 @@ function renderOrdersView() {
     const q4 = summaryObj.q4_2026 || {};
     const q1 = summaryObj.q1_2027 || {};
     cardsEl.innerHTML = `
+      <div class="bg-white p-4 rounded-xl border border-indigo-200 shadow-sm space-y-1">
+        <div class="text-xs font-bold text-indigo-800">🆕 2027 Q1 最新接單進度</div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-2xl font-black text-indigo-950">${Number(q1.confirmed || 0).toLocaleString()} <span class="text-xs font-normal text-slate-500">/ ${Number(q1.planned || 0).toLocaleString()} MT</span></span>
+          <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-indigo-100 text-indigo-900">${q1.rate || "-"}</span>
+        </div>
+      </div>
       <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-1">
         <div class="text-xs font-bold text-slate-500">2026 Q4 接單達成率</div>
         <div class="flex items-baseline justify-between">
           <span class="text-2xl font-black text-blue-950">${Number(q4.confirmed || 0).toLocaleString()} <span class="text-xs font-normal text-slate-500">/ ${Number(q4.planned || 0).toLocaleString()} MT</span></span>
           <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${q4.rate || "-"}</span>
-        </div>
-      </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-1">
-        <div class="text-xs font-bold text-slate-500">2027 Q1 預排與已確認量</div>
-        <div class="flex items-baseline justify-between">
-          <span class="text-2xl font-black text-indigo-900">${Number(q1.confirmed || 0).toLocaleString()} <span class="text-xs font-normal text-slate-500">/ ${Number(q1.planned || 0).toLocaleString()} MT</span></span>
-          <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${q1.rate || "-"}</span>
         </div>
       </div>
       <div class="bg-blue-50/70 p-4 rounded-xl border border-blue-200 shadow-sm flex flex-col justify-center">
@@ -1451,18 +1611,12 @@ function renderOrdersView() {
     return;
   }
 
-  const colLabelMap = {
-    q1_2026: "2026 Q1", feb_2026: "26/2月", mar_2026: "26/3月", apr_2026: "26/4月",
-    q2_2026: "2026 Q2", may_2026: "26/5月", jun_2026: "26/6月", jul_2026: "26/7月",
-    q3_2026: "2026 Q3", aug_2026: "26/8月", sep_2026: "26/9月", oct_2026: "26/10月",
-    q4_2026: "2026 Q4", nov_2026: "26/11月", dec_2026: "26/12月", jan_2027: "27/1月",
-    q1_2027: "2027 Q1", feb_2027: "27/2月", mar_2027: "27/3月", apr_2027: "27/4月"
-  };
+  const colLabelMap = Object.fromEntries(B2_TABLE_COLS_NEWEST_FIRST.map(p => [p.key, p.label]));
 
-  // 若未展開歷史季別，只顯示 isRecent (2026 Q4 ~ 2027 Q1) 的欄位；展開後才顯示全部歷史季度
+  // 最新交期排在最靠近左側客戶名稱（2027 Q1 -> 27/2月 -> 27/3月 -> 27/4月 -> 2026 Q4 -> 27/1月 -> 26/12月 -> 26/11月 -> ...）
   const candidateMeta = window.B2_STATE.showHistoryCols
-    ? B2_PERIOD_ORDER
-    : B2_PERIOD_ORDER.filter(p => p.isRecent);
+    ? B2_TABLE_COLS_NEWEST_FIRST
+    : B2_TABLE_COLS_NEWEST_FIRST.filter(p => p.isRecent);
 
   const periodKeys = candidateMeta.map(p => p.key).filter(k =>
     k.startsWith("q") ? rawRows.some(r => r[k] !== undefined) : rawRows.some(r => numVal(r[k]) > 0)
@@ -1484,7 +1638,7 @@ function renderOrdersView() {
       <th class="py-2.5 px-3 sticky left-0 bg-slate-100 z-10">區域</th>
       <th class="py-2.5 px-3">國家/地區</th>
       <th class="py-2.5 px-3">客戶名稱</th>
-      ${periodKeys.map(k => `<th class="py-2.5 px-3 text-right ${k.startsWith("q") ? "font-bold text-slate-900 bg-slate-200/60" : "text-slate-600"}">${colLabelMap[k] || k}</th>`).join("")}
+      ${periodKeys.map(k => `<th class="py-2.5 px-3 text-right ${k === "q1_2027" ? "font-extrabold text-indigo-950 bg-indigo-100/80" : (k.startsWith("q") ? "font-bold text-slate-900 bg-slate-200/60" : "text-slate-600")}">${colLabelMap[k] || k}</th>`).join("")}
       <th class="py-2.5 px-3 text-right bg-blue-50 font-bold text-blue-950">選定期間合計</th>
     </tr>
   `;
@@ -1499,8 +1653,9 @@ function renderOrdersView() {
     const tds = periodKeys.map(k => {
       const val = numVal(r[k]);
       colTotals[k] += val;
+      const isQ1_27 = k === "q1_2027";
       const isQuarter = k.startsWith("q");
-      return `<td class="py-2 px-3 text-right font-mono text-xs ${isQuarter ? "font-bold text-slate-900 bg-slate-50" : "text-slate-600"}">${val > 0 ? val.toLocaleString() : "-"}</td>`;
+      return `<td class="py-2 px-3 text-right font-mono text-xs ${isQ1_27 ? "font-extrabold text-indigo-950 bg-indigo-50/60" : (isQuarter ? "font-bold text-slate-900 bg-slate-50" : "text-slate-600")}">${val > 0 ? val.toLocaleString() : "-"}</td>`;
     }).join("");
     grandTotal += rowSelectedRangeSum;
 
@@ -1519,7 +1674,7 @@ function renderOrdersView() {
     footEl.innerHTML = `
       <tr>
         <td class="py-2.5 px-3 text-xs" colspan="3">合計（${filtered.length} 筆）</td>
-        ${periodKeys.map(k => `<td class="py-2.5 px-3 text-right font-mono text-xs">${colTotals[k].toLocaleString()}</td>`).join("")}
+        ${periodKeys.map(k => `<td class="py-2.5 px-3 text-right font-mono text-xs ${k === "q1_2027" ? "bg-indigo-100 text-indigo-950" : ""}">${colTotals[k].toLocaleString()}</td>`).join("")}
         <td class="py-2.5 px-3 text-right font-mono text-xs bg-blue-100 text-blue-950">${grandTotal.toLocaleString()}</td>
       </tr>
     `;
@@ -1535,6 +1690,7 @@ window.setB2SubRegion = setB2SubRegion;
 window.toggleB2ProductFilter = toggleB2ProductFilter;
 window.setB2TimeMode = setB2TimeMode;
 window.toggleB2HistoryCols = toggleB2HistoryCols;
+window.applyB2PeriodPreset = applyB2PeriodPreset;
 window.onB2CustomerSearchInput = onB2CustomerSearchInput;
 window.toggleB2CustomerChip = toggleB2CustomerChip;
 window.clearB2CustomerSelection = clearB2CustomerSelection;

@@ -44,34 +44,50 @@ function matchBatchGrade(rawGrade, isEu) {
   if (isEu && window.D2_EU_PRICING?.grades) {
     const list = window.D2_EU_PRICING.grades;
     return (
-      list.find(g => g.code.toUpperCase() === q || g.name.toUpperCase().includes(q)) ||
+      list.find(g => g.code.toUpperCase() === q || g.name.toUpperCase() === q || g.name.toUpperCase().includes(q)) ||
+      (q.includes("SPPD") ? list.find(g => g.code === "SPPD") : null) ||
+      (q.includes("SPP") ? list.find(g => g.code === "SPP") : null) ||
+      (q.includes("DC07") ? list.find(g => g.code === "DC07") : null) ||
       (q.includes("DC06") ? list.find(g => g.code === "DC06") : null) ||
       (q.includes("DC05") ? list.find(g => g.code === "DC05") : null) ||
       (q.includes("DC04") || q.includes("DDQ") ? list.find(g => g.code === "DC04") : null) ||
       (q.includes("DC03") || q.includes("DQ") ? list.find(g => g.code === "DC03") : null) ||
+      (q.includes("DC01") ? list.find(g => g.code === "DC01") : null) ||
+      (q.includes("SPCG") ? list.find(g => g.code === "SPCG") : null) ||
+      (q.includes("SPCE") ? list.find(g => g.code === "SPCE_SD") : null) ||
+      (q.includes("SPCD") ? list.find(g => g.code === "SPCD") : null) ||
       (q.includes("SL330") ? list.find(g => g.code === "SL330Y") : null) ||
+      (q.includes("SL250") ? list.find(g => g.code === "SL250Y") : null) ||
       list[0]
     );
   }
   const naList = window.PRICING_DATA?.parsedGrades || [];
   if (naList.length > 0) {
     return (
-      naList.find(g => g.code.toUpperCase() === q || g.name.toUpperCase().includes(q)) ||
+      naList.find(g => g.code.toUpperCase() === q || g.name.toUpperCase() === q || g.name.toUpperCase().includes(q)) ||
+      (q.includes("SPP") ? naList.find(g => g.code === "SPP") : null) ||
       (q.includes("EDDS") ? naList.find(g => g.code === "ASTM_EDDS") : null) ||
       (q.includes("DDS") || q.includes("DDQ") ? naList.find(g => g.code === "ASTM_DDS") : null) ||
       (q.includes("DS") || q.includes("DQ") ? naList.find(g => g.code === "ASTM_DS") : null) ||
+      (q.includes("SL420") ? naList.find(g => g.code === "SL420Y") : null) ||
+      (q.includes("SL380") ? naList.find(g => g.code === "SL380Y") : null) ||
       (q.includes("SL330") ? naList.find(g => g.code === "SL330Y") : null) ||
       (q.includes("SL250") ? naList.find(g => g.code === "SL250Y") : null) ||
-      (q.includes("SL380") ? naList.find(g => g.code === "SL380Y") : null) ||
+      (q.includes("HSLAS") && q.includes("60") ? naList.find(g => g.code === "HSLAS60") : null) ||
+      (q.includes("HSLAS") && q.includes("55") ? naList.find(g => g.code === "HSLAS55") : null) ||
       (q.includes("HSLAS") && q.includes("50") ? naList.find(g => g.code === "HSLAS50") : null) ||
       (q.includes("SPCC") ? naList.find(g => g.code === "SPCC_CQ1") : null) ||
+      (q.includes("DC07") ? naList.find(g => g.code === "DC07") : null) ||
+      (q.includes("DC06") ? naList.find(g => g.code === "DC06") : null) ||
+      (q.includes("DC05") ? naList.find(g => g.code === "DC05") : null) ||
       (q.includes("DC04") ? naList.find(g => g.code === "DC04") : null) ||
+      (q.includes("DC03") ? naList.find(g => g.code === "DC03") : null) ||
       (q.includes("DC01") ? naList.find(g => g.code === "DC01") : null) ||
       naList.find(g => g.code === "ASTM_CS") ||
       naList[0]
     );
   }
-  return { code: "ASTM_CS", name: rawGrade || "ASTM A1008 CS", cat: "CQ", UE: 0, GP: 10 };
+  return { code: "ASTM_CS", name: rawGrade || "ASTM A1008 CS", cat: "CQ", UE: 0, GP: 6 };
 }
 
 function computeBatchExtraItems(extraNote, isEu) {
@@ -100,9 +116,9 @@ function computeBatchExtraItems(extraNote, isEu) {
     extra += isEu ? -30 : 10;
     tags.push(isEu ? "ASCF-$30" : "ASCF+$10");
   }
-  if (s.includes("FULL HARD") || s.includes("ID")) {
-    extra += -15;
-    tags.push("ID-$15");
+  if (s.includes("FULL HARD") || s.includes("1D")) {
+    extra += -10;
+    tags.push("1D-$10");
   }
   return { extra, tags };
 }
@@ -173,7 +189,7 @@ function runBatchPricingFromText() {
       const tiers = isHC && pData.sizeHighCarbon ? pData.sizeHighCarbon : (pData.sizeGeneral || []);
       const hit = tiers.find(r => thickInfo.mm >= r.minT && thickInfo.mm < r.maxT) || { extra: 0 };
       sizeExtra = Number(hit.extra || 0) + (widthInfo.mm > 1524 ? 15 : 0);
-      gradeExtra = Number(surfCode === "GP" || surfCode === "GE" ? gradeObj.GP : gradeObj.UE);
+      gradeExtra = Number(surfCode === "GE" ? (gradeObj.UE + 30) : (surfCode === "GP" && gradeObj.GP !== null ? gradeObj.GP : gradeObj.UE));
       const qDiscs = pData.qtyDiscount || [];
       const qHit = qDiscs.find(r =>
         (r.minQty === 0 && qty < 250) ||
