@@ -1,4 +1,4 @@
-// js/app.js - V6.16 全模組拖曳上傳整併 + B-5 穩定底圖備援 + 逾 2 天未更新提醒 + 雙層視圖版
+// js/app.js - V6.16 全模組拖曳上傳整併 + B-5 彩色穩定底圖備援 + 逾 2 天未更新提醒 + 三道資料保護鎖
 
 window.CURRENT_REGION = "ALL";
 window.CURRENT_PRODUCT = "CR";
@@ -18,6 +18,7 @@ window.DB = {
 let leafletMap = null;
 let mapMarkersLayer = null;
 
+// B-5 地圖底圖來源（第一順位為彩色免 Key 之 Esri World Street Map，失敗自動切換 CartoDB Voyager / OSM）
 const B5_TILE_PROVIDERS = [
   {
     name: "Esri World Street Map",
@@ -30,9 +31,9 @@ const B5_TILE_PROVIDERS = [
     options: { attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 19 }
   },
   {
-    name: "CartoDB Positron (Fallback)",
-    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    options: { attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 19 }
+    name: "OSM Fallback",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    options: { attribution: "&copy; OpenStreetMap contributors", maxZoom: 19 }
   }
 ];
 
@@ -113,48 +114,50 @@ function logoutSystem() {
 }
 
 async function loadDatabaseAndRender() {
-  const draftRaw = localStorage.getItem("p15_db_draft");
-  let loaded = false;
+  let baseDb = null;
 
+  try {
+    const res = await fetch(`./data/db.json?t=${Date.now()}`);
+    if (res.ok) {
+      baseDb = await res.json();
+    }
+  } catch (err) {
+    console.warn("讀取 data/db.json 失敗，改用內嵌基準資料庫:", err);
+  }
+
+  if (!baseDb && window.__EMBEDDED_DB__) {
+    baseDb = JSON.parse(JSON.stringify(window.__EMBEDDED_DB__));
+  }
+
+  const defaultShell = {
+    lastUpdated: "",
+    orderSummary: {},
+    crOrders: [],
+    esOrders: [],
+    egOrders: [],
+    customers: [],
+    trackers: [],
+    quotas: [],
+    competitors: [],
+    tradePolicies: [],
+    priceHistory: [],
+    marketSummaries: []
+  };
+
+  let mergedDb = Object.assign({}, defaultShell, baseDb || {});
+
+  const draftRaw = localStorage.getItem("p15_db_draft");
   if (draftRaw) {
     try {
-      window.DB = JSON.parse(draftRaw);
+      const draftObj = JSON.parse(draftRaw);
+      mergedDb = typeof deepMergeDatabases === "function"
+        ? deepMergeDatabases(mergedDb, draftObj)
+        : Object.assign({}, mergedDb, draftObj);
       document.getElementById("publishBar")?.classList.remove("hidden");
-      loaded = true;
     } catch (e) {}
   }
 
-  if (!loaded) {
-    try {
-      const res = await fetch(`./data/db.json?t=${Date.now()}`);
-      if (res.ok) {
-        const remoteDb = await res.json();
-        window.DB = Object.assign({
-          lastUpdated: "",
-          orderSummary: {},
-          crOrders: [],
-          esOrders: [],
-          egOrders: [],
-          customers: [],
-          trackers: [],
-          quotas: [],
-          competitors: [],
-          tradePolicies: []
-        }, remoteDb);
-        loaded = true;
-      }
-    } catch (err) {
-      console.warn("讀取 data/db.json 失敗，改用內嵌基準資料庫:", err);
-    }
-    if (!loaded && window.__EMBEDDED_DB__) {
-      window.DB = Object.assign({
-        lastUpdated: "", orderSummary: {}, crOrders: [], esOrders: [], egOrders: [],
-        customers: [], trackers: [], quotas: [], competitors: [], tradePolicies: []
-      }, JSON.parse(JSON.stringify(window.__EMBEDDED_DB__)));
-      loaded = true;
-    }
-  }
-
+  window.DB = mergedDb;
   renderAllViews();
 }
 
@@ -442,7 +445,7 @@ function openCustomerModal(idx) {
   openModal("customerModal");
 }
 
-// ==================== V6.10 NotebookLM 情報包自動轉譯器 ====================
+// ==================== NotebookLM 情報包自動轉譯器 ====================
 function normalizeIncomingIntelJson(raw) {
   const items = Array.isArray(raw)
     ? raw
@@ -636,7 +639,8 @@ function handleReportJsonFileSelect(event) {
 
 async function processReportJsonFiles(fileList) {
   const statusEl = document.getElementById("reportDropStatus");
-  if (statusEl) statusEl.innerText = "⏳ 正在讀取並整併情報包檔案...";
+  if (statusEl) statusEl.innerText = "⏳ 正在核對線上底稿並讀取情報包檔案...";
+  await ensureBaseDbLoadedBeforeMerge();
 
   const files = Array.from(fileList);
   const allStats = [];
@@ -663,17 +667,18 @@ async function processReportJsonFiles(fileList) {
 
     saveDraftToLocal();
     renderAllViews();
-    if (statusEl) statusEl.innerText = `✅ 已整併 ${fileNames.join("、")}`;
+    if (statusEl) statusEl.innerText = `✅ 已整併 ${fileNames.join("、")}（目前共 ${window.DB.customers.length} 家客戶）`;
     closeModal("importReportModal");
-    alert(`✅ 已自動拖曳整併寫入本機草稿！\n• 匯入檔案：${fileNames.join("、")}\n• 更新內容：${allStats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存至線上平台。`);
+    alert(`✅ 已安全整併寫入本機草稿！（目前資料庫共保留 ${window.DB.customers.length} 家客戶）\n• 匯入檔案：${fileNames.join("、")}\n• 更新內容：${allStats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存。`);
   } catch (err) {
     if (statusEl) statusEl.innerText = "❌ 檔案解析失敗";
     alert("❌ JSON 檔案解析失敗，請確認檔案格式正確：\n" + err.message);
   }
 }
 
-function processReportImport() {
+async function processReportImport() {
   const raw = document.getElementById("reportImportJson")?.value || "";
+  await ensureBaseDbLoadedBeforeMerge();
   try {
     const pkg = JSON.parse(raw);
     const stats = mergePackageObject(pkg);
@@ -687,7 +692,7 @@ function processReportImport() {
     renderAllViews();
     document.getElementById("reportImportJson").value = "";
     closeModal("importReportModal");
-    alert(`✅ 已自動分發寫入本機草稿！\n• 更新模組：${stats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存至線上平台。`);
+    alert(`✅ 已安全分發寫入本機草稿！（目前資料庫共保留 ${window.DB.customers.length} 家客戶）\n• 更新模組：${stats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存。`);
   } catch (e) {
     alert("JSON 格式錯誤，請確認貼上的內容完整無缺：\n" + e.message);
   }
@@ -971,7 +976,7 @@ function renderQuotas() {
   `).join("");
 }
 
-// ==================== 8. Modals 與 GitHub 發布 ====================
+// ==================== 8. Modals 與三道資料保護鎖 ====================
 function openModal(id) {
   const el = document.getElementById(id);
   if (el) {
@@ -1009,64 +1014,6 @@ function openPublishModal() {
   openModal("publishModal");
 }
 
-async function pushToGitHub() {
-  const owner = document.getElementById("gh-owner").value.trim();
-  const repo = document.getElementById("gh-repo").value.trim();
-  const token = document.getElementById("gh-token").value.trim();
-  const statusEl = document.getElementById("publishStatus");
-  if (!owner || !repo || !token) {
-    alert("請完整填寫 GitHub Owner、Repo 與 Token！");
-    return;
-  }
-  localStorage.setItem("p15_gh_cfg", JSON.stringify({ owner, repo, token }));
-  statusEl.innerText = "⏳ 正在取得檔案 SHA 並寫入 GitHub...";
-
-  try {
-    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data/db.json`;
-    const getRes = await fetch(apiUrl, { headers: { Authorization: `token ${token}` } });
-    let sha = undefined;
-    if (getRes.ok) {
-      const info = await getRes.json();
-      sha = info.sha;
-    }
-    window.DB.lastUpdated = new Date().toISOString().slice(0, 10);
-    const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(window.DB, null, 2))));
-
-    const putRes = await fetch(apiUrl, {
-      method: "PUT",
-      headers: { Authorization: `token ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ message: "Update data/db.json via P15 Dashboard", content: contentB64, sha })
-    });
-    if (!putRes.ok) throw new Error("GitHub API 回傳錯誤：" + putRes.status);
-
-    localStorage.removeItem("p15_db_draft");
-    document.getElementById("publishBar")?.classList.add("hidden");
-    statusEl.innerText = "✅ 發布成功！約 1 分鐘後線上版同步更新。";
-    setTimeout(() => closeModal("publishModal"), 1200);
-  } catch (err) {
-    statusEl.innerText = "❌ 發布失敗：" + err.message;
-  }
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  const pwdInput = document.getElementById("loginPasswordInput");
-  if (pwdInput) {
-    pwdInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleLogin(e);
-    });
-  }
-  const searchEl = document.getElementById("globalSearch");
-  if (searchEl) {
-    searchEl.addEventListener("input", () => renderAllViews());
-  }
-  checkStaleDataReminder();
-  const ts = parseInt(localStorage.getItem("p15_auth_ts") || "0", 10);
-  if (ts && (Date.now() - ts < 7 * 86400 * 1000)) {
-    handleLogin();
-  }
-});
-
-// ==================== 9. 三道資料不遺失保護鎖 (V6.16) ====================
 async function ensureBaseDbLoadedBeforeMerge() {
   if (!Array.isArray(window.DB?.customers) || window.DB.customers.length === 0) {
     try {
@@ -1192,68 +1139,7 @@ function downloadAutoBackupJson(dbObj) {
   }
 }
 
-processReportJsonFiles = async function(fileList) {
-  const statusEl = document.getElementById("reportDropStatus");
-  if (statusEl) statusEl.innerText = "⏳ 正在核對線上底稿並讀取情報包檔案...";
-  await ensureBaseDbLoadedBeforeMerge();
-
-  const files = Array.from(fileList);
-  const allStats = [];
-  const fileNames = [];
-
-  try {
-    for (const file of files) {
-      if (!file.name.toLowerCase().endsWith(".json")) {
-        alert(`⚠️ 檔案「${file.name}」不是 .json 格式，已略過。`);
-        continue;
-      }
-      const text = await file.text();
-      const pkg = JSON.parse(text);
-      const stats = mergePackageObject(pkg);
-      allStats.push(...stats);
-      fileNames.push(file.name);
-    }
-
-    if (allStats.length === 0) {
-      if (statusEl) statusEl.innerText = "⚠️ 未偵測到有效情報欄位";
-      alert("⚠️ 檔案中未偵測到可整併的資料欄位（customers / trackers / tradePolicies / competitors）。");
-      return;
-    }
-
-    saveDraftToLocal();
-    renderAllViews();
-    if (statusEl) statusEl.innerText = `✅ 已整併 ${fileNames.join("、")}（目前共 ${window.DB.customers.length} 家客戶）`;
-    closeModal("importReportModal");
-    alert(`✅ 已安全整併寫入本機草稿！（目前資料庫共保留 ${window.DB.customers.length} 家客戶）\n• 匯入檔案：${fileNames.join("、")}\n• 更新內容：${allStats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存。`);
-  } catch (err) {
-    if (statusEl) statusEl.innerText = "❌ 檔案解析失敗";
-    alert("❌ JSON 檔案解析失敗，請確認檔案格式正確：\n" + err.message);
-  }
-};
-
-processReportImport = async function() {
-  const raw = document.getElementById("reportImportJson")?.value || "";
-  await ensureBaseDbLoadedBeforeMerge();
-  try {
-    const pkg = JSON.parse(raw);
-    const stats = mergePackageObject(pkg);
-
-    if (stats.length === 0) {
-      alert("⚠️ 未偵測到可整併的資料欄位（customers / trackers / tradePolicies / competitors），請檢查 JSON 內容。");
-      return;
-    }
-
-    saveDraftToLocal();
-    renderAllViews();
-    document.getElementById("reportImportJson").value = "";
-    closeModal("importReportModal");
-    alert(`✅ 已安全分發寫入本機草稿！（目前資料庫共保留 ${window.DB.customers.length} 家客戶）\n• 更新模組：${stats.join("、")}\n\n💡 請點擊頂部「儲存並發布至 GitHub」永久保存。`);
-  } catch (e) {
-    alert("JSON 格式錯誤，請確認貼上的內容完整無缺：\n" + e.message);
-  }
-};
-
-pushToGitHub = async function() {
+async function pushToGitHub() {
   const owner = document.getElementById("gh-owner").value.trim();
   const repo = document.getElementById("gh-repo").value.trim();
   const token = document.getElementById("gh-token").value.trim();
@@ -1288,7 +1174,7 @@ pushToGitHub = async function() {
 
       if (newCustLen < oldCustLen || newCrLen < oldCrLen) {
         statusEl.innerText = `🛑 已攔截發布：合併後資料筆數少於線上版（客戶 ${newCustLen} < ${oldCustLen}），已阻止覆蓋！`;
-        alert(`🛑 資料保護鎖已攔截本次發布！\n\n偵測到準備寫入的資料筆數少於 GitHub 線上版：\n• 客戶數：${newCustLen} 筆（線上原為 ${oldCustLen} 筆）\n• 冷軋訂單：${newCrLen} 筆（線上原為 ${oldCrLen} 筆）\n\n系統已自動取消發布以保護您的既有資料。建議點擊黃色橫條的「還原為線上版」重新載入完整資料。`);
+        alert(`🛑 資料保護鎖已攔截本次發布！\n\n偵測到準備寫入的資料筆數少於 GitHub 線上版：\n• 客戶數：${newCustLen} 筆（線上原為 ${oldCustLen} 筆）\n• 冷軋訂單：${newCrLen} 筆（線上原為 ${oldCrLen} 筆）\n\n系統已自動取消發布以保護您的既有資料。`);
         return;
       }
     }
@@ -1318,7 +1204,25 @@ pushToGitHub = async function() {
   } catch (err) {
     statusEl.innerText = "❌ 發布失敗：" + err.message;
   }
-};
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const pwdInput = document.getElementById("loginPasswordInput");
+  if (pwdInput) {
+    pwdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleLogin(e);
+    });
+  }
+  const searchEl = document.getElementById("globalSearch");
+  if (searchEl) {
+    searchEl.addEventListener("input", () => renderAllViews());
+  }
+  checkStaleDataReminder();
+  const ts = parseInt(localStorage.getItem("p15_auth_ts") || "0", 10);
+  if (ts && (Date.now() - ts < 7 * 86400 * 1000)) {
+    handleLogin();
+  }
+});
 
 window.handleLogin = handleLogin;
 window.logoutSystem = logoutSystem;
