@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.16 穩定底圖＋本機 Key＋2天未更新提醒版</p>
+        <p class="text-xs text-slate-500">V6.17 遠國多維戰情＋A-1/A-3 精準試算版</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -57,7 +57,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.16 穩定底圖＋本機 Key 版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.17 遠國戰情＋批次試算強化版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -161,10 +161,13 @@
             </div>
 
             <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
-              <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center justify-between">
-                <span>2. 尺寸輸入與美規單位換算（Gauge / Inch &rarr; mm）</span>
-                <span class="text-xs font-normal text-blue-700">1 inch = 25.4 mm</span>
-              </h3>
+              <div class="border-b pb-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-800">2. 尺寸輸入與美規單位換算（Gauge / Inch &rarr; mm）</h3>
+                  <span class="text-xs font-normal text-blue-700">1 inch = 25.4 mm</span>
+                </div>
+                <button type="button" onclick="resetCalculator()" class="px-3 py-1 text-xs bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-lg font-bold shadow-sm transition">🔄 清空重算</button>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">美規 Gauge 快選</label>
@@ -344,10 +347,13 @@
             </div>
 
             <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
-              <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center justify-between">
-                <span>2. 尺寸輸入 (mm) 與 115/4Q 接單範圍即時檢核</span>
-                <span class="text-xs font-normal text-blue-700">D-2 基準：1.00~1.75mm × 1050~1250mm ($0)</span>
-              </h3>
+              <div class="border-b pb-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-800">2. 尺寸輸入 (mm) 與 115/4Q 接單範圍即時檢核</h3>
+                  <span class="text-xs font-normal text-blue-700">D-2 基準：1.00~1.75mm × 1050~1250mm ($0)</span>
+                </div>
+                <button type="button" onclick="resetEuCalculator()" class="px-3 py-1 text-xs bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-lg font-bold shadow-sm transition">🔄 清空重算</button>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                 <div>
                   <label class="block text-xs font-bold text-blue-900 mb-1">厚度 (mm 基準) *</label>
@@ -558,52 +564,67 @@
 
       <!-- A-3 多筆詢單批次試算 -->
       <section id="view-calc-batch" class="hidden space-y-5">
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">A-3 | 多筆詢單批次試算器（支援客戶 Excel 上傳 ／ 直接複製貼上）</h2>
-            <p class="text-xs text-slate-500 mt-1">自動辨識美規 Gauge、英吋 (Inch) 或公釐 (mm)，逐筆檢核中鋼接單範圍並自動套用附價表計算 FOB / CFR。</p>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">A-3 | 多筆詢單批次試算器（支援 Excel 拖曳上傳 ／ 範本匯入 ／ 直接貼上）</h2>
+              <p class="text-xs text-slate-500 mt-1">自動辨識美規 Gauge (10G~30G)、英吋 (Inch / ") 或公釐 (mm)，逐筆執行 115/4Q 產製檢核並套用 D-4 / D-2 附價表計算 FOB / CFR。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadBatchTemplateXlsx()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-xs font-bold shadow-sm">📥 下載標準範本 (.xlsx)</button>
+              <button type="button" onclick="exportBatchCsv()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm">↓ 匯出試算明細 (CSV)</button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="px-3.5 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-sm">
-              📂 上傳客戶 Excel (.xlsx/.csv)
-              <input type="file" accept=".xlsx,.xls,.csv" onchange="handleBatchExcelUpload(event)" class="hidden" />
-            </label>
-            <button onclick="exportBatchCsv()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm">↓ 匯出試算明細 (CSV)</button>
+
+          <div id="batchExcelDropZone"
+               ondragover="handleBatchDragOver(event)"
+               ondragleave="handleBatchDragLeave(event)"
+               ondrop="handleBatchDrop(event)"
+               onclick="document.getElementById('batchExcelFileInput').click()"
+               class="border-2 border-dashed border-blue-400 bg-blue-50/60 hover:bg-blue-100/70 rounded-2xl p-4 text-center cursor-pointer transition space-y-1">
+            <input id="batchExcelFileInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleBatchExcelUpload(event)" class="hidden" />
+            <div class="text-lg">📂📊</div>
+            <div class="text-sm font-extrabold text-blue-950">將客戶詢單 Excel (.xlsx / .xls / .csv) 直接拖曳至此處，或點擊選取檔案</div>
+            <div class="text-xs text-slate-600">支援自動偵測欄位標題（材質、厚度、寬度、數量、表面 UE/GP/GE、加工 Cut Edge/R20/1/4 JIS）</div>
+            <div id="batchUploadStatus" class="text-xs font-bold text-emerald-800 pt-0.5"></div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-4 bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
-            <h3 class="text-sm font-bold text-slate-800 border-b pb-2">1. 選擇市場、基價與貼上詢單明細</h3>
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-2">1. 選擇市場、基價與編輯詢單明細</h3>
             <div class="text-xs">
               <label class="block font-bold text-slate-700 mb-1">目標市場 (Target Market)</label>
               <div class="flex items-center gap-4 bg-blue-50 p-2 rounded-lg border border-blue-200 font-semibold text-blue-900">
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="NA" checked> 🇺🇸 美加 (US/NA)</label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="EU"> 🇪🇺 歐洲 (EU)</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="NA" checked onchange="runBatchPricingFromText()"> 🇺🇸 美加 (D-4 附價)</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="EU" onchange="runBatchPricingFromText()"> 🇪🇺 歐洲 (D-2 附價)</label>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3 text-xs">
               <div>
                 <label class="block font-bold text-slate-700 mb-1">基價 Base FOB (USD)</label>
-                <input id="batch-base-fob" type="number" value="760" class="w-full border border-blue-400 rounded-lg p-2 font-bold text-right" />
+                <input id="batch-base-fob" type="number" value="760" oninput="runBatchPricingFromText()" class="w-full border border-blue-400 rounded-lg p-2 font-bold text-right" />
               </div>
               <div>
                 <label class="block font-bold text-slate-700 mb-1">預估海運費 (USD)</label>
-                <input id="batch-freight" type="number" value="110" class="w-full border border-slate-300 rounded-lg p-2 text-right" />
+                <input id="batch-freight" type="number" value="110" oninput="runBatchPricingFromText()" class="w-full border border-slate-300 rounded-lg p-2 text-right" />
               </div>
             </div>
             <div class="text-xs space-y-1">
-              <label class="block font-bold text-slate-700">貼上多列規格（欄位順序：材質, 厚度, 寬度, 噸數）</label>
-              <textarea id="batch-paste-input" rows="8" placeholder="CS Type B, 0.0598, 48, 300&#10;CS Type B, 18G, 60, 200&#10;DDQ, 0.90, 1219.2, 500"
+              <label class="block font-bold text-slate-700">多列規格（格式：材質, 厚度, 寬度, 噸數, 等級, 加工）</label>
+              <textarea id="batch-paste-input" rows="8" placeholder="CS Type B, 0.0323&quot;, 44&quot;, 300, UE, Cut Edge&#10;CS Type B, 18G, 48&quot;, 250, UE&#10;DS Type B, 0.0209&quot;, 44&quot;, 180, UE, R20&#10;DDS, 0.90, 1219.2, 500, GP, 1/4 JIS"
                 class="w-full border border-slate-300 rounded-xl p-2.5 font-mono text-xs bg-slate-50"></textarea>
             </div>
-            <button onclick="runBatchPricingFromText()" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow">⚡ 立即批次換算與試算</button>
+            <div class="flex gap-2">
+              <button type="button" onclick="runBatchPricingFromText()" class="flex-1 py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow">⚡ 立即批次換算與試算</button>
+              <button type="button" onclick="document.getElementById('batch-paste-input').value=''; runBatchPricingFromText();" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">清空</button>
+            </div>
           </div>
 
           <div class="lg:col-span-8 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
             <div class="p-4 bg-slate-50 border-b border-slate-200">
               <h3 class="text-sm font-bold text-slate-800">2. 逐項試算與產製可行性檢核結果</h3>
-              <p id="batchSummaryBar" class="text-xs text-blue-900 font-semibold mt-1">請在左側貼上詢單明細或上傳 Excel 檔案</p>
+              <p id="batchSummaryBar" class="text-xs text-blue-900 font-semibold mt-1">請在左側貼上詢單明細或拖曳上傳 Excel 檔案</p>
             </div>
             <div class="overflow-x-auto flex-1">
               <table class="w-full text-left border-collapse text-xs">
@@ -611,9 +632,9 @@
                   <tr class="bg-slate-100 text-slate-700 border-b">
                     <th class="py-2.5 px-3">#</th>
                     <th class="py-2.5 px-3">材質牌號</th>
-                    <th class="py-2.5 px-3 text-right">厚度</th>
-                    <th class="py-2.5 px-3 text-right">寬度</th>
-                    <th class="py-2.5 px-3 text-right">數量</th>
+                    <th class="py-2.5 px-3 text-right">厚度(mm)</th>
+                    <th class="py-2.5 px-3 text-right">寬度(mm)</th>
+                    <th class="py-2.5 px-3 text-right">數量(MT)</th>
                     <th class="py-2.5 px-3">產製檢核</th>
                     <th class="py-2.5 px-3 text-right">尺寸</th>
                     <th class="py-2.5 px-3 text-right">材質</th>
@@ -648,43 +669,41 @@
         <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- B-2 遠國接單（Excel 去機密一鍵匯入 ＋ 多維度交叉查詢分析） -->
+      <!-- B-2 遠國接單（Excel 去機密一鍵匯入 ＋ 標籤式多維度交叉查詢 ＋ 鎖定近期交期） -->
       <section id="view-orders" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-bold text-slate-900">B-2 | 遠國接單戰情室（Excel 一鍵去機密匯入 ＋ 多維度交叉分析）</h2>
-              <p class="text-xs text-slate-500 mt-0.5">支援直接拖曳《P15遠國報價接單資料.xlsx》，系統自動<b>100% 剔除所有 PRICE / 單價欄位</b>，僅同步純噸數 (MT) 與歐盟額度。</p>
+              <p class="text-xs text-slate-500 mt-0.5">拖曳《P15遠國報價接單資料.xlsx》自動<b>100% 剔除所有 PRICE / 單價欄位</b>，僅同步純噸數 (MT) 與歐盟額度。</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold text-slate-600">明細鋼種切換：</span>
+              <span class="text-xs font-bold text-slate-600">下方明細鋼種：</span>
               <button onclick="setProductTab('CR')" id="ptab-CR" class="prod-btn px-3.5 py-1.5 rounded-lg text-xs font-bold border prod-active">冷軋 (CR)</button>
               <button onclick="setProductTab('ES')" id="ptab-ES" class="prod-btn px-3.5 py-1.5 rounded-lg text-xs font-bold border prod-inactive">電磁鋼 (ES)</button>
               <button onclick="setProductTab('EG')" id="ptab-EG" class="prod-btn px-3.5 py-1.5 rounded-lg text-xs font-bold border prod-inactive">電鍍鋅 (EG)</button>
             </div>
           </div>
 
-          <!-- Excel 一鍵拖曳 / 選檔上傳區 -->
           <div id="b2ExcelDropZone"
                ondragover="handleB2ExcelDragOver(event)"
                ondragleave="handleB2ExcelDragLeave(event)"
                ondrop="handleB2ExcelDrop(event)"
                onclick="document.getElementById('b2OrdersExcelInput').click()"
-               class="border-2 border-dashed border-emerald-500 bg-emerald-50/60 hover:bg-emerald-100/70 rounded-2xl p-4 text-center cursor-pointer transition space-y-1">
+               class="border-2 border-dashed border-emerald-500 bg-emerald-50/60 hover:bg-emerald-100/70 rounded-2xl p-3.5 text-center cursor-pointer transition space-y-1">
             <input id="b2OrdersExcelInput" type="file" accept=".xlsx,.xls" onchange="handleB2ExcelSelect(event)" class="hidden" />
-            <div class="text-lg">📊🔒</div>
-            <div class="text-sm font-extrabold text-emerald-950">將《P15遠國報價接單資料.xlsx》拖曳至此處，或點擊選取檔案一鍵更新</div>
-            <div class="text-xs text-slate-600">自動過濾所有 FOB / PRICE 機密單價欄，同步更新 CR / ES / EG 接單明細與 C-2 歐盟配額結算</div>
-            <div id="b2ExcelStatus" class="text-xs font-bold text-blue-900 pt-0.5"></div>
+            <div class="text-sm font-extrabold text-emerald-950">📊🔒 將《P15遠國報價接單資料.xlsx》拖曳至此處，或點擊選取檔案一鍵更新</div>
+            <div class="text-[11px] text-slate-600">自動剔除所有 FOB / PRICE 單價欄，同步更新 CR / ES / EG 接單明細與 C-2 歐盟配額結算</div>
+            <div id="b2ExcelStatus" class="text-xs font-bold text-blue-900"></div>
           </div>
         </div>
 
-        <!-- 多維度交叉篩選與決策分析器 -->
+        <!-- 多維度交叉篩選與決策分析器（產品 × 國別/地區 × 季別/月份 × 標籤式客戶多選） -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">🔎 多維度接單交叉查詢器（客戶 × 期間 × 鋼種 × 異動預警）</h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">可複選鋼種與客戶（按住 Ctrl / Cmd 可多選客戶，未選則統計全部客戶），即時計算區間累計噸數與市佔比重。</p>
+              <h3 class="text-sm font-bold text-slate-900">🔎 多維度接單交叉查詢器（產品 × 地區/國別 × 季別/月份 × 客戶標籤多選）</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">直接點選下方地區膠囊與客戶標籤（免按 Ctrl 即可任意多選加總），即時掌握各國與單一／集團客戶拉貨量。</p>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="copyB2QuerySummary()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">📋 複製統計摘要</button>
@@ -692,24 +711,46 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
-            <div class="md:col-span-3 space-y-2">
-              <label class="block font-bold text-slate-700">1. 統計鋼種（可複選加總）</label>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" id="b2-mprod-CR" onclick="toggleB2ProductFilter('CR')" class="px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white border border-teal-700">冷軋 CR</button>
-                <button type="button" id="b2-mprod-ES" onclick="toggleB2ProductFilter('ES')" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">電磁鋼 ES</button>
-                <button type="button" id="b2-mprod-EG" onclick="toggleB2ProductFilter('EG')" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">電鍍鋅 EG</button>
-              </div>
-              <div class="pt-2 space-y-1">
-                <label class="block font-bold text-slate-700">2. 統計起訖季度</label>
-                <div class="flex items-center gap-1.5">
-                  <select id="b2-start-period" onchange="onB2QueryFilterChange()" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white"></select>
-                  <span class="text-slate-400">~</span>
-                  <select id="b2-end-period" onchange="onB2QueryFilterChange()" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white"></select>
+          <!-- 國別 / 地區快速膠囊篩選列 -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">1. 選擇國別 / 地區（即時檢視英國、加拿大、美國、歐洲等單一市場接單）：</div>
+            <div id="b2-subregion-bar" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs pt-1">
+            <!-- 左側：產品複選 + 季別/月份區間 + 季比基準 -->
+            <div class="lg:col-span-4 space-y-3 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200">
+              <div class="space-y-1.5">
+                <label class="block font-bold text-slate-700">2. 統計鋼種（可複選加總）</label>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" id="b2-mprod-CR" onclick="toggleB2ProductFilter('CR')" class="px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white border border-teal-700">冷軋 CR</button>
+                  <button type="button" id="b2-mprod-ES" onclick="toggleB2ProductFilter('ES')" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">電磁鋼 ES</button>
+                  <button type="button" id="b2-mprod-EG" onclick="toggleB2ProductFilter('EG')" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">電鍍鋅 EG</button>
                 </div>
               </div>
-              <div class="pt-1 space-y-1">
-                <label class="block font-bold text-slate-700">3. 季比異動基準（斷單/成長偵測）</label>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label class="font-bold text-slate-700">3. 統計期間維度</label>
+                  <div class="inline-flex bg-slate-200 p-0.5 rounded-lg">
+                    <button type="button" id="b2-tmode-QUARTER" onclick="setB2TimeMode('QUARTER')" class="px-2.5 py-1 rounded text-[11px] font-bold bg-blue-900 text-white">按季別</button>
+                    <button type="button" id="b2-tmode-MONTH" onclick="setB2TimeMode('MONTH')" class="px-2.5 py-1 rounded text-[11px] font-semibold text-slate-600">按月份</button>
+                  </div>
+                </div>
+                <div id="b2-quarter-range-box" class="flex items-center gap-1.5">
+                  <select id="b2-start-period" onchange="onB2QueryFilterChange()" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-semibold"></select>
+                  <span class="text-slate-400">~</span>
+                  <select id="b2-end-period" onchange="onB2QueryFilterChange()" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-semibold"></select>
+                </div>
+                <div id="b2-month-range-box" class="hidden flex items-center gap-1.5">
+                  <select id="b2-start-month" onchange="onB2QueryFilterChange()" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-semibold"></select>
+                  <span class="text-slate-400">~</span>
+                  <select id="b2-end-month" onchange="onB2QueryFilterChange()" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-semibold"></select>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <label class="block font-bold text-slate-700">4. 季比異動基準（斷單 / 成長偵測）</label>
                 <div class="flex items-center gap-1.5">
                   <select id="b2-compare-from" onchange="onB2QueryFilterChange()" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white"></select>
                   <span class="text-slate-400">&rarr;</span>
@@ -718,28 +759,43 @@
               </div>
             </div>
 
-            <div class="md:col-span-4 space-y-1">
-              <label class="block font-bold text-slate-700">4. 指定客戶（按住 Ctrl 可複選；不選＝全部客戶）</label>
-              <select id="b2-customer-select" multiple onchange="onB2QueryFilterChange()" class="w-full h-36 border border-slate-300 rounded-xl p-2 bg-slate-50 text-xs"></select>
+            <!-- 中間：標籤式可搜尋客戶多選器（直接點擊膠囊切換，顯示區間噸數） -->
+            <div class="lg:col-span-8 space-y-2.5 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="font-bold text-slate-700">5. 指定客戶（直接點選標籤多選，膠囊右側顯示區間累計噸數）：</label>
+                <div class="flex items-center gap-2">
+                  <label class="inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+                    <input type="checkbox" onchange="toggleB2ActiveChipOnly()" class="rounded text-blue-900" />
+                    <span>只顯示有單客戶</span>
+                  </label>
+                  <input id="b2-customer-search" type="text" oninput="onB2CustomerSearchInput(this.value)" placeholder="🔍 搜尋客戶或國家..." class="w-44 border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+              <div id="b2-selected-tags" class="flex flex-wrap items-center gap-1.5 min-h-[24px] px-2 py-1 rounded-lg bg-white border border-slate-200"></div>
+              <div id="b2-customer-chips" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1"></div>
             </div>
-
-            <div id="b2-query-kpis" class="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
-        </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <p id="dataTimestampHint" class="text-xs text-slate-500 font-semibold"></p>
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 cursor-pointer shadow-sm">
-            <input id="onlyActiveOrders" type="checkbox" onchange="renderOrdersView()" class="rounded text-blue-900" />
-            <span>隱藏全期 0 噸客戶</span>
-          </label>
+          <!-- 四大戰情 KPI 卡片 -->
+          <div id="b2-query-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1"></div>
         </div>
 
         <div id="orderSummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
+        <!-- 接單明細表（預設鎖定 2026 Q4 ~ 2027 Q1 近期交期，可一鍵展開歷史季別） -->
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="p-4 border-b border-slate-200 bg-slate-50">
-            <h2 id="orderTableTitle" class="text-base font-bold text-slate-800">B-2 | P15 遠國冷軋 (CR) 客戶別跨季接單明細（MT）</h2>
+          <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="orderTableTitle" class="text-base font-bold text-slate-800">B-2 | P15 遠國冷軋 (CR) 客戶別交期接單明細（MT）</h2>
+              <p id="dataTimestampHint" class="text-xs text-slate-500 font-semibold mt-0.5"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="b2-toggle-history-btn" onclick="toggleB2HistoryCols()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-bold shadow-sm transition">📂 展開歷史季別（2026 Q1 ~ Q3）</button>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 cursor-pointer shadow-sm">
+                <input id="onlyActiveOrders" type="checkbox" onchange="renderOrdersView()" class="rounded text-blue-900" />
+                <span>隱藏全期 0 噸客戶</span>
+              </label>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs md:text-sm">
@@ -1466,10 +1522,10 @@
     }
   ],
   "processExtras": {
-    "R20": 25,
-    "R25": 15,
-    "R29": 10,
-    "Cut Edge": 10,
+    "Cut Edge": 5,
+    "R20": 8,
+    "R25": 5,
+    "R29": 3,
     "ID (Full Hard)": -15,
     "2D/4D Hardness": 10,
     "SD Hardness": 5,
@@ -2999,8 +3055,8 @@
   </script>
   <script>
     if (typeof window.evaluateCrSpec115Q4 !== "function") {
+// js/calc-cr.js - A-1 美加冷軋單筆試算引擎（D-4 附價表 + 115/4Q 全鋼種產製檢核）
 
-let crEngineInitialized = false;
 const SPEC_MATRIX_115Q4 = [
   { label: "SPP (搪瓷鋼片)", patterns: ["SPP"], rules: [
     ["CAL", "UE", "35", 0.40, 0.59, 850, 1219, "大片料請訂內徑 610 mm、Min. Label Weight ≥ 10 MT"],
@@ -3073,7 +3129,7 @@ function evaluateCrSpec115Q4(thickMm, widthMm, gradeCode, gradeName, cat, surfCo
     if (thickMm < 0.20 || thickMm > 3.20 || widthMm < 760 || widthMm > 1830) {
       return { status: "err", shortBadge: "❌ 超出接單範圍", messages: [`❌ 規格 ${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm 超出中鋼冷軋接單基本範圍（0.20~3.20 mm × 760~1830 mm）。`] };
     }
-    return { status: "warn", shortBadge: "⚠️ 需核對專屬規範", messages: [`⚠️ 牌號「${gradeName || gradeCode}」基本尺寸在 0.20~3.20 mm 內，報價前請核對 115/4Q 接單範圍表。`] };
+    return { status: "warn", shortBadge: "⚠️ 需核對規範", messages: [`⚠️ 牌號「${gradeName || gradeCode}」基本尺寸在 0.20~3.20 mm 內，報價前請核對 115/4Q 接單範圍表。`] };
   }
   const candidateRules = matchedSpec.rules.filter(r => (!surfCode || r[1] === surfCode) && (!roughCode || r[2] === roughCode));
   if (candidateRules.length === 0) {
@@ -3084,11 +3140,16 @@ function evaluateCrSpec115Q4(thickMm, widthMm, gradeCode, gradeName, cat, surfCo
   if (hitRules.length > 0) {
     const routes = Array.from(new Set(hitRules.map(r => r[0])));
     const routeNames = routes.map(rt => rt === "CAL" ? "CR-CAL（連續退火）" : "CR-BA（罩式退火）").join(" 或 ");
-    return { status: "ok", shortBadge: `✅ ${routes.join("/")} 可製`, messages: [`✅ 符合 115/4Q 接單範圍：【${matchedSpec.label}】${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm。`, `💡 產製路由：可安排 <b>${routeNames}</b> 生產。`] };
+    const notes = Array.from(new Set(hitRules.map(r => r[7]).filter(Boolean)));
+    const msgs = [
+      `✅ 符合 115/4Q 接單範圍：【${matchedSpec.label}】${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm。`,
+      `💡 產製路由：可安排 <b>${routeNames}</b> 生產。`
+    ];
+    if (notes.length > 0) msgs.push(`📌 特別規範：${notes.join("；")}`);
+    return { status: "ok", shortBadge: `✅ ${routes.join("/")} 可製`, messages: msgs };
   }
   return { status: "err", shortBadge: "❌ 超出可製範圍", messages: [`❌ 【${matchedSpec.label}】目前尺寸 ${thickMm.toFixed(3)} mm × ${widthMm.toFixed(1)} mm 超出 115/4Q 可製範圍。`] };
 }
-window.evaluateCrSpec115Q4 = evaluateCrSpec115Q4;
 
 function renderCapabilityAndCoilRules(alertId, coilId, thickMm, widthMm, gradeCode, cat, marketLabel, gradeName, surfCode, roughCode) {
   const alertEl = document.getElementById(alertId);
@@ -3105,33 +3166,76 @@ function renderCapabilityAndCoilRules(alertId, coilId, thickMm, widthMm, gradeCo
     coilEl.innerHTML = `<div class="font-bold text-slate-800">📦 115/4Q 鋼捲單重與內徑規範參考：</div><div>• 寬度 914~1219 mm：訂單重量上限最小值 ≥ 11 MT，下限最大值 ≤ 6 MT（上限減下限需 ≥ 3 MT）。</div>`;
   }
 }
-window.renderCapabilityAndCoilRules = renderCapabilityAndCoilRules;
+
+// 修正 D-4 製程／切邊／粗糙度加價基準（Cut Edge = $5, R20 = $8, R25 = $5, R29 = $3）
+const D4_CORRECTED_PROCESS_EXTRAS = {
+  "Cut Edge": 5,
+  "R20": 8,
+  "R25": 5,
+  "R29": 3,
+  "ID (Full Hard)": -15,
+  "2D/4D Hardness": 10,
+  "SD Hardness": 5,
+  "1/4 JIS Table A": 15,
+  "ASCF": 10,
+  "表面品級 GE": 20,
+  "包裝碼 5PB68": 5,
+  "包裝碼 5PB37": 5
+};
 
 async function initPricingEngine() {
   const statusEl = document.getElementById("pricingTableStatus");
   const gradeSelect = document.getElementById("calc-grade");
   if (!gradeSelect) return;
+
   let extData = window.__EMBEDDED_PRICING__;
   try {
     const res = await fetch(`./data/pricing.json?t=${Date.now()}`);
     if (res.ok) extData = await res.json();
   } catch (e) {}
+
   const pData = JSON.parse(JSON.stringify(extData || {}));
+  // 確保 D-4 關鍵製程與表面加價數值精準無誤（Cut Edge = 5, R20 = 8, R25 = 5, R29 = 3）
+  pData.processExtras = Object.assign({}, D4_CORRECTED_PROCESS_EXTRAS, pData.processExtras || {}, {
+    "Cut Edge": 5,
+    "R20": 8,
+    "R25": 5,
+    "R29": 3
+  });
+
   pData.parsedGrades = Object.entries(pData.grades || {}).map(([k, v]) => ({
-    code: k, name: v.name || k, cat: v.cat || "", UE: v.UE ?? 0, GP: v.GP ?? 10
+    code: k,
+    name: v.name || k,
+    cat: v.cat || "",
+    UE: Number(v.UE ?? 0),
+    GP: Number(v.GP ?? 10)
   })).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+
   window.PRICING_DATA = pData;
 
-  gradeSelect.innerHTML = pData.parsedGrades.map((g, idx) => `<option value="${idx}">${g.name} (+${g.UE > 0 ? "$" + g.UE : "$0"})</option>`).join("");
+  gradeSelect.innerHTML = pData.parsedGrades.map((g, idx) =>
+    `<option value="${idx}">${g.name} (+${g.UE > 0 ? "$" + g.UE : "$0"})</option>`
+  ).join("");
+
   const procContainer = document.getElementById("processCheckboxList");
   if (procContainer && pData.processExtras) {
-    procContainer.innerHTML = Object.entries(pData.processExtras).map(([pName, pVal]) => `
-      <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
-        <input type="checkbox" class="proc-checkbox rounded text-blue-900" data-label="${pName}" data-extra="${pVal}" onchange="recalculatePrice(true)" />
-        <span>${pName} (+$${pVal})</span>
-      </label>`).join("");
+    procContainer.innerHTML = Object.entries(pData.processExtras).map(([pName, pVal]) => {
+      const num = Number(pVal || 0);
+      const signStr = num >= 0 ? `+$${num}` : `-$${Math.abs(num)}`;
+      return `
+        <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
+          <input type="checkbox" class="proc-checkbox rounded text-blue-900" data-label="${pName}" data-extra="${num}" onchange="recalculatePrice(true)" />
+          <span>${pName} (${signStr})</span>
+        </label>
+      `;
+    }).join("");
   }
-  if (statusEl) statusEl.innerText = `✅ 已載入：${pData.meta?.title || "D-4 附價表"}（共 ${pData.parsedGrades.length} 項牌號｜115/4Q 全鋼種檢核已啟用）`;
+
+  if (statusEl) {
+    statusEl.innerText = `✅ 已載入：${pData.meta?.title || "D-4 附價表"}（共 ${pData.parsedGrades.length} 項牌號｜Cut Edge $5 / R20 $8 已校準）`;
+  }
+  onThickMmInput();
+  onWidthMmInput();
   recalculatePrice(true);
   if (typeof initEuPricing === "function") initEuPricing();
 }
@@ -3145,11 +3249,17 @@ function onGaugeChange() {
 }
 function onThickInchInput() {
   const inch = parseFloat(document.getElementById("calc-thick-in")?.value);
-  if (inch > 0) { document.getElementById("calc-thick-mm").value = (inch * 25.4).toFixed(3); recalculatePrice(true); }
+  if (inch > 0) {
+    document.getElementById("calc-thick-mm").value = (inch * 25.4).toFixed(3);
+    recalculatePrice(true);
+  }
 }
 function onThickMmInput() {
   const mm = parseFloat(document.getElementById("calc-thick-mm")?.value);
-  if (mm > 0) { document.getElementById("calc-thick-in").value = (mm / 25.4).toFixed(4); recalculatePrice(true); }
+  if (mm > 0) {
+    document.getElementById("calc-thick-in").value = (mm / 25.4).toFixed(4);
+    recalculatePrice(true);
+  }
 }
 function onWidthPresetChange() {
   const val = parseFloat(document.getElementById("calc-width-preset")?.value);
@@ -3160,11 +3270,17 @@ function onWidthPresetChange() {
 }
 function onWidthInchInput() {
   const inch = parseFloat(document.getElementById("calc-width-in")?.value);
-  if (inch > 0) { document.getElementById("calc-width-mm").value = (inch * 25.4).toFixed(1); recalculatePrice(true); }
+  if (inch > 0) {
+    document.getElementById("calc-width-mm").value = (inch * 25.4).toFixed(1);
+    recalculatePrice(true);
+  }
 }
 function onWidthMmInput() {
   const mm = parseFloat(document.getElementById("calc-width-mm")?.value);
-  if (mm > 0) { document.getElementById("calc-width-in").value = (mm / 25.4).toFixed(2); recalculatePrice(true); }
+  if (mm > 0) {
+    document.getElementById("calc-width-in").value = (mm / 25.4).toFixed(2);
+    recalculatePrice(true);
+  }
 }
 
 function recalculatePrice(autoLookup) {
@@ -3186,15 +3302,42 @@ function recalculatePrice(autoLookup) {
     const sizeMatch = sizeTiers.find(r => thickMm >= r.minT && thickMm < r.maxT) || { extra: 0, label: "標準基準" };
     document.getElementById("p-size").value = Number(sizeMatch.extra || 0) + (widthMm > 1524 ? 15 : 0);
     document.getElementById("tier-thick-label").innerText = sizeMatch.label + (widthMm > 1524 ? " +超寬(+$15)" : "");
+
     document.getElementById("p-grade").value = Number(surfCode === "GP" || surfCode === "GE" ? gradeObj.GP : gradeObj.UE);
     document.getElementById("tier-grade-label").innerText = `${gradeObj.name} (${surfCode})`;
-    const qtyMatch = pData.qtyDiscount.find(r => (r.minQty === 0 && qtyMt < 250) || (r.minQty === 250 && qtyMt >= 250 && qtyMt <= 1000) || (r.minQty === 1001 && qtyMt > 1000)) || { discount: 0, label: "無" };
+
+    const qtyMatch = pData.qtyDiscount.find(r =>
+      (r.minQty === 0 && qtyMt < 250) ||
+      (r.minQty === 250 && qtyMt >= 250 && qtyMt <= 1000) ||
+      (r.minQty === 1001 && qtyMt > 1000)
+    ) || { discount: 0, label: "無" };
     document.getElementById("p-qty-disc").value = Number(qtyMatch.discount || 0);
     document.getElementById("tier-qty-label").innerText = qtyMatch.label;
-    let procExtra = 0;
+
+    // 粗糙度下拉若選 Code 20 (+$8) 或 Code 25 (+$5) 且未重複勾選，自動納入
+    let roughExtra = 0;
     const checked = [];
-    document.querySelectorAll(".proc-checkbox:checked").forEach(cb => { procExtra += Number(cb.dataset.extra || 0); checked.push(cb.dataset.label); });
-    document.getElementById("p-proc").value = procExtra;
+    let hasR20Checked = false;
+    let hasR25Checked = false;
+    let procExtra = 0;
+
+    document.querySelectorAll(".proc-checkbox:checked").forEach(cb => {
+      const lbl = cb.dataset.label || "";
+      if (lbl === "R20") hasR20Checked = true;
+      if (lbl === "R25") hasR25Checked = true;
+      procExtra += Number(cb.dataset.extra || 0);
+      checked.push(lbl);
+    });
+
+    if (roughCode === "20" && !hasR20Checked) {
+      roughExtra = Number(pData.processExtras?.["R20"] ?? 8);
+      checked.unshift("Code 20 粗糙度");
+    } else if (roughCode === "25" && !hasR25Checked) {
+      roughExtra = Number(pData.processExtras?.["R25"] ?? 5);
+      checked.unshift("Code 25 粗糙度");
+    }
+
+    document.getElementById("p-proc").value = procExtra + roughExtra;
     document.getElementById("tier-proc-label").innerText = checked.length ? checked.join("、") : "無特殊勾選";
   }
 
@@ -3204,8 +3347,10 @@ function recalculatePrice(autoLookup) {
   const qtyDisc = parseFloat(document.getElementById("p-qty-disc")?.value) || 0;
   const proc = parseFloat(document.getElementById("p-proc")?.value) || 0;
   const freight = parseFloat(document.getElementById("p-freight")?.value) || 0;
+
   const fob = base + size + grade + qtyDisc + proc;
   const cfr = fob + freight;
+
   document.getElementById("total-fob").innerText = `$${fob.toFixed(0)}`;
   document.getElementById("total-cfr").innerText = `$${cfr.toFixed(0)}`;
   document.getElementById("total-tons-summary").innerText = `總試算量：${qtyMt.toLocaleString()} MT`;
@@ -3213,13 +3358,19 @@ function recalculatePrice(autoLookup) {
 }
 
 function resetCalculator() {
-  document.getElementById("calc-grade").selectedIndex = 0;
-  document.getElementById("calc-thick-mm").value = "1.50";
-  document.getElementById("calc-width-mm").value = "1219.2";
-  document.getElementById("calc-qty").value = "100";
-  document.getElementById("p-base").value = 760;
-  document.getElementById("p-freight").value = 110;
-  document.querySelectorAll(".proc-checkbox").forEach(cb => cb.checked = false);
+  if (document.getElementById("calc-grade")) document.getElementById("calc-grade").selectedIndex = 0;
+  if (document.getElementById("calc-surface")) document.getElementById("calc-surface").value = "UE";
+  if (document.getElementById("calc-roughness")) document.getElementById("calc-roughness").value = "35";
+  if (document.getElementById("calc-gauge")) document.getElementById("calc-gauge").value = "";
+  if (document.getElementById("calc-thick-mm")) document.getElementById("calc-thick-mm").value = "1.50";
+  if (document.getElementById("calc-width-preset")) document.getElementById("calc-width-preset").value = "1219.2";
+  if (document.getElementById("calc-width-mm")) document.getElementById("calc-width-mm").value = "1219.2";
+  if (document.getElementById("calc-qty")) document.getElementById("calc-qty").value = "100";
+  if (document.getElementById("p-base")) document.getElementById("p-base").value = 760;
+  if (document.getElementById("p-freight")) document.getElementById("p-freight").value = 110;
+  document.querySelectorAll(".proc-checkbox").forEach(cb => { cb.checked = false; });
+  onThickMmInput();
+  onWidthMmInput();
   recalculatePrice(true);
 }
 
@@ -3229,6 +3380,8 @@ function copyQuoteSummary() {
   navigator.clipboard.writeText(text).then(() => alert("已複製試算摘要！")).catch(() => alert(text));
 }
 
+window.evaluateCrSpec115Q4 = evaluateCrSpec115Q4;
+window.renderCapabilityAndCoilRules = renderCapabilityAndCoilRules;
 window.onGaugeChange = onGaugeChange;
 window.onThickInchInput = onThickInchInput;
 window.onThickMmInput = onThickMmInput;
@@ -3238,6 +3391,7 @@ window.onWidthMmInput = onWidthMmInput;
 window.recalculatePrice = recalculatePrice;
 window.resetCalculator = resetCalculator;
 window.copyQuoteSummary = copyQuoteSummary;
+
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPricingEngine);
 else initPricingEngine();
 
@@ -3385,56 +3539,384 @@ function calcEUReverse() {
   if (document.getElementById("rev-freight-margin")) document.getElementById("rev-freight-margin").innerText = `- $${(freightUsd + marginUsd).toFixed(2)}`;
   if (document.getElementById("rev-fob-usd")) document.getElementById("rev-fob-usd").innerText = `$${Math.max(0, targetFobUsd).toFixed(2)}`;
 }
-function runBatchPricingFromText() {
-  const lines = (document.getElementById("batch-paste-input")?.value || "").split("\n").filter(l => l.trim());
-  const baseFob = parseFloat(document.getElementById("batch-base-fob")?.value) || 760;
-  const freight = parseFloat(document.getElementById("batch-freight")?.value) || 110;
-  const tbody = document.getElementById("batchResultBody");
-  if (!tbody) return;
-  tbody.innerHTML = "";
-  lines.forEach((line, idx) => {
-    const p = line.split(",").map(s => s.trim());
-    if (p.length < 4) return;
-    let t = parseFloat(p[1]);
-    if (String(p[1]).toUpperCase().includes("G")) {
-      const m = { "10G": 3.416, "12G": 2.657, "14G": 1.897, "16G": 1.519, "18G": 1.214, "20G": 0.912, "22G": 0.759, "24G": 0.607 };
-      t = m[String(p[1]).toUpperCase().replace(/[^0-9G]/g, "")] || t;
-    } else if (t < 0.2) t *= 25.4;
-    let w = parseFloat(p[2]);
-    if (w < 100) w *= 25.4;
-    const qty = parseFloat(p[3]) || 0;
-    const fob = baseFob;
-    const cfr = fob + freight;
-    tbody.innerHTML += `<tr><td class="py-2 px-3">${idx + 1}</td><td class="py-2 px-3 font-semibold">${p[0]}</td><td class="py-2 px-3 text-right">${t.toFixed(3)}</td><td class="py-2 px-3 text-right">${w.toFixed(1)}</td><td class="py-2 px-3 text-right">${qty}</td><td class="py-2 px-3 text-emerald-700 font-semibold">✅ 已檢核</td><td class="py-2 px-3 text-right">$0</td><td class="py-2 px-3 text-right">$0</td><td class="py-2 px-3 text-right">$0</td><td class="py-2 px-3 text-right font-bold bg-blue-50">$${fob}</td><td class="py-2 px-3 text-right font-bold bg-emerald-50">$${cfr}</td></tr>`;
-  });
-  document.getElementById("batchSummaryBar").innerText = `✅ 批次換算完成：共 ${lines.length} 筆`;
-}
-function handleBatchExcelUpload(event) {
-  const file = event.target?.files?.[0];
-  if (!file || typeof XLSX === "undefined") return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const wb = XLSX.read(e.target.result, { type: "array" });
-    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
-    const csvLines = rows.filter(r => r.length >= 4 && !isNaN(parseFloat(r[3]))).map(r => r.slice(0, 4).join(", "));
-    document.getElementById("batch-paste-input").value = csvLines.join("\n");
-    runBatchPricingFromText();
-  };
-  reader.readAsArrayBuffer(file);
-}
-function exportBatchCsv() {
-  const rows = Array.from(document.querySelectorAll("#batchResultBody tr")).map(tr => Array.from(tr.children).map(td => `"${td.innerText.replace(/"/g, '""')}"`).join(","));
-  if (!rows.length) return alert("尚無試算結果可匯出");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["\uFEFF#,材質,厚度,寬度,數量,檢核,尺寸,材質加價,量折,FOB,CFR\n" + rows.join("\n")], { type: "text/csv;charset=utf-8;" }));
-  a.download = "P15_Batch_Quote.csv";
-  a.click();
-}
 window.calcEUDDP = calcEUDDP;
 window.applyLocalMillToTarget = applyLocalMillToTarget;
 window.calcEUReverse = calcEUReverse;
+
+// js/calc-batch.js - A-3 多筆詢單批次試算器（支援拖曳上傳 Excel / CSV、智慧欄位辨識、美規 Gauge/Inch 換算、D-4/D-2 真實附價與 115/4Q 產製檢核）
+
+const BATCH_GAUGE_TO_MM = {
+  "7G": 4.554, "8G": 4.176, "9G": 3.797, "10G": 3.416, "11G": 3.038, "12G": 2.657,
+  "13G": 2.278, "14G": 1.897, "15G": 1.709, "16G": 1.519, "17G": 1.367, "18G": 1.214,
+  "19G": 1.062, "20G": 0.912, "21G": 0.836, "22G": 0.759, "23G": 0.683, "24G": 0.607,
+  "25G": 0.531, "26G": 0.455, "27G": 0.417, "28G": 0.378, "29G": 0.343, "30G": 0.305
+};
+
+function parseBatchThicknessToMm(raw) {
+  const s = String(raw || "").trim().toUpperCase();
+  if (!s) return { mm: 0, note: "" };
+  const gaMatch = s.match(/^(\d{1,2})\s*(?:GA\.?|G)$/);
+  if (gaMatch) {
+    const key = `${gaMatch[1]}G`;
+    const mm = BATCH_GAUGE_TO_MM[key] || 0;
+    return { mm, note: `${key}→${mm.toFixed(3)}mm` };
+  }
+  const hasInchMark = s.includes('"') || s.includes("IN");
+  const num = parseFloat(s.replace(/[^0-9.]/g, ""));
+  if (!num || isNaN(num)) return { mm: 0, note: "" };
+  if (hasInchMark || num < 0.20) {
+    const mm = num * 25.4;
+    return { mm, note: `${num}"→${mm.toFixed(3)}mm` };
+  }
+  return { mm: num, note: "" };
+}
+
+function parseBatchWidthToMm(raw) {
+  const s = String(raw || "").trim().toUpperCase();
+  if (!s) return { mm: 0, note: "" };
+  const hasInchMark = s.includes('"') || s.includes("IN");
+  const num = parseFloat(s.replace(/[^0-9.]/g, ""));
+  if (!num || isNaN(num)) return { mm: 0, note: "" };
+  if (hasInchMark || num < 100) {
+    const mm = num * 25.4;
+    return { mm, note: `${num}"→${mm.toFixed(1)}mm` };
+  }
+  return { mm: num, note: "" };
+}
+
+function matchBatchGrade(rawGrade, isEu) {
+  const q = String(rawGrade || "").trim().toUpperCase();
+  if (isEu && window.D2_EU_PRICING?.grades) {
+    const list = window.D2_EU_PRICING.grades;
+    return (
+      list.find(g => g.code.toUpperCase() === q || g.name.toUpperCase().includes(q)) ||
+      (q.includes("DC06") ? list.find(g => g.code === "DC06") : null) ||
+      (q.includes("DC05") ? list.find(g => g.code === "DC05") : null) ||
+      (q.includes("DC04") || q.includes("DDQ") ? list.find(g => g.code === "DC04") : null) ||
+      (q.includes("DC03") || q.includes("DQ") ? list.find(g => g.code === "DC03") : null) ||
+      (q.includes("SL330") ? list.find(g => g.code === "SL330Y") : null) ||
+      list[0]
+    );
+  }
+  const naList = window.PRICING_DATA?.parsedGrades || [];
+  if (naList.length > 0) {
+    return (
+      naList.find(g => g.code.toUpperCase() === q || g.name.toUpperCase().includes(q)) ||
+      (q.includes("EDDS") ? naList.find(g => g.code === "ASTM_EDDS") : null) ||
+      (q.includes("DDS") || q.includes("DDQ") ? naList.find(g => g.code === "ASTM_DDS") : null) ||
+      (q.includes("DS") || q.includes("DQ") ? naList.find(g => g.code === "ASTM_DS") : null) ||
+      (q.includes("SL330") ? naList.find(g => g.code === "SL330Y") : null) ||
+      (q.includes("SL250") ? naList.find(g => g.code === "SL250Y") : null) ||
+      (q.includes("SL380") ? naList.find(g => g.code === "SL380Y") : null) ||
+      (q.includes("HSLAS") && q.includes("50") ? naList.find(g => g.code === "HSLAS50") : null) ||
+      (q.includes("SPCC") ? naList.find(g => g.code === "SPCC_CQ1") : null) ||
+      (q.includes("DC04") ? naList.find(g => g.code === "DC04") : null) ||
+      (q.includes("DC01") ? naList.find(g => g.code === "DC01") : null) ||
+      naList.find(g => g.code === "ASTM_CS") ||
+      naList[0]
+    );
+  }
+  return { code: "ASTM_CS", name: rawGrade || "ASTM A1008 CS", cat: "CQ", UE: 0, GP: 10 };
+}
+
+function computeBatchExtraItems(extraNote, isEu) {
+  const s = String(extraNote || "").toUpperCase();
+  let extra = 0;
+  const tags = [];
+  if (s.includes("CUT") || s.includes("切邊")) {
+    extra += isEu ? 0 : 5;
+    if (!isEu) tags.push("Cut Edge+$5");
+  }
+  if (s.includes("R20") || s.includes("CODE 20")) {
+    extra += 8;
+    tags.push("R20+$8");
+  } else if (s.includes("R25") || s.includes("CODE 25")) {
+    extra += isEu ? 4 : 5;
+    tags.push(isEu ? "R25+$4" : "R25+$5");
+  } else if (s.includes("R29") || s.includes("CODE 29")) {
+    extra += isEu ? 6 : 3;
+    tags.push(isEu ? "R29+$6" : "R29+$3");
+  }
+  if (s.includes("1/4") || s.includes("JIS")) {
+    extra += isEu ? 7 : 15;
+    tags.push(isEu ? "1/4JIS+$7" : "1/4JIS+$15");
+  }
+  if (s.includes("ASCF")) {
+    extra += isEu ? -30 : 10;
+    tags.push(isEu ? "ASCF-$30" : "ASCF+$10");
+  }
+  if (s.includes("FULL HARD") || s.includes("ID")) {
+    extra += -15;
+    tags.push("ID-$15");
+  }
+  return { extra, tags };
+}
+
+function runBatchPricingFromText() {
+  const rawText = document.getElementById("batch-paste-input")?.value || "";
+  const lines = rawText.split("\n").map(l => l.trim()).filter(Boolean);
+  const market = document.querySelector('input[name="batch-region"]:checked')?.value || "NA";
+  const isEu = market === "EU";
+  const baseFob = parseFloat(document.getElementById("batch-base-fob")?.value) || 760;
+  const freight = parseFloat(document.getElementById("batch-freight")?.value) || (isEu ? 80 : 110);
+
+  const tbody = document.getElementById("batchResultBody");
+  const summaryBar = document.getElementById("batchSummaryBar");
+  if (!tbody) return;
+
+  if (lines.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="11" class="p-6 text-center text-xs text-slate-400">請貼上多列規格或拖曳上傳 Excel / CSV 檔案</td></tr>`;
+    if (summaryBar) summaryBar.innerText = "請在左側貼上詢單明細或上傳 Excel 檔案";
+    return;
+  }
+
+  let validCount = 0;
+  let okSpecCount = 0;
+  let totalTons = 0;
+  let totalFobAmount = 0;
+  let totalCfrAmount = 0;
+  const renderedRows = [];
+
+  lines.forEach((line, idx) => {
+    const parts = line.includes("\t") ? line.split("\t").map(s => s.trim()) : line.split(",").map(s => s.trim());
+    if (parts.length < 4) return;
+
+    const rawGrade = parts[0];
+    const thickInfo = parseBatchThicknessToMm(parts[1]);
+    const widthInfo = parseBatchWidthToMm(parts[2]);
+    const qty = parseFloat(String(parts[3] || "").replace(/[^0-9.]/g, "")) || 0;
+    const surfRaw = (parts[4] || "UE").toUpperCase();
+    const surfCode = surfRaw.includes("GE") ? "GE" : (surfRaw.includes("GP") ? "GP" : "UE");
+    const extraNote = parts.slice(5).join(" ");
+
+    if (!thickInfo.mm || !widthInfo.mm) return;
+
+    validCount += 1;
+    const gradeObj = matchBatchGrade(rawGrade, isEu);
+    const roughCode = extraNote.toUpperCase().includes("R20") ? "20" : (extraNote.toUpperCase().includes("R25") ? "25" : "35");
+
+    // 115/4Q 產製可行性檢核
+    const checkRes = typeof window.evaluateCrSpec115Q4 === "function"
+      ? window.evaluateCrSpec115Q4(thickInfo.mm, widthInfo.mm, gradeObj.code, gradeObj.name, gradeObj.cat, surfCode, roughCode)
+      : { status: "ok", shortBadge: "✅ 可製" };
+    if (checkRes.status === "ok") okSpecCount += 1;
+
+    // 計算尺寸、材質、量折與製程附價
+    let sizeExtra = 0;
+    let gradeExtra = 0;
+    let qtyAdj = 0;
+    const procInfo = computeBatchExtraItems(extraNote, isEu);
+
+    if (isEu && typeof window.lookupD2SizeExtra === "function") {
+      const sz = window.lookupD2SizeExtra(thickInfo.mm, widthInfo.mm, extraNote.toUpperCase().includes("ASCF"));
+      sizeExtra = Number(sz.extra || 0);
+      gradeExtra = surfCode === "GE" ? Number(gradeObj.UE || 0) + 30 : (surfCode === "GP" ? Number(gradeObj.GP || 0) : Number(gradeObj.UE || 0));
+      qtyAdj = qty > 0 && qty < 15 ? 10 : 0;
+    } else {
+      const pData = window.PRICING_DATA || window.__EMBEDDED_PRICING__ || {};
+      const isHC = ["S45CM", "S50CM", "S60CM"].includes(gradeObj.cat);
+      const tiers = isHC && pData.sizeHighCarbon ? pData.sizeHighCarbon : (pData.sizeGeneral || []);
+      const hit = tiers.find(r => thickInfo.mm >= r.minT && thickInfo.mm < r.maxT) || { extra: 0 };
+      sizeExtra = Number(hit.extra || 0) + (widthInfo.mm > 1524 ? 15 : 0);
+      gradeExtra = Number(surfCode === "GP" || surfCode === "GE" ? gradeObj.GP : gradeObj.UE);
+      const qDiscs = pData.qtyDiscount || [];
+      const qHit = qDiscs.find(r =>
+        (r.minQty === 0 && qty < 250) ||
+        (r.minQty === 250 && qty >= 250 && qty <= 1000) ||
+        (r.minQty === 1001 && qty > 1000)
+      ) || { discount: 0 };
+      qtyAdj = Number(qHit.discount || 0);
+    }
+
+    const totalExtra = sizeExtra + gradeExtra + qtyAdj + procInfo.extra;
+    const fob = baseFob + totalExtra;
+    const cfr = fob + freight;
+
+    totalTons += qty;
+    totalFobAmount += fob * qty;
+    totalCfrAmount += cfr * qty;
+
+    const badgeCls = checkRes.status === "ok"
+      ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+      : (checkRes.status === "warn" ? "bg-amber-100 text-amber-800 border-amber-200" : "bg-rose-100 text-rose-800 border-rose-200");
+
+    renderedRows.push(`
+      <tr class="hover:bg-slate-50">
+        <td class="py-2 px-3 font-mono text-slate-500">${validCount}</td>
+        <td class="py-2 px-3">
+          <div class="font-bold text-slate-900">${gradeObj.name}</div>
+          <div class="text-[10px] text-slate-500">原輸入：${rawGrade}｜${surfCode}${procInfo.tags.length ? "｜" + procInfo.tags.join(", ") : ""}</div>
+        </td>
+        <td class="py-2 px-3 text-right font-mono">
+          <div class="font-semibold">${thickInfo.mm.toFixed(3)}</div>
+          ${thickInfo.note ? `<div class="text-[10px] text-blue-700">${thickInfo.note}</div>` : ""}
+        </td>
+        <td class="py-2 px-3 text-right font-mono">
+          <div class="font-semibold">${widthInfo.mm.toFixed(1)}</div>
+          ${widthInfo.note ? `<div class="text-[10px] text-blue-700">${widthInfo.note}</div>` : ""}
+        </td>
+        <td class="py-2 px-3 text-right font-mono font-bold">${qty.toLocaleString()}</td>
+        <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded border text-[11px] font-bold ${badgeCls}">${checkRes.shortBadge}</span></td>
+        <td class="py-2 px-3 text-right font-mono">${sizeExtra >= 0 ? "+$" + sizeExtra : "-$" + Math.abs(sizeExtra)}</td>
+        <td class="py-2 px-3 text-right font-mono">${gradeExtra >= 0 ? "+$" + gradeExtra : "-$" + Math.abs(gradeExtra)}</td>
+        <td class="py-2 px-3 text-right font-mono ${qtyAdj < 0 ? "text-emerald-700 font-bold" : ""}">${qtyAdj >= 0 ? "+$" + qtyAdj : "-$" + Math.abs(qtyAdj)}</td>
+        <td class="py-2 px-3 text-right font-mono font-extrabold bg-blue-50/70 text-blue-950">$${fob.toFixed(0)}</td>
+        <td class="py-2 px-3 text-right font-mono font-extrabold bg-emerald-50/70 text-emerald-900">$${cfr.toFixed(0)}</td>
+      </tr>
+    `);
+  });
+
+  tbody.innerHTML = renderedRows.join("") || `<tr><td colspan="11" class="p-6 text-center text-xs text-rose-600">無法解析有效數字，請確認格式為「材質, 厚度, 寬度, 數量」。</td></tr>`;
+
+  if (summaryBar && validCount > 0) {
+    const avgFob = totalTons > 0 ? Math.round(totalFobAmount / totalTons) : 0;
+    const avgCfr = totalTons > 0 ? Math.round(totalCfrAmount / totalTons) : 0;
+    summaryBar.innerHTML = `✅ 共試算 <b>${validCount}</b> 筆（<span class="text-emerald-700">${okSpecCount} 筆可製</span> / <span class="text-rose-700">${validCount - okSpecCount} 筆需確認</span>）｜總噸數：<b>${totalTons.toLocaleString()} MT</b>｜加權均價 FOB <b>$${avgFob}</b> / CFR <b>$${avgCfr}</b>｜預估 CFR 總額：<b>$${Math.round(totalCfrAmount).toLocaleString()}</b>`;
+  }
+}
+
+function handleBatchDragOver(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("batchExcelDropZone")?.classList.add("border-blue-700", "bg-blue-100");
+}
+
+function handleBatchDragLeave(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("batchExcelDropZone")?.classList.remove("border-blue-700", "bg-blue-100");
+}
+
+function handleBatchDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("batchExcelDropZone")?.classList.remove("border-blue-700", "bg-blue-100");
+  const files = e.dataTransfer?.files;
+  if (files && files.length > 0) {
+    processBatchSpreadsheetFile(files[0]);
+  }
+}
+
+function handleBatchExcelUpload(event) {
+  const file = event.target?.files?.[0];
+  if (file) processBatchSpreadsheetFile(file);
+  if (event.target) event.target.value = "";
+}
+
+function processBatchSpreadsheetFile(file) {
+  const statusEl = document.getElementById("batchUploadStatus");
+  if (statusEl) statusEl.innerText = `⏳ 正在解析「${file.name}」...`;
+
+  if (typeof XLSX === "undefined") {
+    alert("Excel 解析元件 (SheetJS) 尚未載入完成，請重新整理後再試。");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb = XLSX.read(e.target.result, { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+      // 智慧偵測標題列索引（支援中英文欄位名稱，若無標題列則預設 0,1,2,3,4,5）
+      let headerRowIdx = -1;
+      let colMap = { grade: 0, thick: 1, width: 2, qty: 3, surf: 4, note: 5 };
+
+      for (let r = 0; r < Math.min(10, rows.length); r++) {
+        const row = rows[r].map(c => String(c || "").trim().toLowerCase());
+        const gIdx = row.findIndex(c => ["材質", "牌號", "grade", "spec", "steel", "鋼種"].some(k => c.includes(k)));
+        const tIdx = row.findIndex(c => ["厚度", "thick", "gauge", "t(mm)", "t(in)"].some(k => c.includes(k)));
+        const wIdx = row.findIndex(c => ["寬度", "width", "w(mm)", "w(in)"].some(k => c.includes(k)));
+        const qIdx = row.findIndex(c => ["數量", "噸數", "重量", "qty", "quantity", "mt", "weight", "ton"].some(k => c.includes(k)));
+        if (gIdx !== -1 && (tIdx !== -1 || wIdx !== -1)) {
+          headerRowIdx = r;
+          colMap.grade = gIdx;
+          if (tIdx !== -1) colMap.thick = tIdx;
+          if (wIdx !== -1) colMap.width = wIdx;
+          if (qIdx !== -1) colMap.qty = qIdx;
+          const sIdx = row.findIndex(c => ["表面", "等級", "surface", "finish"].some(k => c.includes(k)));
+          const nIdx = row.findIndex(c => ["加工", "備註", "note", "remark", "process", "edge"].some(k => c.includes(k)));
+          if (sIdx !== -1) colMap.surf = sIdx;
+          if (nIdx !== -1) colMap.note = nIdx;
+          break;
+        }
+      }
+
+      const startRow = headerRowIdx >= 0 ? headerRowIdx + 1 : 0;
+      const parsedLines = [];
+
+      for (let r = startRow; r < rows.length; r++) {
+        const row = rows[r] || [];
+        const gVal = String(row[colMap.grade] ?? "").trim();
+        const tVal = String(row[colMap.thick] ?? "").trim();
+        const wVal = String(row[colMap.width] ?? "").trim();
+        const qVal = String(row[colMap.qty] ?? "").trim();
+        if (!gVal || !tVal || !wVal) continue;
+        if (["小計", "合計", "total", "subtotal"].some(k => gVal.toLowerCase().includes(k))) continue;
+        const tParsed = parseBatchThicknessToMm(tVal);
+        const wParsed = parseBatchWidthToMm(wVal);
+        if (!tParsed.mm || !wParsed.mm) continue;
+
+        const sVal = String(row[colMap.surf] ?? "UE").trim() || "UE";
+        const nVal = String(row[colMap.note] ?? "").trim();
+        parsedLines.push([gVal, tVal, wVal, qVal || "100", sVal, nVal].filter((v, i) => i < 4 || v).join(", "));
+      }
+
+      if (parsedLines.length === 0) {
+        if (statusEl) statusEl.innerText = "⚠️ 未偵測到有效詢單列（需含材質、厚度、寬度、數量）";
+        alert("⚠️ 未在 Excel 中偵測到有效規格列，建議下載標準範本比對欄位順序（材質, 厚度, 寬度, 數量, 表面, 加工備註）。");
+        return;
+      }
+
+      document.getElementById("batch-paste-input").value = parsedLines.join("\n");
+      runBatchPricingFromText();
+      if (statusEl) statusEl.innerText = `✅ 已從「${file.name}」匯入 ${parsedLines.length} 筆規格並完成試算！`;
+    } catch (err) {
+      if (statusEl) statusEl.innerText = "❌ 解析失敗：" + err.message;
+      alert("❌ 讀取 Excel 失敗：" + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function downloadBatchTemplateXlsx() {
+  if (typeof XLSX === "undefined") {
+    alert("Excel 元件尚未載入，請稍候再試。");
+    return;
+  }
+  const sampleRows = [
+    ["材質牌號 (Grade)", "厚度 (Thickness)", "寬度 (Width)", "數量 (MT)", "檢驗等級 (UE/GP/GE)", "加工/特殊要求 (Cut Edge/R20/1/4 JIS)"],
+    ["CS Type B", "0.0323\"", "44\"", 300, "UE", "Cut Edge"],
+    ["CS Type B", "18G", "48\"", 250, "UE", ""],
+    ["DS Type B", "0.0209\"", "44\"", 180, "UE", "R20"],
+    ["DDS", 0.90, 1219.2, 500, "GP", "1/4 JIS"]
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(sampleRows);
+  ws["!cols"] = [{ wch: 20 }, { wch: 18 }, { wch: 16 }, { wch: 14 }, { wch: 22 }, { wch: 34 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "P15詢單批次試算範本");
+  XLSX.writeFile(wb, "P15_Batch_Inquiry_Template.xlsx");
+}
+
+function exportBatchCsv() {
+  const rows = Array.from(document.querySelectorAll("#batchResultBody tr")).map(tr =>
+    Array.from(tr.children).map(td => `"${td.innerText.replace(/\n/g, " ").replace(/"/g, '""')}"`).join(",")
+  );
+  if (!rows.length || rows[0].includes("請貼上")) return alert("尚無試算結果可匯出");
+  const csv = "\uFEFF#,材質牌號,厚度(mm),寬度(mm),數量(MT),產製檢核,尺寸加價,材質加價,量折,FOB(USD),CFR(USD)\n" + rows.join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = `P15_Batch_Quote_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+}
+
 window.runBatchPricingFromText = runBatchPricingFromText;
+window.handleBatchDragOver = handleBatchDragOver;
+window.handleBatchDragLeave = handleBatchDragLeave;
+window.handleBatchDrop = handleBatchDrop;
 window.handleBatchExcelUpload = handleBatchExcelUpload;
+window.downloadBatchTemplateXlsx = downloadBatchTemplateXlsx;
 window.exportBatchCsv = exportBatchCsv;
 
     }
@@ -5372,37 +5854,44 @@ async function processReportImport() {
   }
 }
 
-// ==================== 4. B-2 遠國接單明細（Excel 去機密一鍵匯入 ＋ 多維度交叉查詢分析） ====================
+// ==================== 4. B-2 遠國接單明細（Excel 去機密一鍵匯入 ＋ 標籤式多維度交叉查詢 ＋ 鎖定近期交期） ====================
 window.B2_STATE = {
   selectedProducts: ["CR"],
+  selectedSubRegion: "ALL",
   selectedCustomers: [],
+  customerSearch: "",
+  onlyActiveChipCustomers: false,
+  timeMode: "QUARTER", // "QUARTER" or "MONTH"
   startPeriod: "q1_2026",
   endPeriod: "q1_2027",
+  startMonth: "feb_2026",
+  endMonth: "apr_2027",
   compareFrom: "q4_2026",
-  compareTo: "q1_2027"
+  compareTo: "q1_2027",
+  showHistoryCols: false // 預設限縮 2026 Q1~Q3 歷史欄位，優先鎖定 2026 Q4 ~ 2027 Q1 近期交期
 };
 
 const B2_PERIOD_ORDER = [
-  { key: "q1_2026", label: "2026 Q1", isQuarter: true },
-  { key: "feb_2026", label: "26/2月", isQuarter: false },
-  { key: "mar_2026", label: "26/3月", isQuarter: false },
-  { key: "apr_2026", label: "26/4月", isQuarter: false },
-  { key: "q2_2026", label: "2026 Q2", isQuarter: true },
-  { key: "may_2026", label: "26/5月", isQuarter: false },
-  { key: "jun_2026", label: "26/6月", isQuarter: false },
-  { key: "jul_2026", label: "26/7月", isQuarter: false },
-  { key: "q3_2026", label: "2026 Q3", isQuarter: true },
-  { key: "aug_2026", label: "26/8月", isQuarter: false },
-  { key: "sep_2026", label: "26/9月", isQuarter: false },
-  { key: "oct_2026", label: "26/10月", isQuarter: false },
-  { key: "q4_2026", label: "2026 Q4", isQuarter: true },
-  { key: "nov_2026", label: "26/11月", isQuarter: false },
-  { key: "dec_2026", label: "26/12月", isQuarter: false },
-  { key: "jan_2027", label: "27/1月", isQuarter: false },
-  { key: "q1_2027", label: "2027 Q1", isQuarter: true },
-  { key: "feb_2027", label: "27/2月", isQuarter: false },
-  { key: "mar_2027", label: "27/3月", isQuarter: false },
-  { key: "apr_2027", label: "27/4月", isQuarter: false }
+  { key: "q1_2026", label: "2026 Q1", isQuarter: true, isRecent: false },
+  { key: "feb_2026", label: "26/2月", isQuarter: false, isRecent: false },
+  { key: "mar_2026", label: "26/3月", isQuarter: false, isRecent: false },
+  { key: "apr_2026", label: "26/4月", isQuarter: false, isRecent: false },
+  { key: "q2_2026", label: "2026 Q2", isQuarter: true, isRecent: false },
+  { key: "may_2026", label: "26/5月", isQuarter: false, isRecent: false },
+  { key: "jun_2026", label: "26/6月", isQuarter: false, isRecent: false },
+  { key: "jul_2026", label: "26/7月", isQuarter: false, isRecent: false },
+  { key: "q3_2026", label: "2026 Q3", isQuarter: true, isRecent: false },
+  { key: "aug_2026", label: "26/8月", isQuarter: false, isRecent: false },
+  { key: "sep_2026", label: "26/9月", isQuarter: false, isRecent: false },
+  { key: "oct_2026", label: "26/10月", isQuarter: false, isRecent: false },
+  { key: "q4_2026", label: "2026 Q4", isQuarter: true, isRecent: true },
+  { key: "nov_2026", label: "26/11月", isQuarter: false, isRecent: true },
+  { key: "dec_2026", label: "26/12月", isQuarter: false, isRecent: true },
+  { key: "jan_2027", label: "27/1月", isQuarter: false, isRecent: true },
+  { key: "q1_2027", label: "2027 Q1", isQuarter: true, isRecent: true },
+  { key: "feb_2027", label: "27/2月", isQuarter: false, isRecent: true },
+  { key: "mar_2027", label: "27/3月", isQuarter: false, isRecent: true },
+  { key: "apr_2027", label: "27/4月", isQuarter: false, isRecent: true }
 ];
 
 function normalizeOrderRegion(rawRegion) {
@@ -5453,7 +5942,6 @@ function handleB2ExcelSelect(e) {
   if (e.target) e.target.value = "";
 }
 
-// 解析《P15遠國報價接單資料.xlsx》並 100% 剔除所有 PRICE / 價格欄位
 async function processB2OrdersExcelFile(file) {
   const statusEl = document.getElementById("b2ExcelStatus");
   if (statusEl) statusEl.innerText = "⏳ 正在讀取 Excel 並自動過濾所有機密價格欄位...";
@@ -5471,7 +5959,6 @@ async function processB2OrdersExcelFile(file) {
     const ws = wb.Sheets[q1SheetName];
     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
 
-    // 1. 偵測更新日期（僅讀取純日期，絕不讀取任何價格欄）
     let updatedDate = new Date().toISOString().slice(0, 10);
     for (let r = 0; r < Math.min(5, rows.length); r++) {
       const row = rows[r] || [];
@@ -5488,7 +5975,6 @@ async function processB2OrdersExcelFile(file) {
       }
     }
 
-    // 2. 分段定位 CR、ES、EG 區塊（嚴格白名單：只抓 QTY 欄索引，跳過所有 PRICE 欄）
     let esHeaderRow = rows.findIndex(r => (r || []).some(v => String(v || "").includes("遠國ES")));
     let egHeaderRow = rows.findIndex(r => (r || []).some(v => String(v || "").includes("遠國EG")));
     if (esHeaderRow === -1) esHeaderRow = rows.length;
@@ -5501,8 +5987,6 @@ async function processB2OrdersExcelFile(file) {
       return skipNames.some(k => s.includes(k));
     };
 
-    // 解析 CR (Rows 5 .. esHeaderRow - 1) & EG (Rows egHeaderRow + 3 .. end)
-    // 注意：這裡只讀取數量欄位 (0-based index: 2,3,5,7, 10,11,13,15, 18,19,21,23, 26,27,29,31, 36,37,39,41)，完全不碰 PRICE 欄位 (4,6,8, 12,14,16, 20,22,24, 28,30,32, 38,40,42)
     function parseMultiQuarterGrid(startRow, endRow) {
       const custMap = new Map();
       let curLeftRegion = "";
@@ -5522,22 +6006,18 @@ async function processB2OrdersExcelFile(file) {
             subRegion: norm.subRegion,
             customer: leftCust
           };
-          // 2027 Q1 QTY only (skipping PRICE cols 4, 6, 8)
           rec.q1_2027 = numVal(row[2]);
           rec.apr_2027 = numVal(row[3]);
           rec.mar_2027 = numVal(row[5]);
           rec.feb_2027 = numVal(row[7]);
-          // 2026 Q4 QTY only (skipping PRICE cols 12, 14, 16)
           rec.q4_2026 = numVal(row[10]);
           rec.jan_2027 = numVal(row[11]);
           rec.dec_2026 = numVal(row[13]);
           rec.nov_2026 = numVal(row[15]);
-          // 2026 Q3 QTY only (skipping PRICE cols 20, 22, 24)
           rec.q3_2026 = numVal(row[18]);
           rec.oct_2026 = numVal(row[19]);
           rec.sep_2026 = numVal(row[21]);
           rec.aug_2026 = numVal(row[23]);
-          // 2026 Q2 QTY only (skipping PRICE cols 28, 30, 32)
           rec.q2_2026 = numVal(row[26]);
           rec.jul_2026 = numVal(row[27]);
           rec.jun_2026 = numVal(row[29]);
@@ -5545,7 +6025,6 @@ async function processB2OrdersExcelFile(file) {
           custMap.set(key, rec);
         }
 
-        // 右側 2026 Q1 QTY only (skipping PRICE cols 38, 40, 42)
         const rightCust = String(row[35] || "").trim();
         if (rightCust && !isSkipCustomer(rightCust)) {
           const normR = normalizeOrderRegion(curRightRegion);
@@ -5589,7 +6068,6 @@ async function processB2OrdersExcelFile(file) {
     const parsedCr = parseMultiQuarterGrid(5, esHeaderRow);
     const parsedEg = egHeaderRow < rows.length ? parseMultiQuarterGrid(egHeaderRow + 3, rows.length) : [];
 
-    // 解析 ES (Rows esHeaderRow + 3 .. egHeaderRow - 1，僅讀取 QTY 欄 index 2, 10, 18, 26, 36，跳過 PRICE 欄 3, 11, 19, 27, 37)
     const parsedEs = [];
     if (esHeaderRow < egHeaderRow) {
       let curEsRegion = "";
@@ -5612,7 +6090,6 @@ async function processB2OrdersExcelFile(file) {
       }
     }
 
-    // 擷取規劃量與確認量彙總（不含任何單價）
     let crQ1Plan = 99400, crQ4Plan = 76800;
     for (let r = 5; r < esHeaderRow; r++) {
       const row = rows[r] || [];
@@ -5628,7 +6105,6 @@ async function processB2OrdersExcelFile(file) {
     const egQ1Conf = parsedEg.reduce((s, x) => s + (x.q1_2027 || 0), 0);
     const egQ4Conf = parsedEg.reduce((s, x) => s + (x.q4_2026 || 0), 0);
 
-    // 同步解析《歐盟接單》工作表的純噸數額度（剔除 Col E FOB價格）
     let quotaNote = window.DB?.orderSummary?.CR?.note || "";
     const euSheetName = wb.SheetNames.find(n => n.includes("歐盟接單"));
     if (euSheetName) {
@@ -5702,7 +6178,6 @@ async function processB2OrdersExcelFile(file) {
   }
 }
 
-// 取得跨鋼種合併後的標準化接單資料列
 function getNormalizedB2OrderRows() {
   const map = {
     CR: Array.isArray(window.DB?.crOrders) ? window.DB.crOrders : [],
@@ -5718,6 +6193,19 @@ function getNormalizedB2OrderRows() {
   return out;
 }
 
+function matchesB2RegionAndSubRegion(r) {
+  if (!matchesGlobalFilter(r, `${r.region || ""} ${r.subRegion || ""}`)) return false;
+  const sub = window.B2_STATE.selectedSubRegion || "ALL";
+  if (sub === "ALL") return true;
+  const combined = `${r.region || ""} ${r.subRegion || ""}`;
+  return combined.includes(sub);
+}
+
+function setB2SubRegion(sub) {
+  window.B2_STATE.selectedSubRegion = sub;
+  renderOrdersView();
+}
+
 function toggleB2ProductFilter(prod) {
   const cur = window.B2_STATE.selectedProducts;
   if (cur.includes(prod)) {
@@ -5730,17 +6218,52 @@ function toggleB2ProductFilter(prod) {
   renderOrdersView();
 }
 
-function onB2QueryFilterChange() {
-  const custSel = document.getElementById("b2-customer-select");
-  if (custSel) {
-    window.B2_STATE.selectedCustomers = Array.from(custSel.selectedOptions).map(o => o.value).filter(Boolean);
+function setB2TimeMode(mode) {
+  window.B2_STATE.timeMode = mode;
+  renderOrdersView();
+}
+
+function toggleB2HistoryCols() {
+  window.B2_STATE.showHistoryCols = !window.B2_STATE.showHistoryCols;
+  renderOrdersView();
+}
+
+function onB2CustomerSearchInput(val) {
+  window.B2_STATE.customerSearch = String(val || "");
+  renderB2AnalyticsDashboard();
+}
+
+function toggleB2CustomerChip(custName) {
+  const cur = window.B2_STATE.selectedCustomers;
+  if (cur.includes(custName)) {
+    window.B2_STATE.selectedCustomers = cur.filter(c => c !== custName);
+  } else {
+    window.B2_STATE.selectedCustomers = [...cur, custName];
   }
+  renderOrdersView();
+}
+
+function clearB2CustomerSelection() {
+  window.B2_STATE.selectedCustomers = [];
+  renderOrdersView();
+}
+
+function toggleB2ActiveChipOnly() {
+  window.B2_STATE.onlyActiveChipCustomers = !window.B2_STATE.onlyActiveChipCustomers;
+  renderB2AnalyticsDashboard();
+}
+
+function onB2QueryFilterChange() {
   const startEl = document.getElementById("b2-start-period");
   const endEl = document.getElementById("b2-end-period");
+  const startMEl = document.getElementById("b2-start-month");
+  const endMEl = document.getElementById("b2-end-month");
   const cmpFromEl = document.getElementById("b2-compare-from");
   const cmpToEl = document.getElementById("b2-compare-to");
   if (startEl) window.B2_STATE.startPeriod = startEl.value;
   if (endEl) window.B2_STATE.endPeriod = endEl.value;
+  if (startMEl) window.B2_STATE.startMonth = startMEl.value;
+  if (endMEl) window.B2_STATE.endMonth = endMEl.value;
   if (cmpFromEl) window.B2_STATE.compareFrom = cmpFromEl.value;
   if (cmpToEl) window.B2_STATE.compareTo = cmpToEl.value;
   renderOrdersView();
@@ -5748,20 +6271,34 @@ function onB2QueryFilterChange() {
 
 function resetB2QueryFilters() {
   window.B2_STATE.selectedProducts = ["CR"];
+  window.B2_STATE.selectedSubRegion = "ALL";
   window.B2_STATE.selectedCustomers = [];
+  window.B2_STATE.customerSearch = "";
+  window.B2_STATE.timeMode = "QUARTER";
   window.B2_STATE.startPeriod = "q1_2026";
   window.B2_STATE.endPeriod = "q1_2027";
+  window.B2_STATE.startMonth = "feb_2026";
+  window.B2_STATE.endMonth = "apr_2027";
   window.B2_STATE.compareFrom = "q4_2026";
   window.B2_STATE.compareTo = "q1_2027";
-  const custSel = document.getElementById("b2-customer-select");
-  if (custSel) Array.from(custSel.options).forEach(o => { o.selected = false; });
+  const searchBox = document.getElementById("b2-customer-search");
+  if (searchBox) searchBox.value = "";
   renderOrdersView();
 }
 
-function getSelectedQuarterKeysInRange(startKey, endKey) {
+function getActiveTimeKeys() {
+  if (window.B2_STATE.timeMode === "MONTH") {
+    const mList = B2_PERIOD_ORDER.filter(p => !p.isQuarter);
+    let i1 = mList.findIndex(p => p.key === window.B2_STATE.startMonth);
+    let i2 = mList.findIndex(p => p.key === window.B2_STATE.endMonth);
+    if (i1 === -1) i1 = 0;
+    if (i2 === -1) i2 = mList.length - 1;
+    if (i1 > i2) [i1, i2] = [i2, i1];
+    return mList.slice(i1, i2 + 1).map(p => p.key);
+  }
   const qList = B2_PERIOD_ORDER.filter(p => p.isQuarter);
-  let i1 = qList.findIndex(p => p.key === startKey);
-  let i2 = qList.findIndex(p => p.key === endKey);
+  let i1 = qList.findIndex(p => p.key === window.B2_STATE.startPeriod);
+  let i2 = qList.findIndex(p => p.key === window.B2_STATE.endPeriod);
   if (i1 === -1) i1 = 0;
   if (i2 === -1) i2 = qList.length - 1;
   if (i1 > i2) [i1, i2] = [i2, i1];
@@ -5788,31 +6325,63 @@ function setProductTab(prod) {
 function renderB2AnalyticsDashboard() {
   const allRows = getNormalizedB2OrderRows();
   const selProds = window.B2_STATE.selectedProducts;
+  const selSub = window.B2_STATE.selectedSubRegion;
 
-  // 同步鋼種複選按鈕樣式
+  // 1. 鋼種複選按鈕樣式
   ["CR", "ES", "EG"].forEach(p => {
     const btn = document.getElementById("b2-mprod-" + p);
     if (!btn) return;
-    if (selProds.includes(p)) {
-      btn.className = "px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white border border-teal-700";
-    } else {
-      btn.className = "px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100";
-    }
+    btn.className = selProds.includes(p)
+      ? "px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white border border-teal-700 shadow-sm"
+      : "px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100";
   });
 
-  // 填充客戶多選清單（依目前全站市場篩選）
-  const custSel = document.getElementById("b2-customer-select");
-  const regionFilteredAll = allRows.filter(r => matchesGlobalFilter(r, `${r.region || ""} ${r.subRegion || ""}`));
-  const uniqueCustomers = Array.from(new Set(regionFilteredAll.map(r => r.customer).filter(Boolean))).sort((a, b) => a.localeCompare(b, "zh-Hant"));
-  if (custSel) {
-    const prevSelected = new Set(window.B2_STATE.selectedCustomers);
-    custSel.innerHTML = uniqueCustomers.map(c => `<option value="${escapeHtml(c)}" ${prevSelected.has(c) ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
+  // 2. 國別/地區快速膠囊列
+  const subBar = document.getElementById("b2-subregion-bar");
+  const subList = [
+    { key: "ALL", label: "🌐 全部地區/國別" },
+    { key: "歐洲", label: "🇪🇺 歐洲" },
+    { key: "英國", label: "🇬🇧 英國" },
+    { key: "美國", label: "🇺🇸 美國" },
+    { key: "加拿大", label: "🇨🇦 加拿大" },
+    { key: "巴西", label: "🇧🇷 巴西" },
+    { key: "墨西哥", label: "🇲🇽 墨西哥" },
+    { key: "印度", label: "🇮🇳 印度" },
+    { key: "韓國", label: "🇰🇷 韓國" },
+    { key: "其他", label: "🌏 其他" }
+  ];
+  if (subBar) {
+    subBar.innerHTML = subList.map(s => {
+      const act = selSub === s.key;
+      return `<button type="button" onclick="setB2SubRegion('${s.key}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition ${act ? "bg-blue-900 text-white border-blue-900 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}">${s.label}</button>`;
+    }).join("");
   }
 
-  // 填充期間選單
+  // 3. 期間模式切換（季別 vs 月份）
   const qOptions = B2_PERIOD_ORDER.filter(p => p.isQuarter);
+  const mOptions = B2_PERIOD_ORDER.filter(p => !p.isQuarter);
+  const btnModeQ = document.getElementById("b2-tmode-QUARTER");
+  const btnModeM = document.getElementById("b2-tmode-MONTH");
+  const boxQ = document.getElementById("b2-quarter-range-box");
+  const boxM = document.getElementById("b2-month-range-box");
+  if (btnModeQ && btnModeM && boxQ && boxM) {
+    if (window.B2_STATE.timeMode === "MONTH") {
+      btnModeM.className = "px-2.5 py-1 rounded text-[11px] font-bold bg-blue-900 text-white";
+      btnModeQ.className = "px-2.5 py-1 rounded text-[11px] font-semibold text-slate-600 hover:bg-slate-200";
+      boxQ.classList.add("hidden");
+      boxM.classList.remove("hidden");
+    } else {
+      btnModeQ.className = "px-2.5 py-1 rounded text-[11px] font-bold bg-blue-900 text-white";
+      btnModeM.className = "px-2.5 py-1 rounded text-[11px] font-semibold text-slate-600 hover:bg-slate-200";
+      boxM.classList.add("hidden");
+      boxQ.classList.remove("hidden");
+    }
+  }
+
   const startSel = document.getElementById("b2-start-period");
   const endSel = document.getElementById("b2-end-period");
+  const startMSel = document.getElementById("b2-start-month");
+  const endMSel = document.getElementById("b2-end-month");
   const cmpFromSel = document.getElementById("b2-compare-from");
   const cmpToSel = document.getElementById("b2-compare-to");
   if (startSel && startSel.options.length === 0) {
@@ -5821,73 +6390,121 @@ function renderB2AnalyticsDashboard() {
     cmpFromSel.innerHTML = qOptions.map(q => `<option value="${q.key}">${q.label}</option>`).join("");
     cmpToSel.innerHTML = qOptions.map(q => `<option value="${q.key}">${q.label}</option>`).join("");
   }
+  if (startMSel && startMSel.options.length === 0) {
+    startMSel.innerHTML = mOptions.map(m => `<option value="${m.key}">${m.label}</option>`).join("");
+    endMSel.innerHTML = mOptions.map(m => `<option value="${m.key}">${m.label}</option>`).join("");
+  }
   if (startSel) startSel.value = window.B2_STATE.startPeriod;
   if (endSel) endSel.value = window.B2_STATE.endPeriod;
+  if (startMSel) startMSel.value = window.B2_STATE.startMonth;
+  if (endMSel) endMSel.value = window.B2_STATE.endMonth;
   if (cmpFromSel) cmpFromSel.value = window.B2_STATE.compareFrom;
   if (cmpToSel) cmpToSel.value = window.B2_STATE.compareTo;
 
-  const activeQKeys = getSelectedQuarterKeysInRange(window.B2_STATE.startPeriod, window.B2_STATE.endPeriod);
-  const selCusts = window.B2_STATE.selectedCustomers;
-
-  // 計算「選定產品 × 全站區域」總盤量，以及「選定客戶」在選定期間的總量
+  const activeTimeKeys = getActiveTimeKeys();
+  const regionFilteredAll = allRows.filter(matchesB2RegionAndSubRegion);
   const prodRegionRows = regionFilteredAll.filter(r => selProds.includes(r.product));
-  const marketTotalMt = prodRegionRows.reduce((sum, r) => sum + activeQKeys.reduce((acc, qk) => acc + numVal(r[qk]), 0), 0);
 
-  const targetRows = selCusts.length > 0
-    ? prodRegionRows.filter(r => selCusts.includes(r.customer))
-    : prodRegionRows;
-
-  const targetTotalMt = targetRows.reduce((sum, r) => sum + activeQKeys.reduce((acc, qk) => acc + numVal(r[qk]), 0), 0);
-  const monthsCount = activeQKeys.length * 3;
-  const monthlyAvgMt = monthsCount > 0 ? Math.round(targetTotalMt / monthsCount) : 0;
-  const sharePct = marketTotalMt > 0 ? ((targetTotalMt / marketTotalMt) * 100).toFixed(1) : "0.0";
-
-  // 客戶彙總排行（跨選定鋼種合併同客戶）
+  // 4. 客戶彙總排行（跨選定鋼種合併同客戶）
   const byCustMap = new Map();
   prodRegionRows.forEach(r => {
-    const qty = activeQKeys.reduce((acc, qk) => acc + numVal(r[qk]), 0);
+    const qty = activeTimeKeys.reduce((acc, k) => acc + numVal(r[k]), 0);
     const prevQty = numVal(r[window.B2_STATE.compareFrom]);
     const currQty = numVal(r[window.B2_STATE.compareTo]);
-    const entry = byCustMap.get(r.customer) || { customer: r.customer, region: r.region, total: 0, prev: 0, curr: 0, prods: new Set() };
+    const entry = byCustMap.get(r.customer) || {
+      customer: r.customer,
+      region: r.region,
+      subRegion: r.subRegion,
+      total: 0,
+      prev: 0,
+      curr: 0
+    };
     entry.total += qty;
     entry.prev += prevQty;
     entry.curr += currQty;
-    if (qty > 0 || currQty > 0) entry.prods.add(r.product);
     byCustMap.set(r.customer, entry);
   });
 
   const custRankList = Array.from(byCustMap.values()).sort((a, b) => b.total - a.total);
+  const selCusts = window.B2_STATE.selectedCustomers;
+
+  // 渲染已選客戶頂部標籤列 & 可搜尋點選膠囊清單
+  const selectedTagsEl = document.getElementById("b2-selected-tags");
+  if (selectedTagsEl) {
+    if (selCusts.length === 0) {
+      selectedTagsEl.innerHTML = `<span class="text-[11px] text-slate-400">目前未限定客戶（統計此區全部客戶，點擊下方膠囊可單選或多選）</span>`;
+    } else {
+      selectedTagsEl.innerHTML = selCusts.map(c =>
+        `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-900 text-white">
+          <span>${escapeHtml(c)}</span>
+          <button type="button" onclick="toggleB2CustomerChip('${escapeHtml(c).replace(/'/g, "\\'")}')" class="hover:text-amber-300 font-black">&times;</button>
+        </span>`
+      ).join("") + `<button type="button" onclick="clearB2CustomerSelection()" class="text-[11px] text-rose-600 hover:underline font-bold ml-1">清除全部</button>`;
+    }
+  }
+
+  const chipsBox = document.getElementById("b2-customer-chips");
+  if (chipsBox) {
+    const kw = window.B2_STATE.customerSearch.trim().toLowerCase();
+    const visibleChips = custRankList.filter(item => {
+      if (kw && !item.customer.toLowerCase().includes(kw) && !(item.subRegion || "").toLowerCase().includes(kw)) return false;
+      if (window.B2_STATE.onlyActiveChipCustomers && item.total === 0 && !selCusts.includes(item.customer)) return false;
+      return true;
+    });
+    chipsBox.innerHTML = visibleChips.map(item => {
+      const isSel = selCusts.includes(item.customer);
+      const badgeText = item.total > 0 ? `${item.total.toLocaleString()} MT` : "0";
+      return `
+        <button type="button" onclick="toggleB2CustomerChip('${escapeHtml(item.customer).replace(/'/g, "\\'")}')"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition ${isSel ? "bg-blue-900 text-white border-blue-900 shadow-sm" : "bg-white text-slate-700 border-slate-200 hover:border-blue-400 hover:bg-blue-50"}">
+          <span class="text-[10px] ${isSel ? "text-blue-200" : "text-slate-400"}">${escapeHtml(item.subRegion || item.region || "")}</span>
+          <span>${escapeHtml(item.customer)}</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono ${isSel ? "bg-blue-700 text-amber-200" : (item.total > 0 ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-400")}">${badgeText}</span>
+        </button>
+      `;
+    }).join("") || `<span class="text-xs text-slate-400 p-2">無符合條件的客戶</span>`;
+  }
+
+  const marketTotalMt = prodRegionRows.reduce((sum, r) => sum + activeTimeKeys.reduce((acc, k) => acc + numVal(r[k]), 0), 0);
+  const targetRows = selCusts.length > 0 ? prodRegionRows.filter(r => selCusts.includes(r.customer)) : prodRegionRows;
+  const targetTotalMt = targetRows.reduce((sum, r) => sum + activeTimeKeys.reduce((acc, k) => acc + numVal(r[k]), 0), 0);
+
+  const monthsCount = window.B2_STATE.timeMode === "MONTH" ? activeTimeKeys.length : activeTimeKeys.length * 3;
+  const monthlyAvgMt = monthsCount > 0 ? Math.round(targetTotalMt / monthsCount) : 0;
+  const sharePct = marketTotalMt > 0 ? ((targetTotalMt / marketTotalMt) * 100).toFixed(1) : "0.0";
+
   const top5 = custRankList.filter(c => c.total > 0).slice(0, 5);
   const top3Sum = top5.slice(0, 3).reduce((s, c) => s + c.total, 0);
   const cr3Pct = marketTotalMt > 0 ? ((top3Sum / marketTotalMt) * 100).toFixed(1) : "0.0";
 
-  // 斷單風險（前期 > 0 且本期 == 0）與放量成長（本期 > 前期）
   const stoppedList = custRankList.filter(c => c.prev > 0 && c.curr === 0).sort((a, b) => b.prev - a.prev);
   const growingList = custRankList.filter(c => c.curr > c.prev).sort((a, b) => (b.curr - b.prev) - (a.curr - a.prev));
 
   const kpiEl = document.getElementById("b2-query-kpis");
   if (kpiEl) {
-    const custTitle = selCusts.length > 0 ? selCusts.join("、") : "全部客戶";
-    const periodLabel = `${qOptions.find(q => q.key === activeQKeys[0])?.label || ""} ~ ${qOptions.find(q => q.key === activeQKeys[activeQKeys.length - 1])?.label || ""}`;
+    const subLabel = selSub === "ALL" ? "全遠國" : selSub;
+    const custTitle = selCusts.length > 0 ? selCusts.join("、") : `${subLabel}全部客戶`;
+    const labelMap = Object.fromEntries(B2_PERIOD_ORDER.map(p => [p.key, p.label]));
+    const periodLabel = `${labelMap[activeTimeKeys[0]] || ""} ~ ${labelMap[activeTimeKeys[activeTimeKeys.length - 1]] || ""}`;
     kpiEl.innerHTML = `
       <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
-        <div class="text-[11px] font-bold text-blue-800">🎯 篩選條件累計接單（${escapeHtml(selProds.join("+"))}）</div>
+        <div class="text-[11px] font-bold text-blue-800">🎯 ${escapeHtml(subLabel)}｜${escapeHtml(selProds.join("+"))} 累計接單</div>
         <div class="text-2xl font-black text-blue-950">${targetTotalMt.toLocaleString()} <span class="text-xs font-normal text-slate-600">MT</span></div>
         <div class="text-[11px] text-slate-600 truncate" title="${escapeHtml(custTitle)}">對象：${escapeHtml(custTitle)}（${periodLabel}）</div>
       </div>
       <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
-        <div class="text-[11px] font-bold text-emerald-800">📊 佔選定市場比重 & 月均拉貨</div>
+        <div class="text-[11px] font-bold text-emerald-800">📊 佔該區比重 & 月均拉貨</div>
         <div class="text-2xl font-black text-emerald-900">${sharePct}% <span class="text-xs font-normal text-slate-600">（約 ${monthlyAvgMt.toLocaleString()} MT/月）</span></div>
-        <div class="text-[11px] text-slate-600">該區同鋼種總量：${marketTotalMt.toLocaleString()} MT｜CR3 集中度：${cr3Pct}%</div>
+        <div class="text-[11px] text-slate-600">${escapeHtml(subLabel)}總盤：${marketTotalMt.toLocaleString()} MT｜CR3 集中度：${cr3Pct}%</div>
       </div>
       <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
-        <div class="text-[11px] font-bold text-amber-900">🏆 區間 Top 3 客戶</div>
+        <div class="text-[11px] font-bold text-amber-900">🏆 ${escapeHtml(subLabel)} Top 3 客戶</div>
         <div class="text-xs text-slate-800 space-y-0.5 pt-0.5">
           ${top5.slice(0, 3).map((c, i) => `<div class="flex justify-between"><span>${i + 1}. <b>${escapeHtml(c.customer)}</b></span><span class="font-mono font-bold">${c.total.toLocaleString()} MT</span></div>`).join("") || "<span class='text-slate-400'>無接單紀錄</span>"}
         </div>
       </div>
       <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
-        <div class="text-[11px] font-bold text-rose-900">⚠️ 季比異動（${qOptions.find(q => q.key === window.B2_STATE.compareFrom)?.label} &rarr; ${qOptions.find(q => q.key === window.B2_STATE.compareTo)?.label}）</div>
+        <div class="text-[11px] font-bold text-rose-900">⚠️ 季比異動（${labelMap[window.B2_STATE.compareFrom] || ""} &rarr; ${labelMap[window.B2_STATE.compareTo] || ""}）</div>
         <div class="text-xs text-slate-700 leading-relaxed">
           <div>• <b>前期有單、本期掛零：</b>${stoppedList.length} 家${stoppedList.length ? `（如 ${escapeHtml(stoppedList[0].customer)} -${stoppedList[0].prev.toLocaleString()} MT）` : ""}</div>
           <div>• <b>季增放量成長：</b>${growingList.length} 家${growingList.length ? `（如 ${escapeHtml(growingList[0].customer)} +${(growingList[0].curr - growingList[0].prev).toLocaleString()} MT）` : ""}</div>
@@ -5897,9 +6514,10 @@ function renderB2AnalyticsDashboard() {
   }
 
   window.__LAST_B2_QUERY_SUMMARY__ = {
+    subRegion: selSub === "ALL" ? "全遠國" : selSub,
     products: selProds.join("+"),
     customers: selCusts.length > 0 ? selCusts.join("、") : "全部客戶",
-    periodRange: `${activeQKeys[0]} ~ ${activeQKeys[activeQKeys.length - 1]}`,
+    periodRange: `${activeTimeKeys[0]} ~ ${activeTimeKeys[activeTimeKeys.length - 1]}`,
     totalMt: targetTotalMt,
     sharePct,
     monthlyAvgMt,
@@ -5912,7 +6530,7 @@ function copyB2QuerySummary() {
   if (!s) return;
   const lines = [
     "【中貿國際 P15 | 遠國接單交叉統計摘要（純數量版）】",
-    `• 篩選鋼種：${s.products}`,
+    `• 地區/國別：${s.subRegion}｜鋼種：${s.products}`,
     `• 篩選客戶：${s.customers}`,
     `• 統計期間：${s.periodRange}`,
     `• 累計接單總量：${s.totalMt.toLocaleString()} MT（月均 ${s.monthlyAvgMt.toLocaleString()} MT｜佔比 ${s.sharePct}%）`,
@@ -5927,14 +6545,23 @@ function renderOrdersView() {
   const prod = window.CURRENT_PRODUCT || "CR";
   const prodNames = { CR: "冷軋 (CR)", ES: "電磁鋼 (ES)", EG: "電鍍鋅 (EG)" };
   const orderKeyMap = { CR: "crOrders", ES: "esOrders", EG: "egOrders" };
+  const subLabel = window.B2_STATE.selectedSubRegion === "ALL" ? "" : `【${window.B2_STATE.selectedSubRegion}】`;
 
   const titleEl = document.getElementById("orderTableTitle");
-  if (titleEl) titleEl.innerText = `B-2 | P15 遠國${prodNames[prod]} 客戶別跨季接單明細（MT｜已過濾機密單價）`;
+  if (titleEl) titleEl.innerText = `B-2 | P15 遠國${subLabel}${prodNames[prod]} 客戶別交期接單明細（MT）`;
+
+  // 更新歷史欄位展開/收合按鈕文字
+  const histToggleBtn = document.getElementById("b2-toggle-history-btn");
+  if (histToggleBtn) {
+    histToggleBtn.innerText = window.B2_STATE.showHistoryCols
+      ? "📁 收合歷史季別（鎖定 2026 Q4 ~ 2027 Q1 近期交期）"
+      : "📂 展開歷史季別（2026 Q1 ~ Q3）";
+  }
 
   const tsEl = document.getElementById("dataTimestampHint");
   const updatedDate = window.DB?.orderSummary?.updatedAt || window.DB?.lastUpdated || "";
   if (tsEl && updatedDate) {
-    tsEl.innerText = `📅 接單統計基準日：${updatedDate}`;
+    tsEl.innerText = `📅 接單統計基準日：${updatedDate}（目前表格優先鎖定 2026 Q4 ~ 2027 Q1 近期交期月份）`;
   }
 
   const cardsEl = document.getElementById("orderSummaryCards");
@@ -5981,22 +6608,25 @@ function renderOrdersView() {
   }
 
   const colLabelMap = {
-    q1_2026: "2026 Q1", feb_2026: "2月", mar_2026: "3月", apr_2026: "4月",
-    q2_2026: "2026 Q2", may_2026: "5月", jun_2026: "6月", jul_2026: "7月",
-    q3_2026: "2026 Q3", aug_2026: "8月", sep_2026: "9月", oct_2026: "10月",
-    q4_2026: "2026 Q4", nov_2026: "11月", dec_2026: "12月", jan_2027: "27/1月",
+    q1_2026: "2026 Q1", feb_2026: "26/2月", mar_2026: "26/3月", apr_2026: "26/4月",
+    q2_2026: "2026 Q2", may_2026: "26/5月", jun_2026: "26/6月", jul_2026: "26/7月",
+    q3_2026: "2026 Q3", aug_2026: "26/8月", sep_2026: "26/9月", oct_2026: "26/10月",
+    q4_2026: "2026 Q4", nov_2026: "26/11月", dec_2026: "26/12月", jan_2027: "27/1月",
     q1_2027: "2027 Q1", feb_2027: "27/2月", mar_2027: "27/3月", apr_2027: "27/4月"
   };
 
-  // 僅顯示有實際數字的欄位或季度欄位，讓表格精簡好讀
-  const allPossibleKeys = B2_PERIOD_ORDER.map(p => p.key);
-  const periodKeys = allPossibleKeys.filter(k =>
+  // 若未展開歷史季別，只顯示 isRecent (2026 Q4 ~ 2027 Q1) 的欄位；展開後才顯示全部歷史季度
+  const candidateMeta = window.B2_STATE.showHistoryCols
+    ? B2_PERIOD_ORDER
+    : B2_PERIOD_ORDER.filter(p => p.isRecent);
+
+  const periodKeys = candidateMeta.map(p => p.key).filter(k =>
     k.startsWith("q") ? rawRows.some(r => r[k] !== undefined) : rawRows.some(r => numVal(r[k]) > 0)
   );
-  const activeQKeys = getSelectedQuarterKeysInRange(window.B2_STATE.startPeriod, window.B2_STATE.endPeriod);
+  const activeTimeKeys = getActiveTimeKeys();
 
   const filtered = rawRows.filter(r => {
-    if (!matchesGlobalFilter(r, `${r.region || ""} ${r.subRegion || ""}`)) return false;
+    if (!matchesB2RegionAndSubRegion(r)) return false;
     if (selCusts.length > 0 && !selCusts.includes(r.customer)) return false;
     if (hideZero) {
       const sum = periodKeys.reduce((acc, k) => acc + numVal(r[k]), 0);
@@ -6007,10 +6637,10 @@ function renderOrdersView() {
 
   headEl.innerHTML = `
     <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
-      <th class="py-2.5 px-3">區域</th>
+      <th class="py-2.5 px-3 sticky left-0 bg-slate-100 z-10">區域</th>
       <th class="py-2.5 px-3">國家/地區</th>
       <th class="py-2.5 px-3">客戶名稱</th>
-      ${periodKeys.map(k => `<th class="py-2.5 px-3 text-right ${k.startsWith("q") ? "font-bold text-slate-900" : "text-slate-500 bg-slate-50"}">${colLabelMap[k] || k}</th>`).join("")}
+      ${periodKeys.map(k => `<th class="py-2.5 px-3 text-right ${k.startsWith("q") ? "font-bold text-slate-900 bg-slate-200/60" : "text-slate-600"}">${colLabelMap[k] || k}</th>`).join("")}
       <th class="py-2.5 px-3 text-right bg-blue-50 font-bold text-blue-950">選定期間合計</th>
     </tr>
   `;
@@ -6021,17 +6651,17 @@ function renderOrdersView() {
 
   bodyEl.innerHTML = filtered.map(r => {
     let rowSelectedRangeSum = 0;
-    activeQKeys.forEach(qk => { rowSelectedRangeSum += numVal(r[qk]); });
+    activeTimeKeys.forEach(k => { rowSelectedRangeSum += numVal(r[k]); });
     const tds = periodKeys.map(k => {
       const val = numVal(r[k]);
       colTotals[k] += val;
-      const isSubMonth = !k.startsWith("q");
-      return `<td class="py-2 px-3 text-right font-mono text-xs ${isSubMonth ? "text-slate-500 bg-slate-50/50" : "font-semibold text-slate-800"}">${val > 0 ? val.toLocaleString() : "-"}</td>`;
+      const isQuarter = k.startsWith("q");
+      return `<td class="py-2 px-3 text-right font-mono text-xs ${isQuarter ? "font-bold text-slate-900 bg-slate-50" : "text-slate-600"}">${val > 0 ? val.toLocaleString() : "-"}</td>`;
     }).join("");
     grandTotal += rowSelectedRangeSum;
 
     return `
-      <tr class="hover:bg-slate-50">
+      <tr class="hover:bg-blue-50/40">
         <td class="py-2 px-3 text-xs font-semibold text-slate-600">${escapeHtml(r.region || "-")}</td>
         <td class="py-2 px-3 text-xs text-slate-500">${escapeHtml(r.subRegion || "-")}</td>
         <td class="py-2 px-3 text-xs font-bold text-slate-900">${escapeHtml(r.customer || "-")}</td>
@@ -6057,7 +6687,14 @@ window.handleB2ExcelDragLeave = handleB2ExcelDragLeave;
 window.handleB2ExcelDrop = handleB2ExcelDrop;
 window.handleB2ExcelSelect = handleB2ExcelSelect;
 window.processB2OrdersExcelFile = processB2OrdersExcelFile;
+window.setB2SubRegion = setB2SubRegion;
 window.toggleB2ProductFilter = toggleB2ProductFilter;
+window.setB2TimeMode = setB2TimeMode;
+window.toggleB2HistoryCols = toggleB2HistoryCols;
+window.onB2CustomerSearchInput = onB2CustomerSearchInput;
+window.toggleB2CustomerChip = toggleB2CustomerChip;
+window.clearB2CustomerSelection = clearB2CustomerSelection;
+window.toggleB2ActiveChipOnly = toggleB2ActiveChipOnly;
 window.onB2QueryFilterChange = onB2QueryFilterChange;
 window.resetB2QueryFilters = resetB2QueryFilters;
 window.copyB2QuerySummary = copyB2QuerySummary;
