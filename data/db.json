@@ -2970,6 +2970,222 @@
   ],
   "competitors": [
     {
+      "region": "歐洲",
+      "country": "歐洲",
+      "mill": "Steel hot-rolled coil domestic, exw Central Europe (MB-STE-0532)",
+      "product": "HR",
+      "price": "€780–€790/MT",
+      "note": "[2026-12-09] 漲跌 12.5 (1.62%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "mill": "Steel hot-rolled coil index domestic, exw Italy (MB-STE-0892)",
+      "product": "HR",
+      "price": "€801.88/MT",
+      "note": "[2026-12-10] 漲跌 -9.12 (-1.12%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "mill": "Steel hot-rolled coil domestic, exw Spain (MB-STE-0893)",
+      "product": "HR",
+      "price": "€800–€820/MT",
+      "note": "[2026-12-09] 漲跌 2.5 (0.31%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-rolled coil export, fob main port Turkey (MB-STE-0107)",
+      "product": "HR",
+      "price": "$640–$660/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-rolled coil import, cfr main port Turkey (MB-STE-0105)",
+      "product": "HR",
+      "price": "$530–$540/MT",
+      "note": "[2026-12-04] 漲跌 -3.5 (-0.65%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-rolled coil domestic, exw Turkey (MB-STE-0108)",
+      "product": "HR",
+      "price": "$670–$680/MT",
+      "note": "[2026-12-04] 漲跌 5 (0.75%)"
+    },
+    {
+      "region": "其他",
+      "country": "國際市場",
+      "mill": "Steel hot-rolled coil export, fob Black Sea, CIS (MB-STE-0014)",
+      "product": "HR",
+      "price": "$500–$520/MT",
+      "note": "[2026-09-01] 漲跌 -16.5 (-3.13%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel hot-rolled coil index, fob mill US South (MB-STE-0903)",
+      "product": "HR",
+      "price": "$1,547/MT (原 $70.19/cwt)",
+      "note": "[2026-12-09] 漲跌 0.89 (1.28%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel hot-rolled coil, import, ddp Houston (MB-STE-0180)",
+      "product": "HR",
+      "price": "$1,323–$1,389/MT (原 $1,200–$1,260/ST)",
+      "note": "[2026-12-02] 漲跌 20 (1.65%)"
+    },
+    {
+      "region": "中南美",
+      "country": "巴西",
+      "mill": "Steel hot-rolled coil, domestic, weekly, exw Brazil (MB-STE-0007)",
+      "product": "HR",
+      "price": "4,000–4,430 BRL/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel hot-rolled coil import, cfr main port India (MB-STE-0444)",
+      "product": "HR",
+      "price": "$520–$525/MT",
+      "note": "[2026-12-04] 漲跌 -2.5 (-0.48%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel hot-rolled coil domestic, ex-whse India (MB-STE-0436)",
+      "product": "HR",
+      "price": "62,750–63,000 INR/MT",
+      "note": "[2026-12-04] 漲跌 -375 (-0.59%)"
+    },
+    {
+      "region": "其他",
+      "country": "越南/東南亞",
+      "mill": "Steel hot-rolled coil import, cfr Vietnam (MB-STE-0139)",
+      "product": "HR",
+      "price": "$530–$531/MT",
+      "note": "[2026-12-04] 漲跌 -0.5 (-0.09%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0125)",
+      "product": "HR",
+      "price": "$495–$525/MT",
+      "note": "[2026-03-17] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-rolled coil import, cfr Saudi Arabia (MB-STE-0113)",
+      "product": "HR",
+      "price": "$625–$630/MT",
+      "note": "[2026-12-08] 漲跌 -3.5 (-0.55%)"
+    },
+    {
+      "region": "中南美",
+      "country": "巴西",
+      "mill": "Steel cold-rolled coil, domestic, weekly, exw Brazil (MB-STE-0005)",
+      "product": "CR",
+      "price": "5,000–5,300 BRL/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "國際市場",
+      "mill": "Steel cold-rolled coil export, fob Black Sea, CIS (MB-STE-0012)",
+      "product": "CR",
+      "price": "$605–$635/MT",
+      "note": "[2026-09-01] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "mill": "Steel cold-rolled coil domestic, exw Southern Europe (MB-STE-0027)",
+      "product": "CR",
+      "price": "€920–€960/MT",
+      "note": "[2026-12-09] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel cold-rolled coil import, cfr main port Turkey (MB-STE-0106)",
+      "product": "CR",
+      "price": "$640–$650/MT",
+      "note": "[2026-12-04] 漲跌 17.5 (2.79%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel cold-rolled coil domestic, exw Turkey (MB-STE-0109)",
+      "product": "CR",
+      "price": "$780–$810/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel cold-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0124)",
+      "product": "CR",
+      "price": "$560–$570/MT",
+      "note": "[2026-03-17] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel cold-rolled coil domestic, ex-whse India (MB-STE-0435)",
+      "product": "CR",
+      "price": "72,500 INR/MT",
+      "note": "[2026-12-04] 漲跌 -500 (-0.68%)"
+    },
+    {
+      "region": "中南美",
+      "country": "印度",
+      "mill": "Steel cold-rolled coil import, cfr main port India (MB-STE-0443)",
+      "product": "CR",
+      "price": "$605–$610/MT",
+      "note": "[2026-12-04] 漲跌 -5 (-0.82%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-dipped galvanized export, fob Turkey (MB-STE-0780)",
+      "product": "HDG/GL",
+      "price": "$890–$910/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel hot-dipped galvanized coil domestic, exw Turkey (MB-STE-0110)",
+      "product": "HDG/GL",
+      "price": "$890–$910/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其/中東",
+      "mill": "Steel prepainted galvanized domestic, exw Turkey (MB-STE-0111)",
+      "product": "HDG/GL",
+      "price": "$1,020–$1,040/MT",
+      "note": "[2026-12-04] 漲跌 0 (0.00%)"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Steel coil Galvalume, fob mill US (MB-STE-0187)",
+      "product": "HDG/GL",
+      "price": "$1,631/MT (原 $74/cwt)",
+      "note": "[2026-11-17] 漲跌 2.5 (3.50%)"
+    },
+    {
       "region": "韓國",
       "country": "韓國",
       "mill": "POSCO / 現代製鐵 / KG Steel（2025/5 韓國釜山 EG 市調）",
@@ -3071,7 +3287,7 @@
       "mill": "Steel cold-rolled coil domestic, exw Northern Europe (MB-STE-0026)",
       "product": "CR",
       "price": "€910–€920/MT",
-      "note": "[2026-12-02] 漲跌 0 (0.00%)"
+      "note": "[2026-12-09] 漲跌 0 (0.00%)"
     },
     {
       "region": "歐洲",
@@ -3086,8 +3302,8 @@
       "country": "美國",
       "mill": "Steel cold-rolled coil, fob mill US (MB-STE-0185)",
       "product": "CR",
-      "price": "$1,764/MT (原 $80.0/cwt)",
-      "note": "[2026-12-03] 漲跌 1 (1.27%)"
+      "price": "$1,808/MT (原 $82/cwt)",
+      "note": "[2026-12-10] 漲跌 2 (2.50%)"
     },
     {
       "region": "北美",
@@ -3102,8 +3318,8 @@
       "country": "美國",
       "mill": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
       "product": "HR",
-      "price": "$1,527/MT (原 $69.25/cwt)",
-      "note": "[2026-12-04] 漲跌 0.31 (0.45%)"
+      "price": "$1,551/MT (原 $70.36/cwt)",
+      "note": "[2026-12-10] 漲跌 -0.13 (-0.18%)"
     },
     {
       "region": "中南美",
@@ -3118,8 +3334,8 @@
       "country": "中國",
       "mill": "Steel cold-rolled coil export, fob China main port (MB-STE-0145)",
       "product": "CR",
-      "price": "$540–$545/MT",
-      "note": "[2026-12-01] 漲跌 5 (0.93%)"
+      "price": "$535–$540/MT",
+      "note": "[2026-12-08] 漲跌 -5 (-0.92%)"
     },
     {
       "region": "北美",
@@ -3215,9 +3431,141 @@
       "detail": "維持 50% 鋼鐵 232 關稅，因本土冷軋高達 $1,600~1,700/ST，進口仍具套利空間。近期韓國輸美暴增，引發本土鋼廠反傾銷請願。"
     }
   ],
-  "marketUpdatedAt": "2026-12-07",
-  "marketSource": "Fastmarkets Steel prices & news Daily 20261207.pdf",
+  "marketUpdatedAt": "2026-12-11",
+  "marketSource": "Fastmarkets Steel prices & news Daily 20261211.pdf",
   "priceHistory": [
+    {
+      "date": "2026-02-30",
+      "symbol": "MB-STE-0125",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0125)",
+      "priceMt": 499.8,
+      "currency": "USD",
+      "rawPrice": "$484.5–$515/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-02-30",
+      "symbol": "MB-STE-0124",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0124)",
+      "priceMt": 555,
+      "currency": "USD",
+      "rawPrice": "$550–$560/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-02-30",
+      "symbol": "MB-STE-0123",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped-galvanized coil import, cfr Jebel Ali, UAE (MB-STE-0123)",
+      "priceMt": 665,
+      "currency": "USD",
+      "rawPrice": "$650–$680/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-03-17",
+      "symbol": "MB-STE-0125",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0125)",
+      "priceMt": 510,
+      "currency": "USD",
+      "rawPrice": "$495–$525/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-03-17",
+      "symbol": "MB-STE-0124",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil import, cfr Jebel Ali, UAE (MB-STE-0124)",
+      "priceMt": 565,
+      "currency": "USD",
+      "rawPrice": "$560–$570/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-03-17",
+      "symbol": "MB-STE-0123",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped-galvanized coil import, cfr Jebel Ali, UAE (MB-STE-0123)",
+      "priceMt": 675,
+      "currency": "USD",
+      "rawPrice": "$660–$690/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-09-01",
+      "symbol": "MB-STE-0014",
+      "product": "HR",
+      "region": "其他",
+      "country": "國際市場",
+      "label": "Steel hot-rolled coil export, fob Black Sea, CIS (MB-STE-0014)",
+      "priceMt": 510,
+      "currency": "USD",
+      "rawPrice": "$500–$520/MT",
+      "change": "-3.13%"
+    },
+    {
+      "date": "2026-09-01",
+      "symbol": "MB-STE-0012",
+      "product": "CR",
+      "region": "其他",
+      "country": "國際市場",
+      "label": "Steel cold-rolled coil export, fob Black Sea, CIS (MB-STE-0012)",
+      "priceMt": 620,
+      "currency": "USD",
+      "rawPrice": "$605–$635/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-11-17",
+      "symbol": "MB-STE-0187",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil Galvalume, fob mill US (MB-STE-0187)",
+      "priceMt": 1631,
+      "currency": "USD",
+      "rawPrice": "$1,631/MT (原 $74/cwt)",
+      "change": "3.50%"
+    },
+    {
+      "date": "2026-11-17",
+      "symbol": "MB-STE-0914",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil 55% Al-Zn coated steel import, South Korean-made, ddp Gulf Ports (MB-STE-0914)",
+      "priceMt": 2028,
+      "currency": "USD",
+      "rawPrice": "$2,028/MT (原 $92.0/cwt)",
+      "change": "8.24%"
+    },
+    {
+      "date": "2026-11-17",
+      "symbol": "MB-STE-0915",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil 55% Al-Zn coated steel import, non-South Korean- made, ddp Gulf Ports (MB-STE-0915)",
+      "priceMt": 2072,
+      "currency": "USD",
+      "rawPrice": "$2,072/MT (原 $94.0/cwt)",
+      "change": "8.05%"
+    },
     {
       "date": "2026-11-30",
       "symbol": "MB-STE-0185",
@@ -3227,20 +3575,8 @@
       "label": "Steel cold-rolled coil, fob mill US (MB-STE-0185)",
       "priceMt": 1722,
       "currency": "USD",
-      "rawPrice": "$1,722/MT [上月均價]",
+      "rawPrice": "$1,722/MT (原 $78.13/cwt) [上月均價]",
       "change": "月均基準"
-    },
-    {
-      "date": "2026-12-03",
-      "symbol": "MB-STE-0185",
-      "product": "CR",
-      "region": "北美",
-      "country": "美國",
-      "label": "Steel cold-rolled coil, fob mill US (MB-STE-0185)",
-      "priceMt": 1764,
-      "currency": "USD",
-      "rawPrice": "$1,764/MT (原 $80.0/cwt)",
-      "change": "1.27%"
     },
     {
       "date": "2026-11-30",
@@ -3251,20 +3587,8 @@
       "label": "Steel cold-rolled coil, import, ddp Houston (MB-STE-0181)",
       "priceMt": 1356,
       "currency": "USD",
-      "rawPrice": "$1,328–$1,383/MT [上月均價]",
+      "rawPrice": "$1,328–$1,383/MT (原 $1,205–$1,255/ST) [上月均價]",
       "change": "月均基準"
-    },
-    {
-      "date": "2026-12-02",
-      "symbol": "MB-STE-0181",
-      "product": "CR",
-      "region": "北美",
-      "country": "美國",
-      "label": "Steel cold-rolled coil, import, ddp Houston (MB-STE-0181)",
-      "priceMt": 1328,
-      "currency": "USD",
-      "rawPrice": "$1,301–$1,356/MT",
-      "change": "-2.43%"
     },
     {
       "date": "2026-11-30",
@@ -3273,22 +3597,10 @@
       "region": "歐洲",
       "country": "北歐",
       "label": "Steel cold-rolled coil domestic, exw Northern Europe (MB-STE-0026)",
-      "priceMt": 901.2,
+      "priceMt": 901.3,
       "currency": "EUR",
-      "rawPrice": "€888–€915/MT [上月均價]",
+      "rawPrice": "€887.5–€915/MT [上月均價]",
       "change": "月均基準"
-    },
-    {
-      "date": "2026-12-02",
-      "symbol": "MB-STE-0026",
-      "product": "CR",
-      "region": "歐洲",
-      "country": "北歐",
-      "label": "Steel cold-rolled coil domestic, exw Northern Europe (MB-STE-0026)",
-      "priceMt": 915.0,
-      "currency": "EUR",
-      "rawPrice": "€910–€920/MT",
-      "change": "0.00%"
     },
     {
       "date": "2026-11-30",
@@ -3303,18 +3615,6 @@
       "change": "月均基準"
     },
     {
-      "date": "2026-12-02",
-      "symbol": "MB-STE-0044",
-      "product": "CR",
-      "region": "歐洲",
-      "country": "北歐",
-      "label": "Steel cold-rolled coil import, cfr main port Northern Europe (MB-STE-0044)",
-      "priceMt": 725.0,
-      "currency": "EUR",
-      "rawPrice": "€720–€730/MT",
-      "change": "1.75%"
-    },
-    {
       "date": "2026-11-30",
       "symbol": "MB-STE-0145",
       "product": "CR",
@@ -3323,7 +3623,583 @@
       "label": "Steel cold-rolled coil export, fob China main port (MB-STE-0145)",
       "priceMt": 543.8,
       "currency": "USD",
-      "rawPrice": "$541–$546/MT [上月均價]",
+      "rawPrice": "$541.25–$546.25/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0184",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
+      "priceMt": 1483,
+      "currency": "USD",
+      "rawPrice": "$1,483/MT (原 $67.29/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0028",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-rolled coil index domestic, exw Northern Europe (MB-STE-0028)",
+      "priceMt": 776.2,
+      "currency": "EUR",
+      "rawPrice": "€776.2/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0186",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil (cold-rolled base), fob mill US (MB-STE-0186)",
+      "priceMt": 1764,
+      "currency": "USD",
+      "rawPrice": "$1,764/MT (原 $80.0/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0046",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-rolled coil import, cfr main port Northern Europe (MB-STE-0046)",
+      "priceMt": 629.4,
+      "currency": "EUR",
+      "rawPrice": "€599–€660/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0047",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil import, cfr main port Southern Europe (MB-STE-0047)",
+      "priceMt": 628.9,
+      "currency": "EUR",
+      "rawPrice": "€599–€659/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0532",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "歐洲",
+      "label": "Steel hot-rolled coil domestic, exw Central Europe (MB-STE-0532)",
+      "priceMt": 752.5,
+      "currency": "EUR",
+      "rawPrice": "€742.5–€762.5/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0892",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil index domestic, exw Italy (MB-STE-0892)",
+      "priceMt": 768.6,
+      "currency": "EUR",
+      "rawPrice": "€768.56/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0893",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil domestic, exw Spain (MB-STE-0893)",
+      "priceMt": 773.8,
+      "currency": "EUR",
+      "rawPrice": "€770–€777.5/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0107",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil export, fob main port Turkey (MB-STE-0107)",
+      "priceMt": 640,
+      "currency": "USD",
+      "rawPrice": "$630–$650/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0105",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr main port Turkey (MB-STE-0105)",
+      "priceMt": 539.6,
+      "currency": "USD",
+      "rawPrice": "$538.25–$541/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0108",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil domestic, exw Turkey (MB-STE-0108)",
+      "priceMt": 657.5,
+      "currency": "USD",
+      "rawPrice": "$650–$665/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0014",
+      "product": "HR",
+      "region": "其他",
+      "country": "國際市場",
+      "label": "Steel hot-rolled coil export, fob Black Sea, CIS (MB-STE-0014)",
+      "priceMt": 510,
+      "currency": "USD",
+      "rawPrice": "$500–$520/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0903",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil index, fob mill US South (MB-STE-0903)",
+      "priceMt": 1486,
+      "currency": "USD",
+      "rawPrice": "$1,486/MT (原 $67.41/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0180",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil, import, ddp Houston (MB-STE-0180)",
+      "priceMt": 1312,
+      "currency": "USD",
+      "rawPrice": "$1,279–$1,345/MT (原 $1,160–$1,220/ST) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0133",
+      "product": "HR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-rolled coil (dry) export, fob main port Latin America (MB-STE-0133)",
+      "priceMt": 722.5,
+      "currency": "USD",
+      "rawPrice": "$705–$740/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0102",
+      "product": "HR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-rolled coil import, cfr main ports South America (MB-STE-0102)",
+      "priceMt": 627.5,
+      "currency": "USD",
+      "rawPrice": "$610–$645/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0444",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil import, cfr main port India (MB-STE-0444)",
+      "priceMt": 523.8,
+      "currency": "USD",
+      "rawPrice": "$520–$527.5/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0445",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil (CR grade) import, cfr main port India (MB-STE-0445)",
+      "priceMt": 529.4,
+      "currency": "USD",
+      "rawPrice": "$526–$532/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0442",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil (commodity) export, fob main port India (MB-STE-0442)",
+      "priceMt": 628.1,
+      "currency": "USD",
+      "rawPrice": "$621–$635/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0144",
+      "product": "HR",
+      "region": "其他",
+      "country": "中國",
+      "label": "Steel hot-rolled coil index export, fob main port China (MB-STE-0144)",
+      "priceMt": 479,
+      "currency": "USD",
+      "rawPrice": "$479.0/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0139",
+      "product": "HR",
+      "region": "其他",
+      "country": "越南/東南亞",
+      "label": "Steel hot-rolled coil import, cfr Vietnam (MB-STE-0139)",
+      "priceMt": 530.9,
+      "currency": "USD",
+      "rawPrice": "$530.25–$531.5/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0888",
+      "product": "HR",
+      "region": "韓國",
+      "country": "韓國",
+      "label": "Steel hot-rolled coil (Japan, Korea, Taiwan-origin), import, cfr Vietnam (MB-STE-0888)",
+      "priceMt": 550,
+      "currency": "USD",
+      "rawPrice": "$550.0/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0113",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr Saudi Arabia (MB-STE-0113)",
+      "priceMt": 636.5,
+      "currency": "USD",
+      "rawPrice": "$632.5–$640.5/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0012",
+      "product": "CR",
+      "region": "其他",
+      "country": "國際市場",
+      "label": "Steel cold-rolled coil export, fob Black Sea, CIS (MB-STE-0012)",
+      "priceMt": 620,
+      "currency": "USD",
+      "rawPrice": "$605–$635/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0027",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel cold-rolled coil domestic, exw Southern Europe (MB-STE-0027)",
+      "priceMt": 911.9,
+      "currency": "EUR",
+      "rawPrice": "€900–€923.75/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0045",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel cold-rolled coil import, cfr main port Southern Europe (MB-STE-0045)",
+      "priceMt": 709.4,
+      "currency": "EUR",
+      "rawPrice": "€699–€720/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0103",
+      "product": "CR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel cold-rolled coil import, cfr main ports South America (MB-STE-0103)",
+      "priceMt": 720,
+      "currency": "USD",
+      "rawPrice": "$700–$740/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0106",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil import, cfr main port Turkey (MB-STE-0106)",
+      "priceMt": 627.5,
+      "currency": "USD",
+      "rawPrice": "$625–$630/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0109",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil domestic, exw Turkey (MB-STE-0109)",
+      "priceMt": 771.3,
+      "currency": "USD",
+      "rawPrice": "$762.5–$780/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0132",
+      "product": "CR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel cold-rolled coil export, fob main port Latin America (MB-STE-0132)",
+      "priceMt": 810,
+      "currency": "USD",
+      "rawPrice": "$800–$820/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0443",
+      "product": "CR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel cold-rolled coil import, cfr main port India (MB-STE-0443)",
+      "priceMt": 608.8,
+      "currency": "USD",
+      "rawPrice": "$605–$612.5/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0883",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil (hot-rolled base), fob mill US (MB-STE-0883)",
+      "priceMt": 1742,
+      "currency": "USD",
+      "rawPrice": "$1,742/MT (原 $79.0/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0780",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped galvanized export, fob Turkey (MB-STE-0780)",
+      "priceMt": 875,
+      "currency": "USD",
+      "rawPrice": "$862.5–$887.5/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0031",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Southern Europe (MB-STE-0031)",
+      "priceMt": 883.8,
+      "currency": "EUR",
+      "rawPrice": "€874–€894/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0104",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-dipped galvanized coil import, cfr main ports South America (MB-STE-0104)",
+      "priceMt": 810.6,
+      "currency": "USD",
+      "rawPrice": "$791–$830/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0091",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-dipped galvanized coil import, cfr main port Northern Europe (MB-STE-0091)",
+      "priceMt": 755,
+      "currency": "EUR",
+      "rawPrice": "€745–€765/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0110",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Turkey (MB-STE-0110)",
+      "priceMt": 875,
+      "currency": "USD",
+      "rawPrice": "$862.5–$887.5/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0048",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-dipped galvanized coil import, cfr main port Southern Europe (MB-STE-0048)",
+      "priceMt": 755,
+      "currency": "EUR",
+      "rawPrice": "€745–€765/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0030",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Northern Europe (MB-STE-0030)",
+      "priceMt": 878.1,
+      "currency": "EUR",
+      "rawPrice": "€856–€900/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0441",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-dipped galvanized coil export, fob main port India (MB-STE-0441)",
+      "priceMt": 875,
+      "currency": "USD",
+      "rawPrice": "$870–$880/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0182",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized 0.012 inch G30, ddp Houston (MB-STE-0182)",
+      "priceMt": 1918,
+      "currency": "USD",
+      "rawPrice": "$1,874–$1,962/MT (原 $1,700–$1,780/ST) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0212",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil 0.03-0.13 inch G90 (cold- rolled base), fob mill US (MB-STE-0212)",
+      "priceMt": 23314,
+      "currency": "USD",
+      "rawPrice": "$1,940–$44,688/MT (原 $88.0–$2027.0/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0009",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "中國",
+      "label": "Steel galvanized coil 1mm export, fob main port China (MB-STE-0009)",
+      "priceMt": 585.4,
+      "currency": "USD",
+      "rawPrice": "$578–$593/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0111",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel prepainted galvanized domestic, exw Turkey (MB-STE-0111)",
+      "priceMt": 993.8,
+      "currency": "USD",
+      "rawPrice": "$985–$1,002.5/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0187",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil Galvalume, fob mill US (MB-STE-0187)",
+      "priceMt": 1631,
+      "currency": "USD",
+      "rawPrice": "$1,631/MT (原 $74/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0850",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel coil Galvalume import, cfr main ports South America (MB-STE-0850)",
+      "priceMt": 930,
+      "currency": "USD",
+      "rawPrice": "$918–$942/MT [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0914",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil 55% Al-Zn coated steel import, South Korean-made, ddp Gulf Ports (MB-STE-0914)",
+      "priceMt": 2028,
+      "currency": "USD",
+      "rawPrice": "$2,028/MT (原 $92.0/cwt) [上月均價]",
+      "change": "月均基準"
+    },
+    {
+      "date": "2026-11-30",
+      "symbol": "MB-STE-0915",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel coil 55% Al-Zn coated steel import, non-South Korean- made, ddp Gulf Ports (MB-STE-0915)",
+      "priceMt": 2072,
+      "currency": "USD",
+      "rawPrice": "$2,072/MT (原 $94.0/cwt) [上月均價]",
       "change": "月均基準"
     },
     {
@@ -3339,16 +4215,268 @@
       "change": "0.93%"
     },
     {
-      "date": "2026-11-30",
-      "symbol": "MB-STE-0184",
+      "date": "2026-12-01",
+      "symbol": "MB-STE-0113",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr Saudi Arabia (MB-STE-0113)",
+      "priceMt": 631,
+      "currency": "USD",
+      "rawPrice": "$630–$632/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "MB-STE-0009",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "中國",
+      "label": "Steel galvanized coil 1mm export, fob main port China (MB-STE-0009)",
+      "priceMt": 582.5,
+      "currency": "USD",
+      "rawPrice": "$575–$590/MT",
+      "change": "0.69%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0181",
+      "product": "CR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel cold-rolled coil, import, ddp Houston (MB-STE-0181)",
+      "priceMt": 1328,
+      "currency": "USD",
+      "rawPrice": "$1,301–$1,356/MT (原 $1,180–$1,230/ST)",
+      "change": "-2.43%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0026",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel cold-rolled coil domestic, exw Northern Europe (MB-STE-0026)",
+      "priceMt": 915,
+      "currency": "EUR",
+      "rawPrice": "€910–€920/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0044",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel cold-rolled coil import, cfr main port Northern Europe (MB-STE-0044)",
+      "priceMt": 725,
+      "currency": "EUR",
+      "rawPrice": "€720–€730/MT",
+      "change": "1.75%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0046",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-rolled coil import, cfr main port Northern Europe (MB-STE-0046)",
+      "priceMt": 663.5,
+      "currency": "EUR",
+      "rawPrice": "€661–€666/MT",
+      "change": "5.32%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0047",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil import, cfr main port Southern Europe (MB-STE-0047)",
+      "priceMt": 663.5,
+      "currency": "EUR",
+      "rawPrice": "€661–€666/MT",
+      "change": "4.82%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0532",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "歐洲",
+      "label": "Steel hot-rolled coil domestic, exw Central Europe (MB-STE-0532)",
+      "priceMt": 772.5,
+      "currency": "EUR",
+      "rawPrice": "€765–€780/MT",
+      "change": "1.64%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0893",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil domestic, exw Spain (MB-STE-0893)",
+      "priceMt": 807.5,
+      "currency": "EUR",
+      "rawPrice": "€785–€830/MT",
+      "change": "3.19%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0903",
       "product": "HR",
       "region": "北美",
       "country": "美國",
-      "label": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
-      "priceMt": 1483,
+      "label": "Steel hot-rolled coil index, fob mill US South (MB-STE-0903)",
+      "priceMt": 1528,
       "currency": "USD",
-      "rawPrice": "$1,483/MT [上月均價]",
-      "change": "月均基準"
+      "rawPrice": "$1,528/MT (原 $69.3/cwt)",
+      "change": "2.47%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0180",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil, import, ddp Houston (MB-STE-0180)",
+      "priceMt": 1356,
+      "currency": "USD",
+      "rawPrice": "$1,323–$1,389/MT (原 $1,200–$1,260/ST)",
+      "change": "1.65%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0027",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel cold-rolled coil domestic, exw Southern Europe (MB-STE-0027)",
+      "priceMt": 940,
+      "currency": "EUR",
+      "rawPrice": "€920–€960/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0045",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel cold-rolled coil import, cfr main port Southern Europe (MB-STE-0045)",
+      "priceMt": 725,
+      "currency": "EUR",
+      "rawPrice": "€720–€730/MT",
+      "change": "1.75%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0031",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Southern Europe (MB-STE-0031)",
+      "priceMt": 905,
+      "currency": "EUR",
+      "rawPrice": "€890–€920/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0091",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-dipped galvanized coil import, cfr main port Northern Europe (MB-STE-0091)",
+      "priceMt": 770,
+      "currency": "EUR",
+      "rawPrice": "€765–€775/MT",
+      "change": "1.99%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0048",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-dipped galvanized coil import, cfr main port Southern Europe (MB-STE-0048)",
+      "priceMt": 770,
+      "currency": "EUR",
+      "rawPrice": "€765–€775/MT",
+      "change": "1.99%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0030",
+      "product": "HDG/GL",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Northern Europe (MB-STE-0030)",
+      "priceMt": 902.5,
+      "currency": "EUR",
+      "rawPrice": "€900–€905/MT",
+      "change": "1.40%"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "MB-STE-0182",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized 0.012 inch G30, ddp Houston (MB-STE-0182)",
+      "priceMt": 1918,
+      "currency": "USD",
+      "rawPrice": "$1,874–$1,962/MT (原 $1,700–$1,780/ST)",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-03",
+      "symbol": "MB-STE-0185",
+      "product": "CR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel cold-rolled coil, fob mill US (MB-STE-0185)",
+      "priceMt": 1764,
+      "currency": "USD",
+      "rawPrice": "$1,764/MT (原 $80/cwt)",
+      "change": "1.27%"
+    },
+    {
+      "date": "2026-12-03",
+      "symbol": "MB-STE-0186",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil (cold-rolled base), fob mill US (MB-STE-0186)",
+      "priceMt": 1808,
+      "currency": "USD",
+      "rawPrice": "$1,808/MT (原 $82.0/cwt)",
+      "change": "1.23%"
+    },
+    {
+      "date": "2026-12-03",
+      "symbol": "MB-STE-0883",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil (hot-rolled base), fob mill US (MB-STE-0883)",
+      "priceMt": 1786,
+      "currency": "USD",
+      "rawPrice": "$1,786/MT (原 $81.0/cwt)",
+      "change": "1.25%"
+    },
+    {
+      "date": "2026-12-03",
+      "symbol": "MB-STE-0212",
+      "product": "HDG/GL",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-dipped galvanized coil 0.03-0.13 inch G90 (cold- rolled base), fob mill US (MB-STE-0212)",
+      "priceMt": 1984,
+      "currency": "USD",
+      "rawPrice": "$1,984/MT (原 $90.0/cwt)",
+      "change": "1.12%"
     },
     {
       "date": "2026-12-04",
@@ -3359,20 +4487,8 @@
       "label": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
       "priceMt": 1527,
       "currency": "USD",
-      "rawPrice": "$1,527/MT",
+      "rawPrice": "$1,527/MT (原 $69.25/cwt)",
       "change": "0.45%"
-    },
-    {
-      "date": "2026-11-30",
-      "symbol": "MB-STE-0028",
-      "product": "HR",
-      "region": "歐洲",
-      "country": "北歐",
-      "label": "Steel hot-rolled coil index domestic, exw Northern Europe (MB-STE-0028)",
-      "priceMt": 776.2,
-      "currency": "EUR",
-      "rawPrice": "€776.2/MT [上月均價]",
-      "change": "月均基準"
     },
     {
       "date": "2026-12-04",
@@ -3387,31 +4503,522 @@
       "change": "-0.32%"
     },
     {
-      "date": "2026-11-30",
-      "symbol": "MB-STE-0186",
-      "product": "HDG/GL",
-      "region": "北美",
-      "country": "美國",
-      "label": "Steel hot-dipped galvanized coil (cold-rolled base), fob mill US (MB-STE-0186)",
-      "priceMt": 1764,
-      "currency": "USD",
-      "rawPrice": "$1,764/MT [上月均價]",
-      "change": "月均基準"
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0892",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil index domestic, exw Italy (MB-STE-0892)",
+      "priceMt": 806.3,
+      "currency": "EUR",
+      "rawPrice": "€806.25/MT",
+      "change": "0.16%"
     },
     {
-      "date": "2026-12-03",
-      "symbol": "MB-STE-0186",
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0107",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil export, fob main port Turkey (MB-STE-0107)",
+      "priceMt": 650,
+      "currency": "USD",
+      "rawPrice": "$640–$660/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0105",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr main port Turkey (MB-STE-0105)",
+      "priceMt": 535,
+      "currency": "USD",
+      "rawPrice": "$530–$540/MT",
+      "change": "-0.65%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0108",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil domestic, exw Turkey (MB-STE-0108)",
+      "priceMt": 675,
+      "currency": "USD",
+      "rawPrice": "$670–$680/MT",
+      "change": "0.75%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0133",
+      "product": "HR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-rolled coil (dry) export, fob main port Latin America (MB-STE-0133)",
+      "priceMt": 782.5,
+      "currency": "USD",
+      "rawPrice": "$765–$800/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0102",
+      "product": "HR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-rolled coil import, cfr main ports South America (MB-STE-0102)",
+      "priceMt": 650,
+      "currency": "USD",
+      "rawPrice": "$620–$680/MT",
+      "change": "1.56%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0444",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil import, cfr main port India (MB-STE-0444)",
+      "priceMt": 522.5,
+      "currency": "USD",
+      "rawPrice": "$520–$525/MT",
+      "change": "-0.48%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0445",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil (CR grade) import, cfr main port India (MB-STE-0445)",
+      "priceMt": 527.5,
+      "currency": "USD",
+      "rawPrice": "$525–$530/MT",
+      "change": "-0.47%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0442",
+      "product": "HR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-rolled coil (commodity) export, fob main port India (MB-STE-0442)",
+      "priceMt": 642.5,
+      "currency": "USD",
+      "rawPrice": "$635–$650/MT",
+      "change": "1.98%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0144",
+      "product": "HR",
+      "region": "其他",
+      "country": "中國",
+      "label": "Steel hot-rolled coil index export, fob main port China (MB-STE-0144)",
+      "priceMt": 481,
+      "currency": "USD",
+      "rawPrice": "$481.0/MT",
+      "change": "0.03%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0139",
+      "product": "HR",
+      "region": "其他",
+      "country": "越南/東南亞",
+      "label": "Steel hot-rolled coil import, cfr Vietnam (MB-STE-0139)",
+      "priceMt": 530.5,
+      "currency": "USD",
+      "rawPrice": "$530–$531/MT",
+      "change": "-0.09%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0888",
+      "product": "HR",
+      "region": "韓國",
+      "country": "韓國",
+      "label": "Steel hot-rolled coil (Japan, Korea, Taiwan-origin), import, cfr Vietnam (MB-STE-0888)",
+      "priceMt": 550,
+      "currency": "USD",
+      "rawPrice": "$550.0/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0103",
+      "product": "CR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel cold-rolled coil import, cfr main ports South America (MB-STE-0103)",
+      "priceMt": 725,
+      "currency": "USD",
+      "rawPrice": "$700–$750/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0106",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil import, cfr main port Turkey (MB-STE-0106)",
+      "priceMt": 645,
+      "currency": "USD",
+      "rawPrice": "$640–$650/MT",
+      "change": "2.79%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0109",
+      "product": "CR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel cold-rolled coil domestic, exw Turkey (MB-STE-0109)",
+      "priceMt": 795,
+      "currency": "USD",
+      "rawPrice": "$780–$810/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0132",
+      "product": "CR",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel cold-rolled coil export, fob main port Latin America (MB-STE-0132)",
+      "priceMt": 810,
+      "currency": "USD",
+      "rawPrice": "$800–$820/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0443",
+      "product": "CR",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel cold-rolled coil import, cfr main port India (MB-STE-0443)",
+      "priceMt": 607.5,
+      "currency": "USD",
+      "rawPrice": "$605–$610/MT",
+      "change": "-0.82%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0780",
       "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped galvanized export, fob Turkey (MB-STE-0780)",
+      "priceMt": 900,
+      "currency": "USD",
+      "rawPrice": "$890–$910/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0104",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel hot-dipped galvanized coil import, cfr main ports South America (MB-STE-0104)",
+      "priceMt": 817.5,
+      "currency": "USD",
+      "rawPrice": "$805–$830/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0110",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-dipped galvanized coil domestic, exw Turkey (MB-STE-0110)",
+      "priceMt": 900,
+      "currency": "USD",
+      "rawPrice": "$890–$910/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0441",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "印度",
+      "label": "Steel hot-dipped galvanized coil export, fob main port India (MB-STE-0441)",
+      "priceMt": 870,
+      "currency": "USD",
+      "rawPrice": "$860–$880/MT",
+      "change": "-0.57%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0111",
+      "product": "HDG/GL",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel prepainted galvanized domestic, exw Turkey (MB-STE-0111)",
+      "priceMt": 1030,
+      "currency": "USD",
+      "rawPrice": "$1,020–$1,040/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-04",
+      "symbol": "MB-STE-0850",
+      "product": "HDG/GL",
+      "region": "中南美",
+      "country": "南美/拉美",
+      "label": "Steel coil Galvalume import, cfr main ports South America (MB-STE-0850)",
+      "priceMt": 935,
+      "currency": "USD",
+      "rawPrice": "$920–$950/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-07",
+      "symbol": "MB-STE-0892",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil index domestic, exw Italy (MB-STE-0892)",
+      "priceMt": 808.3,
+      "currency": "EUR",
+      "rawPrice": "€808.33/MT",
+      "change": "0.26%"
+    },
+    {
+      "date": "2026-12-07",
+      "symbol": "MB-STE-0184",
+      "product": "HR",
       "region": "北美",
       "country": "美國",
-      "label": "Steel hot-dipped galvanized coil (cold-rolled base), fob mill US (MB-STE-0186)",
+      "label": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
+      "priceMt": 1545,
+      "currency": "USD",
+      "rawPrice": "$1,545/MT (原 $70.06/cwt)",
+      "change": "1.17%"
+    },
+    {
+      "date": "2026-12-08",
+      "symbol": "MB-STE-0892",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil index domestic, exw Italy (MB-STE-0892)",
+      "priceMt": 808.3,
+      "currency": "EUR",
+      "rawPrice": "€808.33/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-08",
+      "symbol": "MB-STE-0184",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
+      "priceMt": 1547,
+      "currency": "USD",
+      "rawPrice": "$1,547/MT (原 $70.19/cwt)",
+      "change": "0.19%"
+    },
+    {
+      "date": "2026-12-08",
+      "symbol": "MB-STE-0113",
+      "product": "HR",
+      "region": "其他",
+      "country": "土耳其/中東",
+      "label": "Steel hot-rolled coil import, cfr Saudi Arabia (MB-STE-0113)",
+      "priceMt": 627.5,
+      "currency": "USD",
+      "rawPrice": "$625–$630/MT",
+      "change": "-0.55%"
+    },
+    {
+      "date": "2026-12-08",
+      "symbol": "MB-STE-0145",
+      "product": "CR",
+      "region": "其他",
+      "country": "中國",
+      "label": "Steel cold-rolled coil export, fob China main port (MB-STE-0145)",
+      "priceMt": 537.5,
+      "currency": "USD",
+      "rawPrice": "$535–$540/MT",
+      "change": "-0.92%"
+    },
+    {
+      "date": "2026-12-09",
+      "symbol": "MB-STE-0532",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "歐洲",
+      "label": "Steel hot-rolled coil domestic, exw Central Europe (MB-STE-0532)",
+      "priceMt": 785,
+      "currency": "EUR",
+      "rawPrice": "€780–€790/MT",
+      "change": "1.62%"
+    },
+    {
+      "date": "2026-12-09",
+      "symbol": "MB-STE-0893",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil domestic, exw Spain (MB-STE-0893)",
+      "priceMt": 810,
+      "currency": "EUR",
+      "rawPrice": "€800–€820/MT",
+      "change": "0.31%"
+    },
+    {
+      "date": "2026-12-09",
+      "symbol": "MB-STE-0903",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil index, fob mill US South (MB-STE-0903)",
+      "priceMt": 1547,
+      "currency": "USD",
+      "rawPrice": "$1,547/MT (原 $70.19/cwt)",
+      "change": "1.28%"
+    },
+    {
+      "date": "2026-12-09",
+      "symbol": "MB-STE-0026",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "北歐",
+      "label": "Steel cold-rolled coil domestic, exw Northern Europe (MB-STE-0026)",
+      "priceMt": 915,
+      "currency": "EUR",
+      "rawPrice": "€910–€920/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-09",
+      "symbol": "MB-STE-0027",
+      "product": "CR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel cold-rolled coil domestic, exw Southern Europe (MB-STE-0027)",
+      "priceMt": 940,
+      "currency": "EUR",
+      "rawPrice": "€920–€960/MT",
+      "change": "0.00%"
+    },
+    {
+      "date": "2026-12-10",
+      "symbol": "MB-STE-0892",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil index domestic, exw Italy (MB-STE-0892)",
+      "priceMt": 801.9,
+      "currency": "EUR",
+      "rawPrice": "€801.88/MT",
+      "change": "-1.12%"
+    },
+    {
+      "date": "2026-12-10",
+      "symbol": "MB-STE-0184",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
+      "priceMt": 1551,
+      "currency": "USD",
+      "rawPrice": "$1,551/MT (原 $70.36/cwt)",
+      "change": "-0.18%"
+    },
+    {
+      "date": "2026-12-10",
+      "symbol": "MB-STE-0185",
+      "product": "CR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel cold-rolled coil, fob mill US (MB-STE-0185)",
       "priceMt": 1808,
       "currency": "USD",
-      "rawPrice": "$1,808/MT",
-      "change": "1.23%"
+      "rawPrice": "$1,808/MT (原 $82/cwt)",
+      "change": "2.50%"
     }
   ],
   "marketSummaries": [
+    {
+      "date": "2026-12-11",
+      "source": "Fastmarkets Steel prices & news Daily 20261211.pdf (Gemini 摘要)",
+      "cleanNewsText": "[P.1] Source: dashboard.fastmarkets.com/m/ce24cc55-ee9d-4381-9784-bb \u0000 704fdd69\n[P.1] Nucor raises wire rod prices by $30 per\n[P.1] By Margie Palmer - Thursday 10 December\n[P.1] Nucor said in a letter to customers on Wednesday December 9 that it will raise wire rod transaction prices by $30 per short ton, e \u0000 ective for new orders con \u0000 rmed as of December 10.\n[P.1] As with the increases the steelmaker announced on October 16 and\n[P.1] November 11, Nucor said it has also implemented sizing extras of $40 per short ton on wire rod diameters of 0.25 inch and below, along with a $20 per short ton extra on sizes greater than 0.25 inch but less than 0.375 inch.\n[P.1] Fastmarkets’ most recent monthly price assessment for steel wire rod (low carbon) industrial quality, fob mill US was $57.00-63.00 per cwt ($1,140-1,260 per short ton) on November 17.\n[P.1] US assigns preliminary duties on heavy- walled rectangular pipe, tube from\n[P.1] Mexico, cold-rolled \u0000 ats from South\n[P.1] Korea; \u0000 nal duties on plate from South\n[P.1] By Bridget Peach - Thursday 10 December\n[P.1] The US Department of Commerce has assigned preliminary anti-dumping duties on heavy-walled rectangular pipes and tubes from Mexico and cold-rolled \u0000 at steel products from South Korea, and \u0000 nal AD duties on cut-to-length plate from South Korea, according to separate Federal\n[P.1] Register notices released on Thursday December 10.\n[P.1] On Thursday, Commerce preliminarily determined heavy-walled rectangular welded carbon steel pipes and tubes (HWR) from Mexico were being sold at less than normal value (NV) during the period of review (POR) from\n[P.1] September 1, 2024, to August 31, 2025.\n[P.1] Hot-rolled coil news\n[P.1] Canada HRC index inches close to\n[P.1] C$95-per-cwt threshold\n[P.1] By Rijuta Dey - Thursday 10 December\n[P.1] The Canadian hot-rolled coil (HRC) price inched close to the C$95 per hundredweight (cwt) threshold in the second week of December, as domestic producers raised o \u0000 er prices.\n[P.1] Fastmarkets and referred to in the material as Fastmarkets and is subject to your compliance with and agreement to the terms of your license agreement with Fastmarkets and our Terms of Use: https://www.fastmarkets.com/terms-of-use.\n[P.1] If you need additional access please contact: hello@fastmarkets.com\n[P.1] Daily Market Newsletter\n[P.1] Friday 11 December 2026\n[P.1] As a result, Commerce assigned several Mexican producers/exporters the following preliminary weighted-average dumping margins:\n[P.1] Maquilacero 1.85%\n[P.1] Productos Laminados de Monterrey 6.19%\n[P.1] Forza Steel 4.51%\n[P.1] At the beginning of the POR, in September 2024, Mexico exported 5,863 tonnes of structural pipe and tube, which includes HWR, to the US, according to data from the US International Trade Administration (ITA). In January 2025, that volume rose by 86.9% to 10,958 tonnes.\n[P.1] On Thursday, Commerce preliminarily determined that certain cold-rolled steel \u0000 at products from South Korea were being sold at less than NV during the POR from September 1, 2024, to August 31, 2025.\n[P.1] As a result, Commerce assigned several South Korean producers/exporters the following preliminary weighted-average dumping margins:\n[P.1] Hyundai Steel Company 0.00%\n[P.1] POSCO; POSCO International Corporation 0.00%\n[P.1] Ameri-Source Korea 2.28%\n[P.1] KG Dongbu Steel 2.28%\n[P.1] Over the POR, South Korea exported 88,368 tonnes of cold-rolled sheet and strip to the US, averaging 7,364 tonnes per month, according to the ITA.\n[P.1] On the same day, Commerce determined that carbon and alloy steel cut-to- length plates from South Korea were being sold below NV during the POR from May 1, 2024, to April 30, 2025.\n[P.1] As a result, Commerce assigned a \u0000 nal weighted-average dumping margin of 0.6% to the following producers/exporters: POSCO; POSCO International\n[P.1] Corporation; POSCO Mobility Solution; Taechang Steel; and Winsteel.\n[P.1] At the beginning of the POR, in May 2024, South Korea exported 19,693 tonnes of cut-to-length plate to the US, data from the ITA showed. During the POR, in July 2024, that volume rose by 85.12% to 36,455 tonnes.\n[P.1] Fastmarkets’ weekly steel hot-rolled coil index, fob mill Canada was calculated at C$94.75 ($65.74) per cwt (C$1,895.00 ($1,314.80) per short ton) on Thursday December 10, up by C$3.42 per cwt, or 3.74%, from C$91.33 per cwt in the previous assessment.\n[P.1] Inputs were collected in the approximate range of C$89-95 per cwt in both the buyer and seller sub-indices, representing deals and o \u0000 ers.\n[P.1] On the same day, Fastmarkets’ daily steel hot-rolled coil index, fob mill US\n[P.1] Midwest was calculated at $70.36 per cwt ($1,407.20 per short ton), up by $1.42 per cwt, or 2.06%, from $68.94 per cwt a week earlier on December 3.\n[P.1] The Canadian HRC price rose as at least two domestic producers raised their o \u0000 er prices, and the market accepted the increases.\n[P.1] \u0000 liates, doing business as\n[P.1] © Fastmarkets Global Limited 2026, all rights reserved.\n[P.2] Domestic mills are also raising prices on extras as well as base prices, a source\n[P.2] US Midwest HRC index remains above $70 per cwt for fourth straight day\n[P.2] By Melissa VanDervort - Thursday 10 December\n[P.2] US Midwest hot-rolled coil index edged down but remained above $1,400 per short ton on Thursday December 10, with sources reporting consistent spot tightness as demand continues to ramp up in the Midwest market.\n[P.2] Fastmarkets’ daily steel hot-rolled coil index, fob mill US Midwest, was calculated at $70.36 per hundredweight (cwt) ($1,407.20 per short ton) on\n[P.2] Thursday December 10, down by $0.13 per cwt or 0.18% from $70.49 per cwt on Wednesday December 9, but up by $1.42 per cwt or 2.06% from $68.94 per cwt a week earlier on December 3.\n[P.2] Inputs were collected in a range of $70-71 per cwt in the buyer sub-index, representing indications of the general spot market.\n[P.2] Inputs were rolled over in the seller sub-index due to a lack of liquidity.\n[P.2] Heard in the market\n[P.2] Spot supply constraints continue to dominate the hot-rolled coil market, with elevated demand and tightness expected to continue well into the \u0000 rst quarter of 2027.\n[P.2] With lead times extending and little relief expected in the near term, buyers are increasingly looking to imports to \u0000 ll orders and replenish dwindling inventory levels.\n[P.2] Lead times were reported at six to 10 weeks.\n[P.2] Quote of the day\n[P.2] “Demand is still decent to this point. Forei",
+      "macroPolicy": [
+        "美國商務部公布最新反傾銷（AD）行政複審初裁：針對南韓冷軋扁鋼（Cold-Rolled Flat Steel），現代鋼鐵與 POSCO 稅率為 0.00%，東部製鋼（KG Dongbu Steel）及 Ameri-Source Korea 為 2.28%；墨西哥重型矩形管初裁稅率介於 1.85%-6.19%；南韓定尺中厚板終裁稅率為 0.60%。"
+      ],
+      "steelDynamics": [
+        "北美熱軋價格維持強勁高檔：美國中西部 HRC 指數報 70.36 美元/cwt（約 1,407.20 美元/短噸），連續四天站穩 70 美元大關，現貨供應緊俏且交期延長至 6-10 週，緊縮態勢預計延續至 2027 年第一季，帶動買家擴大尋求進口資源補庫存。",
+        "加拿大 HRC 指數上漲 3.74% 至 94.75 加幣/cwt（約 65.74 美元/cwt），因當地至少兩家鋼廠調漲報價並獲市場接受，同時附加費亦見上調。",
+        "美洲長條材跟漲：Nucor 宣布全面調漲線材（Wire Rod）售價 30 美元/短噸，並加收 20-40 美元/短噸的尺寸附加費。"
+      ],
+      "competitorMoves": [
+        "南韓主要鋼廠現代鋼鐵（Hyundai Steel）與 POSCO 在美國最新冷軋反傾銷初裁中獲零稅率（0.00%），KG Dongbu 亦僅 2.28%，顯示南韓 CR 出口至美洲市場具備極高關稅競爭優勢與價格主導力。"
+      ],
+      "taiwanAsia": [
+        "美加扁平材供應持續緊縮、交期長達 6-10 週，北美買家正積極增加亞洲扁平材進口訂單以填補庫存缺口。",
+        "亞洲對美出口雖面臨各項貿易救濟措施，但南韓冷軋零稅率將促使其維持對北美高出口量，對其他亞洲鋼廠銷美形成價格基準壓抑。"
+      ],
+      "p15Action": "1. 掌握北美進口缺口：美加熱軋突破 1,400 美元/短噸且現貨短缺，下游客戶轉向進口，P15 應加速盤點冷軋（CR）及電鍍鋅（EG）可外銷美加配額，把握當前北美高溢價行情適度跟進提價。\n2. 緊盯南韓 CR 競爭動向：南韓主要鋼廠在美冷軋 AD 複審初裁獲零稅率，對美輸出競爭力極強，P15 在北美接單時應避開與 POSCO/現代直接拚常規品價格，側重利基型 CR 及客製化 EG/ES 產品以維持利潤區間。\n3. 電磁鋼（ES）拓展策略：乘北美高階鋼材與板材供應鏈吃緊之際，加強爭取美洲變壓器與馬達廠的 ES 長約訂單，規避熱冷軋大宗品價格波動風險。"
+    },
+    {
+      "date": "2026-12-09",
+      "source": "Fastmarkets Steel prices & news Daily 20261209.pdf (自動萃取)",
+      "cleanNewsText": "[P.1] 载载: 184721@mail.csc.com.tw 载 09 载载载 2026 @ 01:01 UTC 载载\n[P.1] Source: dashboard.fastmarkets.com/m/ce24cc55-ee9d-4381-9784-bb \u0000 704fdd69\n[P.1] China's November steel exports reach year-to-date high on competitive prices\n[P.1] By Jessica Zong - Tuesday 08 December\n[P.1] China’s \u0000 nished steel exports rose to a year-to-date high in November, according to data published by the General Administration of Customs of\n[P.1] China (GACC) on Tuesday December 8.\n[P.1] Exports totaled 10.72 million tonnes in November, up by 8.8% from 9.85 million tonnes in October.\n[P.1] Exports were 106.22 million tonnes in the \u0000 rst 11 months of 2026, down by 1.4% year on year from 107.73 million tonnes.\n[P.1] China's domestic steel demand failed to see a strong seasonal recovery in\n[P.1] September and October, prompting producers to seek more overseas orders.\n[P.1] Most orders secured during those two months were shipped in November, according to market participants.\n[P.1] Competitive export prices during September and October also contributed to the increase in November shipments.\n[P.1] For example, in Vietnam, one of China's major hot-rolled coil (HRC) export destinations, Chinese material was priced below competing supplies from\n[P.1] Japan and South Korea, market sources said.\n[P.1] Fastmarkets and referred to in the material as Fastmarkets and is subject to your compliance with and agreement to the terms of your license agreement with Fastmarkets and our Terms of Use: https://www.fastmarkets.com/terms-of-use.\n[P.1] If you need additional access please contact: hello@fastmarkets.com\n[P.1] Daily Market Newsletter\n[P.1] Wednesday 09 December 2026\n[P.1] Fastmarkets' weekly price assessment for steel hot-rolled coil import, cfr\n[P.1] Vietnam, averaged $535 per tonne in October, $22 per tonne lower than the average of $557 per tonne for steel hot-rolled coil (Japan, Korea, Taiwan- origin), import, cfr Vietnam, during the same month.\n[P.1] Chinese export prices for major steel products continued to decline in\n[P.1] November, with exporters lowering o \u0000 ers in an e \u0000 ort to secure orders.\n[P.1] Export price monthly average of China key steel products end 2026- end 2026- % change\n[P.1] Steel hot-rolled coil index export, fob main port 479.02 488.07 -1.85 ▼\n[P.1] Steel cold-rolled coil export, fob China main 543.75 553.50 -1.76 ▼\n[P.1] Steel galvanized coil 1mm export, fob main port 585.38 596.17 -1.81 ▼\n[P.1] Steel heavy plate export, fob China main port, 529.38 540.00 -1.97 ▼\n[P.1] Steel wire rod (mesh quality) export, fob China 497.50 502.50 -1.00 ▼ main port, $/tonne\n[P.1] Steel reinforcing bar (rebar) index export, fob 492.27 497.57 -1.07\n[P.1] China main port, $/tonne\n[P.1] Source: Fastmarkets\n[P.1] China's \u0000 nished steel imports were 452,000 tonnes in November, up by 14.4% from 395,000 tonnes in October.\n[P.1] In the \u0000 rst 11 months, China imported 4.91 million tonnes of \u0000 nished steel, down by 11.3% year on year from 5.54 million tonnes.\n[P.1] \u0000 liates, doing business as\n[P.1] © Fastmarkets Global Limited 2026, all rights reserved.\n[P.2] 载载: 184721@mail.csc.com.tw 载 09 载载载 2026 @ 01:01 UTC 载载\n[P.2] Hot-rolled coil news\n[P.2] US Midwest HRC rises to $70.19 per cwt\n[P.2] By Bridget Peach - Tuesday 08 December\n[P.2] Hot-rolled coil prices in the US Midwest rose on Tuesday, remaining above $1,400 per short ton for the second consecutive day as market participants reported limited availability in the domestic spot market.\n[P.2] Fastmarkets’ daily steel hot-rolled coil index, fob mill US Midwest, was calculated at $70.19 per hundredweight ($1,403.80 per short ton) on Tuesday\n[P.2] December 8, up by $0.13 per cwt or 0.19% from $70.06 per cwt on Monday\n[P.2] December 7, and up by $1.81 per cwt or 2.65% from $68.38 per cwt a week earlier on December 1.\n[P.2] Inputs were collected at $70 per cwt in the buyer sub-index, representing o \u0000 ers in the spot market.\n[P.2] Inputs were rolled over in the seller sub-index due to a lack of liquidity.\n[P.2] Heard in the market\n[P.2] A Midwest distributor said that \"spot availability remains limited,\" with two mills that have historically been among the most active in the spot market now o \u0000 ering fewer tons. One mill is contracting more tons rather than making them available on the spot market, while the other has fewer tons available for January 2027 than anticipated.\n[P.2] \"Right now, the struggle is \u0000 nding spot material from other service centers or brokers and trying to keep customers in material as best we can,\" a second distributor said, noting limited o \u0000 ers in the spot market.\n[P.2] Lead times remain extended at six to 10 weeks.\n[P.2] Quote of the day \"Most mills are still playing catch up and buyers are desperate for steel, so price is not much of the concern,\" the \u0000 rst distributor said.\n[P.2] US raw steel output down week on week; capacity utilization falls: AISI\n[P.2] By Fastmarkets team - Tuesday 08 December\n[P.2] US raw steel production and capacity utilization fell in the week ended\n[P.2] December 5, according to the American Iron and Steel Institute (AISI).\n[P.2] Domestic raw steel production stood at 1,927,000 short tons in the week ended December 5, down 0.2% from 1,931,000 tons produced in the previous week, ended November 28. Capacity utilization was 83.5% in the week ended\n[P.2] December 5, down from 83.6% in the previous week.\n[P.2] Production increased by 11.5% from the corresponding period of 2025, when output stood at 1,728,000 tons and capacity utilization was 75.4%.\n[P.2] Adjusted year-to-date production through December 5 totaled 89,238,000 tons, at a capacity utilization rate of 80.7%, up by 6.3% from 83,933,000 tons produced in the corresponding period of 2025, when the capacity utilization rate was 76.9%.\n[P.2] Broken down by district, production stood at 890,000 tons in the South, 510,000 tons in the Great Lakes, 329,000 tons in the Midwest, 134,000 tons in the Northeast and 64,000 tons in the West, for a total of 1,927,000 tons.\n[P.2] Fastmarkets and referred to in the material as Fastmarkets and is subject to your compliance with and agreement to the terms of your license agreement with Fastmarkets and our Terms of Use: https://www.fastmarkets.com/terms-of-use.\n[P.2] If you need additional access please contact: hello@fastmarkets.com\n[P.2] Wednesday 09 December 2026\n[P.2] Please note that the year-ago and year-ago-to-date \u0000 gures re \u0000 ect revised data published by AISI this week; as a result, those numbers may not align with the cr",
+      "macroPolicy": [
+        "本期無新增重大關稅裁決"
+      ],
+      "steelDynamics": [
+        "[P.1] Fastmarkets' weekly price assessment for steel hot-rolled coil import, cfr",
+        "[P.1] Steel hot-rolled coil index export, fob main port 479.02 488.07 -1.85 ▼",
+        "[P.1] Steel cold-rolled coil export, fob China main 543.75 553.50 -1.76 ▼",
+        "[P.1] Steel galvanized coil 1mm export, fob main port 585.38 596.17 -1.81 ▼"
+      ],
+      "competitorMoves": [
+        "本期無新增主要競廠調盤公告"
+      ],
+      "taiwanAsia": [
+        "[P.1] 载载: 184721@mail.csc.com.tw 载 09 载载载 2026 @ 01:01 UTC 载载",
+        "[P.1] For example, in Vietnam, one of China's major hot-rolled coil (HRC) export destinations, Chinese material was priced below competing supplies from",
+        "[P.1] Vietnam, averaged $535 per tonne in October, $22 per tonne lower than the average of $557 per tonne for steel hot-rolled coil (Japan, Korea, Taiwan- origin), import, cfr Vietnam, during the same month.",
+        "[P.2] 载载: 184721@mail.csc.com.tw 载 09 载载载 2026 @ 01:01 UTC 载载"
+      ],
+      "p15Action": "已設定本機 Gemini API Key 者將自動產出中文摘要；未設定者可點「📋 複製精簡新聞給 AI（省 85% Token）」貼回。"
+    },
+    {
+      "date": "2026-12-08",
+      "source": "Fastmarkets Steel prices & news Daily 20261208.pdf (自動萃取)",
+      "macroPolicy": [
+        "US assigns preliminary duties on Seamless carbon and alloy steel standard, line and pressure pipe from",
+        "duty (CVD) order on seamless pipe from China would likely result in continued",
+        "The US Department of Commerce has assigned preliminary anti-dumping Co., Ltd., Tianjin Pipe International",
+        "duties on circular welded carbon-quality steel pipe (CWP) from the United"
+      ],
+      "steelDynamics": [
+        "US Midwest HRC index breaches Inputs were collected in the buyer and seller sub-indices in a range of $68.25-",
+        "The Fastmarkets daily hot-rolled coil index, fob mill US Midwest, breached",
+        "Fastmarkets' daily steel hot-rolled coil index, fob mill US Midwest, was and transacted large volumes at that price.",
+        "Italian hot-rolled coil prices rise on"
+      ],
+      "competitorMoves": [
+        "本期無新增主要競廠調盤公告"
+      ],
+      "taiwanAsia": [
+        "per year of green steel production, supported by 700 MW of electrolysis",
+        "demand for green steel has remained muted amid buyers' resistance to",
+        "involvement in green steelmaker Stegra",
+        "The Swedish government has appointed \u0000 nancial advisers to assess Fastmarkets' weekly price assessment for green steel domestic, \u0000 at-rolled,"
+      ],
+      "p15Action": "建議對照上方走勢圖觀察美歐最新價差變化，可點擊右上角「新增/編輯當日摘要」補充中文解析。"
+    },
     {
       "date": "2026-12-07",
       "source": "Fastmarkets Steel prices & news Daily 20261207.pdf (16頁完整版)",
