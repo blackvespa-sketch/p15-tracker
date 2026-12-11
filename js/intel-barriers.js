@@ -1137,12 +1137,10 @@ function resetC54Filters() {
 function splitC54DescriptionLatestAndHistory(desc) {
   const txt = String(desc || "").trim();
   if (!txt) return { latest: "", history: "" };
-  const lines = txt.split(/
-+/).map(s => s.trim()).filter(Boolean);
+  const lines = txt.split(/\r?\n+/).map(s => s.trim()).filter(Boolean);
   if (lines.length <= 2 && txt.length <= 260) {
     return { latest: txt, history: "" };
   }
-  // 尋找最後一個日期標記（如 2026.11.30 / 2026/12/02）作為最新重點段落
   let lastDateIdx = -1;
   for (let i = 0; i < lines.length; i++) {
     if (/^202\d[\.\/\-]\d{1,2}/.test(lines[i])) {
@@ -1150,17 +1148,13 @@ function splitC54DescriptionLatestAndHistory(desc) {
     }
   }
   if (lastDateIdx > 0) {
-    const latestPart = lines.slice(lastDateIdx).join("
-");
-    const olderPart = lines.slice(0, lastDateIdx).join("
-");
+    const latestPart = lines.slice(lastDateIdx).join("\n");
+    const olderPart = lines.slice(0, lastDateIdx).join("\n");
     return { latest: latestPart, history: olderPart };
   }
   return {
-    latest: lines.slice(0, 2).join("
-"),
-    history: lines.slice(2).join("
-")
+    latest: lines.slice(0, 2).join("\n"),
+    history: lines.slice(2).join("\n")
   };
 }
 

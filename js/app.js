@@ -127,6 +127,16 @@ async function loadDatabaseAndRender() {
 
   if (!baseDb && window.__EMBEDDED_DB__) {
     baseDb = JSON.parse(JSON.stringify(window.__EMBEDDED_DB__));
+  } else if (baseDb && window.__EMBEDDED_DB__) {
+    const emb = JSON.parse(JSON.stringify(window.__EMBEDDED_DB__));
+    if (typeof deepMergeDatabases === "function") {
+      baseDb = deepMergeDatabases(baseDb, emb);
+    }
+    if (!Array.isArray(baseDb.c54Cases) || baseDb.c54Cases.length === 0) baseDb.c54Cases = emb.c54Cases || [];
+    if (!Array.isArray(baseDb.tariffMatrix) || baseDb.tariffMatrix.length === 0) baseDb.tariffMatrix = emb.tariffMatrix || [];
+    if (emb.c54WeeklyDate && (!baseDb.c54WeeklyDate || emb.c54WeeklyDate > baseDb.c54WeeklyDate)) {
+      baseDb.c54WeeklyDate = emb.c54WeeklyDate;
+    }
   }
 
   const defaultShell = {
@@ -326,27 +336,123 @@ function renderDeepAnalysisBlock(deep, index) {
   `;
 }
 
+window.B1_STATE = {
+  countryFilter: "ALL"
+};
+
+function normalizeB1CountryLabel(rawCountry) {
+  const s = String(rawCountry || "").trim();
+  if (!s) return "其他地區";
+  if (s.includes("美") && !s.includes("加") && !s.includes("墨") && !s.includes("北美")) return "🇺🇸 美國";
+  if (s.includes("加") && !s.includes("美")) return "🇨🇦 加拿大";
+  if (s.includes("英") && !s.includes("歐") && !s.includes("巴")) return "🇬🇧 英國";
+  if (s.includes("德") && !s.includes("西") && !s.includes("瑞")) return "🇩🇪 德國";
+  if (s.includes("比")) return "🇧🇪 比利時";
+  if (s.includes("義")) return "🇮🇹 義大利";
+  if (s.includes("巴")) return "🇧🇷 巴西";
+  if (s.includes("韓")) return "🇰🇷 韓國";
+  if (s.includes("中東") || s.includes("沙烏地")) return "🇸🇦 中東";
+  if (s.includes("北美") || s.includes("美國 / 加拿大") || s.includes("美國 / 墨")) return "🌎 美加跨區";
+  if (s.includes("歐洲") || s.includes("德國 /")) return "🇪🇺 歐陸跨區";
+  return s;
+}
+
+function setB1CountryFilter(val) {
+  window.B1_STATE.countryFilter = val;
+  renderCustomers();
+}
+
+function resetB1Filters() {
+  window.B1_STATE.countryFilter = "ALL";
+  const sInput = document.getElementById("b1CustomerSearchInput");
+  if (sInput) sInput.value = "";
+  const mSel = document.getElementById("interactionModeFilter");
+  if (mSel) mSel.value = "ALL";
+  const sortSel = document.getElementById("b1SortSelect");
+  if (sortSel) sortSel.value = "DATE_DESC";
+  renderCustomers();
+}
+
 function renderCustomers() {
   const grid = document.getElementById("customerGrid");
   const countEl = document.getElementById("customerCount");
   if (!grid) return;
 
   const modeFilter = document.getElementById("interactionModeFilter")?.value || "ALL";
+  const localSearch = (document.getElementById("b1CustomerSearchInput")?.value || "").trim().toLowerCase();
+  const sortMode = document.getElementById("b1SortSelect")?.value || "DATE_DESC";
   const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
 
-  const filtered = customers.filter(c => {
+  const regionCustomers = customers.filter(c => {
+    const region = window.CURRENT_REGION || "ALL";
+    if (region === "ALL") return true;
+    const rVal = `${c.region || ""} ${c.country || ""}`;
+    if (rVal.includes(region)) return true;
+    if (region === "北美" && (rVal.includes("美") || rVal.includes("加") || rVal.includes("NA"))) return true;
+    if (region === "歐洲" && (rVal.includes("歐") || rVal.includes("德") || rVal.includes("義") || rVal.includes("比") || rVal.includes("EU"))) return true;
+    if (region === "英國" && (rVal.includes("英") || rVal.includes("UK"))) return true;
+    if (region === "韓國" && (rVal.includes("韓") || rVal.includes("KR"))) return true;
+    if (region === "中南美" && (rVal.includes("墨") || rVal.includes("巴") || rVal.includes("印") || rVal.includes("中南美"))) return true;
+    return false;
+  });
+
+  const countryCounts = new Map();
+  regionCustomers.forEach(c => {
+    const cLabel = normalizeB1CountryLabel(c.country);
+    countryCounts.set(cLabel, (countryCounts.get(cLabel) || 0) + 1);
+  });
+
+  const curCountry = window.B1_STATE.countryFilter || "ALL";
+  if (curCountry !== "ALL" && !countryCounts.has(curCountry)) {
+    window.B1_STATE.countryFilter = "ALL";
+  }
+  const activeCountry = window.B1_STATE.countryFilter || "ALL";
+
+  const pillsEl = document.getElementById("b1CountryPills");
+  if (pillsEl) {
+    const sortedCountries = Array.from(countryCounts.entries()).sort((a, b) => b[1] - a[1]);
+    pillsEl.innerHTML = [
+      `<button type="button" onclick="setB1CountryFilter('ALL')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${activeCountry === "ALL" ? "bg-blue-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">🌐 全部國別 (${regionCustomers.length})</button>`,
+      ...sortedCountries.map(([cLabel, cnt]) =>
+        `<button type="button" onclick="setB1CountryFilter('${escapeHtml(cLabel)}')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${activeCountry === cLabel ? "bg-blue-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${escapeHtml(cLabel)} (${cnt})</button>`
+      )
+    ].join("");
+  }
+
+  const countrySel = document.getElementById("b1CountrySelect");
+  if (countrySel) {
+    const sortedCountries = Array.from(countryCounts.entries()).sort((a, b) => b[1] - a[1]);
+    countrySel.innerHTML = `<option value="ALL">🌐 全部國別 (${regionCustomers.length} 家)</option>` +
+      sortedCountries.map(([cLabel, cnt]) =>
+        `<option value="${escapeHtml(cLabel)}" ${activeCountry === cLabel ? "selected" : ""}>${escapeHtml(cLabel)} (${cnt} 家)</option>`
+      ).join("");
+  }
+
+  let filtered = regionCustomers.filter(c => {
     if (!matchesGlobalFilter(c, `${c.region || ""} ${c.country || ""}`)) return false;
+    if (activeCountry !== "ALL" && normalizeB1CountryLabel(c.country) !== activeCountry) return false;
     if (modeFilter !== "ALL") {
       const logs = JSON.stringify(c.interactions || []);
       if (!logs.includes(modeFilter)) return false;
     }
+    if (localSearch) {
+      const tokens = localSearch.split(/\s+/).filter(Boolean);
+      const searchBlob = `${c.name || ""} ${c.country || ""} ${c.address || ""} ${c.annualDemand || ""} ${c.latestSummary || ""} ${JSON.stringify(c.interactions || [])}`.toLowerCase();
+      if (!tokens.every(t => searchBlob.includes(t))) return false;
+    }
     return true;
   });
 
-  if (countEl) countEl.innerText = `（共 ${filtered.length} 家客戶）`;
+  if (sortMode === "NAME_ASC") {
+    filtered = filtered.slice().sort((a, b) => (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" }));
+  } else {
+    filtered = filtered.slice().sort((a, b) => (b.visitDate || "").localeCompare(a.visitDate || ""));
+  }
+
+  if (countEl) countEl.innerText = `（共顯示 ${filtered.length} / ${customers.length} 家客戶）`;
 
   if (filtered.length === 0) {
-    grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">目前篩選條件下無符合的客戶資料。</div>`;
+    grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">目前篩選條件下無符合的客戶資料，請放寬國別或關鍵字條件。</div>`;
     return;
   }
 
@@ -1700,36 +1806,199 @@ window.resetB2QueryFilters = resetB2QueryFilters;
 window.copyB2QuerySummary = copyB2QuerySummary;
 
 // ==================== 5. B-4 跨市場客戶追蹤總表 ====================
-function renderTrackers() {
-  const tbody = document.getElementById("trackerTableBody");
-  if (!tbody) return;
-  const statusFilter = document.getElementById("statusFilter")?.value || "ALL";
-  const list = Array.isArray(window.DB?.trackers) ? window.DB.trackers : [];
+window.B4_STATE = {
+  oppType: "ALL",
+  steelType: "ALL"
+};
 
-  const filtered = list.filter(t => {
-    if (!matchesGlobalFilter(t, t.region || "")) return false;
-    if (statusFilter !== "ALL" && t.status !== statusFilter) return false;
+const B4_OPP_TYPES = [
+  { id: "ALL",               label: "🌐 全部接單戰情",     badge: "全覽", color: "bg-slate-800 text-white" },
+  { id: "QUOTE_WINDOW",      label: "🔥 立即報價／船期窗口", badge: "立即搶單", color: "bg-rose-600 text-white" },
+  { id: "SPEC_SUBSTITUTION", label: "🔄 以冷代熱／對手缺口", badge: "轉單替代", color: "bg-emerald-700 text-white" },
+  { id: "TECH_UNLOCK",       label: "🔬 技術認證／MTR解鎖", badge: "規格突破", color: "bg-indigo-700 text-white" },
+  { id: "RISK_GUARDRAIL",    label: "🛡️ 配額／稅率／風控",   badge: "接單護城河", color: "bg-amber-700 text-white" }
+];
+
+const B4_STEEL_TYPES = [
+  { id: "ALL",    label: "全部鋼種" },
+  { id: "CR",     label: "冷軋 CR" },
+  { id: "GI/EG",  label: "鍍面 GI/EG" },
+  { id: "HR/PO",  label: "熱軋 HR/PO" },
+  { id: "PLT",    label: "鋼板 PLT" },
+  { id: "ES",     label: "電磁鋼 ES" },
+  { id: "RC/EPD", label: "低碳 RC/EPD" }
+];
+
+function setB4Filter(key, val) {
+  window.B4_STATE[key] = val;
+  renderTrackers();
+}
+
+function resetB4Filters() {
+  window.B4_STATE.oppType = "ALL";
+  window.B4_STATE.steelType = "ALL";
+  const sEl = document.getElementById("b4SearchInput");
+  if (sEl) sEl.value = "";
+  renderTrackers();
+}
+
+function enrichTrackerRuntime(t) {
+  if (t.oppType && t.steelType) return t;
+  const blob = `${t.title || ""} ${t.detail || ""} ${t.category || ""}`;
+  let st = "CR";
+  if (/RC60|EPD|低碳|綠鋼/.test(blob)) st = "RC/EPD";
+  else if (/電磁鋼|ES|NGO|20CS1200|3B/.test(blob)) st = "ES";
+  else if (/API 650|A514|AR200|AR225|350ET|鋼板|橋樑板|儲槽/.test(blob)) st = "PLT";
+  else if (/EG|電鍍鋅|鍍鋅|G90|防火門|掉鋅粉|貼膜/.test(blob)) st = "GI/EG";
+  else if (/熱軋|HR|酸洗|1B|小鋼胚/.test(blob)) st = "HR/PO";
+
+  let ot = "QUOTE_WINDOW";
+  if (/替代|SDI|鏽皮|缺口|以冷代熱|補位/.test(blob)) ot = "SPEC_SUBSTITUTION";
+  else if (t.category === "產品規格" || /MTR|API 650|試製|試軋|塗油|掉鋅粉|色差|認證|試用報告|延伸至 3 吋|小鋼胚/.test(blob)) ot = "TECH_UNLOCK";
+  else if (/控管|風控|配額|終裁|請願|CBAM|匯款|預售|信用風險/.test(blob)) ot = "RISK_GUARDRAIL";
+
+  const vm = blob.match(/(\d[\d,\.~]*\s*(?:萬噸|萬 MT|MT\/年|MT\/月|噸\/年|噸\/月|MT|噸))/);
+  return Object.assign({}, t, {
+    oppType: t.oppType || ot,
+    steelType: t.steelType || st,
+    estVolume: t.estVolume || (vm ? vm[1] : "依專案/季配額"),
+    winAngle: t.winAngle || "依據訪談掌握之客戶痛點與交期窗口，優先針對高附加價值規格進行報價切入。"
+  });
+}
+
+function jumpToCustomerFromB4(custHint) {
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const clean = String(custHint || "").split("/")[0].split("(")[0].trim().toLowerCase();
+  const idx = customers.findIndex(c => (c.name || "").toLowerCase().includes(clean) || clean.includes((c.name || "").toLowerCase().split("(")[0].trim()));
+  if (idx >= 0) {
+    openCustomerModal(idx);
+  } else {
+    switchView("customers");
+    const sInput = document.getElementById("b1CustomerSearchInput");
+    if (sInput) {
+      sInput.value = String(custHint || "").split("/")[0].split("(")[0].trim();
+      renderCustomers();
+    }
+  }
+}
+
+function copyB4ActionBrief() {
+  const list = (Array.isArray(window.DB?.trackers) ? window.DB.trackers : []).map(enrichTrackerRuntime);
+  const lines = [
+    "【中貿國際 P15 | 跨市場出差商機與未來接單行動簡報】",
+    ...list.slice(0, 15).map((t, i) => `${i + 1}. [${t.region}｜${t.customer}]（${t.steelType}｜規模：${t.estVolume}）\n   • 切入行動：${t.title}\n   • 接單優勢：${t.winAngle}`)
+  ];
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("✅ 已複製跨市場接單行動簡報至剪貼簿！")).catch(() => alert(lines.join("\n")));
+}
+
+function renderTrackers() {
+  const grid = document.getElementById("b4OpportunityGrid");
+  if (!grid) return;
+
+  const rawList = Array.isArray(window.DB?.trackers) ? window.DB.trackers : [];
+  const allList = rawList.map(enrichTrackerRuntime).filter(t => matchesGlobalFilter(t, t.region || ""));
+
+  const curOpp = window.B4_STATE.oppType || "ALL";
+  const curSteel = window.B4_STATE.steelType || "ALL";
+  const kw = (document.getElementById("b4SearchInput")?.value || "").trim().toLowerCase();
+
+  const kpiEl = document.getElementById("b4OpportunityKpis");
+  if (kpiEl) {
+    const qWin = allList.filter(x => x.oppType === "QUOTE_WINDOW").length;
+    const subCnt = allList.filter(x => x.oppType === "SPEC_SUBSTITUTION").length;
+    const techCnt = allList.filter(x => x.oppType === "TECH_UNLOCK").length;
+    const riskCnt = allList.filter(x => x.oppType === "RISK_GUARDRAIL").length;
+    kpiEl.innerHTML = `
+      <div onclick="setB4Filter('oppType', 'QUOTE_WINDOW')" class="cursor-pointer p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 hover:border-rose-400 transition">
+        <div class="text-[11px] font-bold text-rose-800">🔥 立即報價／船期窗口</div>
+        <div class="text-2xl font-black text-rose-950 mt-0.5">${qWin} <span class="text-xs font-semibold">案</span></div>
+        <div class="text-[11px] text-slate-600 mt-1">已具明確交期與採購量，可直接報價搶單</div>
+      </div>
+      <div onclick="setB4Filter('oppType', 'SPEC_SUBSTITUTION')" class="cursor-pointer p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 hover:border-emerald-400 transition">
+        <div class="text-[11px] font-bold text-emerald-800">🔄 以冷代熱／對手缺口替代</div>
+        <div class="text-2xl font-black text-emerald-950 mt-0.5">${subCnt} <span class="text-xs font-semibold">案</span></div>
+        <div class="text-[11px] text-slate-600 mt-1">CR 取代 P&O 破配額、SDI/CSI 瑕疵與延交轉單</div>
+      </div>
+      <div onclick="setB4Filter('oppType', 'TECH_UNLOCK')" class="cursor-pointer p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 hover:border-indigo-400 transition">
+        <div class="text-[11px] font-bold text-indigo-800">🔬 技術認證／MTR 規格解鎖</div>
+        <div class="text-2xl font-black text-indigo-950 mt-0.5">${techCnt} <span class="text-xs font-semibold">案</span></div>
+        <div class="text-[11px] text-slate-600 mt-1">API 650 註記、A514 3吋、AR225、RC60 試製</div>
+      </div>
+      <div onclick="setB4Filter('oppType', 'RISK_GUARDRAIL')" class="cursor-pointer p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 hover:border-amber-400 transition">
+        <div class="text-[11px] font-bold text-amber-800">🛡️ 配額／稅率／風控護城河</div>
+        <div class="text-2xl font-black text-amber-950 mt-0.5">${riskCnt} <span class="text-xs font-semibold">案</span></div>
+        <div class="text-[11px] text-slate-600 mt-1">歐盟 2.4 萬噸配額高值配置、美墨 Melt & Pour</div>
+      </div>
+    `;
+  }
+
+  const oppPillsEl = document.getElementById("b4OppTypePills");
+  if (oppPillsEl) {
+    oppPillsEl.innerHTML = B4_OPP_TYPES.map(op => {
+      const cnt = op.id === "ALL" ? allList.length : allList.filter(x => x.oppType === op.id).length;
+      const active = curOpp === op.id;
+      return `<button type="button" onclick="setB4Filter('oppType', '${op.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${active ? "bg-blue-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${op.label} <span class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] ${active ? "bg-blue-700 text-blue-100" : "bg-white text-slate-600"}">${cnt}</span></button>`;
+    }).join("");
+  }
+
+  const steelPillsEl = document.getElementById("b4SteelTypePills");
+  if (steelPillsEl) {
+    steelPillsEl.innerHTML = B4_STEEL_TYPES.map(st => {
+      const active = curSteel === st.id;
+      return `<button type="button" onclick="setB4Filter('steelType', '${st.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${active ? "bg-teal-700 text-white border-teal-700" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}">${st.label}</button>`;
+    }).join("");
+  }
+
+  const filtered = allList.filter(t => {
+    if (curOpp !== "ALL" && t.oppType !== curOpp) return false;
+    if (curSteel !== "ALL" && t.steelType !== curSteel) return false;
+    if (kw) {
+      const tokens = kw.split(/\s+/).filter(Boolean);
+      const blob = JSON.stringify(t).toLowerCase();
+      if (!tokens.every(tok => blob.includes(tok))) return false;
+    }
     return true;
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-500">目前無符合條件的追蹤事項。</td></tr>`;
+    grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">目前篩選條件下無符合的接單戰情項目，請切換其他分類或點選「重設條件」。</div>`;
     return;
   }
 
-  tbody.innerHTML = filtered.map(t => {
-    const badge = t.status === "已完成" ? "bg-emerald-100 text-emerald-800" : (t.status === "進行中" ? "bg-blue-100 text-blue-800" : "bg-amber-100 text-amber-800");
+  grid.innerHTML = filtered.map(t => {
+    const meta = B4_OPP_TYPES.find(x => x.id === t.oppType) || B4_OPP_TYPES[1];
+    const isEuOrUk = t.region === "歐洲" || t.region === "英國";
+    const calcTarget = isEuOrUk ? "calc-eu" : "calc";
+    const calcBtnLabel = isEuOrUk ? "🧮 A-2 歐洲試算" : "🧮 A-1 美加試算";
+
     return `
-      <tr class="hover:bg-slate-50 text-xs">
-        <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(t.region || "")}｜${escapeHtml(t.customer || "")}</td>
-        <td class="py-3 px-4 text-slate-600 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-medium">${escapeHtml(t.category || "-")}</span></td>
-        <td class="py-3 px-4">
-          <div class="font-bold text-slate-900">${escapeHtml(t.title || "")}</div>
-          <div class="text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(t.detail || "")}</div>
-        </td>
-        <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(t.pic || "P15")}</td>
-        <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded font-bold ${badge}">${escapeHtml(t.status || "待處理")}</span></td>
-      </tr>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 shadow-sm flex flex-col justify-between space-y-3 text-xs">
+        <div class="space-y-2">
+          <div class="flex flex-wrap justify-between items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded font-bold text-[11px] ${meta.color}">${meta.badge}</span>
+              <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-900 border border-teal-200 font-bold">${escapeHtml(t.steelType)}</span>
+              <span class="font-extrabold text-slate-900">${escapeHtml(t.region || "")}｜${escapeHtml(t.customer || "")}</span>
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200">📦 ${escapeHtml(t.estVolume || "-")}</span>
+          </div>
+
+          <div class="text-sm font-extrabold text-blue-950 leading-snug">${escapeHtml(t.title || "")}</div>
+          <p class="text-slate-600 leading-relaxed">${escapeHtml(t.detail || "")}</p>
+
+          <div class="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 text-emerald-950 leading-relaxed">
+            <span class="font-extrabold text-emerald-900">🎯 接單切入點：</span>${escapeHtml(t.winAngle || "")}
+          </div>
+        </div>
+
+        <div class="pt-2.5 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2">
+          <span class="text-[11px] text-slate-500 font-semibold">推進單位：<b>${escapeHtml(t.pic || "中貿 P15")}</b></span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="jumpToCustomerFromB4('${escapeHtml((t.customer || "").replace(/'/g, ""))}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition">👤 客戶訪談</button>
+            <button type="button" onclick="switchView('${calcTarget}')" class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold transition">${calcBtnLabel}</button>
+          </div>
+        </div>
+      </div>
     `;
   }).join("");
 }
@@ -2086,6 +2355,8 @@ window.logoutSystem = logoutSystem;
 window.switchView = switchView;
 window.setRegionFilter = setRegionFilter;
 window.clearSearch = clearSearch;
+window.setB1CountryFilter = setB1CountryFilter;
+window.resetB1Filters = resetB1Filters;
 window.renderCustomers = renderCustomers;
 window.openCustomerModal = openCustomerModal;
 window.toggleDeepAnalysis = toggleDeepAnalysis;
@@ -2097,6 +2368,10 @@ window.processReportJsonFiles = processReportJsonFiles;
 window.processReportImport = processReportImport;
 window.setProductTab = setProductTab;
 window.renderOrdersView = renderOrdersView;
+window.setB4Filter = setB4Filter;
+window.resetB4Filters = resetB4Filters;
+window.jumpToCustomerFromB4 = jumpToCustomerFromB4;
+window.copyB4ActionBrief = copyB4ActionBrief;
 window.renderTrackers = renderTrackers;
 window.focusMapRegion = focusMapRegion;
 window.openModal = openModal;
