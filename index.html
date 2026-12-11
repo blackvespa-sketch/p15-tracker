@@ -650,35 +650,52 @@
         </div>
       </section>
 
-      <!-- B-1 客戶概況 -->
+      <!-- B-1 客戶概況與數位名片聯絡人庫 -->
       <section id="view-customers" class="hidden space-y-4">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3.5">
           <div class="flex flex-wrap justify-between items-center gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-base font-bold text-slate-900">B-1 | 客戶概況與雙向互動紀錄</h2>
+              <h2 class="text-base font-bold text-slate-900">B-1 | 客戶概況、聯絡人名冊與數位名片庫</h2>
               <span id="customerCount" class="text-xs font-bold text-blue-900"></span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="resetB1Filters()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">重設條件</button>
-              <button onclick="openModal('importReportModal')" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm">📥 拖曳 / 整併訪談情報包</button>
+              <!-- 檢視切換：依公司 vs 全部名片牆 -->
+              <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs">
+                <button type="button" id="b1-vmode-COMPANY" onclick="setB1ViewMode('COMPANY')" class="px-3 py-1.5 font-bold bg-blue-900 text-white">🏢 依公司檢視</button>
+                <button type="button" id="b1-vmode-CARDS" onclick="setB1ViewMode('CARDS')" class="px-3 py-1.5 font-semibold bg-white text-slate-700 hover:bg-slate-100">📇 全部名片牆</button>
+              </div>
+              <button type="button" onclick="openBusinessCardModal()" class="px-3.5 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">📇 AI 批量掃描 / 新增名片</button>
+              <button type="button" onclick="exportContactsCsv()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">↓ 匯出通訊錄</button>
+              <button type="button" onclick="resetB1Filters()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">重設</button>
+              <button onclick="openModal('importReportModal')" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm">📥 匯入情報包</button>
             </div>
           </div>
 
           <!-- 國別快速膠囊列（依所選區域動態統計各國客戶數） -->
           <div id="b1CountryPills" class="flex flex-wrap gap-1.5"></div>
 
-          <!-- 國別下拉 ＋ 個別客戶名即時搜尋 ＋ 互動類型 ＋ 排序 -->
+          <!-- 國別下拉 ＋ 個別客戶/聯絡人名/職稱/Email即時搜尋 ＋ 決策角色 ＋ 排序 -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
-            <div class="md:col-span-3">
+            <div class="md:col-span-2">
               <label class="block font-bold text-slate-700 mb-1">國別篩選</label>
               <select id="b1CountrySelect" onchange="setB1CountryFilter(this.value)" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold"></select>
             </div>
-            <div class="md:col-span-5">
-              <label class="block font-bold text-slate-700 mb-1">個別客戶名稱 / 聯絡人 / 規格快搜</label>
+            <div class="md:col-span-4">
+              <label class="block font-bold text-slate-700 mb-1">客戶名稱 / 聯絡人姓名 / 職稱 / Email 快搜</label>
               <div class="flex items-center gap-1.5">
-                <input id="b1CustomerSearchInput" type="text" oninput="renderCustomers()" placeholder="🔎 輸入客戶名（如 Cascadia、Upton、Spaeter、Amazon）..." class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input id="b1CustomerSearchInput" type="text" oninput="renderCustomers()" placeholder="🔎 搜公司、人名（Grant、Kevin）、職稱、Email..." class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 <button type="button" onclick="document.getElementById('b1CustomerSearchInput').value=''; renderCustomers();" class="px-2.5 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-600 rounded-lg font-semibold shrink-0">清除</button>
               </div>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">聯絡人角色</label>
+              <select id="b1RoleFilter" onchange="renderCustomers()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+                <option value="ALL">全部角色窗口</option>
+                <option value="EXEC">👑 決策拍板 (CEO/VP)</option>
+                <option value="PROC">💰 採購議價 (Buyer)</option>
+                <option value="TECH">🔬 技術品保 (QA/Tech)</option>
+                <option value="LOGI">🚢 物流報關 (Logistics)</option>
+              </select>
             </div>
             <div class="md:col-span-2">
               <label class="block font-bold text-slate-700 mb-1">互動類型</label>
@@ -692,7 +709,8 @@
               <label class="block font-bold text-slate-700 mb-1">排序方式</label>
               <select id="b1SortSelect" onchange="renderCustomers()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold">
                 <option value="DATE_DESC">最近訪談新→舊</option>
-                <option value="NAME_ASC">客戶名稱 A→Z</option>
+                <option value="NAME_ASC">名稱 A→Z</option>
+                <option value="CONTACTS_DESC">聯絡人數多→少</option>
               </select>
             </div>
           </div>
@@ -868,18 +886,21 @@
 
       <!-- B-3 競品與進口情報 + 長期價格趨勢圖 + 每日重點新聞摘要庫 -->
       <section id="view-market" class="hidden space-y-5">
+        <!-- 頂部：Fastmarkets PDF 拖曳上傳區 -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-start gap-3">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-base font-bold text-slate-800">B-3 | 全球鋼鐵行情走勢、Fastmarkets 自動擷取與新聞摘要庫</h2>
+                <h2 class="text-base font-bold text-slate-800">B-3 | 全球鋼鐵行情走勢、Fastmarkets 自動擷取與週／月戰情總結</h2>
                 <span id="marketDateBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">📅 行情基準日：2026-12-07</span>
               </div>
-              <p class="text-xs text-slate-500 mt-1">拖曳上傳每日 Fastmarkets PDF（16 頁完整版），系統自動<b>累加歷史價格走勢</b>、<b>淨化新聞文字</b>並支援本機 Key 或一鍵複製給 AI 產出中文摘要。</p>
+              <p class="text-xs text-slate-500 mt-1">拖曳上傳每日 Fastmarkets PDF（16 頁完整版），自動累加歷史價格走勢並透過本機 API Key 產出中文摘要。</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="exportPriceHistoryCsv()" class="px-3 py-2 text-xs bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold shadow-sm">↓ 匯出歷史走勢 (CSV)</button>
-              <button onclick="resetMarketPrices()" class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">清除本機暫存</button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="document.getElementById('marketSummaryContainer')?.scrollIntoView({behavior:'smooth', block:'center'})" class="px-2.5 py-2 text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border border-indigo-200 rounded-lg font-bold">📰 每日摘要</button>
+              <button type="button" onclick="document.getElementById('competitorTableBody')?.closest('.bg-white')?.scrollIntoView({behavior:'smooth', block:'start'})" class="px-2.5 py-2 text-xs bg-blue-50 hover:bg-blue-100 text-blue-950 border border-blue-200 rounded-lg font-bold">📊 報價明細表</button>
+              <button onclick="exportPriceHistoryCsv()" class="px-3 py-2 text-xs bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold shadow-sm">↓ 匯出走勢 (CSV)</button>
+              <button onclick="resetMarketPrices()" class="px-2.5 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">清除暫存</button>
             </div>
           </div>
 
@@ -899,23 +920,55 @@
           </div>
         </div>
 
+        <!-- 第二區：週期行情自動彙整（一週結論 ／ 一個月趨勢） -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">📈 全球主要市場長期價格走勢圖（已統一換算公噸 MT）</h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">左軸 USD/MT、右軸 EUR/MT。</p>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-900 text-white">自動戰情總結</span>
+                <h3 class="text-sm font-bold text-slate-900">🧭 階段性行情結論與趨勢彙整（週報結論 ／ 月度趨勢）</h3>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">自動彙算累積價格庫與每日新聞摘要，提煉近期漲跌方向、美歐利差變化與 P15 報價建議。</p>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="setChartProduct('CR')" id="chart-btn-CR" class="chart-prod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-900 text-white">冷軋 (CR)</button>
-              <button onclick="setChartProduct('HR')" id="chart-btn-HR" class="chart-prod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">熱軋 (HR)</button>
-              <button onclick="setChartProduct('HDG/GL')" id="chart-btn-HDG" class="chart-prod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">鍍鋅 (HDG/GL)</button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="b3-digest-btn-7" onclick="setB3DigestDays(7)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-900 text-white shadow-sm">📅 近 7 天（一週結論）</button>
+              <button type="button" id="b3-digest-btn-30" onclick="setB3DigestDays(30)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🗓️ 近 30 天（一個月趨勢）</button>
+              <button type="button" id="b3-ai-digest-btn" onclick="runAiPeriodDigest()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-600 text-white shadow-sm">✨ AI 深度彙整</button>
+              <button type="button" onclick="copyB3PeriodDigest()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white">📋 複製結論</button>
             </div>
           </div>
+          <div id="b3PeriodDigestContainer" class="space-y-3 text-xs"></div>
+        </div>
+
+        <!-- 第三區：全球主要市場價格走勢圖（單一幣別獨立視角，不混雜雙軸） -->
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">📈 全球主要市場價格走勢圖（單一幣別獨立判讀｜已換算公噸 MT）</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">將 <b>USD 美元市場</b> 與 <b>EUR 歐元市場</b> 分開獨立呈現（實線＝當地鋼廠出廠價、虛線＝進口/出口價），避免雙軸線條交錯干擾判讀。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs">
+                <button type="button" id="chart-curr-USD" onclick="setChartCurrency('USD')" class="px-3 py-1.5 font-bold bg-emerald-700 text-white">💵 美元區 (USD/MT)</button>
+                <button type="button" id="chart-curr-EUR" onclick="setChartCurrency('EUR')" class="px-3 py-1.5 font-semibold bg-white text-slate-700 hover:bg-slate-100">💶 歐元區 (EUR/MT)</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="setChartProduct('CR')" id="chart-btn-CR" class="chart-prod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-900 text-white">冷軋 (CR)</button>
+                <button onclick="setChartProduct('HR')" id="chart-btn-HR" class="chart-prod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">熱軋 (HR)</button>
+                <button onclick="setChartProduct('HDG/GL')" id="chart-btn-HDG" class="chart-prod-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">鍍鋅 (HDG/GL)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 圖表上方：最新關鍵指標與利差速覽卡片 -->
+          <div id="b3ChartSpreadCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+
           <div class="relative h-72 w-full">
             <canvas id="priceTrendCanvas"></canvas>
           </div>
         </div>
 
+        <!-- 第四區：每日 Fastmarkets 重點新聞與政策摘要庫 -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
             <div class="flex flex-wrap items-center gap-2">
@@ -923,7 +976,7 @@
               <select id="summaryDateSelect" onchange="renderMarketSummaries()" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-bold bg-slate-50 text-blue-950"></select>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="copyCompactNewsPromptForAi()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold shadow-sm">📋 複製精簡新聞給 AI（省 85% Token）</button>
+              <button id="btnCopyCompactNewsAi" onclick="copyCompactNewsPromptForAi()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold shadow-sm">📋 複製精簡新聞給 AI（無 Key 備用）</button>
               <button onclick="openEditSummaryModal()" class="px-3 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">➕ 新增 / 編輯當日摘要</button>
             </div>
           </div>
@@ -943,29 +996,64 @@
           <div id="marketSummaryContainer" class="space-y-4 text-xs"></div>
         </div>
 
+        <!-- 第五區：扁平材報價明細表（美國、歐洲優先排序 ＋ 地區／產品／來源多維篩選） -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
-          <div class="flex flex-wrap justify-between items-center gap-3">
-            <div class="flex items-center gap-2">
-              <h3 class="text-sm font-bold text-slate-900">📊 扁平材報價明細表</h3>
+          <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-slate-900">📊 扁平材報價明細表（已依「美國 &rarr; 歐洲 &rarr; 他國」優先排序）</h3>
+                <span id="b3TableCountBadge" class="text-xs font-bold text-blue-900"></span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">優先鎖定美國與歐洲指標行情，可自由切換地區、產品鋼種與資料來源。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
               <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs">
-                <button onclick="setMarketTableMode('LATEST')" id="tbl-mode-LATEST" class="px-3 py-1 font-bold bg-blue-900 text-white">最新一期報價</button>
-                <button onclick="setMarketTableMode('HISTORY')" id="tbl-mode-HISTORY" class="px-3 py-1 font-semibold bg-white text-slate-700 hover:bg-slate-100">歷史累積紀錄</button>
+                <button onclick="setMarketTableMode('LATEST')" id="tbl-mode-LATEST" class="px-3 py-1.5 font-bold bg-blue-900 text-white">最新一期報價</button>
+                <button onclick="setMarketTableMode('HISTORY')" id="tbl-mode-HISTORY" class="px-3 py-1.5 font-semibold bg-white text-slate-700 hover:bg-slate-100">歷史累積紀錄</button>
+              </div>
+              <button type="button" onclick="resetB3TableFilters()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">重設篩選</button>
+            </div>
+          </div>
+
+          <!-- 地區優先膠囊列（美國、歐洲排最前） -->
+          <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-slate-700 mr-1">1. 市場優先篩選：</span>
+              <div id="b3TableRegionPills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-slate-700 mr-1">2. 鋼種產品：</span>
+                <div id="b3TableProductPills" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select id="b3TableSourceSelect" onchange="renderMarketPrices()" class="border border-slate-300 rounded-lg px-2.5 py-1 bg-white font-semibold">
+                  <option value="ALL">全部資料來源</option>
+                  <option value="FM">Fastmarkets 每日評估</option>
+                  <option value="TRIP">出差 / 客戶現場實調</option>
+                </select>
+                <input id="b3TableSearchInput" type="text" oninput="renderMarketPrices()" placeholder="🔎 搜指標代碼/鋼廠..." class="w-40 border border-slate-300 rounded-lg px-2.5 py-1 bg-white" />
               </div>
             </div>
-            <details class="text-xs">
-              <summary class="font-bold text-slate-600 cursor-pointer select-none">✍️ 手動快貼補充</summary>
-              <div class="mt-2 flex gap-2">
-                <input id="fastmarketsPasteInput" type="text" placeholder="區域, 國家, 鋼廠指標, 產品, 報價, 備註" class="w-72 border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white" />
-                <button onclick="importFastmarketsText()" class="px-3 py-1 bg-slate-800 text-white font-bold rounded-lg">匯入</button>
-              </div>
-            </details>
           </div>
+
+          <details class="text-xs">
+            <summary class="font-bold text-slate-600 cursor-pointer select-none">✍️ 手動快貼補充單筆報價</summary>
+            <div class="mt-2 flex gap-2">
+              <input id="fastmarketsPasteInput" type="text" placeholder="區域, 國家, 鋼廠指標, 產品, 報價, 備註" class="w-80 border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white" />
+              <button onclick="importFastmarketsText()" class="px-3 py-1 bg-slate-800 text-white font-bold rounded-lg">匯入</button>
+            </div>
+          </details>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead>
                 <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
-                  <th class="py-2.5 px-4">市場</th><th class="py-2.5 px-4">競品 / 報價指標來源</th><th class="py-2.5 px-3">產品</th><th class="py-2.5 px-3">當地市場行情（已換算 MT）</th><th class="py-2.5 px-4">日期、漲跌幅與市調備註</th>
+                  <th class="py-2.5 px-4">優先市場 / 國家</th>
+                  <th class="py-2.5 px-4">競品 / 報價指標來源</th>
+                  <th class="py-2.5 px-3">產品</th>
+                  <th class="py-2.5 px-3">當地市場行情（已換算 MT）</th>
+                  <th class="py-2.5 px-4">日期、漲跌幅與市調備註</th>
                 </tr>
               </thead>
               <tbody id="competitorTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
@@ -1017,17 +1105,125 @@
         <div id="b4OpportunityGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- B-5 全球地圖 -->
+      <!-- B-5 全球客戶、競爭鋼廠產能與物流戰情地圖 -->
       <section id="view-map" class="hidden space-y-4">
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-          <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
-            <div><h2 class="text-base font-bold text-slate-800">B-5 | 全球客戶據點地圖 (防重疊版)</h2><p class="text-xs text-slate-500">同一城市的客戶圖標已自動微調分散，避免重疊隱藏。</p></div>
-            <div class="flex gap-2">
-              <button onclick="focusMapRegion('NA')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">北美</button>
-              <button onclick="focusMapRegion('EU')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">歐/英</button>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap justify-between items-start gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-bold text-slate-900">B-5 | 全球客戶、競爭鋼廠產能與物流輻射戰情地圖</h2>
+                <span id="b5LayerSummaryBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900 border border-blue-200"></span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">同圖疊加「客戶據點、主要競爭鋼廠（區分高爐/電爐產能）與卸貨港口」，支援 200/500 km 運輸圈測距與出差路線串聯。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button type="button" onclick="openAddMillModal()" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-600 text-white rounded-lg font-bold shadow-sm">🏭 AI 查詢 / 新增鋼廠</button>
+              <button onclick="focusMapRegion('ALL')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">🌐 全球</button>
+              <button onclick="focusMapRegion('NA')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">🇺🇸 北美</button>
+              <button onclick="focusMapRegion('EU')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">🇪🇺 歐/英</button>
+              <button onclick="focusMapRegion('ASIA')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">🇰🇷🇯🇵 日韓</button>
+              <button onclick="focusMapRegion('SEA')" class="px-2.5 py-1.5 bg-purple-100 hover:bg-purple-200 text-purple-950 rounded-lg font-bold">🇻🇳🇮🇳 東南亞/印度</button>
+              <button onclick="focusMapRegion('SA')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">🇧🇷 中南美</button>
             </div>
           </div>
-          <div id="map"></div>
+
+          <!-- 單一國別精準篩選＋自動飛躍列 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-blue-50/60 px-3 py-2 rounded-xl border border-blue-200/80 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-extrabold text-blue-950">🌍 單一國別篩選與飛躍：</span>
+              <select id="b5CountryFilterSelect" onchange="setB5CountryFilter(this.value)" class="border border-blue-300 rounded-lg px-2.5 py-1 bg-white font-bold text-blue-950">
+                <option value="ALL">🌐 全部國家（不限國別）</option>
+                <option value="US">🇺🇸 美國 (USA)</option>
+                <option value="CA">🇨🇦 加拿大 (Canada)</option>
+                <option value="MX">🇲🇽 墨西哥 (Mexico)</option>
+                <option value="BR">🇧🇷 巴西 (Brazil)</option>
+                <option value="DE">🇩🇪 德國 (Germany)</option>
+                <option value="BE">🇧🇪 比利時 (Belgium)</option>
+                <option value="NL">🇳🇱 荷蘭 (Netherlands)</option>
+                <option value="IT">🇮🇹 義大利 (Italy)</option>
+                <option value="UK">🇬🇧 英國 (UK)</option>
+                <option value="KR">🇰🇷 韓國 (South Korea)</option>
+                <option value="JP">🇯🇵 日本 (Japan)</option>
+                <option value="VN">🇻🇳 越南 (Vietnam)</option>
+                <option value="IN">🇮🇳 印度 (India)</option>
+                <option value="ID">🇮🇩 印尼 (Indonesia)</option>
+                <option value="MY">🇲🇾 馬來西亞 (Malaysia)</option>
+                <option value="CN">🇨🇳 中國大陸 (China)</option>
+                <option value="ME">🇸🇦 中東 / 沙烏地 / 阿聯</option>
+              </select>
+              <label class="inline-flex items-center gap-1 text-slate-700 font-semibold cursor-pointer">
+                <input id="b5FilterAllLayersByCountry" type="checkbox" checked onchange="renderMapMarkers()" class="rounded text-blue-900" />
+                <span>同步過濾鋼廠與港口圖層</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="b5CountryActiveBadge" class="text-[11px] font-bold text-blue-900"></span>
+              <button type="button" onclick="resetB5CountryFilter()" class="px-2 py-0.5 bg-white border border-blue-200 hover:bg-blue-100 text-blue-900 rounded font-semibold">重設國別</button>
+            </div>
+          </div>
+
+          <!-- 圖層開關與互動工具列 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-slate-700">圖層疊加：</span>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-blue-200 cursor-pointer font-bold text-blue-950">
+                <input id="layer-customers" type="checkbox" checked onchange="renderMapMarkers()" class="rounded text-blue-900" />
+                <span>🔵 客戶據點</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-rose-200 cursor-pointer font-bold text-rose-900">
+                <input id="layer-mills" type="checkbox" checked onchange="renderMapMarkers()" class="rounded text-rose-700" />
+                <span>🏭 競爭鋼廠（紅=高爐／橘=電爐）</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-emerald-200 cursor-pointer font-bold text-emerald-900">
+                <input id="layer-ports" type="checkbox" checked onchange="renderMapMarkers()" class="rounded text-emerald-700" />
+                <span>⚓ 卸貨港與保稅倉</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-indigo-200 cursor-pointer font-semibold text-indigo-950" title="依 B-2 累積接單噸數放大客戶標記">
+                <input id="layer-bubble" type="checkbox" onchange="renderMapMarkers()" class="rounded text-indigo-700" />
+                <span>📊 接單噸數氣泡</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="clearMapRadiusRings()" class="px-2.5 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg font-semibold">⭕ 清除運輸圈</button>
+              <button type="button" id="b5-route-toggle-btn" onclick="toggleTripRoutePanel()" class="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-lg font-bold">✈️ 出差路線串聯 (<span id="b5RouteCount">0</span>)</button>
+            </div>
+          </div>
+
+          <!-- 出差路線串聯器面板（有加入站點或手動展開時顯示） -->
+          <div id="b5TripRoutePanel" class="hidden p-3 rounded-xl bg-amber-50/80 border border-amber-300 space-y-2 text-xs">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div class="font-extrabold text-amber-950">✈️ 出差拜訪路線串聯器（點擊地圖任一客戶／鋼廠／港口彈窗內的「➕ 加入出差路線」即可依序連線測距）</div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="copyTripRouteSummary()" class="px-2.5 py-1 bg-amber-800 hover:bg-amber-700 text-white rounded-lg font-bold">📋 複製路線與聯絡人</button>
+                <button type="button" onclick="clearTripRoute()" class="px-2.5 py-1 bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 rounded-lg font-semibold">清空路線</button>
+              </div>
+            </div>
+            <div id="b5TripRouteStopsList" class="text-slate-700"></div>
+          </div>
+
+          <!-- 地圖 ＋ 右側同步戰情清單 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8">
+              <div id="map"></div>
+            </div>
+            <div class="lg:col-span-4 bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col space-y-2.5 h-[500px]">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-slate-800">🧭 據點與鋼廠快速定位清單</span>
+                  <select id="b5SidebarTypeFilter" onchange="renderB5SidebarList()" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white font-semibold">
+                    <option value="ALL">全部圖層</option>
+                    <option value="MILL">🏭 僅看競爭鋼廠</option>
+                    <option value="EAF">⚡ 僅看電爐廠 (EAF)</option>
+                    <option value="NEW_EXP">🆕 東南亞/印度/墨 新擴產</option>
+                    <option value="CUST">🔵 僅看客戶據點</option>
+                    <option value="PORT">⚓ 僅看港口/倉庫</option>
+                  </select>
+                </div>
+                <input id="b5SidebarSearch" type="text" oninput="renderB5SidebarList()" placeholder="🔎 搜鋼廠(Nucor/CSI/Tata/POSCO)或客戶..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              </div>
+              <div id="b5SidebarList" class="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1240,6 +1436,117 @@
         <button onclick="closeModal('customerModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
       </div>
       <div id="modalBody" class="p-5 space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  
+  <div id="businessCardModal" class="fixed inset-0 bg-slate-900/55 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4 text-xs">
+      <div class="flex justify-between items-start border-b pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">📇 數位名片管理：AI 批量拍照辨識建檔 ＆ 手動快速新增</h3>
+          <p class="text-slate-500 mt-0.5">支援一次拖曳或手機選取 1～10 張名片照片，自動透過本機 Gemini API Key 辨識姓名、職稱、電話與 Email 並自動歸戶到對應公司。</p>
+        </div>
+        <button onclick="closeModal('businessCardModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <!-- AI 多圖拖曳 / 手機拍照辨識區 -->
+      <div id="bizCardDropZone"
+           ondragover="handleBizCardDragOver(event)"
+           ondragleave="handleBizCardDragLeave(event)"
+           ondrop="handleBizCardDrop(event)"
+           onclick="document.getElementById('bizCardImageInput').click()"
+           class="border-2 border-dashed border-indigo-400 bg-indigo-50/60 hover:bg-indigo-100/70 rounded-2xl p-5 text-center cursor-pointer transition space-y-1.5">
+        <input id="bizCardImageInput" type="file" accept="image/*" multiple onchange="handleBizCardImageSelect(event)" class="hidden" />
+        <div class="text-2xl">📸📇✨</div>
+        <div class="text-sm font-extrabold text-indigo-950">將多張名片照片拖曳至此處，或點擊選取／手機拍照上傳（支援一次多張）</div>
+        <div class="text-slate-600">支援 JPG / PNG / WEBP / HEIC，自動壓縮圖檔並呼叫本機 Gemini Key 批次解析正反面聯絡資訊</div>
+        <div id="bizCardScanStatus" class="font-bold text-emerald-800 pt-1"></div>
+      </div>
+
+      <!-- 辨識結果與待入庫清單（可逐筆修改歸屬公司、角色標籤或手動新增） -->
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div class="font-extrabold text-slate-900 text-sm">📋 待確認入庫名片清單（可直接修改欄位或手動新增一筆）</div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="addEmptyBizCardRow()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg font-bold">➕ 手動新增一筆空白名片</button>
+            <button type="button" onclick="commitScannedBizCards()" class="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold shadow-sm">✅ 確認全部歸戶入庫</button>
+          </div>
+        </div>
+        <div id="bizCardPendingList" class="space-y-3"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t">
+        <button onclick="closeModal('businessCardModal')" class="px-4 py-1.5 border rounded-lg hover:bg-slate-50 font-semibold">關閉視窗</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="addMillModal" class="fixed inset-0 bg-slate-900/55 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
+      <div class="flex justify-between items-start border-b pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">🏭 AI 查詢 / 新增全球競爭鋼廠據點</h3>
+          <p class="text-slate-500 mt-0.5">輸入鋼廠名稱後可點「✨ AI 自動帶入產能與座標」（使用本機 Gemini Key），或手動填寫後儲存至地圖。</p>
+        </div>
+        <button onclick="closeModal('addMillModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-indigo-950">🤖 輸入鋼廠全名（如 Stegra Boden 或 Nippon Steel Nagoya）：</span>
+        <button type="button" id="btnAiLookupMill" onclick="aiLookupSteelMillInfo()" class="px-3 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg font-bold shadow-sm">✨ AI 自動帶入產能與座標</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="col-span-2">
+          <label class="block font-bold mb-1">鋼廠據點名稱 *</label>
+          <input id="mill-name" type="text" placeholder="例：Nippon Steel Nagoya Works (名古屋製鐵所)" class="w-full border rounded-lg p-2 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">所屬集團</label>
+          <input id="mill-group" type="text" placeholder="例：Nippon Steel / Nucor / ArcelorMittal" class="w-full border rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">所屬區域 / 國家</label>
+          <div class="flex gap-1.5">
+            <select id="mill-region" class="border rounded-lg p-2 bg-white">
+              <option value="北美">北美</option>
+              <option value="歐洲">歐洲</option>
+              <option value="英國">英國</option>
+              <option value="韓國">韓國/日本</option>
+              <option value="中南美">中南美</option>
+              <option value="其他">中國/東南亞</option>
+            </select>
+            <input id="mill-country" type="text" placeholder="國家" class="w-full border rounded-lg p-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">煉鋼製程（影響 CBAM 與 Melt &amp; Pour）</label>
+          <input id="mill-process" type="text" placeholder="例：BF-BOF 一貫高爐 或 EAF 電爐" class="w-full border rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">扁平材年產能與主力品項</label>
+          <input id="mill-capacity" type="text" placeholder="例：扁平材約 500 萬 MT/年 (HR/CR/HDG)" class="w-full border rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">緯度 (Latitude) *</label>
+          <input id="mill-lat" type="number" step="0.0001" placeholder="例：35.0485" class="w-full border rounded-lg p-2 font-mono" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">經度 (Longitude) *</label>
+          <input id="mill-lng" type="number" step="0.0001" placeholder="例：136.8850" class="w-full border rounded-lg p-2 font-mono" />
+        </div>
+        <div class="col-span-2">
+          <label class="block font-bold mb-1">現場動態 / 交期與競爭弱點備註</label>
+          <textarea id="mill-note" rows="2" placeholder="例：主力供應汽車外板與資料中心冷軋，近期交期約 8 週..." class="w-full border rounded-lg p-2"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('addMillModal')" class="px-3 py-1.5 border rounded-lg">取消</button>
+        <button onclick="saveNewSteelMill()" class="px-4 py-1.5 bg-rose-700 hover:bg-rose-600 text-white font-bold rounded-lg">儲存至地圖圖層</button>
+      </div>
     </div>
   </div>
 
@@ -3065,7 +3372,8 @@
           "notebookUrl": "https://notebook.google.com/notebook/b89eca07-4fca-4a28-a9d6-8ff55d8e86de",
           "summary": "近四週採購約 5,000 MT；汽車年度談判與 Daimler Truck 轉售合作推進中。3 月排程對漲價較謹慎，2 月底前裝船與 EPD 門檻為近期核心。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-EU-03",
@@ -3087,7 +3395,8 @@
           "y2026": 31870
         }
       ],
-      "interactions": []
+      "interactions": [],
+      "contacts": []
     },
     {
       "id": "CUST-NA-01",
@@ -3128,6 +3437,26 @@
             "中鋼集團優劣勢": "優勢在於台灣 CR 無反傾銷稅、僅中鋼與中鴻生產無小廠亂價，且要求 CSVC 價格貼近母廠避開 AD 調查；挑戰在於中鋼不擔任 IOR 限制了鍍面（GI/GA）操作，且歐洲客戶急需經認證之碳排數據。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Kenneth Weinstein",
+          "title": "Senior Trader (LA / NY)",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 美國 LA 拜訪",
+          "addedDate": "2026-10-20"
+        },
+        {
+          "name": "Jordanne English",
+          "title": "Trader (Tampa / LA Market)",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 美國 LA 拜訪",
+          "addedDate": "2026-10-20"
+        }
       ]
     },
     {
@@ -3150,7 +3479,8 @@
           "y2026": 15280
         }
       ],
-      "interactions": []
+      "interactions": [],
+      "contacts": []
     },
     {
       "id": "INTEL-20261130-MITSUI-ME",
@@ -3172,7 +3502,8 @@
           "participants": "P15 外銷團隊",
           "summary": "三井中東團隊首度來訪高雄，探討中東鋼市現況與中貿/燁輝併船（Combo Shipment）策略。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "INTEL-20261127-HYUNDAI",
@@ -3194,7 +3525,8 @@
           "participants": "P15 外銷團隊",
           "summary": "Hyundai Corporation 新任團隊主管來訪，交流 2027 年全球鋼市佈局與台北新據點合作。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "INTEL-20261126-SALZGITTER",
@@ -3217,7 +3549,8 @@
           "notebookUrl": "https://notebook.google.com/notebook/09e487e7-f68e-4b57-bc83-5449388e0aa2",
           "summary": "Salzgitter 團隊來訪高雄，交流歐盟 2026/2027 防衛配額銜接策略、3/1 前裝船產證期限、英國與加拿大補位訂單（3 月船期 2,000 噸洽談），以及 CBAM 查證機構（SGS 核准、TÜV 尚未列入）最新規範。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-UK-TATA-STEELPARK",
@@ -3242,6 +3575,26 @@
             "雙重採購切入點：Steel Park 冷軋招標 ＋ 中龍扁鋼胚": "Steel Park 年外購 4~5 萬噸冷軋（含 2 萬噸資料中心需求）且禁用中俄伊料，中鋼具備 Melt & Pour 合規與高強冷軋優勢；同時維持中龍鋼胚對接窗口。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Alex Chang",
+          "title": "Senior Account Manager (可中文溝通)",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "台巴混血，2026/11 英國拜訪",
+          "addedDate": "2026-11-18"
+        },
+        {
+          "name": "Leigh Brindley",
+          "title": "Vendor Manager",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 英國拜訪",
+          "addedDate": "2026-11-18"
+        }
       ]
     },
     {
@@ -3264,7 +3617,8 @@
           "participants": "Tata Steelpark 採購團隊, ArcelorMittal UK / AMDS 代表, 中貿 P15 團隊, 中鋼 C54 王藝樺/林雨靜",
           "summary": "Tata UK 過渡期年需外購扁鋼胚 200 萬噸、熱軋 100 萬噸，Steelpark 則每月公開招標 5 萬噸/年冷軋（含 2 萬噸資料中心需求）；AMDS 願比對中鋼 RC60/RC90 排放數據與價格，要求提供試樣及冷軋資料。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-UK-BELMONT",
@@ -3286,7 +3640,8 @@
           "participants": "Belmont 業務團隊, 中貿 P15 團隊, 中鋼 C54 王藝樺/林雨靜",
           "summary": "與 NSC 長期合作機櫃用 DC01，亦積極拓展中鋼銷英業務（2026 年訂單大增至 20,830 MT）；試算 2027 UK CBAM（碳價 £63/tCO₂e、免費配額 85%）下冷軋預設成本約 £17.09~30.66/MT。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-UK-COOPER-JACKSON",
@@ -3321,6 +3676,26 @@
             "冷軋與電鍍鋅報價空間": "冷軋進口料源為 POSCO、JSW、NSC、CSVC（無配額限制），中鋼目前報價僅高於 POSCO US$15~20/MT，透過 Stemcor 協商極具切入機會；EG 報價約 CFR US$780/MT（Stemcor 清關+陸運成本約 £45 / US$60），須確認終端對中鋼 Rolling Mark 接受度。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Simon Edwards",
+          "title": "Managing Director",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 伯明罕二訪",
+          "addedDate": "2026-11-18"
+        },
+        {
+          "name": "Ben Edwards",
+          "title": "Sales",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 伯明罕二訪",
+          "addedDate": "2026-11-18"
+        }
       ]
     },
     {
@@ -3345,6 +3720,26 @@
           "deepAnalysis": {
             "搪瓷鋼 (DC04ED) 與工程機械厚規深衝利基": "在英國本地家電廠外移後仍保有 200 噸/月烘焙器具搪瓷鋼需求，中鋼 Q2 試單 EY7116A001 已完成測試；3.0mm DC04/05 穩定供應 JCB 與 CAT 駕駛艙底板。"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Gary Harbon",
+          "title": "Commercial Director",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 英國拜訪",
+          "addedDate": "2026-11-17"
+        },
+        {
+          "name": "Ben Spinner",
+          "title": "Head of Business Development",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 英國拜訪",
+          "addedDate": "2026-11-17"
         }
       ]
     },
@@ -3371,6 +3766,17 @@
             "資料中心電纜架「以冷代熱」利基": "英國熱軋配額緊縮促使客戶將 3mm 以下結構件轉用厚規冷軋 HC340LA，中鋼若突破 2.45mm 正公差試軋將可吃下年需 3,500~4,500 噸專案。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "David Middleton",
+          "title": "Deputy General Industry Commercial Manager",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 英國拜訪",
+          "addedDate": "2026-11-17"
+        }
       ]
     },
     {
@@ -3396,6 +3802,17 @@
             "CR 替代 P&O 與 1B 熱軋雙軌機會": "家具管由 DD11 轉用 DC01 及 HC420LA（1.45/2.31mm）冷軋替代，同時憑藉 1B 授權用途資格延續中鴻/中鋼 P&O 供應。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "David Van Zyl",
+          "title": "Strategy Director",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 英國拜訪",
+          "addedDate": "2026-11-17"
+        }
       ]
     },
     {
@@ -3418,7 +3835,8 @@
           "participants": "Steel & Alloy, William King, Top Tubes 採購與技術團隊, 中貿 P15 團隊, 中鋼 C54 王藝樺/林雨靜",
           "summary": "英國熱軋受剩餘配額限制但冷軋無配額，促使裁剪中心積極以厚規冷軋取代熱軋酸洗料；Top Tubes 則可透過年額度 236.44 萬噸之熱軋授權用途配額進口製管用熱軋。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-UK-AM-MANCHESTER",
@@ -3442,6 +3860,17 @@
           "deepAnalysis": {
             "25%~40% 外部採購切入空間": "外購價差達 £20/MT 以上即具轉單誘因，可鎖定 DC01~DC06 冷軋與 RC60/RC90 試樣驗證。"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Stephen Allen",
+          "title": "Head of Supply Chain",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 曼徹斯特拜訪",
+          "addedDate": "2026-11-16"
         }
       ]
     },
@@ -3480,6 +3909,26 @@
           "participants": "Tom Neale (Managing Director), Simon (Co-owner), Ollie (Sales Manager), Tim Mitchell (Stemcor), 中貿 P15 協理江明瑋, 中鋼 C54 王藝樺/林雨靜",
           "summary": "已採購中鋼、燁輝、裕鐵、CSVC 鍍鋅產品；英國市場冷軋價格倒掛甚至取代酸洗鋼，Upton 對 2.4~3.0mm 厚規冷軋需求高（中鋼 BA 1,250mm 可切入，若能供 1,500mm 寬更具優勢）；EG 則因 Band Mark 遭客戶現場婉拒，應集中資源攻厚規 CR 與鍍鋅。"
         }
+      ],
+      "contacts": [
+        {
+          "name": "Tom Neale",
+          "title": "Managing Director",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/02 英國拜訪",
+          "addedDate": "2026-02-05"
+        },
+        {
+          "name": "Ollie Freckingham",
+          "title": "Sales Director",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 英國二訪",
+          "addedDate": "2026-11-16"
+        }
       ]
     },
     {
@@ -3511,6 +3960,26 @@
           "location": "德國 (Germany)",
           "participants": "HFS 採購與技術代表, Duferco 代表, 中貿 P15 團隊, 中鋼 C54 王藝樺/林雨靜",
           "summary": "車用佔比近半，對寬幅高強度冷軋與 DC06 深衝冷軋（年需約 5,000 噸）有穩定需求，屬歐盟冷軋課徵 20.7% AD 後仍具利潤支撐的高階應用。"
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Fredrick Kusters",
+          "title": "Head of Purchasing",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 德國 Hagen 拜訪",
+          "addedDate": "2026-11-13"
+        },
+        {
+          "name": "Andres Somborn",
+          "title": "Purchasing",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 德國 Hagen 拜訪",
+          "addedDate": "2026-11-13"
         }
       ]
     },
@@ -3548,7 +4017,8 @@
           "participants": "Björn, Sven Münster, Eva, Vicky, Irene",
           "summary": "採購前將價格、配額、AD 20.7% 與 CBAM 納入 DDP 試算。Lugano CFO 要求暫列 CBAM €72/MT。近期成交 20,000 MT，另議 3 月船期 15,000 MT。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-EU-KNAUF",
@@ -3580,6 +4050,17 @@
           "participants": "Knauf 採購團隊, 中貿 P15 團隊, 中鋼 C54 王藝樺/林雨靜",
           "summary": "年銷 55 萬噸，進口佔 15%~20%（主要透過 Duferco 等貿易商採購），冷軋與鍍鋅合計佔半數，薄規格厚鍍層鍍鋅為歐洲本地鋼廠供應盲點。"
         }
+      ],
+      "contacts": [
+        {
+          "name": "Covin Zips",
+          "title": "Procurement",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 德國拜訪",
+          "addedDate": "2026-11-12"
+        }
       ]
     },
     {
@@ -3603,7 +4084,8 @@
           "notebookUrl": "https://notebook.google.com/notebook/c847d14a-062e-427d-8ab2-27faa7c3bfab",
           "summary": "寶鋼高雄與寶和首爾所長來訪，深入交流韓國對中反傾銷（MIP 地板價＋配額機制、1/11 前終裁）、汽車高強鋼豁免經驗、韓國建商倒閉潮引發韓廠低價外溢，以及大陸鋼市內卷下的補位合作。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-EU-02",
@@ -3632,6 +4114,26 @@
           "location": "Duisburg, 德國",
           "participants": "Thorsten Zips, Mark Heumann, Duferco 團隊 (Björn, Eva, Vicky, Irene), 中貿 P15 團隊, 中鋼 C54 王藝樺/林雨靜",
           "summary": "屬價格導向之多元料源買家（Price Buyer），認為 ArcelorMittal 綜合服務居首、Tata 荷蘭廠次之；已同意提供每季 4,000 噸車用鋼規格清單，並針對 RC60 低碳鋼材展開送樣與小量試製評估。"
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Thorsten Zips",
+          "title": "CEO",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 德國 Duisburg 拜訪",
+          "addedDate": "2026-11-12"
+        },
+        {
+          "name": "Mark Heumann",
+          "title": "Procurement Director",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/11 德國 Duisburg 拜訪",
+          "addedDate": "2026-11-12"
         }
       ]
     },
@@ -3662,7 +4164,8 @@
             "韓國輸美暴增引發制裁風險與轉單時程": "南韓輸美鋼鐵由年初月均 20 萬噸激增至逾 40 萬噸，美國本土鋼廠已正式向商務部（DOC）遞交請願書；目標待 2027 年 1 月美國對韓調查明朗後，於 2~3 月重啟中鋼常態採購。"
           }
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "INTEL-20261105-TOYOTA-TSUSHO",
@@ -3691,7 +4194,8 @@
             "墨西哥貿易商轉單法規與合規架構": "墨西哥海關法規限制跨國貿易商之間層層轉單（不可由台灣豐通賣日本豐通再轉墨西哥豐通），交易架構須由中貿（CSGT）直接對接墨西哥 TSB 或終端加工廠，並精算關稅與 DDP 落地成本。"
           }
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-CA-VARSTEEL",
@@ -3716,6 +4220,26 @@
             "厚規熱軋單重瓶頸與小鋼胚解方": "Delta 廠外徑上限 72 吋（單重 22.5~25 噸）、Saga 船運 18 噸最順；中鋼將評估以小鋼胚或 26 噸鋼胚對切軋製約 13 噸鋼捲，挽回流失的 5,000 噸厚規熱軋訂單。",
             "耐磨板與橋樑板專案": "AR400/450 與 A514 年量約 3,000 MT（重視低溫韌性與拋丸防鏽底漆）；另有 600 MT「350ET」（72×480 吋）橋樑板初步詢價及 API 650 Group III MTR 註記需求。"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Kevin Bilinski",
+          "title": "Director of Purchasing",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 Lethbridge 總部拜訪",
+          "addedDate": "2026-10-23"
+        },
+        {
+          "name": "Jason Stotyn",
+          "title": "Assistant Purchasing Manager",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 Lethbridge 總部拜訪",
+          "addedDate": "2026-10-23"
         }
       ]
     },
@@ -3743,6 +4267,35 @@
             "232 關稅放大價差與配額配置兩難": "50% 232 關稅按 FOB 計徵使 CSC 與 CSVC FOB $50 價差完稅後放大為 $75（台灣海運費 ~$110 較越南 $150~160 便宜 $40~50 可部分抵銷）；對美冷軋每月限額約 5,000 噸下須平衡高毛利資料中心與大宗製桶訂單。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Kenya Franco",
+          "title": "EHS/Q Specialist (Fontana)",
+          "role": "TECH",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 Fontana 訪廠",
+          "addedDate": "2026-10-23"
+        },
+        {
+          "name": "Paolo Pinto",
+          "title": "Steelforce America VP",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 陪同拜訪 Greif",
+          "addedDate": "2026-10-23"
+        },
+        {
+          "name": "Brion Talley",
+          "title": "Steelforce America CEO",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 午餐會談",
+          "addedDate": "2026-10-23"
+        }
       ]
     },
     {
@@ -3769,6 +4322,26 @@
             "即時議價與在途清單需求": "客戶仰賴 Metallia 在途/現貨 Excel 清單快速下單，希望加入自動寄送名單並在微幅價差時給予即時議價彈性。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Leo Fragoso",
+          "title": "Commercial Director",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 Fontana 新廠拜訪",
+          "addedDate": "2026-10-22"
+        },
+        {
+          "name": "Melanie Malloy",
+          "title": "Purchasing Agent",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 Fontana 新廠拜訪",
+          "addedDate": "2026-10-22"
+        }
       ]
     },
     {
@@ -3793,6 +4366,17 @@
           "deepAnalysis": {
             "美墨邊境 US Melt & Pour 衝擊與結構調整": "墨西哥加工廠成品運回美國須用美國熔鑄鋼材才能免稅（用台/越料課 50% 關稅），導致邊境客戶拒收進口料；但美國境內無跨境關稅之資料中心機櫃與警車機架客戶仍積極採用中鋼冷軋與鍍鋅。"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Jim Pelletier",
+          "title": "Vice President",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 LA 拜訪",
+          "addedDate": "2026-10-22"
         }
       ]
     },
@@ -3820,6 +4404,44 @@
             "資料中心低碳鋼材切入策略": "先提供中鋼適用產品 EPD，取得客戶實際專案碳排放門檻與計算邊界後，篩選鋼板、熱軋與鍍面評估供貨。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Lyle Lange",
+          "title": "Alberta General Manager",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 加拿大拜訪",
+          "addedDate": "2026-10-22"
+        },
+        {
+          "name": "Tyson Foerster",
+          "title": "Plate Sales Manager",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 Nisku 廠拜訪",
+          "addedDate": "2026-10-22"
+        },
+        {
+          "name": "Craig Campbell",
+          "title": "Branch Manager (Calgary)",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 加拿大拜訪",
+          "addedDate": "2026-10-22"
+        },
+        {
+          "name": "Carmen He",
+          "title": "Purchaser, Carbon Flat Products",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 加拿大拜訪",
+          "addedDate": "2026-10-22"
+        }
       ]
     },
     {
@@ -3844,6 +4466,26 @@
           "deepAnalysis": {
             "電網擴建與專案需求": "亞伯達省電網變電所擴建、Meta Sturgeon County 資料中心配套電力及 Cold Lake/Wainwright 國防基地升級推升結構板需求；客戶專攻日常及中型加工案，避開大型橋樑工程。"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Richard MacLeod",
+          "title": "Purchasing Manager",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 Edmonton 拜訪",
+          "addedDate": "2026-10-21"
+        },
+        {
+          "name": "Thomas Rogers",
+          "title": "Purchasing Agent",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 Edmonton 拜訪",
+          "addedDate": "2026-10-21"
         }
       ]
     },
@@ -3871,6 +4513,17 @@
             "本土鋼廠動態": "CSI 態度強硬但 Nucor 推出每週公布之 CSP (Consumer Spot Price) 讓價格走勢較以往平穩。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Felipe Venegas",
+          "title": "Division Manager (LA)",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 美國 LA 拜訪",
+          "addedDate": "2026-10-21"
+        }
       ]
     },
     {
@@ -3897,6 +4550,26 @@
             "CSC / CSVC 集團分流效益": "CSC 主攻厚規與特規冷軋、CSVC 供應薄規冷軋與 60\" P&O 替代本土熱軋。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Erik Gamm",
+          "title": "CEO",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 南加州拜訪",
+          "addedDate": "2026-10-21"
+        },
+        {
+          "name": "Tim Miller",
+          "title": "Vice President",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 南加州拜訪",
+          "addedDate": "2026-10-21"
+        }
       ]
     },
     {
@@ -3921,6 +4594,26 @@
           "deepAnalysis": {
             "SDI 品質事故帶來的超寬冷軋長約契機": "一捲 63-3/8\" 分條成兩捲 31.5\" 供 Schneider Electric 資料中心機櫃，SDI 鏽皮起泡報廢使中鋼成為首選替代來源。"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Robert Grattan",
+          "title": "Outside Sales",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 南加州拜訪",
+          "addedDate": "2026-10-21"
+        },
+        {
+          "name": "John Cler",
+          "title": "Purchasing / Sales",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 南加州拜訪",
+          "addedDate": "2026-10-21"
         }
       ]
     },
@@ -3947,6 +4640,26 @@
             "API 650 MTR 註記與整包供應優勢": "若中鋼 MTR 規格欄可直接加註 API 650 Group 符合性聲明（並界定責任不延伸至整槽施工），客戶即可用同一批鋼板兼供一般結構與儲槽，大幅降低分開備庫成本。",
             "物流與到岸成本試算": "溫哥華鋼板碼頭費約 US$46.24/MT（鋼捲 US$32.01/MT），至 Edmonton 內陸運費約 US$92.48/MT；全採購週期約 5~6 個月。"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Dwayne Proznick",
+          "title": "General Manager",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 Edmonton 拜訪",
+          "addedDate": "2026-10-20"
+        },
+        {
+          "name": "Rod Skripitsky",
+          "title": "Purchasing Manager",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 Edmonton 拜訪",
+          "addedDate": "2026-10-20"
         }
       ]
     },
@@ -3981,6 +4694,35 @@
             "韓廠痛點與中鋼優勢": "韓廠遇產線問題常拖數週才通知延交，且 POSCO 泰國廠須經三層窗口；中鋼尺寸齊全、交期穩定，可彌補運費價差。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Jim Ritchie",
+          "title": "President",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 加拿大 Delta 拜訪",
+          "addedDate": "2026-10-19"
+        },
+        {
+          "name": "Grant Kuo",
+          "title": "Purchasing Supervisor",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "台灣台北移民二代，2026/10 拜訪",
+          "addedDate": "2026-10-19"
+        },
+        {
+          "name": "Aimee Parsons",
+          "title": "Trade Liaison Specialist",
+          "role": "LOGI",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 加拿大 Delta 拜訪",
+          "addedDate": "2026-10-19"
+        }
       ]
     },
     {
@@ -4007,6 +4749,26 @@
             "價格與表面配套": "516-70 壓力容器板韓廠 Dongkuk 報 FOB $1,050/MT（中鋼 FOB 逾 $1,100）；客戶需保留拋丸塗底漆庫存，雖可接受部分光板但中鋼無廠內拋丸線，須評估委外配套。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Rob Gutjahr",
+          "title": "President (80% 股東)",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 加拿大 Delta 拜訪",
+          "addedDate": "2026-10-19"
+        },
+        {
+          "name": "Chris",
+          "title": "Sales Manager (20% 股東)",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/10 加拿大 Delta 拜訪",
+          "addedDate": "2026-10-19"
+        }
       ]
     },
     {
@@ -4030,7 +4792,8 @@
           "notebookUrl": "https://notebook.google.com/notebook/a40dee6d-045e-4102-b891-124ecdea29c5",
           "summary": "KV 評估直接向中鋼採購高強度冷軋（SL330Y）供應美國 Grand Rapids 廠區（用於家具與 AI 伺服器滑軌）。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-BR-UPSTEEL",
@@ -4056,6 +4819,17 @@
             "差異化切入點": "一般建材鍍鋅拼不過越南價格，HR 則難敵 CSN/Usiminas；僅建議針對其持有的「含硼鋼冷軋配額」進行選擇性報價追蹤。"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Juan Guerschanik",
+          "title": "Upsteel 代表",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/07 聖保羅拜訪",
+          "addedDate": "2026-07-29"
+        }
       ]
     },
     {
@@ -4079,7 +4853,8 @@
           "notebookUrl": "https://notebook.google.com/notebook/e19cbd5f-2014-48a2-875d-5233f87f2bc6",
           "summary": "西班牙冷軋精軋廠 Arania（年用冷軋 5~6 萬噸，與中鋼合作逾 15 年）偕同 Salzgitter 來訪，針對歐盟配額削減後的供料穩定性進行談判。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-BR-ACI",
@@ -4104,6 +4879,26 @@
             "第一類 VIP 配額與成本分攤操作": "ACI 具備第一類（80%）實績配額資格，策略上將有限的配額內額度優先配置於高單價產品，把配額外 25% 關稅壓在低單價規格以降低整體平均稅負；本次新制下其 GI 配額反增、CR 則顯著縮減。",
             "短期庫存消化與下期切入點": "因巴西同行 Ferronorte 毀單（杭州熱聯轉售虧損約 US$80/MT）的貨物以低價轉售予 ACI，加上國內鋼廠到貨，目前總庫存達 5~6 萬噸；建議維持密切聯繫，鎖定其下一期冷軋配額開放後的補庫詢單。"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Vilmar",
+          "title": "CEO",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/07 Fortaleza 拜訪",
+          "addedDate": "2026-07-28"
+        },
+        {
+          "name": "Claudio Lutosa",
+          "title": "採購總監",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2026/07 Fortaleza 拜訪",
+          "addedDate": "2026-07-28"
         }
       ]
     },
@@ -4130,6 +4925,17 @@
             "Manaus 自貿區 (FTZ) 與自有碼頭優勢": "位於亞馬遜自由貿易區，免受巴西一般進口配額限制，且部分稅負遞延至跨州銷售（約 60% 銷往中西部/東南部/南部）時才繳納；自有碼頭可 24 小時作業，配合保稅倉分批清關提貨。",
             "交易策略與航運風險控管": "客戶不接受與競爭對手併船，若能湊足專船批量（如 3 個月 90,000 MT 固定價、月提 30,000 MT）具備高度成交機會；惟須留意 9 月後亞馬遜河乾季水位變化及長達 90 天航程對信用證與交期的影響。"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Valdemir",
+          "title": "CEO",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2026/07 Manaus 自貿區拜訪",
+          "addedDate": "2026-07-27"
         }
       ]
     },
@@ -4158,6 +4964,35 @@
             "聯絡窗口": "Alexandre Maurano (alexandredireto@maurano.com.br)、Shayene Ferreira (shayene.ferreira@maurano.com.br)、Leonardo Carraro (leonardo.carraro@maurano.com.br)"
           }
         }
+      ],
+      "contacts": [
+        {
+          "name": "Alexandre Maurano",
+          "title": "CEO",
+          "role": "EXEC",
+          "email": "alexandredireto@maurano.com.br",
+          "phone": "",
+          "note": "2026/07 巴西出差拜訪",
+          "addedDate": "2026-07-24"
+        },
+        {
+          "name": "Shayene Ferreira",
+          "title": "採購專員",
+          "role": "PROC",
+          "email": "shayene.ferreira@maurano.com.br",
+          "phone": "",
+          "note": "2026/07 巴西出差拜訪",
+          "addedDate": "2026-07-24"
+        },
+        {
+          "name": "Leonardo Carraro",
+          "title": "Carbon Commercial",
+          "role": "PROC",
+          "email": "leonardo.carraro@maurano.com.br",
+          "phone": "",
+          "note": "2026/07 巴西出差拜訪",
+          "addedDate": "2026-07-24"
+        }
       ]
     },
     {
@@ -4184,6 +5019,35 @@
             "稅務比價公式與目標價落差": "當地報價扣 8% ICMS 抵扣差後與進口比價（CSN HR BRZ$4,000/MT 扣 8% 約 US$723/MT）。客戶參考韓國 POSCO HR CFR $590、越南 CR CFR $670，自身目標僅 HR CFR $560、CR CFR $650（回推 FOB 約 $470 / $560），低於中鋼變動成本。",
             "聯絡窗口": "Alyson de Souza (alyson@soufer.com.br)、Luis Paína (luis.paina@soufer.com.br)、Renata Cardilo (renata.cardilo@steelmega.com)"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "Alyson de Souza",
+          "title": "CEO / 商務總監",
+          "role": "EXEC",
+          "email": "alyson@soufer.com.br",
+          "phone": "",
+          "note": "2026/07 巴西出差拜訪",
+          "addedDate": "2026-07-23"
+        },
+        {
+          "name": "Luis Paína",
+          "title": "採購經理",
+          "role": "PROC",
+          "email": "luis.paina@soufer.com.br",
+          "phone": "",
+          "note": "2026/07 巴西出差拜訪",
+          "addedDate": "2026-07-23"
+        },
+        {
+          "name": "Renata Cardilo",
+          "title": "Mega Steel 採購窗口",
+          "role": "PROC",
+          "email": "renata.cardilo@steelmega.com",
+          "phone": "",
+          "note": "2026/07 巴西出差拜訪",
+          "addedDate": "2026-07-23"
         }
       ]
     },
@@ -4215,7 +5079,8 @@
           "participants": "Julian Verden, Nicolas Mino (Stemcor UK), Tim Mitchell (Stemcor HK), 中貿 P15 協理江明瑋, 中鋼 C54 王藝樺/林雨靜",
           "summary": "英國對台灣鍍鋅配額為 33,000 噸（由中鋼、燁輝、裕鐵、盛餘、尚承共用），印度 JSW 則獨享 24,000 噸；指出英國市場對 1,500mm×3.0mm 厚冷軋需求大（中鋼目前寬度受限），但 >2.0mm 厚規鍍鋅（中鋼可至 2.4mm）因 Tata 無法生產且 POSCO 限量，具極佳加碼報價空間。"
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-UK-TK-UK",
@@ -4240,7 +5105,8 @@
             "英國各鋼品切入點": "① 冷軋：Tata 無生產故無配額/AD，1 月已成交 500 MT（FOB $560）；② 熱軋 1B (RRQ)：僅 Tata 可順利使用（年配 23 萬噸），中鋼可爭取供應 Tata 扁鋼胚或熱軋母材；③ 鍍鋅：台灣國家季配 3.3 萬噸，印度/土耳其 0.5mm Z140 報 CFR $820（FOB $750）。"
           }
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-EU-TKMPE",
@@ -4265,7 +5131,8 @@
             "Melt & Pour 熔鑄地溯源深度推演": "若歐盟嚴格執行原產地溯及至原始煉鋼澆鑄地，中鋼熱軋銷中馬加工冷軋輸歐將計入台灣配額與 AD 稅率，迫使東南亞單軋廠（中馬、CSVC）轉向採購當地鋼胚/熱軋；中鋼台灣本廠自產泛冷軋因全程一貫煉鋼，原產地認定無虞。"
           }
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-EU-TK-GERMANY",
@@ -4291,7 +5158,8 @@
             "Vergalle EG 專案協同": "中貿將與 TK Trading Germany 共同推進比利時 Vergalle 年量 2~3 萬噸電鍍鋅（EG）供應方案。"
           }
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-EU-VERGALLE",
@@ -4317,7 +5185,8 @@
             "囤貨與風險轉嫁策略": "港口（免倉 1 個月後 €2/週/噸）與新舊廠合計庫存高達 8~10 萬噸，賭歐洲鋼廠（ArcelorMittal 比利時 CR DDP 報 €780~790/MT）持續調漲，並把 95% CBAM 報關風險交由貿易商承擔。"
           }
         }
-      ]
+      ],
+      "contacts": []
     },
     {
       "id": "CUST-KR-DCM",
@@ -4342,6 +5211,44 @@
             "掉鋅粉改善與機械性能優勢": "POSCO 出廠前會以鋼刷刷落鋼捲側面鋅粉避免污染貼膜產線；中鋼須協調廠內品保與技術單位研議改善，並善用 TS 與伸長率優勢切入三星家電供應鏈。",
             "穩健滲透策略": "POSCO 韓國 EG 年產能達 130 萬噸具絕對主導力，切入 DCM 須兼顧價格競爭力與穩健節奏，避免引發 POSCO 全面價格戰。"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "鄭淵澤 (Terence Jeong / 정연택)",
+          "title": "會長 / CEO",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2025/05 梁山拜訪",
+          "addedDate": "2025-05-19"
+        },
+        {
+          "name": "鄭東宇 (정동우)",
+          "title": "副社長",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2025/05 梁山拜訪",
+          "addedDate": "2025-05-19"
+        },
+        {
+          "name": "金俊浩 (김준호)",
+          "title": "品質管理 理事",
+          "role": "TECH",
+          "email": "",
+          "phone": "",
+          "note": "2025/05 梁山拜訪",
+          "addedDate": "2025-05-19"
+        },
+        {
+          "name": "崔載元 (Jay Choi / 최재원)",
+          "title": "海外營業部 部長",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2025/05 梁山拜訪",
+          "addedDate": "2025-05-19"
         }
       ]
     },
@@ -4368,6 +5275,35 @@
             "KS 認證優勢與防火門市場擴張": "中鋼 EG 取得韓國 KS 認證突破強制門檻，結合社長身為防火門協會會長影響力，成為拓展韓國防火門市場核心抓手。",
             "產品優化與新規格延伸": "回饋研發單位改善 EG R-COATING 偏深色差；評估供應 DRUM 桶身鋼及 LCD 背板用 SECD 級 EG 可行性。"
           }
+        }
+      ],
+      "contacts": [
+        {
+          "name": "安斗圭 (안두규)",
+          "title": "代表理事 / 社長（兼韓國防火門協會會長）",
+          "role": "EXEC",
+          "email": "",
+          "phone": "",
+          "note": "2025/05 釜山拜訪",
+          "addedDate": "2025-05-19"
+        },
+        {
+          "name": "李英一 (이영일)",
+          "title": "營業組長",
+          "role": "PROC",
+          "email": "",
+          "phone": "",
+          "note": "2025/05 釜山拜訪",
+          "addedDate": "2025-05-19"
+        },
+        {
+          "name": "李勝五 (이승오)",
+          "title": "課長",
+          "role": "TECH",
+          "email": "",
+          "phone": "",
+          "note": "2025/05 釜山拜訪",
+          "addedDate": "2025-05-19"
         }
       ]
     }
@@ -30403,6 +31339,569 @@
       "safeguard": "",
       "note": ""
     }
+  ],
+  "steelMills": [
+    {
+      "id": "MILL-US-CSI",
+      "region": "北美",
+      "country": "美國",
+      "group": "Nucor (CSI)",
+      "name": "California Steel Industries (CSI Fontana)",
+      "process": "單軋/鍍面 (Re-roller)",
+      "lat": 34.0885,
+      "lng": -117.498,
+      "capacity": "冷軋/鍍鋅/熱軋酸洗合計 ~200 萬 MT/年",
+      "products": "CR, HDG, HR P&O",
+      "note": "美西唯一大型平材廠（緊鄰 Greif 與 Maas-Hansen）；2026 Q4 交期延遲 4~5 個月且取消 CRU 折扣，促成美西客戶大舉轉向進口。"
+    },
+    {
+      "id": "MILL-US-NUCOR-CRAW",
+      "region": "北美",
+      "country": "美國",
+      "group": "Nucor",
+      "name": "Nucor Steel Crawfordsville (Indiana)",
+      "process": "EAF 電爐",
+      "lat": 40.0298,
+      "lng": -86.8142,
+      "capacity": "扁平材約 240 萬 MT/年",
+      "products": "HR, CR, HDG",
+      "note": "北美電爐薄板胚連鑄鼻祖，推行每週 CSP 消費者現貨報價機制。"
+    },
+    {
+      "id": "MILL-US-NUCOR-BERK",
+      "region": "北美",
+      "country": "美國",
+      "group": "Nucor",
+      "name": "Nucor Steel Berkeley (South Carolina)",
+      "process": "EAF 電爐",
+      "lat": 32.9896,
+      "lng": -79.9218,
+      "capacity": "扁平材約 350 萬 MT/年",
+      "products": "HR, CR, HDG",
+      "note": "美東南主力扁平材電爐基地，服務卡羅來納與喬治亞製造業。"
+    },
+    {
+      "id": "MILL-US-SDI-BUTLER",
+      "region": "北美",
+      "country": "美國",
+      "group": "Steel Dynamics (SDI)",
+      "name": "SDI Flat Roll Group Butler (Indiana)",
+      "process": "EAF 電爐",
+      "lat": 41.3662,
+      "lng": -84.9189,
+      "capacity": "扁平材約 320 萬 MT/年",
+      "products": "HR, CR, HDG, PPGI",
+      "note": "2026/10 供應 Steel Technologies 之 63-3/8\" 超寬冷軋發生烤漆起泡報廢事故，訂單轉由中鋼接手。"
+    },
+    {
+      "id": "MILL-US-SDI-SINTON",
+      "region": "北美",
+      "country": "美國",
+      "group": "Steel Dynamics (SDI)",
+      "name": "SDI Sinton Texas Flat Roll Division",
+      "process": "EAF 電爐",
+      "lat": 28.0465,
+      "lng": -97.4852,
+      "capacity": "扁平材約 270 萬 MT/年",
+      "products": "HR, CR, HDG",
+      "note": "美墨邊境重鎮，主攻墨西哥北上與德州能源/建築用鋼。"
+    },
+    {
+      "id": "MILL-US-CLIFFS-IH",
+      "region": "北美",
+      "country": "美國",
+      "group": "Cleveland-Cliffs",
+      "name": "Cleveland-Cliffs Indiana Harbor / Burns Harbor",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 41.6625,
+      "lng": -87.4411,
+      "capacity": "扁平材合計逾 900 萬 MT/年",
+      "products": "HR, CR, HDG, GA, ES",
+      "note": "北美最大汽車板與一貫高爐平材供應商，產能優先鎖定車廠與資料中心合約。"
+    },
+    {
+      "id": "MILL-US-USS-BIGRIVER",
+      "region": "北美",
+      "country": "美國",
+      "group": "U.S. Steel",
+      "name": "Big River Steel (Osceola, Arkansas)",
+      "process": "EAF 電爐",
+      "lat": 35.6578,
+      "lng": -89.9631,
+      "capacity": "扁平材約 330 萬 MT/年（含高規 NGOES）",
+      "products": "HR, CR, HDG, NGO ES",
+      "note": "新日鐵併購案核心資產，新建無取向電磁鋼 (NGOES) 產線搶攻電動車與資料中心。"
+    },
+    {
+      "id": "MILL-CA-STELCO",
+      "region": "北美",
+      "country": "加拿大",
+      "group": "Cleveland-Cliffs (Stelco)",
+      "name": "Stelco Lake Erie & Hamilton Works (Ontario)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 42.8055,
+      "lng": -80.1052,
+      "capacity": "扁平材約 260 萬 MT/年",
+      "products": "HR, CR (鍍鋅線關停)",
+      "note": "關停鍍鋅產線並限縮對加西供料（僅供 Cascadia ~3,000 MT/月），造成加西每月 3~3.5 萬噸缺口。"
+    },
+    {
+      "id": "MILL-CA-ALGOMA",
+      "region": "北美",
+      "country": "加拿大",
+      "group": "Algoma Steel",
+      "name": "Algoma Steel (Sault Ste. Marie, Ontario)",
+      "process": "BF-BOF 轉型 EAF 電爐",
+      "lat": 46.5175,
+      "lng": -84.3652,
+      "capacity": "鋼板與扁平材約 240 萬 MT/年",
+      "products": "PLT, HR, CR",
+      "note": "正進行電爐轉型，加西結構板與熱軋供貨受限，促成 Carry Steel、Varsteel 轉向進口。"
+    },
+    {
+      "id": "MILL-EU-AM-GHENT",
+      "region": "歐洲",
+      "country": "比利時 / 歐洲",
+      "group": "ArcelorMittal",
+      "name": "ArcelorMittal Gent (Belgium)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 51.1614,
+      "lng": 3.7915,
+      "capacity": "扁平材約 500 萬 MT/年",
+      "products": "HR, CR, HDG, EG",
+      "note": "歐陸沿海最大平材旗艦廠之一，具備完整汽車與高強冷軋產線及 XCarb 低碳鋼系列。"
+    },
+    {
+      "id": "MILL-EU-AM-BREMEN",
+      "region": "歐洲",
+      "country": "德國 / 歐洲",
+      "group": "ArcelorMittal",
+      "name": "ArcelorMittal Bremen (Germany)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 53.1282,
+      "lng": 8.7031,
+      "capacity": "扁平材約 360 萬 MT/年",
+      "products": "HR, CR, HDG",
+      "note": "德國北部重要平材基地，服務汽車與工業加工客戶。"
+    },
+    {
+      "id": "MILL-EU-TK-DUISBURG",
+      "region": "歐洲",
+      "country": "德國 / 歐洲",
+      "group": "Thyssenkrupp Steel",
+      "name": "Thyssenkrupp Steel Europe (Duisburg)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 51.4912,
+      "lng": 6.7385,
+      "capacity": "扁平材約 1,100 萬 MT/年（實際產出 ~850 萬噸）",
+      "products": "HR, CR, HDG, EG, ES",
+      "note": "緊鄰 Carl Spaeter 與 tkMPE；2026 年受萊茵河低水位與 32 小時工時爭議影響，現貨接單受限。"
+    },
+    {
+      "id": "MILL-EU-SALZGITTER",
+      "region": "歐洲",
+      "country": "德國 / 歐洲",
+      "group": "Salzgitter AG",
+      "name": "Salzgitter Flachstahl (Lower Saxony)",
+      "process": "BF-BOF 推進 SALCOS 綠鋼",
+      "lat": 52.1552,
+      "lng": 10.405,
+      "capacity": "扁平材約 470 萬 MT/年",
+      "products": "HR, CR, HDG, PLT",
+      "note": "德國第二大鋼廠，服務汽車與機械加工業。"
+    },
+    {
+      "id": "MILL-EU-TATA-IJMUIDEN",
+      "region": "歐洲",
+      "country": "荷蘭 / 歐洲",
+      "group": "Tata Steel Nederland",
+      "name": "Tata Steel IJmuiden (Netherlands)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 52.4738,
+      "lng": 4.5912,
+      "capacity": "扁平材約 700 萬 MT/年",
+      "products": "HR, CR, HDG, Packaging",
+      "note": "歐洲高效率沿海一貫鋼廠，2026 Q4 傳出積壓約 40 萬噸訂單交期延誤。"
+    },
+    {
+      "id": "MILL-UK-TATA-PORTTALBOT",
+      "region": "英國",
+      "country": "英國",
+      "group": "Tata Steel UK",
+      "name": "Tata Steel Port Talbot & Llanwern (Wales)",
+      "process": "轉型單軋 Re-roller (電爐預計 2028)",
+      "lat": 51.5762,
+      "lng": -3.7845,
+      "capacity": "過渡期年外購 200 萬噸扁鋼胚 + 100 萬噸熱軋",
+      "products": "HR, HDG (冷軋退火線已關閉)",
+      "note": "高爐與 CAL 退火線已關閉（電爐延至 2028 年），旗下 Steel Park 每年 5 萬噸冷軋全數對外採購。"
+    },
+    {
+      "id": "MILL-KR-POSCO-GWANGYANG",
+      "region": "韓國",
+      "country": "韓國",
+      "group": "POSCO",
+      "name": "POSCO 光陽製鐵所 (Gwangyang Works)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 34.9228,
+      "lng": 127.7425,
+      "capacity": "全球最大單一汽車板/扁平材基地（逾 2,000 萬 MT/年）",
+      "products": "HR, CR, HDG, GA, EG, ES",
+      "note": "中鋼在英歐、美加、日韓與巴西的主要競爭對手；在英國冷軋市佔極高。"
+    },
+    {
+      "id": "MILL-KR-POSCO-POHANG",
+      "region": "韓國",
+      "country": "韓國",
+      "group": "POSCO",
+      "name": "POSCO 浦項製鐵所 (Pohang Works)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 36.0085,
+      "lng": 129.3895,
+      "capacity": "扁平材與電磁鋼約 1,500 萬 MT/年",
+      "products": "HR, CR, ES (NGO/GO), STS",
+      "note": "高端電磁鋼與特殊鋼重鎮。"
+    },
+    {
+      "id": "MILL-KR-HYUNDAI-DANGJIN",
+      "region": "韓國",
+      "country": "韓國",
+      "group": "Hyundai Steel",
+      "name": "現代製鐵 唐津製鐵所 (Dangjin Works)",
+      "process": "BF-BOF + EAF",
+      "lat": 36.9885,
+      "lng": 126.712,
+      "capacity": "扁平材約 1,200 萬 MT/年",
+      "products": "HR, CR, HDG, PLT",
+      "note": "2026/11 德國市調冷軋報 FOB $665/MT；韓國輸美暴增引發美廠反傾銷請願。"
+    },
+    {
+      "id": "MILL-JP-NSC-KIMITSU",
+      "region": "韓國",
+      "country": "日本",
+      "group": "Nippon Steel (日本製鐵)",
+      "name": "日本製鐵 東日本製鐵所 君津地區 (Kimitsu)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 35.3485,
+      "lng": 139.878,
+      "capacity": "扁平材約 800 萬 MT/年",
+      "products": "HR, CR, HDG, EG",
+      "note": "在英國 Upton Steel 與 Belmont 擁有長期機櫃冷軋 DC01 實績（但交期長且受歐盟 27.9% AD 限制）。"
+    },
+    {
+      "id": "MILL-JP-JFE-FUKUYAMA",
+      "region": "韓國",
+      "country": "日本",
+      "group": "JFE Steel",
+      "name": "JFE Steel 西日本製鐵所 福山地區 (Fukuyama)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 34.4785,
+      "lng": 133.438,
+      "capacity": "扁平材約 1,000 萬 MT/年",
+      "products": "HR, CR, HDG, EG, ES",
+      "note": "與 JFE Shoji America 串接北美 VEST Tube 與高階汽車/電磁鋼市場。"
+    },
+    {
+      "id": "MILL-CN-BAOSTEEL-SH",
+      "region": "其他",
+      "country": "中國",
+      "group": "寶武鋼鐵 (Baosteel)",
+      "name": "寶鋼股份 上海寶山基地",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 31.4255,
+      "lng": 121.482,
+      "capacity": "扁平材約 1,400 萬 MT/年",
+      "products": "HR, CR, HDG, EG, ES",
+      "note": "受美歐加巴多國高反傾銷稅限制，出口受阻後轉向東南亞與中東競爭。"
+    },
+    {
+      "id": "MILL-CN-BAOSTEEL-ZJ",
+      "region": "其他",
+      "country": "中國",
+      "group": "寶武鋼鐵 (Baosteel)",
+      "name": "寶鋼湛江鋼鐵 (Zhanjiang)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 21.0285,
+      "lng": 110.525,
+      "capacity": "扁平材約 1,250 萬 MT/年",
+      "products": "HR, CR, HDG, PLT",
+      "note": "華南沿海大型高爐基地，主打東南亞與出口市場。"
+    },
+    {
+      "id": "MILL-VN-FHS",
+      "region": "其他",
+      "country": "越南",
+      "group": "台塑河靜 / 中鋼集團",
+      "name": "台塑河靜鋼鐵 (FHS) & 中鋼住金越南 (CSVC)",
+      "process": "BF-BOF 一貫高爐 + 單軋",
+      "lat": 18.0815,
+      "lng": 106.425,
+      "capacity": "FHS 熱軋 500+ 萬 MT/年；CSVC 冷軋/電磁鋼/鍍面 120 萬 MT/年",
+      "products": "Slab, HR, CR, HDG, ES",
+      "note": "集團海外關鍵據點：CSVC 支援北美薄規冷軋與 60\" P&O（留意歐盟 Melt & Pour 熔鑄地溯源規定）。"
+    },
+    {
+      "id": "MILL-VN-HOAPHAT",
+      "region": "其他",
+      "country": "越南",
+      "group": "Hoa Phat (和發集團)",
+      "name": "和發榕桔鋼鐵基地一、二期 (Hoa Phat Dung Quat 1 & 2)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": 15.3885,
+      "lng": 108.775,
+      "capacity": "合計逾 1,400 萬 MT/年（含二期新建 560 萬 MT 高階熱軋扁平材產線）",
+      "products": "HR, CR, GI",
+      "note": "Dung Quat 2 期 560 萬噸擴建專攻高階熱軋捲，大幅提升越南本土平材自給率並持續外溢至巴西、韓國與東南亞。",
+      "isNewExpansion": true
+    },
+    {
+      "id": "MILL-BR-CSN",
+      "region": "中南美",
+      "country": "巴西",
+      "group": "CSN (Companhia Siderúrgica Nacional)",
+      "name": "CSN Presidente Vargas Works (Volta Redonda, RJ)",
+      "process": "BF-BOF 一貫高爐",
+      "lat": -22.5125,
+      "lng": -44.1045,
+      "capacity": "扁平材約 480 萬 MT/年",
+      "products": "HR, CR, HDG, Tinplate",
+      "note": "巴西東南部主力平材廠，其出廠報價（如 CR R$4,800/MT）為當地進口比價基準。"
+    },
+    {
+      "id": "MILL-BR-USIMINAS",
+      "region": "中南美",
+      "country": "巴西",
+      "group": "Usiminas",
+      "name": "Usiminas Ipatinga & Cubatão Works",
+      "process": "BF-BOF 一貫高爐",
+      "lat": -19.4785,
+      "lng": -42.528,
+      "capacity": "扁平材約 500 萬 MT/年",
+      "products": "HR, CR, HDG, PLT",
+      "note": "主導巴西汽車與工業平材市場，發起對中國冷軋/熱軋反傾銷調查。"
+    },
+    {
+      "id": "MILL-VN-VINMETAL",
+      "region": "其他",
+      "country": "越南",
+      "group": "Vingroup (VinMetal)",
+      "name": "VinMetal 河靜永昂一貫鋼廠 (Vung Ang Steel Complex)",
+      "process": "BF-BOF 一貫高爐 + 高階汽車板軋線 (新建擴產)",
+      "lat": 18.062,
+      "lng": 106.385,
+      "capacity": "目標總產能 500 萬 MT/年（含 Primetals 簽約 415 萬噸高階汽車外板級熱軋廠）",
+      "products": "HR, CR, HDG (汽車外板 / 建築用鋼)",
+      "isNewExpansion": true,
+      "note": "越南 Vingroup 旗下大型新建鋼廠，與 Primetals 及中冶京誠簽約興建，中長期將大幅增加東南亞高階平材供給並外溢至南美與周邊市場。"
+    },
+    {
+      "id": "MILL-IN-JSW-VIJAY",
+      "region": "中南美",
+      "country": "印度",
+      "group": "JSW Steel",
+      "name": "JSW Steel Vijayanagar Works (Karnataka, India)",
+      "process": "BF-BOF + COREX 一貫高爐",
+      "lat": 15.195,
+      "lng": 76.678,
+      "capacity": "印度最大單一鋼廠（粗鋼 1,750 萬 MT/年含擴建；CRCA 約 410 萬 MT、鍍面 150 萬 MT）",
+      "products": "HR, CR, HDG, GL, PPGI",
+      "isNewExpansion": true,
+      "note": "具備 2,150mm 超寬熱軋與 1,870mm 寬幅冷軋能力，享有歐盟 9.5% 低冷軋 AD（遠低於台灣 20.7%）與英國 JSW 獨享鍍鋅配額。"
+    },
+    {
+      "id": "MILL-IN-JSW-DOLVI",
+      "region": "中南美",
+      "country": "印度",
+      "group": "JSW Steel",
+      "name": "JSW Steel Dolvi Works (Maharashtra, India)",
+      "process": "Conarc (BOF/EAF) + 薄板胚連鑄 (擴建中)",
+      "lat": 18.698,
+      "lng": 73.035,
+      "capacity": "現有 1,000 萬 MT/年（扁平材 850 萬 MT；三期擴建至 1,500 萬 MT/年）",
+      "products": "HR, CR, HDG",
+      "isNewExpansion": true,
+      "note": "位於孟買以南沿海港口重鎮，外銷歐盟、中東與英國具運費與低 AD 優勢。"
+    },
+    {
+      "id": "MILL-IN-TATA-KALING",
+      "region": "中南美",
+      "country": "印度",
+      "group": "Tata Steel",
+      "name": "Tata Steel Kalinganagar (Odisha, India)",
+      "process": "BF-BOF 一貫高爐（二期擴建完工）",
+      "lat": 20.985,
+      "lng": 86.038,
+      "capacity": "粗鋼與扁平材擴建達 800 萬 MT/年（含 220 萬噸高階冷軋與鍍鋅線）",
+      "products": "HR, CR, HDG, Automotive Flat",
+      "isNewExpansion": true,
+      "note": "Tata 印度最現代化沿海平材基地，二期擴建投產後可支援母集團外銷及英國單軋廠扁鋼胚/熱軋需求。"
+    },
+    {
+      "id": "MILL-MX-TERNIUM-PESQ",
+      "region": "中南美",
+      "country": "墨西哥",
+      "group": "Ternium",
+      "name": "Ternium Pesquería Industrial Center (Nuevo León, Mexico)",
+      "process": "EAF 電爐 + DRI（260 萬噸電爐 2026Q4 投產）",
+      "lat": 25.785,
+      "lng": -100.048,
+      "capacity": "熱軋 440 萬 MT/年、冷軋 330 萬 MT/年（含新建 160 萬噸 CR 線與 60 萬噸 HDG 線）",
+      "products": "HR, CR, HDG, GA (汽車外露板 / 家電)",
+      "isNewExpansion": true,
+      "note": "北美 USMCA 區域內最大新建一貫化平材基地，新建 260 萬噸 EAF 電爐完全符合美墨邊境 Melt & Pour 免稅返美規則。"
+    },
+    {
+      "id": "MILL-ID-DEXIN",
+      "region": "其他",
+      "country": "印尼",
+      "group": "德龍集團 (PT Dexin Steel)",
+      "name": "PT Dexin Steel Indonesia (印尼德信鋼鐵｜Morowali)",
+      "process": "BF-BOF 一貫高爐（擴建至 600 萬 MT + 新建熱軋線）",
+      "lat": -2.825,
+      "lng": 122.162,
+      "capacity": "粗鋼與扁鋼胚/熱軋捲約 600 萬 MT/年",
+      "products": "Slab, HR, Billet",
+      "isNewExpansion": true,
+      "note": "2026/11 德國市調顯示印尼德信 S235 熱軋已透過 Duferco 切入歐洲市場（FOB ~$680~700/MT），並積極搶攻東南亞與中東。"
+    },
+    {
+      "id": "MILL-ID-PTKP",
+      "region": "其他",
+      "country": "印尼",
+      "group": "POSCO / Krakatau Steel",
+      "name": "PT Krakatau POSCO (PTKP｜印尼芝勒貢 Cilegon)",
+      "process": "BF-BOF 一貫高爐（規劃擴建倍增＋新增 CR/GI 線）",
+      "lat": -6.008,
+      "lng": 105.978,
+      "capacity": "現有 300 萬 MT/年（規劃擴至 600 萬 MT 並增設冷軋與鍍鋅線）",
+      "products": "Slab, PLT, HR (規劃增設 CR, HDG)",
+      "isNewExpansion": true,
+      "note": "POSCO 海外核心基地，2026/11 德國市調亦見 PT.KP S355MC 熱軋銷往歐陸。"
+    },
+    {
+      "id": "MILL-ID-NEWASIA",
+      "region": "其他",
+      "country": "印尼",
+      "group": "New Asia International",
+      "name": "PT New Asia International (印尼新亞洲鋼鐵｜東爪哇)",
+      "process": "單軋 / 鍍面產線 (東南亞新建擴產)",
+      "lat": -7.185,
+      "lng": 112.645,
+      "capacity": "熱軋 150 萬 MT、冷軋 80 萬 MT、鍍鋁鋅 60 萬 MT/年",
+      "products": "HR, CR, GL",
+      "isNewExpansion": true,
+      "note": "印尼民營新建扁平材產能，加劇東協區內一般料競爭。"
+    },
+    {
+      "id": "MILL-MY-ALLIANCE",
+      "region": "其他",
+      "country": "馬來西亞",
+      "group": "Alliance Steel (聯合鋼鐵)",
+      "name": "Alliance Steel (馬來西亞聯合鋼鐵｜關丹 Kuantan)",
+      "process": "BF-BOF 一貫高爐（二期擴建規劃 350 萬 → 1,000 萬 MT）",
+      "lat": 3.972,
+      "lng": 103.385,
+      "capacity": "現有 350 萬 MT/年（規劃擴建納入扁平材軋線）",
+      "products": "Billet, Longs (規劃擴增 Flat)",
+      "isNewExpansion": true,
+      "note": "馬中關丹產業園指標鋼廠，持續關注其扁平材擴產進度與東協出口動向。"
+    },
+    {
+      "id": "MILL-MY-EASTERN",
+      "region": "其他",
+      "country": "馬來西亞",
+      "group": "Eastern Steel (東鋼集團)",
+      "name": "Eastern Steel (馬來西亞東鋼｜甘馬挽 Kemaman)",
+      "process": "BF-BOF 一貫高爐（擴建至 270 萬 MT/年）",
+      "lat": 4.265,
+      "lng": 103.428,
+      "capacity": "扁鋼胚與熱軋捲約 270 萬 MT/年",
+      "products": "Slab, HR",
+      "isNewExpansion": true,
+      "note": "擴建後新增熱軋產線，供應馬來西亞與東南亞單軋廠母材。"
+    }
+  ],
+  "portsWarehouses": [
+    {
+      "id": "PORT-US-LA",
+      "region": "北美",
+      "country": "美國",
+      "name": "⚓ 洛杉磯 / 長灘港 & Rialto 寄售倉 (LA / Long Beach)",
+      "type": "關鍵卸貨港＋保稅/寄售倉",
+      "lat": 33.7542,
+      "lng": -118.2165,
+      "freightNote": "台灣直航美西海運費 ~$110/MT（較越南便宜 $40~50）；Steelforce 於 Rialto 設 3 個月安全庫存倉 48hr 內送達 Greif。"
+    },
+    {
+      "id": "PORT-US-HOU",
+      "region": "北美",
+      "country": "美國",
+      "name": "⚓ 休士頓港 (Port of Houston, TX)",
+      "type": "關鍵卸貨港＋鐵路轉運樞紐",
+      "lat": 29.7355,
+      "lng": -95.2685,
+      "freightNote": "美灣門戶，Metallia 由此透過鐵路 Rail car 轉運供應新墨西哥州與美中西部客戶。"
+    },
+    {
+      "id": "PORT-US-SAV",
+      "region": "北美",
+      "country": "美國",
+      "name": "🏭📦 喬治亞州 Savannah 港 / 規劃新倉",
+      "type": "美東南分銷新據點",
+      "lat": 32.0835,
+      "lng": -81.0998,
+      "freightNote": "Metallia 規劃於 Savannah 增設倉庫，以卡車短途配送輻射佛州與南北卡，取代高昂跨州陸運。"
+    },
+    {
+      "id": "PORT-CA-VAN",
+      "region": "北美",
+      "country": "加拿大",
+      "name": "⚓ 溫哥華 / Delta 港埠樞紐 (Port of Vancouver)",
+      "type": "加西第一大卸貨港",
+      "lat": 49.1325,
+      "lng": -123.065,
+      "freightNote": "台灣海運費 ~$80/MT；鋼板碼頭費 ~$46.24/MT（鋼捲 $32.01/MT），內陸運至 Edmonton ~$92.48/MT。"
+    },
+    {
+      "id": "PORT-EU-ANT",
+      "region": "歐洲",
+      "country": "比利時",
+      "name": "⚓ 安特衛普港 (Port of Antwerp-Bruges)",
+      "type": "歐陸第一大鋼材卸貨港",
+      "lat": 51.2785,
+      "lng": 4.335,
+      "freightNote": "享 28 天免倉期；經萊茵河駁船轉運至德國 Krefeld / Duisburg 僅 ~€10/MT（低水位改卡車 ~€18~20/MT）。"
+    },
+    {
+      "id": "PORT-UK-BRS",
+      "region": "英國",
+      "country": "英國",
+      "name": "⚓ 布里斯托港 (Port of Bristol / Avonmouth)",
+      "type": "英國西南部主力卸貨港",
+      "lat": 51.5035,
+      "lng": -2.7125,
+      "freightNote": "距 West Midlands（伯明罕加工聚落）約 140 km，英國清關＋陸運至加工中心合計約 £45 / US$60/MT。"
+    },
+    {
+      "id": "PORT-BR-SFS",
+      "region": "中南美",
+      "country": "巴西",
+      "name": "⚓ 聖卡塔琳娜州 São Francisco do Sul 港",
+      "type": "南巴西稅務優惠清關港",
+      "lat": -26.2425,
+      "lng": -48.638,
+      "freightNote": "享約 3%~8% ICMS 州稅減免優勢，清關後由第三方倉庫卡車轉運聖保羅（運費 ~$250/MT）。"
+    },
+    {
+      "id": "PORT-BR-MAO",
+      "region": "中南美",
+      "country": "巴西",
+      "name": "⚓ 瑪瑙斯自貿區自有碼頭 (Manaus FTZ)",
+      "type": "免配額保稅專用碼頭",
+      "lat": -3.135,
+      "lng": -59.985,
+      "freightNote": "Amazon Aço 自有碼頭日卸貨 7,000~8,800 MT，免受巴西 TRQ 配額限制；注意 9~11 月亞馬遜河乾季低水位。"
+    }
   ]
 };
   </script>
@@ -32223,15 +33722,27 @@ function getLocalGeminiApiKey() {
   return (localStorage.getItem(LOCAL_GEMINI_KEY_STORAGE) || "").trim();
 }
 
+window.B3_STATE = {
+  chartCurrency: "USD",
+  digestDays: 7,
+  tableRegion: "ALL",
+  tableProduct: "ALL"
+};
+
 function syncLocalGeminiKeyInput() {
   const input = document.getElementById("localGeminiApiKeyInput");
   const status = document.getElementById("localGeminiKeyStatus");
+  const copyAiBtn = document.getElementById("btnCopyCompactNewsAi");
   const key = getLocalGeminiApiKey();
   if (input) input.value = key;
   if (status) {
     status.innerText = key
-      ? "✅ 已設定本機 Gemini API Key（僅存於本機 localStorage，不會上傳 GitHub）"
-      : "ℹ️ 未設定本機 Key（可點「📋 複製精簡新聞給 AI」貼回，省約 85% Token）";
+      ? "✅ 已設定本機 Gemini API Key（拖曳 PDF 時自動產出中文摘要，無需手動複製）"
+      : "ℹ️ 未設定本機 Key（可點右上方「📋 複製精簡新聞給 AI」貼回，省約 85% Token）";
+  }
+  if (copyAiBtn) {
+    if (key) copyAiBtn.classList.add("hidden");
+    else copyAiBtn.classList.remove("hidden");
   }
 }
 
@@ -32540,6 +34051,247 @@ function getAllPriceHistory() {
   return Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
 }
 
+// ==================== B-3 階段性行情自動總結（一週結論 ／ 一個月趨勢） ====================
+function setB3DigestDays(days) {
+  window.B3_STATE.digestDays = days;
+  const b7 = document.getElementById("b3-digest-btn-7");
+  const b30 = document.getElementById("b3-digest-btn-30");
+  if (b7 && b30) {
+    b7.className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (days === 7 ? "bg-indigo-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
+    b30.className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (days === 30 ? "bg-indigo-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
+  }
+  renderB3PeriodDigest();
+}
+
+function computeB3PeriodDigestData(days) {
+  const history = getAllPriceHistory();
+  const summaries = getAllMarketSummaries();
+  const allDates = Array.from(new Set(history.map(h => h.date))).sort();
+  const latestDate = allDates[allDates.length - 1] || new Date().toISOString().slice(0, 10);
+  const latestMs = Date.parse(`${latestDate}T00:00:00`) || Date.now();
+  const cutoffMs = latestMs - days * 86400 * 1000;
+  const cutoffIso = new Date(cutoffMs).toISOString().slice(0, 10);
+
+  const keyBenchmarks = [
+    { symbol: "MB-STE-0185", name: "🇺🇸 美國本土出廠 CR", unit: "USD", priority: 1 },
+    { symbol: "MB-STE-0181", name: "🇺🇸 美國進口 DDP Houston CR", unit: "USD", priority: 2 },
+    { symbol: "MB-STE-0026", name: "🇪🇺 北歐本土出廠 CR", unit: "EUR", priority: 3 },
+    { symbol: "MB-STE-0044", name: "🇪🇺 北歐進口 CFR CR", unit: "EUR", priority: 4 },
+    { symbol: "MB-STE-0184", name: "🇺🇸 美國中西部本土 HR", unit: "USD", priority: 5 },
+    { symbol: "MB-STE-0028", name: "🇪🇺 北歐本土出廠 HR", unit: "EUR", priority: 6 },
+    { symbol: "MB-STE-0186", name: "🇺🇸 美國本土出廠 HDG", unit: "USD", priority: 7 },
+    { symbol: "MB-STE-0145", name: "🇨🇳 中國出口 FOB CR", unit: "USD", priority: 8 }
+  ];
+
+  const metrics = [];
+  keyBenchmarks.forEach(bm => {
+    const pts = history.filter(h => h.symbol === bm.symbol).sort((a, b) => a.date.localeCompare(b.date));
+    if (pts.length === 0) return;
+    const endPt = pts[pts.length - 1];
+    // 找區間內最早的一筆（若區間內只有一筆則往前抓最近一筆作基準）
+    const inWindow = pts.filter(p => p.date >= cutoffIso);
+    let startPt = inWindow.length >= 2 ? inWindow[0] : (pts.length >= 2 ? pts[pts.length - 2] : pts[0]);
+    const diff = Math.round((endPt.priceMt - startPt.priceMt) * 10) / 10;
+    const pct = startPt.priceMt > 0 ? ((diff / startPt.priceMt) * 100).toFixed(2) : "0.00";
+    metrics.push({
+      ...bm,
+      startDate: startPt.date,
+      endDate: endPt.date,
+      startVal: startPt.priceMt,
+      endVal: endPt.priceMt,
+      diff,
+      pct: Number(pct)
+    });
+  });
+
+  const periodSums = summaries.filter(s => s.date >= cutoffIso);
+  const activeSums = periodSums.length > 0 ? periodSums : summaries.slice(0, days <= 7 ? 2 : 5);
+  const macroList = [];
+  const steelList = [];
+  const compList = [];
+  const actionsList = [];
+
+  activeSums.forEach(s => {
+    (s.macroPolicy || []).forEach(x => { if (!x.includes("本期無新增") && macroList.length < 4) macroList.push(`[${s.date}] ${x}`); });
+    (s.steelDynamics || []).forEach(x => { if (!x.includes("詳見下方") && steelList.length < 4) steelList.push(`[${s.date}] ${x}`); });
+    (s.competitorMoves || []).forEach(x => { if (!x.includes("本期無新增") && compList.length < 3) compList.push(`[${s.date}] ${x}`); });
+    if (s.p15Action && !s.p15Action.includes("已設定本機 Gemini") && actionsList.length < 2) {
+      actionsList.push(`[${s.date}] ${s.p15Action}`);
+    }
+  });
+
+  // 計算美歐利差
+  const usDomCr = metrics.find(m => m.symbol === "MB-STE-0185")?.endVal || 0;
+  const usImpCr = metrics.find(m => m.symbol === "MB-STE-0181")?.endVal || 0;
+  const euDomCr = metrics.find(m => m.symbol === "MB-STE-0026")?.endVal || 0;
+  const euImpCr = metrics.find(m => m.symbol === "MB-STE-0044")?.endVal || 0;
+
+  return {
+    days,
+    cutoffIso,
+    latestDate,
+    metrics,
+    usSpread: usDomCr && usImpCr ? Math.round(usDomCr - usImpCr) : null,
+    euSpread: euDomCr && euImpCr ? Math.round(euDomCr - euImpCr) : null,
+    macroList,
+    steelList,
+    compList,
+    actionsList,
+    summaryCount: activeSums.length
+  };
+}
+
+function renderB3PeriodDigest() {
+  const box = document.getElementById("b3PeriodDigestContainer");
+  if (!box) return;
+
+  const days = window.B3_STATE.digestDays || 7;
+  const d = computeB3PeriodDigestData(days);
+  const periodTitle = days <= 7 ? "近 7 天（一週行情結論）" : "近 30 天（一個月趨勢總結）";
+
+  const metricCards = d.metrics.slice(0, 6).map(m => {
+    const sym = m.unit === "EUR" ? "€" : "$";
+    const isUp = m.diff > 0;
+    const isDown = m.diff < 0;
+    const badgeCls = isUp ? "bg-rose-100 text-rose-800" : (isDown ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600");
+    const arrow = isUp ? `▲ +${sym}${Math.abs(m.diff).toLocaleString()} (+${m.pct}%)` : (isDown ? `▼ -${sym}${Math.abs(m.diff).toLocaleString()} (${m.pct}%)` : "➡️ 持平 (0%)");
+    return `
+      <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+        <div class="text-[11px] font-bold text-slate-700 truncate" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</div>
+        <div class="flex items-baseline justify-between gap-1">
+          <span class="text-base font-black text-slate-900">${sym}${m.endVal.toLocaleString()}<span class="text-[10px] font-normal text-slate-500">/MT</span></span>
+          <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${badgeCls}">${arrow}</span>
+        </div>
+        <div class="text-[10px] text-slate-400">區間基準：${sym}${m.startVal.toLocaleString()} (${m.startDate.slice(5)}) &rarr; ${m.endDate.slice(5)}</div>
+      </div>
+    `;
+  }).join("");
+
+  const spreadHtml = `
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold text-blue-900">🇺🇸 美國本土 CR vs 進口 DDP Houston 價差</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">本土出廠高於進口完稅價，反映美國買家進口補庫誘因</div>
+        </div>
+        <div class="text-lg font-black text-blue-950 shrink-0 ml-2">${d.usSpread !== null ? `+$${d.usSpread.toLocaleString()}/MT` : "-"}</div>
+      </div>
+      <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold text-amber-900">🇪🇺 北歐本土 CR vs 進口 CFR 價差（需扣 AD+CBAM）</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">須搭配 A-4 扣除 20.7% AD 與 CBAM 評估實際競爭力</div>
+        </div>
+        <div class="text-lg font-black text-amber-950 shrink-0 ml-2">${d.euSpread !== null ? `+€${d.euSpread.toLocaleString()}/MT` : "-"}</div>
+      </div>
+    </div>
+  `;
+
+  const renderBulletList = (arr, emptyMsg) => arr.length
+    ? `<ul class="list-disc pl-4 space-y-1 text-slate-700 leading-relaxed">${arr.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`
+    : `<p class="text-slate-400">${emptyMsg}</p>`;
+
+  const aiHtml = window.__B3_AI_PERIOD_DIGEST__ && window.__B3_AI_PERIOD_DIGEST__.days === days
+    ? `<div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-300 text-indigo-950 space-y-1.5">
+        <div class="font-extrabold text-indigo-900">✨ Gemini AI 深度週／月戰情研判：</div>
+        <div class="leading-relaxed whitespace-pre-line">${escapeHtml(window.__B3_AI_PERIOD_DIGEST__.text)}</div>
+      </div>`
+    : "";
+
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <span>統計區間：<b>${d.cutoffIso} ~ ${d.latestDate}</b>（${periodTitle}｜彙整 ${d.summaryCount} 期日報與價格曲線）</span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${metricCards}</div>
+    ${spreadHtml}
+    ${aiHtml}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+        <div class="font-extrabold text-slate-900">📌 期間重點行情與供需脈動</div>
+        ${renderBulletList([...d.steelList, ...d.compList].slice(0, 4), "累積更多每日 PDF 後將自動彙整此區間供需變化。")}
+      </div>
+      <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 space-y-1.5">
+        <div class="font-extrabold text-rose-950">⚖️ 政策貿易壁壘與 P15 應對結論</div>
+        ${renderBulletList([...d.macroList, ...d.actionsList].slice(0, 4), "持續追蹤各國關稅與配額動態。")}
+      </div>
+    </div>
+  `;
+
+  window.__LAST_B3_DIGEST__ = { periodTitle, d };
+}
+
+async function runAiPeriodDigest() {
+  const apiKey = getLocalGeminiApiKey();
+  if (!apiKey) {
+    alert("⚠️ 請先在下方「本機 Gemini API Key」欄位儲存您的 Key，即可一鍵請 Gemini 產出週／月深度戰情總結！");
+    return;
+  }
+  const days = window.B3_STATE.digestDays || 7;
+  const d = computeB3PeriodDigestData(days);
+  const btn = document.getElementById("b3-ai-digest-btn");
+  if (btn) btn.innerText = "⏳ AI 分析中...";
+
+  try {
+    const { preferred } = await resolveAvailableGeminiModel(apiKey);
+    const metricsText = d.metrics.map(m => `${m.name}: ${m.startVal} -> ${m.endVal} (${m.diff >= 0 ? "+" : ""}${m.diff}, ${m.pct}%)`).join("\n");
+    const newsText = [...d.steelList, ...d.macroList, ...d.compList].join("\n");
+    const prompt = [
+      `請擔任中貿國際 P15（扁平材外銷：冷軋 CR、電磁鋼 ES、電鍍鋅 EG）資深市場分析師，根據以下「${days <= 7 ? "近一週" : "近一個月"}」的價格變化與新聞摘要，用繁體中文產出一份精煉的【階段性行情結論與接單策略建議】（分三點：1. 美國與歐洲價格趨勢與利差判讀、2. 競廠與貿易政策關鍵變數、3. P15 未來兩週報價與接單建議）：`,
+      `\n【價格變化數據】\n${metricsText}`,
+      `\n【期間新聞與政策重點】\n${newsText}`
+    ].join("\n");
+
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferred)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.25 }
+        })
+      }
+    );
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const outText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    window.__B3_AI_PERIOD_DIGEST__ = { days, text: outText.trim() };
+    renderB3PeriodDigest();
+  } catch (err) {
+    alert("❌ AI 深度彙整失敗：" + err.message);
+  } finally {
+    if (btn) btn.innerText = "✨ AI 深度彙整";
+  }
+}
+
+function copyB3PeriodDigest() {
+  const info = window.__LAST_B3_DIGEST__;
+  if (!info) return;
+  const { periodTitle, d } = info;
+  const lines = [
+    `【中貿國際 P15 | Fastmarkets ${periodTitle}（${d.cutoffIso} ~ ${d.latestDate}）】`,
+    ...d.metrics.slice(0, 6).map(m => {
+      const sym = m.unit === "EUR" ? "€" : "$";
+      return `• ${m.name}：${sym}${m.startVal} → ${sym}${m.endVal}/MT（${m.diff >= 0 ? "+" : ""}${m.diff}, ${m.pct}%）`;
+    }),
+    d.usSpread !== null ? `• 美國本土 vs 進口 DDP 利差：+$${d.usSpread}/MT` : "",
+    d.euSpread !== null ? `• 北歐本土 vs 進口 CFR 利差：+€${d.euSpread}/MT` : "",
+    ...(window.__B3_AI_PERIOD_DIGEST__?.text ? ["\n【AI 戰情研判】\n" + window.__B3_AI_PERIOD_DIGEST__.text] : [])
+  ].filter(Boolean);
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("✅ 已複製階段性行情結論至剪貼簿！")).catch(() => alert(lines.join("\n")));
+}
+
+// ==================== 價格走勢圖（單一幣別獨立視角，清晰易判讀） ====================
+function setChartCurrency(curr) {
+  window.B3_STATE.chartCurrency = curr;
+  const bUsd = document.getElementById("chart-curr-USD");
+  const bEur = document.getElementById("chart-curr-EUR");
+  if (bUsd && bEur) {
+    bUsd.className = "px-3 py-1.5 " + (curr === "USD" ? "font-bold bg-emerald-700 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+    bEur.className = "px-3 py-1.5 " + (curr === "EUR" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+  }
+  renderPriceTrendChart();
+}
+
 function setChartProduct(prod) {
   currentChartProduct = prod;
   const idMap = { "CR": "chart-btn-CR", "HR": "chart-btn-HR", "HDG/GL": "chart-btn-HDG" };
@@ -32557,57 +34309,92 @@ function renderPriceTrendChart() {
   if (!canvas || typeof Chart === "undefined") return;
 
   const history = getAllPriceHistory();
-  const region = window.CURRENT_REGION || "ALL";
+  const curCurr = window.B3_STATE.chartCurrency || "USD";
+  const symChar = curCurr === "EUR" ? "€" : "$";
 
-  let filtered = history.filter(h => h.product === currentChartProduct);
-  if (region !== "ALL") {
-    const regFiltered = filtered.filter(h => h.region && h.region.includes(region));
-    if (regFiltered.length > 0) filtered = regFiltered;
-  }
+  // 精選核心指標並賦予簡潔中文標籤（避免冗長英文指標全名）
+  const friendlyMeta = {
+    "MB-STE-0185": { label: "🇺🇸 美國本土出廠 CR", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0181": { label: "🇺🇸 美國進口 DDP Houston CR", dashed: true, color: "#0284c7" },
+    "MB-STE-0103": { label: "🇧🇷 南美進口 CFR CR", dashed: true, color: "#d97706" },
+    "MB-STE-0145": { label: "🇨🇳 中國出口 FOB CR", dashed: true, color: "#64748b" },
+    "MB-STE-0026": { label: "🇪🇺 北歐本土出廠 CR", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0044": { label: "🇪🇺 北歐進口 CFR CR", dashed: true, color: "#059669" },
+    "MB-STE-0184": { label: "🇺🇸 美國中西部本土 HR", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0180": { label: "🇺🇸 美國進口 DDP Houston HR", dashed: true, color: "#0284c7" },
+    "MB-STE-0144": { label: "🇨🇳 中國出口 FOB HR", dashed: true, color: "#64748b" },
+    "MB-STE-0028": { label: "🇪🇺 北歐本土出廠 HR", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0046": { label: "🇪🇺 北歐進口 CFR HR", dashed: true, color: "#059669" },
+    "MB-STE-0186": { label: "🇺🇸 美國本土出廠 HDG", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0030": { label: "🇪🇺 北歐本土出廠 HDG", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0091": { label: "🇪🇺 北歐進口 CFR HDG", dashed: true, color: "#059669" }
+  };
 
-  const prioritySymbols = [
-    "MB-STE-0185", "MB-STE-0181", "MB-STE-0026", "MB-STE-0044", "MB-STE-0103", "MB-STE-0145",
-    "MB-STE-0184", "MB-STE-0180", "MB-STE-0028", "MB-STE-0046", "MB-STE-0102", "MB-STE-0144",
-    "MB-STE-0186", "MB-STE-0030", "MB-STE-0091", "MB-STE-0104", "MB-STE-0009"
-  ];
-
+  let filtered = history.filter(h => h.product === currentChartProduct && h.currency === curCurr);
   const allDates = Array.from(new Set(filtered.map(h => h.date))).sort();
+
   const bySymbol = {};
   filtered.forEach(item => {
     if (!bySymbol[item.symbol]) {
+      const fm = friendlyMeta[item.symbol];
       bySymbol[item.symbol] = {
         symbol: item.symbol,
-        label: item.label.replace(/\s*\(MB-STE-\d+\)/, ""),
-        currency: item.currency,
-        region: item.region,
+        label: fm ? fm.label : item.label.replace(/\s*\(MB-STE-\d+\)/, ""),
+        dashed: fm ? fm.dashed : item.label.toLowerCase().includes("import"),
+        color: fm ? fm.color : null,
         points: {}
       };
     }
     bySymbol[item.symbol].points[item.date] = item.priceMt;
   });
 
-  let seriesList = Object.values(bySymbol);
-  seriesList.sort((a, b) => {
-    const ia = prioritySymbols.indexOf(a.symbol);
-    const ib = prioritySymbols.indexOf(b.symbol);
+  const orderKeys = Object.keys(friendlyMeta);
+  let seriesList = Object.values(bySymbol).sort((a, b) => {
+    const ia = orderKeys.indexOf(a.symbol);
+    const ib = orderKeys.indexOf(b.symbol);
     return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-  });
-  seriesList = seriesList.slice(0, 7);
+  }).slice(0, 4);
 
-  const palette = ["#1d4ed8", "#dc2626", "#059669", "#d97706", "#7c3aed", "#0891b2", "#4b5563"];
+  // 渲染圖表上方速覽卡片（顯示每條線的最新價格與期初至今變化）
+  const spreadBox = document.getElementById("b3ChartSpreadCards");
+  if (spreadBox) {
+    spreadBox.innerHTML = seriesList.slice(0, 3).map(s => {
+      const vals = allDates.map(d => s.points[d]).filter(v => v !== undefined && v !== null);
+      const latestV = vals.length ? vals[vals.length - 1] : 0;
+      const firstV = vals.length ? vals[0] : 0;
+      const diff = Math.round((latestV - firstV) * 10) / 10;
+      return `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-slate-800">${escapeHtml(s.label)}</div>
+            <div class="text-[10px] text-slate-500">${s.dashed ? "虛線（進口／出口行情）" : "實線（當地鋼廠出廠價）"}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-base font-black text-blue-950">${symChar}${latestV.toLocaleString()}</div>
+            <div class="text-[10px] font-bold ${diff > 0 ? "text-rose-700" : (diff < 0 ? "text-emerald-700" : "text-slate-400")}">${diff > 0 ? `▲ +${symChar}${diff}` : (diff < 0 ? `▼ -${symChar}${Math.abs(diff)}` : "持平")}</div>
+          </div>
+        </div>
+      `;
+    }).join("") || `<div class="col-span-full p-3 rounded-xl bg-slate-50 text-slate-400 text-center">此幣別與鋼種尚無累積走勢數據，請上傳 Fastmarkets PDF 累積。</div>`;
+  }
+
+  const fallbackPalette = ["#1e3a8a", "#059669", "#d97706", "#64748b"];
   const datasets = seriesList.map((s, idx) => {
-    const color = palette[idx % palette.length];
+    const color = s.color || fallbackPalette[idx % fallbackPalette.length];
+    const vals = allDates.map(d => s.points[d] !== undefined ? s.points[d] : null);
+    const nonNull = vals.filter(v => v !== null);
+    const latestTag = nonNull.length ? ` [${symChar}${nonNull[nonNull.length - 1].toLocaleString()}]` : "";
     return {
-      label: `${s.label} (${s.currency}/MT)`,
-      data: allDates.map(d => s.points[d] !== undefined ? s.points[d] : null),
+      label: `${s.label}${latestTag}`,
+      data: vals,
       borderColor: color,
-      backgroundColor: color + "22",
-      yAxisID: s.currency === "EUR" ? "yEUR" : "yUSD",
+      backgroundColor: color + "18",
+      borderDash: s.dashed ? [6, 4] : [],
       tension: 0.25,
       spanGaps: true,
-      borderWidth: 2.5,
-      pointRadius: 4,
-      pointHoverRadius: 6
+      borderWidth: s.dashed ? 2.5 : 3,
+      pointRadius: 4.5,
+      pointHoverRadius: 6.5
     };
   });
 
@@ -32623,28 +34410,24 @@ function renderPriceTrendChart() {
       maintainAspectRatio: false,
       interaction: { mode: "index", intersect: false },
       plugins: {
-        legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+        legend: { position: "top", labels: { boxWidth: 18, font: { size: 12, weight: "bold" } } },
         tooltip: {
           callbacks: {
-            label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toLocaleString() : "-"}`
+            label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y !== null ? symChar + ctx.parsed.y.toLocaleString() + "/MT" : "-"}`
           }
         }
       },
       scales: {
-        yUSD: {
+        y: {
           type: "linear",
           position: "left",
-          title: { display: true, text: "USD / MT", font: { size: 11, weight: "bold" } },
-          ticks: { font: { size: 10 } }
+          title: { display: true, text: `${curCurr} / MT（公噸均價）`, font: { size: 11, weight: "bold" } },
+          ticks: {
+            font: { size: 11 },
+            callback: (val) => `${symChar}${Number(val).toLocaleString()}`
+          }
         },
-        yEUR: {
-          type: "linear",
-          position: "right",
-          grid: { drawOnChartArea: false },
-          title: { display: true, text: "EUR / MT", font: { size: 11, weight: "bold" } },
-          ticks: { font: { size: 10 } }
-        },
-        x: { ticks: { font: { size: 11 } } }
+        x: { ticks: { font: { size: 11, weight: "bold" } } }
       }
     }
   });
@@ -32710,7 +34493,7 @@ function renderMarketSummaries() {
   const isAutoDraft = String(chosen.source || "").includes("自動萃取");
   const autoNotice = isAutoDraft
     ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 flex flex-wrap items-center justify-between gap-2">
-        <span>💡 <b>目前為離線分欄快篩版：</b>若已設定本機 Gemini API Key，拖曳 PDF 時會自動產出中文四大摘要與 P15 建議；未設定 Key 也可點「<b>📋 複製精簡新聞給 AI（省 85% Token）</b>」後貼回。</span>
+        <span>💡 <b>目前為離線分欄快篩版：</b>設定本機 Gemini API Key 後，拖曳 PDF 即可全自動產出中文四大摘要與 P15 建議。</span>
        </div>`
     : "";
 
@@ -32839,6 +34622,7 @@ function saveMarketSummaryForm() {
 
   upsertMarketSummaryObject(newObj);
   renderMarketSummaries();
+  renderB3PeriodDigest();
   const selectEl = document.getElementById("summaryDateSelect");
   if (selectEl) {
     selectEl.value = date;
@@ -32928,13 +34712,71 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
   return compactNewsText;
 }
 
+// ==================== B-3 扁平材報價明細表（美國、歐洲優先排序 ＋ 地區／產品多維篩選） ====================
+const B3_REGION_PRIORITY_LIST = [
+  { id: "ALL", label: "🌐 全部市場", rank: 0, match: () => true },
+  { id: "US",  label: "🇺🇸 美國 (優先)", rank: 1, match: r => (r.country || "").includes("美") || (r.mill || "").includes("US") },
+  { id: "EU",  label: "🇪🇺 歐洲 (優先)", rank: 2, match: r => (r.region || "").includes("歐") || (r.country || "").includes("歐") || (r.country || "").includes("德") || (r.country || "").includes("比") },
+  { id: "UK",  label: "🇬🇧 英國", rank: 3, match: r => (r.region || "").includes("英") || (r.country || "").includes("英") },
+  { id: "CA",  label: "🇨🇦 加拿大", rank: 4, match: r => (r.country || "").includes("加") },
+  { id: "SA",  label: "🇧🇷 中南美/巴西", rank: 5, match: r => (r.region || "").includes("中南美") || (r.country || "").includes("巴") || (r.country || "").includes("南美") },
+  { id: "KR",  label: "🇰🇷 韓國", rank: 6, match: r => (r.region || "").includes("韓") || (r.country || "").includes("韓") },
+  { id: "OTH", label: "🌏 中國/亞洲/其他", rank: 7, match: r => !["美", "歐", "德", "比", "英", "加", "巴", "南美", "韓"].some(k => `${r.region || ""}${r.country || ""}`.includes(k)) }
+];
+
+const B3_PRODUCT_PILLS = [
+  { id: "ALL",    label: "全部鋼種" },
+  { id: "CR",     label: "冷軋 (CR)" },
+  { id: "HR",     label: "熱軋 (HR)" },
+  { id: "HDG/GL", label: "鍍鋅 (HDG/GL)" },
+  { id: "EG",     label: "電鍍鋅 (EG)" }
+];
+
+function getB3MarketPriorityRank(r) {
+  for (let i = 1; i < B3_REGION_PRIORITY_LIST.length; i++) {
+    if (B3_REGION_PRIORITY_LIST[i].match(r)) return B3_REGION_PRIORITY_LIST[i].rank;
+  }
+  return 99;
+}
+
+function getB3MarketPriorityBadge(r) {
+  const rank = getB3MarketPriorityRank(r);
+  if (rank === 1) return `<span class="inline-block px-1.5 py-0.5 rounded bg-blue-900 text-white text-[10px] font-bold mr-1">🇺🇸 美國</span>`;
+  if (rank === 2) return `<span class="inline-block px-1.5 py-0.5 rounded bg-indigo-800 text-white text-[10px] font-bold mr-1">🇪🇺 歐洲</span>`;
+  if (rank === 3) return `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-800 text-white text-[10px] font-bold mr-1">🇬🇧 英國</span>`;
+  if (rank === 4) return `<span class="inline-block px-1.5 py-0.5 rounded bg-teal-700 text-white text-[10px] font-bold mr-1">🇨🇦 加拿大</span>`;
+  if (rank === 5) return `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-700 text-white text-[10px] font-bold mr-1">🇧🇷 中南美</span>`;
+  if (rank === 6) return `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-700 text-white text-[10px] font-bold mr-1">🇰🇷 韓國</span>`;
+  return `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold mr-1">🌏 其他</span>`;
+}
+
+function setB3TableRegion(id) {
+  window.B3_STATE.tableRegion = id;
+  renderMarketPrices();
+}
+
+function setB3TableProduct(id) {
+  window.B3_STATE.tableProduct = id;
+  renderMarketPrices();
+}
+
+function resetB3TableFilters() {
+  window.B3_STATE.tableRegion = "ALL";
+  window.B3_STATE.tableProduct = "ALL";
+  const srcSel = document.getElementById("b3TableSourceSelect");
+  if (srcSel) srcSel.value = "ALL";
+  const sInput = document.getElementById("b3TableSearchInput");
+  if (sInput) sInput.value = "";
+  renderMarketPrices();
+}
+
 function setMarketTableMode(mode) {
   currentMarketTableMode = mode;
   const btnLatest = document.getElementById("tbl-mode-LATEST");
   const btnHist = document.getElementById("tbl-mode-HISTORY");
   if (btnLatest && btnHist) {
-    btnLatest.className = "px-3 py-1 " + (mode === "LATEST" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
-    btnHist.className = "px-3 py-1 " + (mode === "HISTORY" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+    btnLatest.className = "px-3 py-1.5 " + (mode === "LATEST" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+    btnHist.className = "px-3 py-1.5 " + (mode === "HISTORY" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
   }
   renderMarketPrices();
 }
@@ -32956,18 +34798,23 @@ function updateMarketDateBadge() {
 
 function renderMarketPrices() {
   updateMarketDateBadge();
+  renderB3PeriodDigest();
   renderPriceTrendChart();
   renderMarketSummaries();
 
   const tbody = document.getElementById("competitorTableBody");
   if (!tbody) return;
-  const region = window.CURRENT_REGION || "ALL";
-  const search = (document.getElementById("globalSearch")?.value || "").toLowerCase();
+  const globalReg = window.CURRENT_REGION || "ALL";
+  const globalSearch = (document.getElementById("globalSearch")?.value || "").toLowerCase();
+  const localSearch = (document.getElementById("b3TableSearchInput")?.value || "").trim().toLowerCase();
+  const srcFilter = document.getElementById("b3TableSourceSelect")?.value || "ALL";
+  const curRegPill = window.B3_STATE.tableRegion || "ALL";
+  const curProdPill = window.B3_STATE.tableProduct || "ALL";
 
-  let rowsToRender = [];
+  let baseRows = [];
   if (currentMarketTableMode === "HISTORY") {
     const hist = getAllPriceHistory().slice().sort((a, b) => b.date.localeCompare(a.date));
-    rowsToRender = hist.map(h => ({
+    baseRows = hist.map(h => ({
       region: h.region,
       country: h.country,
       mill: h.label,
@@ -32977,29 +34824,75 @@ function renderMarketPrices() {
     }));
   } else {
     const dbCompetitors = Array.isArray(window.DB?.competitors) ? window.DB.competitors : [];
-    rowsToRender = extraMarketPrices.length > 0
+    baseRows = extraMarketPrices.length > 0
       ? [...extraMarketPrices, ...dbCompetitors.filter(c => !String(c.mill || "").includes("(MB-STE-"))]
       : (dbCompetitors.length > 0 ? dbCompetitors : DEFAULT_FAST_PRICES);
   }
 
-  const filtered = rowsToRender.filter(item => {
-    if (region !== "ALL" && item.region && !item.region.includes(region)) return false;
-    if (search && !JSON.stringify(item).toLowerCase().includes(search)) return false;
+  // 渲染地區優先膠囊列
+  const regPillsEl = document.getElementById("b3TableRegionPills");
+  if (regPillsEl) {
+    regPillsEl.innerHTML = B3_REGION_PRIORITY_LIST.map(rp => {
+      const cnt = baseRows.filter(rp.match).length;
+      const active = curRegPill === rp.id;
+      return `<button type="button" onclick="setB3TableRegion('${rp.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${active ? "bg-blue-900 text-white shadow-sm" : "bg-white border border-slate-300 text-slate-700 hover:bg-blue-50"}">${rp.label} <span class="ml-0.5 text-[10px] opacity-80">(${cnt})</span></button>`;
+    }).join("");
+  }
+
+  // 渲染產品鋼種膠囊列
+  const prodPillsEl = document.getElementById("b3TableProductPills");
+  if (prodPillsEl) {
+    prodPillsEl.innerHTML = B3_PRODUCT_PILLS.map(pp => {
+      const active = curProdPill === pp.id;
+      return `<button type="button" onclick="setB3TableProduct('${pp.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${active ? "bg-teal-700 text-white border-teal-700" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}">${pp.label}</button>`;
+    }).join("");
+  }
+
+  const regObj = B3_REGION_PRIORITY_LIST.find(x => x.id === curRegPill) || B3_REGION_PRIORITY_LIST[0];
+
+  let filtered = baseRows.filter(item => {
+    if (globalReg !== "ALL" && item.region && !item.region.includes(globalReg)) return false;
+    if (!regObj.match(item)) return false;
+    if (curProdPill !== "ALL" && (item.product || "").toUpperCase() !== curProdPill) return false;
+    const isFm = String(item.mill || "").includes("(MB-STE-");
+    if (srcFilter === "FM" && !isFm) return false;
+    if (srcFilter === "TRIP" && isFm) return false;
+    if (globalSearch && !JSON.stringify(item).toLowerCase().includes(globalSearch)) return false;
+    if (localSearch) {
+      const tokens = localSearch.split(/\s+/).filter(Boolean);
+      const blob = JSON.stringify(item).toLowerCase();
+      if (!tokens.every(t => blob.includes(t))) return false;
+    }
     return true;
   });
 
+  // 強制依優先順序排序：美國 (1) -> 歐洲 (2) -> 英國 (3) -> 加拿大 (4) -> 中南美 (5) -> 韓國 (6) -> 其他 (7)，同區再依最新日期降冪
+  filtered.sort((a, b) => {
+    const pa = getB3MarketPriorityRank(a);
+    const pb = getB3MarketPriorityRank(b);
+    if (pa !== pb) return pa - pb;
+    const da = (String(a.note || "").match(/20\d{2}-\d{2}-\d{2}/) || [""])[0];
+    const db = (String(b.note || "").match(/20\d{2}-\d{2}-\d{2}/) || [""])[0];
+    return db.localeCompare(da);
+  });
+
+  const cntBadge = document.getElementById("b3TableCountBadge");
+  if (cntBadge) cntBadge.innerText = `（共 ${filtered.length} 筆）`;
+
   tbody.innerHTML = filtered.map(item => `
     <tr class="hover:bg-slate-50 transition">
-      <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">${item.region || "-"}</td>
-      <td class="py-2.5 px-4 font-semibold text-blue-900">
-        <span class="text-[11px] text-slate-500 block">${item.country || ""}</span>
-        <span>${item.mill || "-"}</span>
+      <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">
+        ${getB3MarketPriorityBadge(item)}
+        <span class="text-slate-700">${escapeHtml(item.country || item.region || "-")}</span>
       </td>
-      <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${item.product || "-"}</span></td>
-      <td class="py-2.5 px-4 font-extrabold text-emerald-800 whitespace-nowrap">${item.price || "-"}</td>
-      <td class="py-2.5 px-4 text-xs text-slate-600 leading-relaxed">${item.note || "-"}</td>
+      <td class="py-2.5 px-4 font-semibold text-blue-900">
+        <span>${escapeHtml(item.mill || "-")}</span>
+      </td>
+      <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${escapeHtml(item.product || "-")}</span></td>
+      <td class="py-2.5 px-4 font-extrabold text-emerald-800 whitespace-nowrap">${escapeHtml(item.price || "-")}</td>
+      <td class="py-2.5 px-4 text-xs text-slate-600 leading-relaxed">${escapeHtml(item.note || "-")}</td>
     </tr>
-  `).join("");
+  `).join("") || `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">無符合篩選條件的報價紀錄，請點選「重設篩選」。</td></tr>`;
 }
 
 function handlePdfDragOver(event) {
@@ -33168,7 +35061,7 @@ async function handleFastmarketsPdfUpload(event) {
       if (statusEl) {
         statusEl.innerText = `✅ 已更新 ${reportDate} 報價（CR ${crCount} / HR ${hrCount} / HDG ${hdgCount}）｜歷史庫累計 ${totalHist.length} 筆${aiSummaryGenerated ? "｜已產出中文四大摘要" : ""}`;
       }
-      alert(`✅ PDF 解析與歷史累加完成！（基準日：${reportDate}）\n• 本次最新報價：CR ${crCount} 筆、HR ${hrCount} 筆、HDG/GL ${hdgCount} 筆\n• 歷史價格資料庫累計：${totalHist.length} 筆數據點\n• 新聞摘要：${aiSummaryGenerated ? "已透過本機 Gemini API Key 自動產出中文四大摘要與 P15 建議" : "已建立精簡快取（可一鍵複製省 85% Token）"}`);
+      alert(`✅ PDF 解析與歷史累加完成！（基準日：${reportDate}）\n• 本次最新報價：CR ${crCount} 筆、HR ${hrCount} 筆、HDG/GL ${hdgCount} 筆\n• 歷史價格資料庫累計：${totalHist.length} 筆數據點\n• 新聞摘要：${aiSummaryGenerated ? "已透過本機 Gemini API Key 自動產出中文四大摘要與 P15 建議" : "已建立精簡快取"}`);
     }
   } catch (err) {
     console.error("PDF 解析失敗:", err);
@@ -33204,6 +35097,7 @@ function resetMarketPrices() {
     extraPriceHistory = [];
     extraMarketSummaries = [];
     cleanNewsCache = {};
+    window.__B3_AI_PERIOD_DIGEST__ = null;
     localStorage.removeItem("p15_market_prices_extra");
     localStorage.removeItem("p15_price_history_extra");
     localStorage.removeItem("p15_market_summaries_extra");
@@ -33981,6 +35875,13 @@ window.getLocalGeminiApiKey = getLocalGeminiApiKey;
 window.syncLocalGeminiKeyInput = syncLocalGeminiKeyInput;
 window.saveLocalGeminiApiKey = saveLocalGeminiApiKey;
 window.clearLocalGeminiApiKey = clearLocalGeminiApiKey;
+window.setB3DigestDays = setB3DigestDays;
+window.runAiPeriodDigest = runAiPeriodDigest;
+window.copyB3PeriodDigest = copyB3PeriodDigest;
+window.setChartCurrency = setChartCurrency;
+window.setB3TableRegion = setB3TableRegion;
+window.setB3TableProduct = setB3TableProduct;
+window.resetB3TableFilters = resetB3TableFilters;
 window.setChartProduct = setChartProduct;
 window.renderPriceTrendChart = renderPriceTrendChart;
 window.exportPriceHistoryCsv = exportPriceHistoryCsv;
@@ -34349,8 +36250,44 @@ function renderDeepAnalysisBlock(deep, index) {
 }
 
 window.B1_STATE = {
-  countryFilter: "ALL"
+  countryFilter: "ALL",
+  viewMode: "COMPANY" // "COMPANY" or "CARDS"
 };
+
+const B1_ROLE_META = {
+  EXEC: { label: "👑 決策拍板", rank: 1, cls: "bg-amber-100 text-amber-950 border-amber-300" },
+  PROC: { label: "💰 採購議價", rank: 2, cls: "bg-emerald-100 text-emerald-950 border-emerald-300" },
+  TECH: { label: "🔬 技術品保", rank: 3, cls: "bg-indigo-100 text-indigo-950 border-indigo-300" },
+  LOGI: { label: "🚢 物流報關", rank: 4, cls: "bg-sky-100 text-sky-950 border-sky-300" }
+};
+
+function inferContactRole(titleStr) {
+  const t = String(titleStr || "").toLowerCase();
+  if (/ceo|president|vp|vice president|director|general manager|gm|會長|社長|總經理|副總|協理|執行長|owner|founder/.test(t)) return "EXEC";
+  if (/quality|qa|qc|metallurg|tech|engineer|r&d|品保|技術|研發|課長|品質/.test(t)) return "TECH";
+  if (/logistic|trade|import|export|customs|liaison|shipping|物流|船務|報關|關務/.test(t)) return "LOGI";
+  return "PROC";
+}
+
+function getSortedContacts(c) {
+  const list = Array.isArray(c?.contacts) ? c.contacts : [];
+  return list.slice().sort((a, b) => {
+    const ra = B1_ROLE_META[a.role || inferContactRole(a.title)]?.rank || 9;
+    const rb = B1_ROLE_META[b.role || inferContactRole(b.title)]?.rank || 9;
+    return ra - rb;
+  });
+}
+
+function setB1ViewMode(mode) {
+  window.B1_STATE.viewMode = mode;
+  const bComp = document.getElementById("b1-vmode-COMPANY");
+  const bCards = document.getElementById("b1-vmode-CARDS");
+  if (bComp && bCards) {
+    bComp.className = "px-3 py-1.5 " + (mode === "COMPANY" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+    bCards.className = "px-3 py-1.5 " + (mode === "CARDS" ? "font-bold bg-indigo-800 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+  }
+  renderCustomers();
+}
 
 function normalizeB1CountryLabel(rawCountry) {
   const s = String(rawCountry || "").trim();
@@ -34378,11 +36315,81 @@ function resetB1Filters() {
   window.B1_STATE.countryFilter = "ALL";
   const sInput = document.getElementById("b1CustomerSearchInput");
   if (sInput) sInput.value = "";
+  const rSel = document.getElementById("b1RoleFilter");
+  if (rSel) rSel.value = "ALL";
   const mSel = document.getElementById("interactionModeFilter");
   if (mSel) mSel.value = "ALL";
   const sortSel = document.getElementById("b1SortSelect");
   if (sortSel) sortSel.value = "DATE_DESC";
   renderCustomers();
+}
+
+function copySingleEmail(email, evt) {
+  if (evt && evt.stopPropagation) evt.stopPropagation();
+  if (!email) return;
+  navigator.clipboard.writeText(email).then(() => {
+    alert(`✅ 已複製 Email：${email}`);
+  }).catch(() => prompt("請複製 Email：", email));
+}
+
+function copyCompanyEmails(custIdx) {
+  const c = (window.DB?.customers || [])[custIdx];
+  if (!c) return;
+  const emails = getSortedContacts(c).map(x => x.email).filter(Boolean);
+  if (emails.length === 0) {
+    alert("⚠️ 此公司目前建檔的聯絡人尚未填寫 Email 地址。");
+    return;
+  }
+  const joined = emails.join("; ");
+  navigator.clipboard.writeText(joined).then(() => {
+    alert(`✅ 已複製 ${c.name} 共 ${emails.length} 位聯絡人 Email：\n${joined}`);
+  }).catch(() => prompt("請複製 Email 清單：", joined));
+}
+
+function deleteCompanyContact(custIdx, contactIdx) {
+  const c = (window.DB?.customers || [])[custIdx];
+  if (!c || !Array.isArray(c.contacts)) return;
+  const target = c.contacts[contactIdx];
+  if (!target) return;
+  if (!confirm(`確定要刪除「${c.name}」的聯絡人「${target.name}」嗎？`)) return;
+  c.contacts.splice(contactIdx, 1);
+  saveDraftToLocal();
+  renderCustomers();
+  openCustomerModal(custIdx);
+}
+
+function exportContactsCsv() {
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const rows = [];
+  customers.forEach(c => {
+    getSortedContacts(c).forEach(ct => {
+      const rLabel = B1_ROLE_META[ct.role || inferContactRole(ct.title)]?.label || "";
+      rows.push([
+        `"${(c.region || "").replace(/"/g, '""')}"`,
+        `"${(c.country || "").replace(/"/g, '""')}"`,
+        `"${(c.name || "").replace(/"/g, '""')}"`,
+        `"${(ct.name || "").replace(/"/g, '""')}"`,
+        `"${(ct.title || "").replace(/"/g, '""')}"`,
+        `"${rLabel}"`,
+        `"${(ct.email || "").replace(/"/g, '""')}"`,
+        `"${(ct.phone || "").replace(/"/g, '""')}"`,
+        `"${(ct.note || "").replace(/"/g, '""')}"`
+      ].join(","));
+    });
+  });
+  if (rows.length === 0) {
+    alert("目前尚無聯絡人名片可匯出。");
+    return;
+  }
+  const header = ["區域", "國家", "公司名稱", "聯絡人姓名", "職稱", "決策角色", "Email", "電話/手機", "見面備註"];
+  const csv = "\uFEFF" + [header.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `P15_Customer_Contacts_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 function renderCustomers() {
@@ -34391,8 +36398,10 @@ function renderCustomers() {
   if (!grid) return;
 
   const modeFilter = document.getElementById("interactionModeFilter")?.value || "ALL";
+  const roleFilter = document.getElementById("b1RoleFilter")?.value || "ALL";
   const localSearch = (document.getElementById("b1CustomerSearchInput")?.value || "").trim().toLowerCase();
   const sortMode = document.getElementById("b1SortSelect")?.value || "DATE_DESC";
+  const viewMode = window.B1_STATE.viewMode || "COMPANY";
   const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
 
   const regionCustomers = customers.filter(c => {
@@ -34447,9 +36456,13 @@ function renderCustomers() {
       const logs = JSON.stringify(c.interactions || []);
       if (!logs.includes(modeFilter)) return false;
     }
+    if (roleFilter !== "ALL") {
+      const cts = getSortedContacts(c);
+      if (!cts.some(ct => (ct.role || inferContactRole(ct.title)) === roleFilter)) return false;
+    }
     if (localSearch) {
       const tokens = localSearch.split(/\s+/).filter(Boolean);
-      const searchBlob = `${c.name || ""} ${c.country || ""} ${c.address || ""} ${c.annualDemand || ""} ${c.latestSummary || ""} ${JSON.stringify(c.interactions || [])}`.toLowerCase();
+      const searchBlob = `${c.name || ""} ${c.country || ""} ${c.address || ""} ${c.annualDemand || ""} ${c.latestSummary || ""} ${JSON.stringify(c.contacts || [])} ${JSON.stringify(c.interactions || [])}`.toLowerCase();
       if (!tokens.every(t => searchBlob.includes(t))) return false;
     }
     return true;
@@ -34457,11 +36470,69 @@ function renderCustomers() {
 
   if (sortMode === "NAME_ASC") {
     filtered = filtered.slice().sort((a, b) => (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" }));
+  } else if (sortMode === "CONTACTS_DESC") {
+    filtered = filtered.slice().sort((a, b) => getSortedContacts(b).length - getSortedContacts(a).length);
   } else {
     filtered = filtered.slice().sort((a, b) => (b.visitDate || "").localeCompare(a.visitDate || ""));
   }
 
-  if (countEl) countEl.innerText = `（共顯示 ${filtered.length} / ${customers.length} 家客戶）`;
+  const totalContactsCount = customers.reduce((sum, c) => sum + getSortedContacts(c).length, 0);
+
+  // 模式 B：📇 全部名片牆檢視
+  if (viewMode === "CARDS") {
+    const cardEntries = [];
+    filtered.forEach(c => {
+      const realIndex = customers.indexOf(c);
+      getSortedContacts(c).forEach((ct, ctIdx) => {
+        const rCode = ct.role || inferContactRole(ct.title);
+        if (roleFilter !== "ALL" && rCode !== roleFilter) return;
+        if (localSearch) {
+          const tokens = localSearch.split(/\s+/).filter(Boolean);
+          const blob = `${c.name || ""} ${c.country || ""} ${ct.name || ""} ${ct.title || ""} ${ct.email || ""} ${ct.phone || ""} ${ct.note || ""}`.toLowerCase();
+          if (!tokens.every(t => blob.includes(t))) return;
+        }
+        cardEntries.push({ c, realIndex, ct, ctIdx, rCode });
+      });
+    });
+
+    if (countEl) countEl.innerText = `（名片牆共顯示 ${cardEntries.length} / ${totalContactsCount} 張名片）`;
+
+    if (cardEntries.length === 0) {
+      grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">目前篩選條件下無符合的名片聯絡人，請點擊「📇 AI 批量掃描 / 新增名片」建立或放寬搜尋條件。</div>`;
+      return;
+    }
+
+    grid.innerHTML = cardEntries.map(({ c, realIndex, ct, rCode }) => {
+      const rMeta = B1_ROLE_META[rCode] || B1_ROLE_META.PROC;
+      return `
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-indigo-400 transition flex flex-col justify-between space-y-3 text-xs">
+          <div class="space-y-2">
+            <div class="flex justify-between items-center gap-2">
+              <button type="button" onclick="openCustomerModal(${realIndex})" class="text-left font-extrabold text-blue-900 hover:underline truncate">🏢 ${escapeHtml(c.name || "")}</button>
+              <span class="px-2 py-0.5 rounded border text-[10px] font-bold shrink-0 ${rMeta.cls}">${rMeta.label}</span>
+            </div>
+            <div>
+              <div class="text-base font-black text-slate-900">${escapeHtml(ct.name || "未具名")}</div>
+              <div class="text-xs font-semibold text-slate-600 mt-0.5">${escapeHtml(ct.title || "窗口")}</div>
+            </div>
+            <div class="space-y-1 pt-1 text-[11px] text-slate-600">
+              ${ct.email ? `<div class="flex items-center justify-between gap-1 bg-slate-50 px-2 py-1 rounded border border-slate-200"><span class="font-mono truncate">✉️ ${escapeHtml(ct.email)}</span><button type="button" onclick="copySingleEmail('${escapeHtml(ct.email)}', event)" class="text-blue-800 font-bold hover:underline shrink-0">複製</button></div>` : ""}
+              ${ct.phone ? `<div>📞 ${escapeHtml(ct.phone)}</div>` : ""}
+              ${ct.note ? `<div class="text-slate-500">📝 ${escapeHtml(ct.note)}</div>` : ""}
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-400">
+            <span>${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</span>
+            <button type="button" onclick="openCustomerModal(${realIndex})" class="text-indigo-800 font-bold hover:underline">檢視公司檔案 &rarr;</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+    return;
+  }
+
+  // 模式 A：🏢 依公司檢視（含公司內部聯絡人預覽膠囊）
+  if (countEl) countEl.innerText = `（共顯示 ${filtered.length} / ${customers.length} 家客戶｜累計 ${totalContactsCount} 張名片）`;
 
   if (filtered.length === 0) {
     grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">目前篩選條件下無符合的客戶資料，請放寬國別或關鍵字條件。</div>`;
@@ -34472,9 +36543,26 @@ function renderCustomers() {
     const logs = Array.isArray(c.interactions) ? c.interactions : [];
     const latest = logs.length > 0 ? logs[0] : null;
     const hasDeep = logs.some(l => l && l.deepAnalysis);
+    const contacts = getSortedContacts(c);
     const realIndex = customers.indexOf(c);
     const typeBadge = c.type ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(c.type)}</span>` : "";
-    const deepBadge = hasDeep ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">🔍 含深入分析</span>` : "";
+    const deepBadge = hasDeep ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">🔍 深入分析</span>` : "";
+    const contactCountBadge = contacts.length > 0
+      ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 font-bold">📇 ${contacts.length} 位聯絡人</span>`
+      : "";
+
+    const contactsPreviewHtml = contacts.length > 0
+      ? `<div class="flex flex-wrap gap-1 pt-2">
+          ${contacts.slice(0, 3).map(ct => {
+            const isMatch = localSearch && `${ct.name} ${ct.title} ${ct.email}`.toLowerCase().includes(localSearch);
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] border ${isMatch ? "bg-amber-100 border-amber-400 text-amber-950 font-bold" : "bg-slate-50 border-slate-200 text-slate-700"}">
+              <span>👤 ${escapeHtml(ct.name)}</span>
+              ${ct.title ? `<span class="text-[10px] text-slate-400">(${escapeHtml(ct.title.split("(")[0].trim())})</span>` : ""}
+            </span>`;
+          }).join("")}
+          ${contacts.length > 3 ? `<span class="text-[10px] text-slate-400 self-center">+${contacts.length - 3}</span>` : ""}
+        </div>`
+      : "";
 
     return `
       <div onclick="openCustomerModal(${realIndex})" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between space-y-3">
@@ -34483,6 +36571,7 @@ function renderCustomers() {
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</span>
               ${typeBadge}
+              ${contactCountBadge}
               ${deepBadge}
             </div>
             <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(c.visitDate || "")}</span>
@@ -34490,6 +36579,7 @@ function renderCustomers() {
           <h3 class="text-base font-bold text-slate-900 mt-2">${escapeHtml(c.name || "未命名客戶")}</h3>
           <p class="text-[11px] font-semibold text-teal-800 mt-1">${escapeHtml(c.annualDemand || "")}</p>
           <p class="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">${escapeHtml(c.latestSummary || "點擊檢視精簡摘要與深入分析")}</p>
+          ${contactsPreviewHtml}
         </div>
         <div class="pt-2.5 border-t border-slate-100 text-[11px] text-slate-600">
           ${latest
@@ -34508,6 +36598,43 @@ function openCustomerModal(idx) {
   document.getElementById("modalBadge").innerText = `${c.region || ""} • ${c.country || ""} ${c.type ? "｜" + c.type : ""}`;
   document.getElementById("modalTitle").innerText = c.name || "";
   document.getElementById("modalSub").innerText = `${c.address || ""} ${c.visitDate ? "｜最近更新：" + c.visitDate : ""}`;
+
+  const contacts = getSortedContacts(c);
+  const contactsHtml = `
+    <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-2.5">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div class="text-xs font-extrabold text-amber-950">📇 公司聯絡人名冊與數位名片（共 ${contacts.length} 位）</div>
+        <div class="flex items-center gap-1.5">
+          ${contacts.some(x => x.email) ? `<button type="button" onclick="copyCompanyEmails(${idx})" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 text-[11px] font-bold">📋 複製全部 Email</button>` : ""}
+          <button type="button" onclick="closeModal('customerModal'); openBusinessCardModal('${escapeHtml(c.id || "")}');" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-[11px] font-bold">➕ 掃描 / 新增此公司名片</button>
+        </div>
+      </div>
+      ${contacts.length > 0 ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${contacts.map(ct => {
+            const rawIdx = (c.contacts || []).indexOf(ct);
+            const rCode = ct.role || inferContactRole(ct.title);
+            const rMeta = B1_ROLE_META[rCode] || B1_ROLE_META.PROC;
+            return `
+              <div class="p-3 rounded-lg bg-white border border-slate-200 space-y-1 text-xs">
+                <div class="flex justify-between items-start gap-1">
+                  <div>
+                    <span class="font-black text-slate-900 text-sm">${escapeHtml(ct.name || "-")}</span>
+                    <span class="ml-1.5 px-1.5 py-0.2 rounded border text-[10px] font-bold ${rMeta.cls}">${rMeta.label}</span>
+                  </div>
+                  <button type="button" onclick="deleteCompanyContact(${idx}, ${rawIdx})" class="text-slate-400 hover:text-rose-600 text-xs font-bold" title="刪除此名片">&times;</button>
+                </div>
+                <div class="text-slate-600 font-semibold">${escapeHtml(ct.title || "-")}</div>
+                ${ct.email ? `<div class="flex items-center justify-between bg-slate-50 px-2 py-0.5 rounded border border-slate-100 text-[11px]"><span class="font-mono truncate">✉️ ${escapeHtml(ct.email)}</span><button type="button" onclick="copySingleEmail('${escapeHtml(ct.email)}', event)" class="text-blue-800 font-bold hover:underline ml-1 shrink-0">複製</button></div>` : ""}
+                ${ct.phone ? `<div class="text-[11px] text-slate-600">📞 ${escapeHtml(ct.phone)}</div>` : ""}
+                ${ct.note ? `<div class="text-[11px] text-slate-400">📝 ${escapeHtml(ct.note)}</div>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : `<p class="text-xs text-slate-500">尚無數位名片建檔，點擊右上角「➕ 掃描 / 新增此公司名片」即可拍照辨識或手動建立。</p>`}
+    </div>
+  `;
 
   const ordersHtml = Array.isArray(c.orders) && c.orders.length > 0
     ? `<div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
@@ -34554,6 +36681,7 @@ function openCustomerModal(idx) {
       <div><span class="font-bold text-slate-700">規模與需求概況：</span><span class="text-teal-900 font-semibold">${escapeHtml(c.annualDemand || "-")}</span></div>
       <div><span class="font-bold text-slate-700">最新戰情摘要：</span><span class="text-slate-800">${escapeHtml(c.latestSummary || "-")}</span></div>
     </div>
+    ${contactsHtml}
     ${ordersHtml}
     <div class="space-y-2">
       <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">互動與拜訪時間軸（支援摘要＋深入分析展開）</h4>
@@ -34561,6 +36689,368 @@ function openCustomerModal(idx) {
     </div>
   `;
   openModal("customerModal");
+}
+
+// ==================== AI 批量名片辨識與歸戶引擎 ====================
+window.__PENDING_BIZ_CARDS__ = [];
+window.__DEFAULT_CARD_CUST_ID__ = "";
+
+function openBusinessCardModal(preselectCustId) {
+  window.__DEFAULT_CARD_CUST_ID__ = preselectCustId || "";
+  if (window.__PENDING_BIZ_CARDS__.length === 0) {
+    addEmptyBizCardRow(true);
+  } else {
+    renderPendingBizCardsList();
+  }
+  const stEl = document.getElementById("bizCardScanStatus");
+  if (stEl) {
+    const hasKey = typeof getLocalGeminiApiKey === "function" && Boolean(getLocalGeminiApiKey());
+    stEl.innerText = hasKey
+      ? "✅ 已偵測到本機 Gemini API Key，拖曳或選取多張名片照片即可自動辨識！"
+      : "ℹ️ 未設定本機 Gemini Key 時，仍可直接在下方手動輸入名片資料並歸戶。";
+  }
+  openModal("businessCardModal");
+}
+
+function handleBizCardDragOver(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("bizCardDropZone")?.classList.add("border-indigo-700", "bg-indigo-100", "scale-[1.01]");
+}
+
+function handleBizCardDragLeave(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("bizCardDropZone")?.classList.remove("border-indigo-700", "bg-indigo-100", "scale-[1.01]");
+}
+
+function handleBizCardDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("bizCardDropZone")?.classList.remove("border-indigo-700", "bg-indigo-100", "scale-[1.01]");
+  const files = e.dataTransfer?.files;
+  if (files && files.length > 0) {
+    processBizCardImages(files);
+  }
+}
+
+function handleBizCardImageSelect(e) {
+  const files = e.target?.files;
+  if (files && files.length > 0) {
+    processBizCardImages(files);
+  }
+  if (e.target) e.target.value = "";
+}
+
+function compressImageToJpegBase64(file, maxDim = 1600) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        resolve(dataUrl.split(",")[1]);
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function matchExistingCustomerIdByCompanyName(compName, hintId) {
+  if (hintId) return hintId;
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const clean = String(compName || "").toLowerCase().replace(/ltd|inc|corp|corporation|gmbh|co\.|llc|limited|steel|metals/gi, "").trim();
+  if (!clean) return "__NEW__";
+  const found = customers.find(c => {
+    const cn = (c.name || "").toLowerCase();
+    return cn.includes(clean) || clean.includes(cn.split("(")[0].trim());
+  });
+  return found ? (found.id || found.name) : "__NEW__";
+}
+
+async function processBizCardImages(fileList) {
+  const apiKey = typeof getLocalGeminiApiKey === "function" ? getLocalGeminiApiKey() : "";
+  if (!apiKey) {
+    alert("⚠️ 尚未設定本機 Gemini API Key！\n請先至「B-3 競品情報」貼上並儲存您的 Gemini API Key，或直接在下方手動新增名片。");
+    return;
+  }
+
+  const images = Array.from(fileList).filter(f => f.type.startsWith("image/"));
+  if (images.length === 0) {
+    alert("⚠️ 請選取圖片檔案（JPG / PNG / WEBP）。");
+    return;
+  }
+
+  const stEl = document.getElementById("bizCardScanStatus");
+  if (stEl) stEl.innerText = `⏳ 正在壓縮並呼叫 Gemini 辨識 ${images.length} 張名片（每張自動拆解公司、人名、職稱、電話與 Email）...`;
+
+  try {
+    const { preferred } = await resolveAvailableGeminiModel(apiKey);
+    const recognizedAll = [];
+
+    for (let i = 0; i < images.length; i++) {
+      if (stEl) stEl.innerText = `⏳ 正在辨識第 ${i + 1} / ${images.length} 張名片（${images[i].name}）...`;
+      const b64 = await compressImageToJpegBase64(images[i], 1600);
+      const prompt = [
+        "請辨識這張商務名片照片中的所有聯絡人資訊（若一張照片內有多張名片，請全部列出）。",
+        "請嚴格輸出純 JSON 陣列（不要包含 markdown 或多餘說明），格式如下：",
+        '[{"company":"公司英文或原文全名","country":"國家(如 美國/加拿大/英國/德國/巴西/韓國)","region":"區域(北美/歐洲/英國/韓國/中南美)","name":"姓名(保留原文並可附中文)","title":"職稱","role":"EXEC或PROC或TECH或LOGI","email":"Email","phone":"手機或公司電話","address":"公司地址","note":"其他備註"}]'
+      ].join("\n");
+
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferred)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: b64 } }
+              ]
+            }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+          })
+        }
+      );
+
+      if (!resp.ok) {
+        const errTxt = await resp.text();
+        throw new Error(`第 ${i + 1} 張辨識失敗 (HTTP ${resp.status})：${errTxt.slice(0, 140)}`);
+      }
+
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+      const parsed = JSON.parse(rawText.replace(/```json/gi, "").replace(/```/g, "").trim());
+      const arr = Array.isArray(parsed) ? parsed : [parsed];
+      arr.forEach(item => {
+        if (!item || (!item.name && !item.company)) return;
+        recognizedAll.push({
+          targetCustId: matchExistingCustomerIdByCompanyName(item.company, window.__DEFAULT_CARD_CUST_ID__),
+          company: item.company || "",
+          country: item.country || "",
+          region: item.region || "北美",
+          name: item.name || "",
+          title: item.title || "",
+          role: B1_ROLE_META[item.role] ? item.role : inferContactRole(item.title),
+          email: item.email || "",
+          phone: item.phone || "",
+          address: item.address || "",
+          note: item.note || `AI 名片辨識 (${new Date().toISOString().slice(0, 10)})`
+        });
+      });
+    }
+
+    // 移除空白預設列並加入辨識結果
+    window.__PENDING_BIZ_CARDS__ = [
+      ...window.__PENDING_BIZ_CARDS__.filter(x => x.name || x.company || x.email),
+      ...recognizedAll
+    ];
+    renderPendingBizCardsList();
+    if (stEl) stEl.innerText = `✅ 已成功辨識 ${recognizedAll.length} 張名片！請核對下方公司歸屬後點擊「✅ 確認全部歸戶入庫」。`;
+  } catch (err) {
+    console.error("名片辨識失敗:", err);
+    if (stEl) stEl.innerText = "❌ 辨識失敗：" + err.message;
+    alert("❌ 名片辨識發生錯誤：" + err.message);
+  }
+}
+
+function addEmptyBizCardRow(resetFirst = false) {
+  if (resetFirst) window.__PENDING_BIZ_CARDS__ = [];
+  window.__PENDING_BIZ_CARDS__.push({
+    targetCustId: window.__DEFAULT_CARD_CUST_ID__ || "__NEW__",
+    company: "",
+    country: "美國",
+    region: "北美",
+    name: "",
+    title: "",
+    role: "PROC",
+    email: "",
+    phone: "",
+    address: "",
+    note: `手動建檔 (${new Date().toISOString().slice(0, 10)})`
+  });
+  renderPendingBizCardsList();
+}
+
+function updatePendingBizCardField(idx, field, val) {
+  if (!window.__PENDING_BIZ_CARDS__[idx]) return;
+  window.__PENDING_BIZ_CARDS__[idx][field] = val;
+  if (field === "targetCustId") renderPendingBizCardsList();
+}
+
+function removePendingBizCard(idx) {
+  window.__PENDING_BIZ_CARDS__.splice(idx, 1);
+  renderPendingBizCardsList();
+}
+
+function renderPendingBizCardsList() {
+  const box = document.getElementById("bizCardPendingList");
+  if (!box) return;
+  const list = window.__PENDING_BIZ_CARDS__;
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+
+  if (list.length === 0) {
+    box.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-slate-500">尚無待確認名片，請拖曳名片照片或點「➕ 手動新增一筆空白名片」。</div>`;
+    return;
+  }
+
+  const custOptionsHtml = (selId) => {
+    const sorted = customers.slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    return `<option value="__NEW__" ${selId === "__NEW__" ? "selected" : ""}>🆕 建立為新客戶公司檔案</option>` +
+      sorted.map(c => {
+        const val = c.id || c.name;
+        return `<option value="${escapeHtml(val)}" ${val === selId ? "selected" : ""}>🏢 歸入現有：${escapeHtml(c.name)} (${escapeHtml(c.country || "")})</option>`;
+      }).join("");
+  };
+
+  box.innerHTML = list.map((item, idx) => `
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-1.5">
+        <span class="font-extrabold text-indigo-950">📇 名片 #${idx + 1}</span>
+        <button type="button" onclick="removePendingBizCard(${idx})" class="text-rose-600 hover:underline font-bold">移除</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+        <div class="md:col-span-6">
+          <label class="block font-bold text-slate-700 mb-0.5">歸屬客戶檔案</label>
+          <select onchange="updatePendingBizCardField(${idx}, 'targetCustId', this.value)" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-semibold">
+            ${custOptionsHtml(item.targetCustId)}
+          </select>
+        </div>
+        <div class="md:col-span-6">
+          <label class="block font-bold text-slate-700 mb-0.5">名片公司名稱 ${item.targetCustId === "__NEW__" ? "*" : "(新建時必填)"}</label>
+          <input type="text" value="${escapeHtml(item.company)}" oninput="updatePendingBizCardField(${idx}, 'company', this.value)" placeholder="公司全名" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white" />
+        </div>
+        <div class="md:col-span-3">
+          <label class="block font-bold text-slate-700 mb-0.5">聯絡人姓名 *</label>
+          <input type="text" value="${escapeHtml(item.name)}" oninput="updatePendingBizCardField(${idx}, 'name', this.value)" placeholder="姓名" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-bold" />
+        </div>
+        <div class="md:col-span-3">
+          <label class="block font-bold text-slate-700 mb-0.5">職稱 Title</label>
+          <input type="text" value="${escapeHtml(item.title)}" oninput="updatePendingBizCardField(${idx}, 'title', this.value)" placeholder="如 Purchasing Manager" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white" />
+        </div>
+        <div class="md:col-span-3">
+          <label class="block font-bold text-slate-700 mb-0.5">決策角色</label>
+          <select onchange="updatePendingBizCardField(${idx}, 'role', this.value)" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-semibold">
+            <option value="EXEC" ${item.role === "EXEC" ? "selected" : ""}>👑 決策拍板</option>
+            <option value="PROC" ${item.role === "PROC" ? "selected" : ""}>💰 採購議價</option>
+            <option value="TECH" ${item.role === "TECH" ? "selected" : ""}>🔬 技術品保</option>
+            <option value="LOGI" ${item.role === "LOGI" ? "selected" : ""}>🚢 物流報關</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <label class="block font-bold text-slate-700 mb-0.5">國家 / 區域</label>
+          <input type="text" value="${escapeHtml(item.country)}" oninput="updatePendingBizCardField(${idx}, 'country', this.value)" placeholder="如 美國 / 德國" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white" />
+        </div>
+        <div class="md:col-span-4">
+          <label class="block font-bold text-slate-700 mb-0.5">Email</label>
+          <input type="text" value="${escapeHtml(item.email)}" oninput="updatePendingBizCardField(${idx}, 'email', this.value)" placeholder="name@company.com" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-mono" />
+        </div>
+        <div class="md:col-span-4">
+          <label class="block font-bold text-slate-700 mb-0.5">電話 / 手機</label>
+          <input type="text" value="${escapeHtml(item.phone)}" oninput="updatePendingBizCardField(${idx}, 'phone', this.value)" placeholder="+1-..." class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-mono" />
+        </div>
+        <div class="md:col-span-4">
+          <label class="block font-bold text-slate-700 mb-0.5">交換場合 / 備註</label>
+          <input type="text" value="${escapeHtml(item.note)}" oninput="updatePendingBizCardField(${idx}, 'note', this.value)" placeholder="如 2026/12 高雄來訪交換" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white" />
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function commitScannedBizCards() {
+  const validItems = window.__PENDING_BIZ_CARDS__.filter(x => (x.name || "").trim());
+  if (validItems.length === 0) {
+    alert("⚠️ 請至少填寫一筆聯絡人姓名再執行入庫！");
+    return;
+  }
+
+  await ensureBaseDbLoadedBeforeMerge();
+  if (!Array.isArray(window.DB.customers)) window.DB.customers = [];
+
+  let addedCount = 0;
+  let newCompanyCount = 0;
+
+  validItems.forEach(item => {
+    const contactObj = {
+      name: item.name.trim(),
+      title: (item.title || "").trim(),
+      role: item.role || inferContactRole(item.title),
+      email: (item.email || "").trim(),
+      phone: (item.phone || "").trim(),
+      note: (item.note || "").trim(),
+      addedDate: new Date().toISOString().slice(0, 10)
+    };
+
+    let targetCust = null;
+    if (item.targetCustId && item.targetCustId !== "__NEW__") {
+      targetCust = window.DB.customers.find(c => (c.id || c.name) === item.targetCustId);
+    }
+
+    if (!targetCust) {
+      const compName = (item.company || `${item.name} 所屬公司`).trim();
+      const cStr = (item.country || "美國").trim();
+      let normReg = item.region || "北美";
+      if (cStr.includes("英")) normReg = "英國";
+      else if (cStr.includes("德") || cStr.includes("歐") || cStr.includes("比") || cStr.includes("義")) normReg = "歐洲";
+      else if (cStr.includes("韓") || cStr.includes("日")) normReg = "韓國";
+      else if (cStr.includes("巴") || cStr.includes("墨") || cStr.includes("印")) normReg = "中南美";
+
+      targetCust = {
+        id: `CUST-CARD-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        region: normReg,
+        country: cStr,
+        name: compName,
+        type: "名片建檔客戶",
+        address: item.address || cStr,
+        visitDate: new Date().toISOString().slice(0, 10),
+        annualDemand: "透過數位名片掃描建立之潛在客戶檔案",
+        latestSummary: `聯絡窗口：${contactObj.name}${contactObj.title ? " (" + contactObj.title + ")" : ""}`,
+        contacts: [],
+        interactions: []
+      };
+      window.DB.customers.unshift(targetCust);
+      newCompanyCount += 1;
+    }
+
+    if (!Array.isArray(targetCust.contacts)) targetCust.contacts = [];
+    const dupIdx = targetCust.contacts.findIndex(x =>
+      (contactObj.email && x.email && x.email.toLowerCase() === contactObj.email.toLowerCase()) ||
+      (x.name || "").trim().toLowerCase() === contactObj.name.toLowerCase()
+    );
+    if (dupIdx >= 0) {
+      targetCust.contacts[dupIdx] = Object.assign({}, targetCust.contacts[dupIdx], contactObj);
+    } else {
+      targetCust.contacts.push(contactObj);
+    }
+    addedCount += 1;
+  });
+
+  window.__PENDING_BIZ_CARDS__ = [];
+  saveDraftToLocal();
+  renderAllViews();
+  closeModal("businessCardModal");
+  alert(`✅ 已成功將 ${addedCount} 張數位名片歸戶入庫！${newCompanyCount > 0 ? `（含新建 ${newCompanyCount} 家客戶檔案）` : ""}\n\n💡 請記得點擊頂部「儲存並發布至 GitHub」永久保存至雲端資料庫。`);
 }
 
 // ==================== NotebookLM 情報包自動轉譯器 ====================
@@ -36015,14 +38505,103 @@ function renderTrackers() {
   }).join("");
 }
 
-// ==================== 6. B-5 全球客戶防重疊地圖 ====================
+// ==================== 6. B-5 全球客戶、競爭鋼廠產能與物流輻射戰情地圖 ====================
+let mapRadiusLayer = null;
+let mapRouteLayer = null;
+window.__B5_MARKER_REGISTRY__ = new Map();
+
+window.__B5_COUNTRY_CODE__ = "ALL";
+
+const B5_COUNTRY_META = {
+  ALL: { label: "🌐 全部國家", center: [28.0, 10.0], zoom: 2, kw: [] },
+  US:  { label: "🇺🇸 美國", center: [37.5, -96.0], zoom: 4, kw: ["美國", "usa", "california", "fontana", "los angeles", "texas", "houston", "savannah", "indiana", "arkansas", "michigan", "ohio", "kentucky"] },
+  CA:  { label: "🇨🇦 加拿大", center: [51.5, -114.0], zoom: 5, kw: ["加拿大", "canada", "delta", "vancouver", "edmonton", "lethbridge", "ontario", "hamilton"] },
+  MX:  { label: "🇲🇽 墨西哥", center: [23.6, -102.5], zoom: 5, kw: ["墨西哥", "mexico", "monterrey", "pesquería", "tsb"] },
+  BR:  { label: "🇧🇷 巴西", center: [-14.2, -51.9], zoom: 4, kw: ["巴西", "brazil", "são paulo", "fortaleza", "manaus", "santa catarina", "volta redonda", "ipatinga"] },
+  DE:  { label: "🇩🇪 德國", center: [51.2, 8.5], zoom: 6, kw: ["德國", "germany", "duisburg", "krefeld", "hagen", "bremen", "salzgitter", "ratingen", "essen"] },
+  BE:  { label: "🇧🇪 比利時", center: [50.85, 4.35], zoom: 7, kw: ["比利時", "belgium", "gent", "antwerp", "oudenaarde"] },
+  NL:  { label: "🇳🇱 荷蘭", center: [52.35, 5.2], zoom: 7, kw: ["荷蘭", "netherlands", "ijmuiden"] },
+  IT:  { label: "🇮🇹 義大利", center: [43.5, 11.5], zoom: 6, kw: ["義大利", "italy", "milan"] },
+  UK:  { label: "🇬🇧 英國", center: [52.6, -1.8], zoom: 6, kw: ["英國", "uk", "united kingdom", "wolverhampton", "birmingham", "manchester", "leicestershire", "bristol", "london", "wales", "port talbot"] },
+  KR:  { label: "🇰🇷 韓國", center: [36.2, 127.8], zoom: 7, kw: ["韓國", "korea", "seoul", "busan", "yangsan", "gwangyang", "pohang", "dangjin"] },
+  JP:  { label: "🇯🇵 日本", center: [35.6, 136.5], zoom: 6, kw: ["日本", "japan", "kimitsu", "nagoya", "fukuyama"] },
+  VN:  { label: "🇻🇳 越南", center: [16.5, 107.0], zoom: 6, kw: ["越南", "vietnam", "ha tinh", "河靜", "dung quat", "榕桔", "vung ang", "永昂"] },
+  IN:  { label: "🇮🇳 印度", center: [19.5, 78.0], zoom: 5, kw: ["印度", "india", "vijayanagar", "dolvi", "kalinganagar"] },
+  ID:  { label: "🇮🇩 印尼", center: [-3.5, 113.0], zoom: 5, kw: ["印尼", "indonesia", "morowali", "cilegon", "dexin", "krakatau"] },
+  MY:  { label: "🇲🇾 馬來西亞", center: [4.2, 102.5], zoom: 6, kw: ["馬來西亞", "malaysia", "kuantan", "kemaman"] },
+  CN:  { label: "🇨🇳 中國大陸", center: [31.2, 118.5], zoom: 5, kw: ["中國", "china", "寶鋼", "baosteel", "上海", "湛江"] },
+  ME:  { label: "🇸🇦 中東", center: [25.2, 51.5], zoom: 5, kw: ["中東", "沙烏地", "阿聯", "uae", "saudi", "dammam", "dubai"] }
+};
+
+function matchesB5Country(code, textBlob) {
+  if (!code || code === "ALL") return true;
+  const meta = B5_COUNTRY_META[code];
+  if (!meta || !Array.isArray(meta.kw) || meta.kw.length === 0) return true;
+  const low = String(textBlob || "").toLowerCase();
+  return meta.kw.some(k => low.includes(k));
+}
+
+function setB5CountryFilter(code) {
+  window.__B5_COUNTRY_CODE__ = code || "ALL";
+  const sel = document.getElementById("b5CountryFilterSelect");
+  if (sel && sel.value !== window.__B5_COUNTRY_CODE__) sel.value = window.__B5_COUNTRY_CODE__;
+  const meta = B5_COUNTRY_META[window.__B5_COUNTRY_CODE__] || B5_COUNTRY_META.ALL;
+  if (leafletMap && Array.isArray(meta.center)) {
+    leafletMap.flyTo(meta.center, meta.zoom || 5, { duration: 0.7 });
+  }
+  renderMapMarkers();
+}
+
+function resetB5CountryFilter() {
+  setB5CountryFilter("ALL");
+}
+
+window.__B5_TRIP_STOPS__ = [];
+
+function getB5SteelMills() {
+  if (Array.isArray(window.DB?.steelMills) && window.DB.steelMills.length > 0) return window.DB.steelMills;
+  return Array.isArray(window.__EMBEDDED_DB__?.steelMills) ? window.__EMBEDDED_DB__.steelMills : [];
+}
+
+function getB5PortsWarehouses() {
+  if (Array.isArray(window.DB?.portsWarehouses) && window.DB.portsWarehouses.length > 0) return window.DB.portsWarehouses;
+  return Array.isArray(window.__EMBEDDED_DB__?.portsWarehouses) ? window.__EMBEDDED_DB__.portsWarehouses : [];
+}
+
+function createColoredDivIcon(bgColor, emojiChar, sizePx = 28) {
+  return L.divIcon({
+    className: "custom-b5-pin",
+    html: `<div style="width:${sizePx}px;height:${sizePx}px;border-radius:9999px;background:${bgColor};color:#fff;display:flex;align-items:center;justify-content:center;font-size:${Math.round(sizePx * 0.5)}px;border:2.5px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.38);">${emojiChar}</div>`,
+    iconSize: [sizePx, sizePx],
+    iconAnchor: [sizePx / 2, sizePx / 2],
+    popupAnchor: [0, -sizePx / 2]
+  });
+}
+
+function getCustomerOrderVolumeMap() {
+  const map = new Map();
+  const addRows = (arr) => {
+    (Array.isArray(arr) ? arr : []).forEach(r => {
+      const sum = numVal(r.q1_2027) + numVal(r.q4_2026) + numVal(r.q3_2026) + numVal(r.q2_2026) + numVal(r.q1_2026);
+      const key = String(r.customer || "").toLowerCase().trim();
+      if (key) map.set(key, (map.get(key) || 0) + sum);
+    });
+  };
+  addRows(window.DB?.crOrders);
+  addRows(window.DB?.esOrders);
+  addRows(window.DB?.egOrders);
+  return map;
+}
+
 function initMap() {
   const mapEl = document.getElementById("map");
   if (!mapEl || typeof L === "undefined") return;
   if (!leafletMap) {
-    leafletMap = L.map("map").setView([36.0, -15.0], 2);
+    leafletMap = L.map("map").setView([34.0, -15.0], 2);
     applyB5TileLayer(leafletMap, 0);
     mapMarkersLayer = L.layerGroup().addTo(leafletMap);
+    mapRadiusLayer = L.layerGroup().addTo(leafletMap);
+    mapRouteLayer = L.layerGroup().addTo(leafletMap);
   } else if (!leafletMap._b5TileLayer) {
     applyB5TileLayer(leafletMap, 0);
   }
@@ -36032,41 +38611,426 @@ function initMap() {
 function renderMapMarkers() {
   if (!leafletMap || !mapMarkersLayer) return;
   mapMarkersLayer.clearLayers();
+  window.__B5_MARKER_REGISTRY__.clear();
+
+  const showCust = document.getElementById("layer-customers")?.checked !== false;
+  const showMills = document.getElementById("layer-mills")?.checked !== false;
+  const showPorts = document.getElementById("layer-ports")?.checked !== false;
+  const bubbleMode = Boolean(document.getElementById("layer-bubble")?.checked);
+
   const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const mills = getB5SteelMills();
+  const ports = getB5PortsWarehouses();
+  const volMap = getCustomerOrderVolumeMap();
   const seenCoords = {};
 
-  customers.forEach(c => {
-    let lat = parseFloat(c.lat);
-    let lng = parseFloat(c.lng);
-    if (isNaN(lat) || isNaN(lng)) return;
-
+  const jitterCoord = (lat, lng) => {
     const key = `${lat.toFixed(2)}_${lng.toFixed(2)}`;
     const count = seenCoords[key] || 0;
     seenCoords[key] = count + 1;
     if (count > 0) {
       const angle = count * 1.15;
-      lat += Math.sin(angle) * 0.06 * count;
-      lng += Math.cos(angle) * 0.06 * count;
+      lat += Math.sin(angle) * 0.055 * count;
+      lng += Math.cos(angle) * 0.055 * count;
     }
+    return [lat, lng];
+  };
 
-    const marker = L.marker([lat, lng]);
-    marker.bindPopup(`
-      <div style="min-width:180px;">
-        <div style="font-size:11px;color:#1e3a8a;font-weight:bold;">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</div>
-        <div style="font-size:13px;font-weight:bold;margin:2px 0;">${escapeHtml(c.name || "")}</div>
-        <div style="font-size:11px;color:#475569;">${escapeHtml(c.address || "")}</div>
-        <div style="font-size:11px;color:#0f766e;margin-top:4px;">${escapeHtml(c.annualDemand || "")}</div>
-      </div>
-    `);
-    marker.addTo(mapMarkersLayer);
+  let custRendered = 0;
+  let millRendered = 0;
+  let portRendered = 0;
+
+  // 1. 渲染客戶據點
+  const b5CountryCode = window.__B5_COUNTRY_CODE__ || "ALL";
+  const b5FilterAllByCountry = document.getElementById("b5FilterAllLayersByCountry")?.checked !== false;
+  const b5CountryBadge = document.getElementById("b5CountryActiveBadge");
+  if (b5CountryBadge) {
+    const cMeta = B5_COUNTRY_META[b5CountryCode] || B5_COUNTRY_META.ALL;
+    b5CountryBadge.innerText = b5CountryCode === "ALL" ? "目前：全球視角" : `目前聚焦：${cMeta.label}`;
+  }
+
+  if (showCust) {
+    customers.forEach((c, cIdx) => {
+      if (b5CountryCode !== "ALL" && !matchesB5Country(b5CountryCode, `${c.country || ""} ${c.address || ""} ${c.name || ""}`)) return;
+      let lat = parseFloat(c.lat);
+      let lng = parseFloat(c.lng);
+      if (isNaN(lat) || isNaN(lng)) return;
+      [lat, lng] = jitterCoord(lat, lng);
+
+      const cLow = (c.name || "").toLowerCase();
+      let matchedMt = 0;
+      volMap.forEach((mt, k) => { if (cLow.includes(k) || k.includes(cLow.split("(")[0].trim())) matchedMt += mt; });
+
+      const sz = bubbleMode ? Math.min(46, Math.max(24, 22 + Math.round(matchedMt / 3500))) : 26;
+      const icon = createColoredDivIcon("#1d4ed8", "🏢", sz);
+      const marker = L.marker([lat, lng], { icon });
+      const contacts = typeof getSortedContacts === "function" ? getSortedContacts(c) : [];
+      const ctSummary = contacts.length > 0
+        ? `<div style="margin-top:4px;padding:4px 6px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:11px;color:#78350f;"><b>📇 聯絡人 (${contacts.length})：</b>${escapeHtml(contacts.slice(0, 2).map(x => `${x.name} (${x.title || ""})`).join("、"))}</div>`
+        : "";
+
+      marker.bindPopup(`
+        <div style="min-width:230px;max-width:290px;">
+          <div style="font-size:10px;color:#1e3a8a;font-weight:bold;">🔵 客戶據點｜${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</div>
+          <div style="font-size:13px;font-weight:900;color:#0f172a;margin:2px 0;">${escapeHtml(c.name || "")}</div>
+          <div style="font-size:11px;color:#475569;">${escapeHtml(c.address || "")}</div>
+          ${matchedMt > 0 ? `<div style="font-size:11px;color:#1d4ed8;font-weight:bold;margin-top:3px;">📦 B-2 累計接單：${matchedMt.toLocaleString()} MT</div>` : ""}
+          <div style="font-size:11px;color:#0f766e;margin-top:3px;">${escapeHtml(c.annualDemand || "")}</div>
+          ${ctSummary}
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;">
+            <button type="button" onclick="openCustomerModal(${cIdx})" style="padding:3px 7px;background:#1e3a8a;color:#fff;border:none;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">詳情</button>
+            <button type="button" onclick="drawMapRadiusRings(${lat}, ${lng}, '${escapeHtml((c.name || "").replace(/'/g, ""))}')" style="padding:3px 7px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">⭕ 200/500km</button>
+            <button type="button" onclick="addTripRouteStop('客戶', '${escapeHtml((c.name || "").replace(/'/g, ""))}', ${lat}, ${lng})" style="padding:3px 7px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">➕ 出差路線</button>
+          </div>
+        </div>
+      `);
+      marker.addTo(mapMarkersLayer);
+      window.__B5_MARKER_REGISTRY__.set(`CUST_${cIdx}`, { marker, lat, lng, kind: "CUST", title: c.name, sub: `${c.country || ""}｜${c.type || "客戶"}`, isEaf: false });
+      custRendered++;
+    });
+  }
+
+  // 2. 渲染全球主要競爭鋼廠
+  if (showMills) {
+    mills.forEach((m, mIdx) => {
+      if (b5CountryCode !== "ALL" && b5FilterAllByCountry && !matchesB5Country(b5CountryCode, `${m.country || ""} ${m.name || ""} ${m.group || ""}`)) return;
+      let lat = parseFloat(m.lat);
+      let lng = parseFloat(m.lng);
+      if (isNaN(lat) || isNaN(lng)) return;
+      [lat, lng] = jitterCoord(lat, lng);
+
+      const procStr = String(m.process || "");
+      const isEaf = procStr.toUpperCase().includes("EAF") || procStr.includes("電爐");
+      const pinColor = isEaf ? "#ea580c" : "#be123c"; // 橘色=電爐, 深紅=一貫高爐/單軋
+      const icon = createColoredDivIcon(pinColor, "🏭", 28);
+      const marker = L.marker([lat, lng], { icon });
+
+      marker.bindPopup(`
+        <div style="min-width:240px;max-width:300px;">
+          <div style="font-size:10px;color:${pinColor};font-weight:bold;">🏭 競爭鋼廠｜${escapeHtml(m.group || "")} (${escapeHtml(m.country || "")})</div>
+          <div style="font-size:13px;font-weight:900;color:#0f172a;margin:2px 0;">${escapeHtml(m.name || "")}</div>
+          <div style="display:inline-block;padding:1px 6px;border-radius:4px;background:${isEaf ? "#ffedd5" : "#ffe4e6"};color:${pinColor};font-size:10px;font-weight:bold;margin-bottom:4px;">製程：${escapeHtml(procStr || "鋼廠")}</div>
+          <div style="font-size:11px;color:#1e293b;"><b>產能規模：</b>${escapeHtml(m.capacity || "-")}</div>
+          ${m.products ? `<div style="font-size:11px;color:#334155;"><b>主力品項：</b>${escapeHtml(m.products)}</div>` : ""}
+          ${m.note ? `<div style="margin-top:4px;padding:4px 6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:5px;font-size:11px;color:#475569;">${escapeHtml(m.note)}</div>` : ""}
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;">
+            <button type="button" onclick="drawMapRadiusRings(${lat}, ${lng}, '${escapeHtml((m.name || "").replace(/'/g, ""))}')" style="padding:3px 7px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">⭕ 200/500km 輻射圈</button>
+            <button type="button" onclick="addTripRouteStop('鋼廠', '${escapeHtml((m.name || "").replace(/'/g, ""))}', ${lat}, ${lng})" style="padding:3px 7px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">➕ 出差路線</button>
+          </div>
+        </div>
+      `);
+      marker.addTo(mapMarkersLayer);
+      const isNewExp = Boolean(m.isNewExpansion);
+      window.__B5_MARKER_REGISTRY__.set(`MILL_${mIdx}`, { marker, lat, lng, kind: "MILL", title: m.name, sub: `${m.group || ""}｜${procStr}`, isEaf, isNewExp });
+      millRendered++;
+    });
+  }
+
+  // 3. 渲染關鍵卸貨港與保稅倉
+  if (showPorts) {
+    ports.forEach((p, pIdx) => {
+      if (b5CountryCode !== "ALL" && b5FilterAllByCountry && !matchesB5Country(b5CountryCode, `${p.country || ""} ${p.name || ""} ${p.freightNote || ""}`)) return;
+      let lat = parseFloat(p.lat);
+      let lng = parseFloat(p.lng);
+      if (isNaN(lat) || isNaN(lng)) return;
+      [lat, lng] = jitterCoord(lat, lng);
+
+      const icon = createColoredDivIcon("#047857", "⚓", 27);
+      const marker = L.marker([lat, lng], { icon });
+      marker.bindPopup(`
+        <div style="min-width:230px;max-width:290px;">
+          <div style="font-size:10px;color:#047857;font-weight:bold;">⚓ ${escapeHtml(p.type || "卸貨港/保稅倉")}｜${escapeHtml(p.country || "")}</div>
+          <div style="font-size:13px;font-weight:900;color:#0f172a;margin:2px 0;">${escapeHtml(p.name || "")}</div>
+          <div style="font-size:11px;color:#334155;line-height:1.4;margin-top:3px;">${escapeHtml(p.freightNote || "")}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;">
+            <button type="button" onclick="drawMapRadiusRings(${lat}, ${lng}, '${escapeHtml((p.name || "").replace(/'/g, ""))}')" style="padding:3px 7px;background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">⭕ 200/500km 卡車/鐵路圈</button>
+            <button type="button" onclick="addTripRouteStop('港口', '${escapeHtml((p.name || "").replace(/'/g, ""))}', ${lat}, ${lng})" style="padding:3px 7px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">➕ 出差路線</button>
+          </div>
+        </div>
+      `);
+      marker.addTo(mapMarkersLayer);
+      window.__B5_MARKER_REGISTRY__.set(`PORT_${pIdx}`, { marker, lat, lng, kind: "PORT", title: p.name, sub: `${p.country || ""}｜${p.type || ""}`, isEaf: false });
+      portRendered++;
+    });
+  }
+
+  const badge = document.getElementById("b5LayerSummaryBadge");
+  if (badge) {
+    badge.innerText = `已顯示：客戶 ${custRendered} 處 ｜ 競爭鋼廠 ${millRendered} 座 ｜ 港口/保稅倉 ${portRendered} 處`;
+  }
+
+  renderB5SidebarList();
+}
+
+function renderB5SidebarList() {
+  const box = document.getElementById("b5SidebarList");
+  if (!box) return;
+  const typeFilter = document.getElementById("b5SidebarTypeFilter")?.value || "ALL";
+  const kw = (document.getElementById("b5SidebarSearch")?.value || "").trim().toLowerCase();
+
+  const items = [];
+  window.__B5_MARKER_REGISTRY__.forEach((val, key) => {
+    if (typeFilter === "MILL" && val.kind !== "MILL") return;
+    if (typeFilter === "EAF" && !(val.kind === "MILL" && val.isEaf)) return;
+    if (typeFilter === "NEW_EXP" && !(val.kind === "MILL" && val.isNewExp)) return;
+    if (typeFilter === "CUST" && val.kind !== "CUST") return;
+    if (typeFilter === "PORT" && val.kind !== "PORT") return;
+    if (kw && !`${val.title} ${val.sub}`.toLowerCase().includes(kw)) return;
+    items.push({ key, ...val });
   });
+
+  box.innerHTML = items.map(it => {
+    const tag = it.kind === "MILL"
+      ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${it.isNewExp ? "bg-purple-100 text-purple-950" : (it.isEaf ? "bg-orange-100 text-orange-900" : "bg-rose-100 text-rose-900")}">${it.isNewExp ? "🆕擴產" : (it.isEaf ? "⚡電爐" : "🏭鋼廠")}</span>`
+      : (it.kind === "PORT"
+        ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900">⚓港口</span>`
+        : `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-100 text-blue-900">🔵客戶</span>`);
+    return `
+      <div onclick="flyToB5Marker('${it.key}')" class="p-2 rounded-lg bg-white border border-slate-200 hover:border-blue-500 cursor-pointer transition">
+        <div class="flex items-center gap-1.5">
+          ${tag}
+          <span class="font-bold text-slate-900 truncate">${escapeHtml(it.title || "")}</span>
+        </div>
+        <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(it.sub || "")}</div>
+      </div>
+    `;
+  }).join("") || `<div class="p-4 text-center text-slate-400">無符合的據點或鋼廠</div>`;
+}
+
+function flyToB5Marker(key) {
+  const entry = window.__B5_MARKER_REGISTRY__.get(key);
+  if (!entry || !leafletMap) return;
+  leafletMap.flyTo([entry.lat, entry.lng], 7, { duration: 0.8 });
+  setTimeout(() => entry.marker.openPopup(), 450);
+}
+
+function drawMapRadiusRings(lat, lng, label) {
+  if (!leafletMap || !mapRadiusLayer) return;
+  mapRadiusLayer.clearLayers();
+  L.circle([lat, lng], {
+    radius: 200000,
+    color: "#0284c7",
+    weight: 2,
+    fillColor: "#38bdf8",
+    fillOpacity: 0.12
+  }).bindTooltip(`${label}：200 km 卡車當日達半徑`).addTo(mapRadiusLayer);
+
+  L.circle([lat, lng], {
+    radius: 500000,
+    color: "#6366f1",
+    weight: 1.5,
+    dashArray: "6, 6",
+    fillColor: "#818cf8",
+    fillOpacity: 0.06
+  }).bindTooltip(`${label}：500 km 鐵路/駁船經濟輻射圈`).addTo(mapRadiusLayer);
+}
+
+function clearMapRadiusRings() {
+  if (mapRadiusLayer) mapRadiusLayer.clearLayers();
+}
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const toRad = d => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function toggleTripRoutePanel() {
+  const panel = document.getElementById("b5TripRoutePanel");
+  if (!panel) return;
+  panel.classList.toggle("hidden");
+  renderTripRouteOverlay();
+}
+
+function addTripRouteStop(kind, name, lat, lng) {
+  window.__B5_TRIP_STOPS__.push({ kind, name, lat: Number(lat), lng: Number(lng) });
+  const panel = document.getElementById("b5TripRoutePanel");
+  if (panel) panel.classList.remove("hidden");
+  renderTripRouteOverlay();
+}
+
+function removeTripRouteStop(idx) {
+  window.__B5_TRIP_STOPS__.splice(idx, 1);
+  renderTripRouteOverlay();
+}
+
+function clearTripRoute() {
+  window.__B5_TRIP_STOPS__ = [];
+  renderTripRouteOverlay();
+}
+
+function renderTripRouteOverlay() {
+  const stops = window.__B5_TRIP_STOPS__;
+  const cntEl = document.getElementById("b5RouteCount");
+  if (cntEl) cntEl.innerText = String(stops.length);
+
+  if (mapRouteLayer) {
+    mapRouteLayer.clearLayers();
+    if (stops.length >= 2) {
+      const latlngs = stops.map(s => [s.lat, s.lng]);
+      L.polyline(latlngs, { color: "#d97706", weight: 3.5, dashArray: "8, 6" }).addTo(mapRouteLayer);
+    }
+  }
+
+  const listEl = document.getElementById("b5TripRouteStopsList");
+  if (!listEl) return;
+  if (stops.length === 0) {
+    listEl.innerHTML = `<span class="text-slate-500">尚未加入任何站點，請點選地圖上客戶、鋼廠或港口標記並按「➕ 出差路線」。</span>`;
+    return;
+  }
+
+  let totalKm = 0;
+  const chips = stops.map((s, i) => {
+    let segStr = "";
+    if (i > 0) {
+      const dist = Math.round(haversineKm(stops[i - 1].lat, stops[i - 1].lng, s.lat, s.lng));
+      totalKm += dist;
+      segStr = `<span class="text-[11px] font-bold text-amber-800 mx-1">&rarr; (~${dist} km) &rarr;</span>`;
+    }
+    return `${segStr}<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-amber-300 font-bold text-slate-900">
+      <span>${i + 1}. [${s.kind}] ${escapeHtml(s.name)}</span>
+      <button type="button" onclick="removeTripRouteStop(${i})" class="text-rose-600 font-black ml-0.5">&times;</button>
+    </span>`;
+  }).join("");
+
+  listEl.innerHTML = `<div class="flex flex-wrap items-center gap-y-1">${chips}</div>
+    <div class="mt-1.5 text-[11px] font-bold text-amber-950">📏 串聯總直線距離：約 ${totalKm.toLocaleString()} km（預估陸路車程約 ${(totalKm * 1.22 / 85).toFixed(1)} 小時）</div>`;
+}
+
+function copyTripRouteSummary() {
+  const stops = window.__B5_TRIP_STOPS__;
+  if (stops.length === 0) {
+    alert("請先加入至少一個出差拜訪站點！");
+    return;
+  }
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  let totalKm = 0;
+  const lines = ["【中貿國際 P15 | 出差拜訪動線與聯絡人備忘】"];
+  stops.forEach((s, i) => {
+    let distNote = "";
+    if (i > 0) {
+      const d = Math.round(haversineKm(stops[i - 1].lat, stops[i - 1].lng, s.lat, s.lng));
+      totalKm += d;
+      distNote = `（距前站約 ${d} km）`;
+    }
+    lines.push(`${i + 1}. [${s.kind}] ${s.name} ${distNote}`);
+    if (s.kind === "客戶") {
+      const matched = customers.find(c => (c.name || "").includes(s.name) || s.name.includes(c.name || ""));
+      if (matched && Array.isArray(matched.contacts) && matched.contacts.length > 0) {
+        lines.push(`   • 聯絡窗口：${matched.contacts.map(x => `${x.name} (${x.title || ""}${x.email ? ", " + x.email : ""})`).join("；")}`);
+      }
+    }
+  });
+  lines.push(`總直線距離：約 ${totalKm.toLocaleString()} km`);
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("✅ 已複製出差路線與聯絡窗口至剪貼簿！")).catch(() => alert(lines.join("\n")));
 }
 
 function focusMapRegion(code) {
   if (!leafletMap) initMap();
   if (!leafletMap) return;
-  if (code === "NA") leafletMap.setView([38.5, -102.0], 4);
-  if (code === "EU") leafletMap.setView([50.5, 4.0], 5);
+  if (code === "ALL") leafletMap.setView([28.0, 10.0], 2);
+  if (code === "NA") leafletMap.setView([39.5, -100.0], 4);
+  if (code === "EU") leafletMap.setView([51.0, 4.5], 5);
+  if (code === "ASIA") leafletMap.setView([34.5, 130.0], 5);
+  if (code === "SEA") leafletMap.setView([12.0, 102.0], 4);
+  if (code === "SA") leafletMap.setView([-16.0, -50.0], 4);
+}
+
+function openAddMillModal() {
+  ["mill-name", "mill-group", "mill-country", "mill-process", "mill-capacity", "mill-lat", "mill-lng", "mill-note"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  openModal("addMillModal");
+}
+
+async function aiLookupSteelMillInfo() {
+  const millName = (document.getElementById("mill-name")?.value || "").trim();
+  if (!millName) {
+    alert("⚠️ 請先在「鋼廠據點名稱」輸入鋼廠名稱（例如 Stegra Boden 或 Nippon Steel Nagoya）！");
+    return;
+  }
+  const apiKey = typeof getLocalGeminiApiKey === "function" ? getLocalGeminiApiKey() : "";
+  if (!apiKey) {
+    alert("⚠️ 尚未設定本機 Gemini API Key！請先至「B-3 競品情報」設定您的 Key，或手動填寫下方欄位。");
+    return;
+  }
+  const btn = document.getElementById("btnAiLookupMill");
+  if (btn) btn.innerText = "⏳ AI 查詢中...";
+
+  try {
+    const { preferred } = await resolveAvailableGeminiModel(apiKey);
+    const prompt = [
+      `請提供全球鋼鐵廠「${millName}」的公開地理座標、煉鋼製程（BF-BOF 一貫高爐或 EAF 電爐）、扁平材（CR/HR/HDG/ES）年產能與產品線資訊。`,
+      `請嚴格輸出純 JSON（不要包含 markdown），格式如下：`,
+      `{"name":"完整英文與中文廠名","group":"所屬集團","region":"北美或歐洲或英國或韓國或中南美或其他","country":"國家中文名","process":"BF-BOF 一貫高爐 或 EAF 電爐","capacity":"扁平材年產能與主力品項","lat":0.0,"lng":0.0,"note":"產品特色與市場動態簡述"}`
+    ].join("\n");
+
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferred)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+        })
+      }
+    );
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const obj = JSON.parse(raw.replace(/```json/gi, "").replace(/```/g, "").trim());
+
+    if (obj.name) document.getElementById("mill-name").value = obj.name;
+    if (obj.group) document.getElementById("mill-group").value = obj.group;
+    if (obj.region) document.getElementById("mill-region").value = obj.region;
+    if (obj.country) document.getElementById("mill-country").value = obj.country;
+    if (obj.process) document.getElementById("mill-process").value = obj.process;
+    if (obj.capacity) document.getElementById("mill-capacity").value = obj.capacity;
+    if (obj.lat) document.getElementById("mill-lat").value = obj.lat;
+    if (obj.lng) document.getElementById("mill-lng").value = obj.lng;
+    if (obj.note) document.getElementById("mill-note").value = obj.note;
+  } catch (err) {
+    alert("❌ AI 查詢鋼廠資訊失敗：" + err.message);
+  } finally {
+    if (btn) btn.innerText = "✨ AI 自動帶入產能與座標";
+  }
+}
+
+async function saveNewSteelMill() {
+  const name = (document.getElementById("mill-name")?.value || "").trim();
+  const lat = parseFloat(document.getElementById("mill-lat")?.value || "");
+  const lng = parseFloat(document.getElementById("mill-lng")?.value || "");
+  if (!name || isNaN(lat) || isNaN(lng)) {
+    alert("⚠️ 請填寫鋼廠據點名稱與有效經緯度座標！");
+    return;
+  }
+
+  await ensureBaseDbLoadedBeforeMerge();
+  if (!Array.isArray(window.DB.steelMills)) window.DB.steelMills = [...getB5SteelMills()];
+
+  window.DB.steelMills.unshift({
+    id: `MILL-${Date.now()}`,
+    region: document.getElementById("mill-region")?.value || "北美",
+    country: (document.getElementById("mill-country")?.value || "").trim(),
+    group: (document.getElementById("mill-group")?.value || "").trim(),
+    name,
+    process: (document.getElementById("mill-process")?.value || "").trim(),
+    lat,
+    lng,
+    capacity: (document.getElementById("mill-capacity")?.value || "").trim(),
+    note: (document.getElementById("mill-note")?.value || "").trim()
+  });
+
+  saveDraftToLocal();
+  renderMapMarkers();
+  closeModal("addMillModal");
+  if (leafletMap) leafletMap.flyTo([lat, lng], 7);
+  alert(`✅ 已將鋼廠「${name}」加入 B-5 地圖圖層！\n💡 請記得點擊頂部「儲存並發布至 GitHub」永久保存。`);
 }
 
 // ==================== 7. C-2 歐盟配額帳務結算 ====================
@@ -36188,6 +39152,20 @@ function deepMergeDatabases(remoteDb, localDb) {
         const newLogs = Array.isArray(incC.interactions) ? incC.interactions : [];
         const filteredOld = oldLogs.filter(o => !newLogs.some(n => n.date === o.date && n.location === o.location));
         existing.interactions = [...newLogs, ...filteredOld];
+        const oldContacts = Array.isArray(existing.contacts) ? existing.contacts : [];
+        const newContacts = Array.isArray(incC.contacts) ? incC.contacts : [];
+        if (newContacts.length > 0) {
+          const mergedCt = [...oldContacts];
+          newContacts.forEach(nc => {
+            const idx = mergedCt.findIndex(oc =>
+              (nc.email && oc.email && oc.email.toLowerCase() === nc.email.toLowerCase()) ||
+              (oc.name || "").trim().toLowerCase() === (nc.name || "").trim().toLowerCase()
+            );
+            if (idx >= 0) mergedCt[idx] = Object.assign({}, mergedCt[idx], nc);
+            else mergedCt.push(nc);
+          });
+          existing.contacts = mergedCt;
+        }
         if (incC.latestSummary) existing.latestSummary = incC.latestSummary;
         if (incC.visitDate) existing.visitDate = incC.visitDate;
         if (incC.annualDemand) existing.annualDemand = incC.annualDemand;
@@ -36247,7 +39225,7 @@ function deepMergeDatabases(remoteDb, localDb) {
     base.marketSummaries = Array.from(sumMap.values()).sort((a, b) => b.date.localeCompare(a.date));
   }
 
-  ["orderSummary", "crOrders", "esOrders", "egOrders", "quotas"].forEach(k => {
+  ["orderSummary", "crOrders", "esOrders", "egOrders", "quotas", "steelMills", "portsWarehouses"].forEach(k => {
     if (Array.isArray(incoming[k]) && incoming[k].length > 0) base[k] = incoming[k];
     else if (incoming[k] && typeof incoming[k] === "object" && !Array.isArray(incoming[k]) && Object.keys(incoming[k]).length > 0) {
       base[k] = incoming[k];
@@ -36369,6 +39347,20 @@ window.setRegionFilter = setRegionFilter;
 window.clearSearch = clearSearch;
 window.setB1CountryFilter = setB1CountryFilter;
 window.resetB1Filters = resetB1Filters;
+window.setB1ViewMode = setB1ViewMode;
+window.copySingleEmail = copySingleEmail;
+window.copyCompanyEmails = copyCompanyEmails;
+window.deleteCompanyContact = deleteCompanyContact;
+window.exportContactsCsv = exportContactsCsv;
+window.openBusinessCardModal = openBusinessCardModal;
+window.handleBizCardDragOver = handleBizCardDragOver;
+window.handleBizCardDragLeave = handleBizCardDragLeave;
+window.handleBizCardDrop = handleBizCardDrop;
+window.handleBizCardImageSelect = handleBizCardImageSelect;
+window.addEmptyBizCardRow = addEmptyBizCardRow;
+window.updatePendingBizCardField = updatePendingBizCardField;
+window.removePendingBizCard = removePendingBizCard;
+window.commitScannedBizCards = commitScannedBizCards;
 window.renderCustomers = renderCustomers;
 window.openCustomerModal = openCustomerModal;
 window.toggleDeepAnalysis = toggleDeepAnalysis;
@@ -36385,6 +39377,21 @@ window.resetB4Filters = resetB4Filters;
 window.jumpToCustomerFromB4 = jumpToCustomerFromB4;
 window.copyB4ActionBrief = copyB4ActionBrief;
 window.renderTrackers = renderTrackers;
+window.renderMapMarkers = renderMapMarkers;
+window.renderB5SidebarList = renderB5SidebarList;
+window.flyToB5Marker = flyToB5Marker;
+window.drawMapRadiusRings = drawMapRadiusRings;
+window.clearMapRadiusRings = clearMapRadiusRings;
+window.toggleTripRoutePanel = toggleTripRoutePanel;
+window.addTripRouteStop = addTripRouteStop;
+window.removeTripRouteStop = removeTripRouteStop;
+window.clearTripRoute = clearTripRoute;
+window.copyTripRouteSummary = copyTripRouteSummary;
+window.openAddMillModal = openAddMillModal;
+window.aiLookupSteelMillInfo = aiLookupSteelMillInfo;
+window.saveNewSteelMill = saveNewSteelMill;
+window.setB5CountryFilter = setB5CountryFilter;
+window.resetB5CountryFilter = resetB5CountryFilter;
 window.focusMapRegion = focusMapRegion;
 window.openModal = openModal;
 window.closeModal = closeModal;
