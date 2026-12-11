@@ -1085,8 +1085,211 @@ window.C1_STATE = {
   exporterFilter: "台灣",
   keyword: "",
   swotProduct: "CR",
-  swotMarket: "ALL"
+  swotMarket: "ALL",
+  c54Region: "ALL",
+  c54Country: "ALL",
+  c54Measure: "ALL",
+  c54Status: "ALL",
+  c54OnlyCsc: false,
+  c54OnlyOpp: false,
+  c54Keyword: ""
 };
+
+const C54_REGION_GROUPS = [
+  { id: "ALL", label: "🌐 全部地區", match: () => true },
+  { id: "NA",  label: "🇺🇸 北美 (美/加/墨)", match: c => /^(US|CA|MX)/i.test(c.country || "") },
+  { id: "EU",  label: "🇪🇺 歐洲與英國", match: c => /^(EU|UK|UA|TR|RU|COP30)/i.test(c.country || "") },
+  { id: "NEA", label: "🇰🇷 東北亞 (日/韓/中)", match: c => /^(KR|JP|CN)/i.test(c.country || "") },
+  { id: "SEA", label: "🇻🇳 東南亞 (越/泰/印/馬)", match: c => /^(VN|TH|ID|MY)/i.test(c.country || "") },
+  { id: "SAS", label: "🇧🇷 南亞/中南美/澳非", match: c => /^(BR|IN|PK|BD|PE|AU|ZA|SA|EG|IR|MA)/i.test(c.country || "") }
+];
+
+function setC54Filter(key, val) {
+  window.C1_STATE[key] = val;
+  if (key === "c54Region") {
+    window.C1_STATE.c54Country = "ALL";
+  }
+  renderC54WeeklySection();
+}
+
+function toggleC54Flag(key) {
+  window.C1_STATE[key] = !window.C1_STATE[key];
+  renderC54WeeklySection();
+}
+
+function resetC54Filters() {
+  window.C1_STATE.c54Region = "ALL";
+  window.C1_STATE.c54Country = "ALL";
+  window.C1_STATE.c54Measure = "ALL";
+  window.C1_STATE.c54Status = "ALL";
+  window.C1_STATE.c54OnlyCsc = false;
+  window.C1_STATE.c54OnlyOpp = false;
+  window.C1_STATE.c54Keyword = "";
+  const kwEl = document.getElementById("c54-keyword-input");
+  if (kwEl) kwEl.value = "";
+  const mEl = document.getElementById("c54-measure-select");
+  if (mEl) mEl.value = "ALL";
+  const sEl = document.getElementById("c54-status-select");
+  if (sEl) sEl.value = "ALL";
+  renderC54WeeklySection();
+}
+
+function splitC54DescriptionLatestAndHistory(desc) {
+  const txt = String(desc || "").trim();
+  if (!txt) return { latest: "", history: "" };
+  const lines = txt.split(/
++/).map(s => s.trim()).filter(Boolean);
+  if (lines.length <= 2 && txt.length <= 260) {
+    return { latest: txt, history: "" };
+  }
+  // 尋找最後一個日期標記（如 2026.11.30 / 2026/12/02）作為最新重點段落
+  let lastDateIdx = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^202\d[\.\/\-]\d{1,2}/.test(lines[i])) {
+      lastDateIdx = i;
+    }
+  }
+  if (lastDateIdx > 0) {
+    const latestPart = lines.slice(lastDateIdx).join("
+");
+    const olderPart = lines.slice(0, lastDateIdx).join("
+");
+    return { latest: latestPart, history: olderPart };
+  }
+  return {
+    latest: lines.slice(0, 2).join("
+"),
+    history: lines.slice(2).join("
+")
+  };
+}
+
+function renderC54WeeklySection() {
+  const c54Cases = getC1WeeklyCases();
+  const wDate = window.DB?.c54WeeklyDate || trade_data_date_fallback();
+  const dateBadge = document.getElementById("c54WeeklyDateBadge");
+  if (dateBadge) dateBadge.innerText = `基準日：${wDate}`;
+
+  const curReg = window.C1_STATE.c54Region || "ALL";
+  const regObj = C54_REGION_GROUPS.find(r => r.id === curReg) || C54_REGION_GROUPS[0];
+
+  // 1. 渲染區域膠囊列
+  const pillsEl = document.getElementById("c54RegionPills");
+  if (pillsEl) {
+    pillsEl.innerHTML = C54_REGION_GROUPS.map(g => {
+      const cnt = c54Cases.filter(g.match).length;
+      const active = g.id === curReg;
+      return `<button type="button" onclick="setC54Filter('c54Region', '${g.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${active ? "bg-blue-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${g.label} <span class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] ${active ? "bg-blue-700 text-blue-100" : "bg-white text-slate-600"}">${cnt}</span></button>`;
+    }).join("");
+  }
+
+  // 2. 更新國別下拉選單（依所選區域動態列出）
+  const regionScopedCases = c54Cases.filter(regObj.match);
+  const countrySel = document.getElementById("c54-country-select");
+  if (countrySel) {
+    const countries = Array.from(new Set(regionScopedCases.map(c => c.country).filter(Boolean))).sort();
+    const curCountry = window.C1_STATE.c54Country || "ALL";
+    countrySel.innerHTML = `<option value="ALL">全部國家 (${countries.length}國 / ${regionScopedCases.length}筆)</option>` +
+      countries.map(ct => {
+        const cnt = regionScopedCases.filter(c => c.country === ct).length;
+        return `<option value="${escapeHtml(ct)}" ${ct === curCountry ? "selected" : ""}>${escapeHtml(ct)} (${cnt})</option>`;
+      }).join("");
+  }
+
+  // 3. 更新戰情按鈕樣式
+  const cscBtn = document.getElementById("c54-btn-csc");
+  if (cscBtn) {
+    cscBtn.className = window.C1_STATE.c54OnlyCsc
+      ? "px-2.5 py-1.5 rounded-lg font-bold border border-rose-700 bg-rose-600 text-white shadow-sm transition"
+      : "px-2.5 py-1.5 rounded-lg font-bold border border-rose-300 bg-white text-rose-800 hover:bg-rose-50 transition";
+  }
+  const oppBtn = document.getElementById("c54-btn-opp");
+  if (oppBtn) {
+    oppBtn.className = window.C1_STATE.c54OnlyOpp
+      ? "px-2.5 py-1.5 rounded-lg font-bold border border-emerald-700 bg-emerald-600 text-white shadow-sm transition"
+      : "px-2.5 py-1.5 rounded-lg font-bold border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50 transition";
+  }
+
+  // 4. 多維度過濾 C54 案件
+  const curCountry = window.C1_STATE.c54Country || "ALL";
+  const curMeasure = window.C1_STATE.c54Measure || "ALL";
+  const curStatus = window.C1_STATE.c54Status || "ALL";
+  const onlyCsc = Boolean(window.C1_STATE.c54OnlyCsc);
+  const onlyOpp = Boolean(window.C1_STATE.c54OnlyOpp);
+  const kw = (window.C1_STATE.c54Keyword || "").trim().toLowerCase();
+
+  const filteredC54 = regionScopedCases.filter(c => {
+    if (curCountry !== "ALL" && c.country !== curCountry) return false;
+    if (curMeasure !== "ALL") {
+      const mt = String(c.measureType || "").toUpperCase();
+      if (curMeasure === "AD" && !mt.includes("AD")) return false;
+      if (curMeasure === "CVD" && !mt.includes("CVD")) return false;
+      if (curMeasure === "TRQ_SG" && !(mt.includes("TRQ") || mt.includes("SG") || mt.includes("配額"))) return false;
+      if (curMeasure === "CBAM_MP" && !(mt.includes("CBAM") || mt.includes("MELT") || mt.includes("MP") || mt.includes("EPD") || mt.includes("綠鋼"))) return false;
+    }
+    if (curStatus !== "ALL") {
+      const st = String(c.status || "");
+      if (curStatus === "已公告" && !(st.includes("公告") || st.includes("實施") || st.includes("公布"))) return false;
+      if (curStatus === "調查中" && !(st.includes("調查") || st.includes("申請") || st.includes("立案") || st.includes("傳聞"))) return false;
+      if (curStatus === "初判_終判" && !(st.includes("初判") || st.includes("終判") || st.includes("終裁") || st.includes("複查") || st.includes("複審"))) return false;
+    }
+    if (onlyCsc && !(c.cscAd === "Y" || String(c.affectsGroup || "").includes("Y"))) return false;
+    if (onlyOpp && c.opportunity !== "Y") return false;
+    if (kw) {
+      const tokens = kw.split(/\s+/).filter(Boolean);
+      const blob = JSON.stringify(c).toLowerCase();
+      if (!tokens.every(t => blob.includes(t))) return false;
+    }
+    return true;
+  });
+
+  const sumBar = document.getElementById("c54SummaryBar");
+  if (sumBar) {
+    const cscCnt = filteredC54.filter(c => c.cscAd === "Y" || String(c.affectsGroup || "").includes("Y")).length;
+    const oppCnt = filteredC54.filter(c => c.opportunity === "Y").length;
+    sumBar.innerHTML = `📋 目前顯示 <b>${regObj.label}</b>${curCountry !== "ALL" ? ` › <b>${escapeHtml(curCountry)}</b>` : ""}：共符合 <b>${filteredC54.length}</b> 筆 C54 案件（其中 <span class="text-rose-700">⚠️ 涉中鋼/集團 ${cscCnt} 筆</span>、<span class="text-emerald-700">✨ 轉單商機 ${oppCnt} 筆</span>）`;
+  }
+
+  const c54ListEl = document.getElementById("c54WeeklyCasesGrid");
+  if (c54ListEl) {
+    c54ListEl.innerHTML = filteredC54.map(c => {
+      const isOpp = c.opportunity === "Y";
+      const isCscAd = c.cscAd === "Y";
+      const isGroup = String(c.affectsGroup || "").includes("Y");
+      const splitDesc = splitC54DescriptionLatestAndHistory(c.description);
+      const hasHistoryBlock = Boolean(splitDesc.history || c.docRef);
+      return `
+        <div class="p-4 rounded-xl border ${isCscAd ? "border-rose-300 bg-rose-50/40" : (isOpp ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200 bg-white")} space-y-2 text-xs shadow-sm">
+          <div class="flex flex-wrap justify-between items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-black text-slate-900">${escapeHtml(c.country)}</span>
+              <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-bold">${escapeHtml(c.productRaw)}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(c.measureType)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              ${isCscAd ? `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold text-[10px]">⚠️ 涉中鋼AD</span>` : (isGroup ? `<span class="px-2 py-0.5 rounded bg-amber-600 text-white font-bold text-[10px]">集團相關</span>` : "")}
+              ${isOpp ? `<span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">✨ 轉單商機</span>` : ""}
+              ${c.status ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">${escapeHtml(c.status)}</span>` : ""}
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-600"><b>涉案／目標國：</b>${escapeHtml(c.targetCountries || "-")}</div>
+          ${c.millRates ? `<div class="p-2 rounded bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-line">${escapeHtml(c.millRates)}</div>` : ""}
+          ${splitDesc.latest ? `<p class="text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(splitDesc.latest)}</p>` : ""}
+          ${c.cscAnalysis ? `<div class="p-2.5 rounded bg-blue-50/80 border border-blue-200 text-blue-950 leading-relaxed whitespace-pre-line"><b>💡 中鋼應對／分析：</b>${escapeHtml(c.cscAnalysis)}</div>` : ""}
+          ${hasHistoryBlock ? `
+            <details class="pt-1 text-[11px]">
+              <summary class="cursor-pointer font-bold text-slate-500 hover:text-blue-900 select-none">▶ 展開完整歷史沿革與中鋼文號</summary>
+              <div class="mt-1.5 p-2.5 rounded bg-slate-50 border border-slate-200 text-slate-600 space-y-1.5 whitespace-pre-line">
+                ${splitDesc.history ? `<div>${escapeHtml(splitDesc.history)}</div>` : ""}
+                ${c.docRef ? `<div class="font-mono text-[10px] text-slate-500 border-t border-slate-200 pt-1">📎 相關文號／案號：${escapeHtml(c.docRef)}</div>` : ""}
+              </div>
+            </details>
+          ` : ""}
+        </div>
+      `;
+    }).join("") || `<div class="col-span-full p-6 text-center text-xs text-slate-400">目前 C54 篩選條件下無符合案件，請切換其他地區或點選「重設 C54 篩選」。</div>`;
+  }
+}
 
 const C1_MARKET_PROFILES = {
   "🇺🇸 美國": {
@@ -1588,52 +1791,8 @@ function renderTradeBarriers() {
     }).join("") || `<tr><td colspan="7" class="p-6 text-center text-xs text-slate-400">無符合篩選條件的稅率紀錄，請放寬篩選條件或清除關鍵字。</td></tr>`;
   }
 
-  // 渲染 C54 每週最新動態卡片（依市場與關鍵字過濾）
-  const mFilter = window.C1_STATE.marketFilter || "ALL";
-  const pFilter = window.C1_STATE.productFilter || "ALL";
-  const kw = (window.C1_STATE.keyword || "").trim().toLowerCase();
-
-  const filteredC54 = c54Cases.filter(c => {
-    if (mFilter !== "ALL") {
-      const cleanM = mFilter.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
-      if (!c.country.includes(cleanM)) return false;
-    }
-    if (pFilter !== "ALL" && c.product !== "ALL" && c.product !== pFilter) return false;
-    if (kw) {
-      const tokens = kw.split(/\s+/).filter(Boolean);
-      const blob = JSON.stringify(c).toLowerCase();
-      if (!tokens.every(t => blob.includes(t))) return false;
-    }
-    return true;
-  });
-
-  const c54ListEl = document.getElementById("c54WeeklyCasesGrid");
-  if (c54ListEl) {
-    c54ListEl.innerHTML = filteredC54.slice(0, 30).map(c => {
-      const isOpp = c.opportunity === "Y";
-      const isCscAd = c.cscAd === "Y";
-      return `
-        <div class="p-4 rounded-xl border ${isCscAd ? "border-rose-300 bg-rose-50/40" : (isOpp ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200 bg-white")} space-y-2 text-xs">
-          <div class="flex flex-wrap justify-between items-center gap-1.5">
-            <div class="flex items-center gap-1.5">
-              <span class="font-black text-slate-900">${escapeHtml(c.country)}</span>
-              <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-bold">${escapeHtml(c.productRaw)}</span>
-              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(c.measureType)}</span>
-            </div>
-            <div class="flex items-center gap-1">
-              ${isCscAd ? `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold text-[10px]">⚠️ 涉中鋼AD</span>` : ""}
-              ${isOpp ? `<span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">✨ 轉單商機</span>` : ""}
-              ${c.status ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">${escapeHtml(c.status)}</span>` : ""}
-            </div>
-          </div>
-          <div class="text-[11px] text-slate-600"><b>涉案／目標國：</b>${escapeHtml(c.targetCountries || "-")}</div>
-          ${c.millRates ? `<div class="p-2 rounded bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-line">${escapeHtml(c.millRates)}</div>` : ""}
-          ${c.description ? `<p class="text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(c.description)}</p>` : ""}
-          ${c.cscAnalysis ? `<div class="p-2 rounded bg-blue-50/80 border border-blue-200 text-blue-950 leading-relaxed whitespace-pre-line"><b>💡 中鋼應對／分析：</b>${escapeHtml(c.cscAnalysis)}</div>` : ""}
-        </div>
-      `;
-    }).join("") || `<div class="col-span-full p-6 text-center text-xs text-slate-400">目前篩選條件下無 C54 每週動態紀錄。</div>`;
-  }
+  // 渲染 C54 每週最新動態（獨立區域＋戰情標籤篩選）
+  renderC54WeeklySection();
 }
 
 function trade_data_date_fallback() {
@@ -1678,6 +1837,9 @@ function addNewBarrierRule() {
 }
 
 window.setC1Filter = setC1Filter;
+window.setC54Filter = setC54Filter;
+window.toggleC54Flag = toggleC54Flag;
+window.resetC54Filters = resetC54Filters;
 window.onC1KeywordInput = onC1KeywordInput;
 window.handleC1ExcelDragOver = handleC1ExcelDragOver;
 window.handleC1ExcelDragLeave = handleC1ExcelDragLeave;
