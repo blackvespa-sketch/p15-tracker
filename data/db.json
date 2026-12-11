@@ -2560,7 +2560,11 @@
       "title": "推進 2027 年 1 月到貨專船直航報價（HRC/CRC 大批量固定價，注意 9 月後亞馬遜河乾季水位）",
       "detail": "來源：中鋼-115-C500-1595 巴西市調報告。客戶位於 Manaus 自貿區不受配額限制、自有碼頭日卸 7,000~8,800 MT，拒絕指數連動，偏好 3 個月 90,000 MT 固定價專船直航。",
       "pic": "中貿 P15 / 杭州熱聯",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "QUOTE_WINDOW",
+      "steelType": "HR/PO",
+      "estVolume": "7,000~8,800 MT",
+      "winAngle": "客戶已進入補庫或季初搶額度窗口，可立即依規格試算報價爭取成交。"
     },
     {
       "id": "TRK-BR202607-02",
@@ -2570,7 +2574,11 @@
       "title": "追蹤下期冷軋第一類（VIP）配額開放後之 CR 補庫詢價與 90 天以上授信架構",
       "detail": "來源：中鋼-115-C500-1595 巴西市調報告。ACI 享有 Ceará 州稅務優惠與 VIP 配額，待消化完近期抵港之 5.8 萬噸庫存後將重啟 CR 採購。",
       "pic": "中貿 P15 / 杭州熱聯",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "QUOTE_WINDOW",
+      "steelType": "CR",
+      "estVolume": "5.8 萬噸",
+      "winAngle": "客戶已進入補庫或季初搶額度窗口，可立即依規格試算報價爭取成交。"
     },
     {
       "id": "TRK-BR202607-03",
@@ -2580,7 +2588,11 @@
       "title": "維持透過大型貿易商控管巴西信用風險，控量高價避免觸發 AD，並善用鍍鋅 88.1 萬噸未縮減配額開發高值鍍鋅",
       "detail": "來源：中鋼-115-C500-1595 巴西市調報告。巴西新制熱冷軋配額砍 30%（鍍鋅未減），且研究導入 Melt & Pour 熔鑄地查核。",
       "pic": "中貿 P15 / 中鋼 C54",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "RISK_GUARDRAIL",
+      "steelType": "GI/EG",
+      "estVolume": "88.1 萬噸",
+      "winAngle": "提前鎖定配額窗口、透過大型貿易商控管信用與稅務風險，將有限額度集中於高毛利規格。"
     },
     {
       "id": "TRK-EU202602-01",
@@ -2590,7 +2602,11 @@
       "title": "協同 TK Germany 推動比利時 Vergalle 電鍍鋅 (EG) 專案（年需求 2~3 萬噸，DC01 Chromate 0.6/1.0~2.0mm）",
       "detail": "來源：中鋼-115-C500-0395 比德英市調報告。歐盟 EG 無配額限制，客戶後段烤漆用於機櫃與控制箱，可克服中鋼 Rolling Mark 問題。",
       "pic": "中貿 P15",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "QUOTE_WINDOW",
+      "steelType": "GI/EG",
+      "estVolume": "2~3 萬噸",
+      "winAngle": "客戶已進入補庫或季初搶額度窗口，可立即依規格試算報價爭取成交。"
     },
     {
       "id": "TRK-EU202602-02",
@@ -2600,7 +2616,11 @@
       "title": "確認 TK 熱冷軋 CBAM 分攤款項（上限 €25/MT）於 2026/9/30 會計年度前匯款結清並強化船期配額控管",
       "detail": "來源：中鋼-115-C500-0395 比德英市調報告。TK 不接受訂單折抵，要求於 9/30 前直接匯款支付。",
       "pic": "中貿 P15",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "RISK_GUARDRAIL",
+      "steelType": "CR",
+      "estVolume": "依專案/季配額",
+      "winAngle": "提前鎖定配額窗口、透過大型貿易商控管信用與稅務風險，將有限額度集中於高毛利規格。"
     },
     {
       "id": "TRK-UK202602-01",
@@ -2610,7 +2630,11 @@
       "title": "對接 Tata UK 1B 熱軋配額（23 萬噸/年）母材需求，並推廣英國免配額厚規冷軋（2.4~3.0mm）與 >2.0mm 厚規鍍鋅",
       "detail": "來源：中鋼-115-C500-0395 比德英市調報告。Tata 關閉高爐與 CAL 線（電爐延至 2030），對外購扁鋼胚/熱軋需求殷切；>2.0mm 厚規鍍鋅中鋼可供應至 2.4mm 具加碼報價優勢。",
       "pic": "中貿 P15",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "QUOTE_WINDOW",
+      "steelType": "GI/EG",
+      "estVolume": "23 萬噸",
+      "winAngle": "客戶已進入補庫或季初搶額度窗口，可立即依規格試算報價爭取成交。"
     },
     {
       "id": "TRK-CA202610-01",
@@ -2620,7 +2644,11 @@
       "title": "評估於 A36 / CSA 38W / 44W 多重認證鋼板 MTR 規格欄加註「API 650 Group」材料符合性聲明",
       "detail": "來源：中鋼-115-C500-2232 加拿大市調報告。加西常壓儲油槽板年需求逾 3 萬噸（含 1/4 吋 × 10 呎寬薄板），請 T21/T26 確認各鋼種群組歸屬、厚度上限及免責聲明文字。",
       "pic": "中鋼 T26 / T21 / 中貿 P15",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "TECH_UNLOCK",
+      "steelType": "PLT",
+      "estVolume": "3 萬噸",
+      "winAngle": "一旦完成材證註記（如 API 650）、製程微調或試軋驗證，即可打開長期常態性專案訂單。"
     },
     {
       "id": "TRK-CA202610-02",
@@ -2630,7 +2658,11 @@
       "title": "推進特殊鋼板開發：Terra Nova A514 延至 3 吋 (76.2mm)、Russel AR200/225 農機薄板 (700 MT/年)、Varsteel 350ET 橋樑板 (600 MT)",
       "detail": "來源：中鋼-115-C500-2232 加拿大市調報告。另須評估 Varsteel 厚規熱軋小鋼胚/對切軋製 ~13 噸鋼捲方案以符合 Delta 廠 22.5~25 噸及 Saga 船運 18 噸限制。",
       "pic": "中鋼 T26 / T11 / 中貿 P15",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "TECH_UNLOCK",
+      "steelType": "PLT",
+      "estVolume": "700 MT/年",
+      "winAngle": "一旦完成材證註記（如 API 650）、製程微調或試軋驗證，即可打開長期常態性專案訂單。"
     },
     {
       "id": "TRK-CA202610-03",
@@ -2640,7 +2672,11 @@
       "title": "擴大供應 Cascadia 加西資料中心/配電箱冷軋，並通知 TK Accelis 入單時正確填寫下游客戶 End User",
       "detail": "來源：中鋼-115-C500-2232 加拿大市調報告。Stelco 停供冷軋鍍面造成加國月缺 3~3.5 萬噸；另修正訂單系統中已於 2024 被 Russel 併購之舊客戶名稱誤列。",
       "pic": "中貿 P15",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "QUOTE_WINDOW",
+      "steelType": "CR",
+      "estVolume": "3~3.5 萬噸",
+      "winAngle": "客戶已進入補庫或季初搶額度窗口，可立即依規格試算報價爭取成交。"
     },
     {
       "id": "TRK-EU202611-01",
@@ -2650,7 +2686,11 @@
       "title": "跟進 Carl Spaeter 每季 4,000 噸車用鋼規格清單與 RC60 送樣試製，並鎖定 HFS 年需 5,000 噸 DC06 深衝冷軋",
       "detail": "來源：中鋼-115-C500-2447 德英市調報告。歐盟冷軋受 20.7% AD 限制，優先將有限實績配額配置於車用與 DC06 高毛利訂單。",
       "pic": "中貿 P15 / 中鋼 C54",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "TECH_UNLOCK",
+      "steelType": "RC/EPD",
+      "estVolume": "4,000 噸",
+      "winAngle": "一旦完成材證註記（如 API 650）、製程微調或試軋驗證，即可打開長期常態性專案訂單。"
     },
     {
       "id": "TRK-UK202611-01",
@@ -2660,7 +2700,11 @@
       "title": "推進英國冷軋替代酸洗料（Steel & Alloy HC340LA 年需 3,500~4,500 噸）、Upton 2.5/3.0mm 機櫃冷軋與 Top Tubes 授權用途熱軋報價",
       "detail": "來源：中鋼-115-C500-2447 德英市調報告。英國冷軋無配額限制，採多家併船（湊滿 3,000 噸）降低海運費提升競爭力；同步追蹤 Steelpark 與 AMDS 定期詢價回饋。",
       "pic": "中貿 P15",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "SPEC_SUBSTITUTION",
+      "steelType": "HR/PO",
+      "estVolume": "3,500~4,500 噸",
+      "winAngle": "對手交期延誤／品質瑕疵（如 SDI 鏽皮）或當地熱軋配額用罄，中鋼憑尺寸齊全與高品質直接切入替代。"
     },
     {
       "id": "TRK-US202610-02",
@@ -2670,7 +2714,11 @@
       "title": "推進美西 EG 電鍍鋅缺口（洽弘運/弘博擔任 IOR）及 2027 Q1/Q2 G90 熱浸鍍鋅（48\"/60\" 寬、14G Gr.50）進口轉單",
       "detail": "來源：中貿 P15/P101 美國出差報告（2026/10/21）。美西塗裝電鍍廠將關閉 EG 產線造成明年大缺口；Reliance 將本土配額留給 GL，G90 轉向進口。",
       "pic": "中貿 P15 / Hartree Metallia",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "SPEC_SUBSTITUTION",
+      "steelType": "GI/EG",
+      "estVolume": "依專案/季配額",
+      "winAngle": "對手交期延誤／品質瑕疵（如 SDI 鏽皮）或當地熱軋配額用罄，中鋼憑尺寸齊全與高品質直接切入替代。"
     },
     {
       "id": "TRK-US202610-03",
@@ -2680,7 +2728,11 @@
       "title": "推進 2027 年 3~4 月到港 2,500~3,000 MT 冷軋採購，並配合資料中心支架（每月 250~400 MT CR/GI）6 個月鎖價避險方案",
       "detail": "來源：中貿 P15/P101 美國出差報告（2026/10/21）。CSC 供應厚規特規 CR、CSVC 供應薄規 CR 與 60\" P&O 替代本土熱軋。",
       "pic": "中貿 P15 / Hartree Metallia",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "SPEC_SUBSTITUTION",
+      "steelType": "HR/PO",
+      "estVolume": "2,500~3,000 MT",
+      "winAngle": "對手交期延誤／品質瑕疵（如 SDI 鏽皮）或當地熱軋配額用罄，中鋼憑尺寸齊全與高品質直接切入替代。"
     },
     {
       "id": "TRK-US202610-04",
@@ -2690,7 +2742,11 @@
       "title": "跟進 63-3/8\" 超寬冷軋（供 Schneider Electric 資料中心機櫃）下月追訂 Duplicate order 及肯塔基 Eminence 廠 14G Gr.33/36 詢單",
       "detail": "來源：中貿 P15/P101 美國出差報告（2026/10/21）。本土鋼廠 SDI 因軋入鏽皮烤漆起泡賠償報廢，客戶全面轉向中鋼超寬冷軋。",
       "pic": "中貿 P15 / Hartree Metallia",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "SPEC_SUBSTITUTION",
+      "steelType": "CR",
+      "estVolume": "依專案/季配額",
+      "winAngle": "對手交期延誤／品質瑕疵（如 SDI 鏽皮）或當地熱軋配額用罄，中鋼憑尺寸齊全與高品質直接切入替代。"
     },
     {
       "id": "TRK-US202610-05",
@@ -2700,7 +2756,11 @@
       "title": "將 Maas-Hansen 納入 Metallia 在途/現貨清單（Spot list）自動寄送名單，並鞏固終端指定 CSC/CSVC 獨家深衝冷軋供應",
       "detail": "來源：中貿 P15/P101 美國出差報告（2026/10/22）。供應 Google 等資料中心長達 5~10 年專案。",
       "pic": "中貿 P15 / Hartree Metallia",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "QUOTE_WINDOW",
+      "steelType": "CR",
+      "estVolume": "依專案/季配額",
+      "winAngle": "客戶已進入補庫或季初搶額度窗口，可立即依規格試算報價爭取成交。"
     },
     {
       "id": "TRK-KR202505-01",
@@ -2710,7 +2770,11 @@
       "title": "善用 KS 認證擴大防火門 EG 供應至每季 3,000 MT，回饋研發改善 R-COATING 偏深色差，並評估 DRUM 桶身與 LCD 背板 SECD 規格",
       "detail": "來源：韓國釜山地區 EG 客戶拜訪出差報告（2025/05/19）。近期已成交約 2,600 MT EG 訂單。",
       "pic": "中貿 P15 / 技術研發",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "TECH_UNLOCK",
+      "steelType": "GI/EG",
+      "estVolume": "3,000 MT",
+      "winAngle": "一旦完成材證註記（如 API 650）、製程微調或試軋驗證，即可打開長期常態性專案訂單。"
     },
     {
       "id": "TRK-KR202505-02",
@@ -2720,7 +2784,11 @@
       "title": "協調廠內品保解決 EG 鋼捲側面掉鋅粉問題（對標 POSCO 出廠鋼刷清潔工序），善用 TS/伸長率優勢切入三星貼膜鋼板供應鏈",
       "detail": "來源：韓國釜山地區 EG 客戶拜訪出差報告（2025/05/19）。DCM 為韓國最大 VCM/PCM 貼膜鋼板廠，供應三星全球家電廠。",
       "pic": "中貿 P15 / 品保技術",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "TECH_UNLOCK",
+      "steelType": "PLT",
+      "estVolume": "依專案/季配額",
+      "winAngle": "一旦完成材證註記（如 API 650）、製程微調或試軋驗證，即可打開長期常態性專案訂單。"
     },
     {
       "id": "TRK-UK202611-02",
@@ -2730,7 +2798,11 @@
       "title": "追蹤 William King 搪瓷鋼 EY7116A001 試用報告、Tata Steel Park 1~2 月船期冷軋詢價及 Cooper & Jackson 寬幅 HC380 / NGO 電磁鋼推廣",
       "detail": "來源：中貿-115-P100-0695 英德出差報告（2026/11/17~18）。",
       "pic": "中貿 P15 / Belmont",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "TECH_UNLOCK",
+      "steelType": "ES",
+      "estVolume": "依專案/季配額",
+      "winAngle": "一旦完成材證註記（如 API 650）、製程微調或試軋驗證，即可打開長期常態性專案訂單。"
     },
     {
       "id": "INTEL-20261126-SALZGITTER-1",
@@ -2740,7 +2812,11 @@
       "title": "推進英國 3 月船期 2,000 噸冷軋及 1,000~1,400 噸補庫訂單排程，確保 4 月前抵港",
       "detail": "來源：NotebookLM: 11/26 SALGITTER來訪（2026-11-26）",
       "pic": "中貿 P15",
-      "status": "待處理"
+      "status": "待處理",
+      "oppType": "QUOTE_WINDOW",
+      "steelType": "CR",
+      "estVolume": "2,000 噸",
+      "winAngle": "客戶已進入補庫或季初搶額度窗口，可立即依規格試算報價爭取成交。"
     },
     {
       "id": "INTEL-20261126-SALZGITTER-2",
@@ -2750,7 +2826,11 @@
       "title": "規劃 2027 年 3 月起啟動 7/1 歐盟新年度配額（4~5 月船期）預售作業，目標先鎖定至少 50% 季配額",
       "detail": "來源：NotebookLM: 11/26 SALGITTER來訪（2026-11-26）",
       "pic": "中貿 P15",
-      "status": "待處理"
+      "status": "待處理",
+      "oppType": "RISK_GUARDRAIL",
+      "steelType": "CR",
+      "estVolume": "依專案/季配額",
+      "winAngle": "提前鎖定配額窗口、透過大型貿易商控管信用與稅務風險，將有限額度集中於高毛利規格。"
     },
     {
       "id": "INTEL-20261112-BAOSTEEL-1",
@@ -2760,7 +2840,11 @@
       "title": "密切追蹤 2027/1/11 韓國對中反傾銷終裁公告及 MIP 地板價水準，評估中鋼非汽車一般料與鍍面產品補位機會",
       "detail": "來源：NotebookLM: 11/12 寶鋼來訪（2026-11-12）",
       "pic": "中貿 P15",
-      "status": "待處理"
+      "status": "待處理",
+      "oppType": "SPEC_SUBSTITUTION",
+      "steelType": "CR",
+      "estVolume": "依專案/季配額",
+      "winAngle": "對手交期延誤／品質瑕疵（如 SDI 鏽皮）或當地熱軋配額用罄，中鋼憑尺寸齊全與高品質直接切入替代。"
     },
     {
       "id": "INTEL-20261110-JFE-NA-2",
@@ -2770,7 +2854,11 @@
       "title": "緊盯 2027 年 1 月美國對韓鋼鐵反傾銷/配額請願案進展，準備於 2~3 月重啟對 VEST Tube 的熱冷軋常態供料",
       "detail": "來源：NotebookLM: 11/10 JFE America來訪（2026-11-10）",
       "pic": "中貿 P15",
-      "status": "待處理"
+      "status": "待處理",
+      "oppType": "RISK_GUARDRAIL",
+      "steelType": "ES",
+      "estVolume": "依專案/季配額",
+      "winAngle": "提前鎖定配額窗口、透過大型貿易商控管信用與稅務風險，將有限額度集中於高毛利規格。"
     },
     {
       "id": "INTEL-20261105-TOYOTA-TSUSHO-1",
@@ -2780,7 +2868,11 @@
       "title": "追蹤 Toyota 北美 Hybrid 動力總成專案明年初定案之電磁鋼規格（如 20CS1200、50A800），協同車用團隊提出報價方案",
       "detail": "來源：NotebookLM: 11/5 豐通來訪（2026-11-05）",
       "pic": "中貿 P15",
-      "status": "待處理"
+      "status": "待處理",
+      "oppType": "QUOTE_WINDOW",
+      "steelType": "ES",
+      "estVolume": "依專案/季配額",
+      "winAngle": "客戶已進入補庫或季初搶額度窗口，可立即依規格試算報價爭取成交。"
     },
     {
       "id": "TRK-US202610-01",
@@ -2790,7 +2882,11 @@
       "title": "供應 16G×60\"、12G×72\" 寬薄冷軋並協調集團廠支援 10G 鍍鋅/鍍鋁鋅",
       "detail": "填補 Stelco 關閉加國鍍鋅產線後的市場缺口，支援其 Johnson Controls 與 Amazon 資料中心配電箱專案。",
       "pic": "中貿 P15 / 集團廠",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "SPEC_SUBSTITUTION",
+      "steelType": "GI/EG",
+      "estVolume": "依專案/季配額",
+      "winAngle": "對手交期延誤／品質瑕疵（如 SDI 鏽皮）或當地熱軋配額用罄，中鋼憑尺寸齊全與高品質直接切入替代。"
     },
     {
       "id": "TRK-US202610-06",
@@ -2800,7 +2896,11 @@
       "title": "落實 2027 年全美製桶冷軋專案（塗油量 ≤ 50mg/m²、零黑粉、零針孔、單捲 ≤ 20 MT）",
       "detail": "透過 Steelforce 供應 Fontana 與休士頓廠。",
       "pic": "中貿 P15 / 產線",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "TECH_UNLOCK",
+      "steelType": "CR",
+      "estVolume": "20 MT",
+      "winAngle": "一旦完成材證註記（如 API 650）、製程微調或試軋驗證，即可打開長期常態性專案訂單。"
     },
     {
       "id": "TRK-EMW-20261204-01",
@@ -2810,7 +2910,11 @@
       "title": "推進 2 月底前可裝船訂單與 3 月排程報價溝通",
       "detail": "針對客戶對 3 月漲價轉趨謹慎的回饋，優先確認 2 月底前裝船訂單，並核對各市場配額與清關時程。",
       "pic": "中貿 P15",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "QUOTE_WINDOW",
+      "steelType": "CR",
+      "estVolume": "依專案/季配額",
+      "winAngle": "客戶已進入補庫或季初搶額度窗口，可立即依規格試算報價爭取成交。"
     },
     {
       "id": "TRK-01",
@@ -2820,7 +2924,11 @@
       "title": "歐盟尚可接單額度 24,198 MT 分配與 3 月船期推進",
       "detail": "中鋼額度剩餘 4,677 MT + 中鴻轉讓 13,783 MT + 可申請自由額度 5,738 MT = 24,198 MT。",
       "pic": "中貿 P15 / 中鋼 C54",
-      "status": "進行中"
+      "status": "進行中",
+      "oppType": "RISK_GUARDRAIL",
+      "steelType": "CR",
+      "estVolume": "24,198 MT",
+      "winAngle": "提前鎖定配額窗口、透過大型貿易商控管信用與稅務風險，將有限額度集中於高毛利規格。"
     }
   ],
   "quotas": [
