@@ -2982,8 +2982,8 @@
       "country": "南歐/義西",
       "mill": "Steel hot-rolled coil index domestic, exw Italy (MB-STE-0892)",
       "product": "HR",
-      "price": "€801.88/MT",
-      "note": "[2026-12-10] 漲跌 -9.12 (-1.12%)"
+      "price": "€811/MT",
+      "note": "[2026-12-09] 漲跌 2.67 (0.33%)"
     },
     {
       "region": "歐洲",
@@ -3302,8 +3302,8 @@
       "country": "美國",
       "mill": "Steel cold-rolled coil, fob mill US (MB-STE-0185)",
       "product": "CR",
-      "price": "$1,808/MT (原 $82/cwt)",
-      "note": "[2026-12-10] 漲跌 2 (2.50%)"
+      "price": "$1,764/MT (原 $80/cwt)",
+      "note": "[2026-12-03] 漲跌 1 (1.27%)"
     },
     {
       "region": "北美",
@@ -3318,8 +3318,8 @@
       "country": "美國",
       "mill": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
       "product": "HR",
-      "price": "$1,551/MT (原 $70.36/cwt)",
-      "note": "[2026-12-10] 漲跌 -0.13 (-0.18%)"
+      "price": "$1,554/MT (原 $70.49/cwt)",
+      "note": "[2026-12-09] 漲跌 0.3 (0.43%)"
     },
     {
       "region": "中南美",
@@ -3431,8 +3431,8 @@
       "detail": "維持 50% 鋼鐵 232 關稅，因本土冷軋高達 $1,600~1,700/ST，進口仍具套利空間。近期韓國輸美暴增，引發本土鋼廠反傾銷請願。"
     }
   ],
-  "marketUpdatedAt": "2026-12-11",
-  "marketSource": "Fastmarkets Steel prices & news Daily 20261211.pdf",
+  "marketUpdatedAt": "2026-12-10",
+  "marketSource": "Fastmarkets Steel prices & news Daily 20261210.pdf",
   "priceHistory": [
     {
       "date": "2026-02-30",
@@ -4911,6 +4911,30 @@
       "change": "0.00%"
     },
     {
+      "date": "2026-12-09",
+      "symbol": "MB-STE-0892",
+      "product": "HR",
+      "region": "歐洲",
+      "country": "南歐/義西",
+      "label": "Steel hot-rolled coil index domestic, exw Italy (MB-STE-0892)",
+      "priceMt": 811,
+      "currency": "EUR",
+      "rawPrice": "€811/MT",
+      "change": "0.33%"
+    },
+    {
+      "date": "2026-12-09",
+      "symbol": "MB-STE-0184",
+      "product": "HR",
+      "region": "北美",
+      "country": "美國",
+      "label": "Steel hot-rolled coil index, fob mill US Midwest (MB-STE-0184)",
+      "priceMt": 1554,
+      "currency": "USD",
+      "rawPrice": "$1,554/MT (原 $70.49/cwt)",
+      "change": "0.43%"
+    },
+    {
       "date": "2026-12-10",
       "symbol": "MB-STE-0892",
       "product": "HR",
@@ -4968,6 +4992,26 @@
         "亞洲對美出口雖面臨各項貿易救濟措施，但南韓冷軋零稅率將促使其維持對北美高出口量，對其他亞洲鋼廠銷美形成價格基準壓抑。"
       ],
       "p15Action": "1. 掌握北美進口缺口：美加熱軋突破 1,400 美元/短噸且現貨短缺，下游客戶轉向進口，P15 應加速盤點冷軋（CR）及電鍍鋅（EG）可外銷美加配額，把握當前北美高溢價行情適度跟進提價。\n2. 緊盯南韓 CR 競爭動向：南韓主要鋼廠在美冷軋 AD 複審初裁獲零稅率，對美輸出競爭力極強，P15 在北美接單時應避開與 POSCO/現代直接拚常規品價格，側重利基型 CR 及客製化 EG/ES 產品以維持利潤區間。\n3. 電磁鋼（ES）拓展策略：乘北美高階鋼材與板材供應鏈吃緊之際，加強爭取美洲變壓器與馬達廠的 ES 長約訂單，規避熱冷軋大宗品價格波動風險。"
+    },
+    {
+      "date": "2026-12-10",
+      "source": "Fastmarkets Steel prices & news Daily 20261210.pdf (Gemini 摘要)",
+      "cleanNewsText": "[P.1] Source: dashboard.fastmarkets.com/m/ce24cc55-ee9d-4381-9784-bb \u0000 704fdd69\n[P.1] US assigns preliminary duties on OCTG from South Korea\n[P.1] By Bridget Peach - Wednesday 09 December\n[P.1] The US Department of Commerce has assigned preliminary anti-dumping duties on certain oil country tubular goods (OCTG) from South Korea, according to a Federal Register notice released on Tuesday December 8.\n[P.1] On Tuesday, Commerce determined that certain OCTG from South Korea were being sold at less than normal value during the period of review (POR) from September 1, 2024, through August 31, 2025.\n[P.1] Hot-rolled coil news\n[P.1] US South HRC index breaches $70 per\n[P.1] By Rijuta Dey - Wednesday 09 December\n[P.1] Hot-rolled coil prices in the US South surpassed the $1,400 per short ton threshold as market participants accepted mill price increases amid lingering tight supply.\n[P.1] Fastmarkets’ weekly steel hot-rolled coil index, fob mill US South was calculated at $70.19 per hundredweight ($1,403.80 per short ton) on\n[P.1] Wednesday December 9, up by $0.89 per cwt, or 1.28%, from $69.30 per cwt\n[P.1] This is the highest price recorded since the index was \u0000 rst assessed in January\n[P.1] Inputs were collected in the buyer and seller sub-indices in a range of $68.25- 72.50 per cwt, representing deals, o \u0000 ers and general indications of the spot\n[P.1] On the same day, Fastmarkets’ daily steel hot-rolled coil index, fob mill US\n[P.1] Midwest was calculated at $70.49 per cwt ($1,409.80 per short ton), up by $1 per cwt, or 1.44%, from $69.49 per cwt a week earlier on December 2.\n[P.1] Lead times remain extended at six to 10 weeks.\n[P.1] US Midwest HRC continues upward\n[P.1] By Bridget Peach - Wednesday 09 December\n[P.1] Hot-rolled coil prices in the US Midwest rose to $70.49 per hundredweight on Wednesday amid few o \u0000 ers in the tight domestic market.\n[P.1] Fastmarkets’ daily steel hot-rolled coil index, fob mill US Midwest, was calculated at $70.49 per hundredweight ($1,409.80 per short ton) on\n[P.1] Wednesday December 9, up by $0.30 per cwt or 0.43% from $70.19 per cwt on Tuesday December 8, and up by $1 per cwt or 1.44% from $69.49 per cwt a week earlier on December 2.\n[P.1] Fastmarkets and referred to in the material as Fastmarkets and is subject to your compliance with and agreement to the terms of your license agreement with Fastmarkets and our Terms of Use: https://www.fastmarkets.com/terms-of-use.\n[P.1] If you need additional access please contact: hello@fastmarkets.com\n[P.1] Daily Market Newsletter\n[P.1] Thursday 10 December 2026\n[P.1] As a result, Commerce assigned several South Korean exporters/producers the following weighted-average dumping margins:\n[P.1] ILJIN Steel Corporation 1.22%\n[P.1] SeAH Steel Corporation 0%\n[P.1] Review-Speci \u0000 c Rate for Non-Examined 1.22%\n[P.1] At the beginning of the POR, in September 2024, South Korea exported 53,428 tonnes of OCTG to the US, according to data from the US\n[P.1] International Trade Administration. In January 2025, that volume rose by 115.92% to 115,360 tonnes.\n[P.1] Inputs were collected in an approximate range of $70-71 per cwt in the buyer sub-index, representing general indications of the spot market.\n[P.1] Inputs were rolled over in the seller sub-index due to a lack of liquidity.\n[P.1] Heard in the market\n[P.1] Market participants continued to report a tight domestic market shaped by strong demand, limited inventories, and little relief from imports.\n[P.1] Sources have also said that there are few to no o \u0000 ers on the spot market below the $1,400 per short ton threshold.\n[P.1] Lead times remain extended at six to 10 weeks.\n[P.1] Quote of the day \"It is very tight out there, and it has been challenging,\" a Midwest distributor said, referencing the domestic spot market.\n[P.1] European hot-rolled coil prices rise amid\n[P.1] By Ivelina Nikolova - Wednesday 09 December\n[P.1] Local hot-rolled coil (HRC) prices increased in Northern Europe and Italy on a slight improvement in activity and limited market supply, sources told Fastmarkets on Wednesday December 9.\n[P.1] In Northern Europe, trading picked up slightly on Wednesday, while mills were targeting higher levels, but buyers were still hesitant to accept them, sources\n[P.1] A buyer source reported deals at €810 ($880) per tonne ex-works and o \u0000 ers up to €830 per tonne ex-works. The higher price was discarded due to limited buying interest at this level.\n[P.1] A second buyer reported an indication of workable levels for January within €800-810 per tonne ex-works and a higher indication in the range of €820- 830 per tonne ex-works for the \u0000 rst quarter of 2027. The higher range was discarded due to a lack of details around the material delivery time.\n[P.1] \u0000 liates, doing business as\n[P.1] © Fastmarkets Global Limited 2026, all rights reserved.\n[P.2] As a result, Fastmarkets’ daily steel hot-rolled coil index domestic, exw\n[P.2] Northern Europe was calculated at €807.50 per tonne on Wednesday\n[P.2] December 9, up by €4.17 per tonne day on day from €803.33 per tonne on\n[P.2] The index was up by €6.87 per tonne week on week and by €43.50 per tonne\n[P.2] The second buyer said there was a shortage of material in the market, with limited availability at traditional mills pushing prices higher.\n[P.2] The same source added that a major Italian producer with distribution operations in Germany had reduced supplies to its German location, further restricting material availability in the region.\n[P.2] Meanwhile, Italian HRC prices continued to move higher relative to Northern\n[P.2] Europe due to tighter domestic supply and limited import options, sources\n[P.2] Fastmarkets’ daily steel hot-rolled coil index domestic, exw Italy was calculated at €811 per tonne on Wednesday December 9, up by €2.67 per tonne day on day from €808.33 per tonne on December 8.\n[P.2] The index was up by €10.17 per tonne week on week and by €65.17 per tonne\n[P.2] The market was still relatively quiet on Wednesday after a public holiday in\n[P.2] Italy the previous day.\n[P.2] A trade source reported an indication of workable levels at €810 per tonne ex- works on December 9 and o \u0000 ers at €820 per tonne ex-works.\n[P.2] This was slightly higher than prices heard in the previous days, when sources reported indications of workable levels within €800-820 per tonne ex-works, in line with o \u0000 ers heard from the leading producer on Friday December 4.\n[P.2] Fastmarkets reported on December 3 that, although the hot end at Acciai",
+      "macroPolicy": [
+        "美國商務部對自南韓進口之特定油井管（OCTG）做出反傾銷行政複查初裁，ILJIN Steel 為 1.22%、SeAH Steel 為 0%，其他未受審廠商稅率為 1.22%。"
+      ],
+      "steelDynamics": [
+        "美國熱軋價格持續衝高：美南熱軋指數升至 70.19 美元/cwt（約 1,403.80 美元/短噸），創指數設立以來新高；美中西部熱軋指數漲至 70.49 美元/cwt（約 1,409.80 美元/短噸），現貨市場低於 1,400 美元/短噸報價幾近絕跡，鋼廠交期拉長至 6-10 週。",
+        "歐洲熱軋價格走揚：北歐熱軋指數升至 807.50 歐元/噸，主要鋼廠推動報價至 810-830 歐元/噸；義大利熱軋指數達 811 歐元/噸，受鋼廠減量與進口資源有限帶動，月漲幅超過 65 歐元/噸。"
+      ],
+      "competitorMoves": [
+        "南韓油井管廠在美反傾銷初裁中獲得低稅率至零稅率，有助於其維持在北美管材市場的競爭力。",
+        "義大利主要鋼廠縮減對德國分支之供貨，導致歐洲在地現貨供應進一步收緊並推動鋼價。"
+      ],
+      "taiwanAsia": [
+        "南韓對美管材關稅風險暫時受控，美歐熱軋母材價格維持強勁漲勢，對亞洲扁平材外銷報價形成堅實成本支撐與上漲預期。"
+      ],
+      "p15Action": "歐美熱軋母材價格續創新高且交期大幅拉長（美國交期達 6-10 週），顯示歐美現貨供應嚴重吃緊。P15 外銷團隊應把握此波國際鋼價強勁漲勢，對冷軋（CR）外銷歐美市場積極拉抬報價；同時針對電磁鋼（ES）與電鍍鋅（EG）等下游終端買家，以母材成本推升與進口窗口縮窄為由，提前落實 2027 年第一季接單價位並加速訂單鎖定。"
     },
     {
       "date": "2026-12-09",
