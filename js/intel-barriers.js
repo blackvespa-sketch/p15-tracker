@@ -88,15 +88,27 @@ function getLocalGeminiApiKey() {
   return (localStorage.getItem(LOCAL_GEMINI_KEY_STORAGE) || "").trim();
 }
 
+window.B3_STATE = {
+  chartCurrency: "USD",
+  digestDays: 7,
+  tableRegion: "ALL",
+  tableProduct: "ALL"
+};
+
 function syncLocalGeminiKeyInput() {
   const input = document.getElementById("localGeminiApiKeyInput");
   const status = document.getElementById("localGeminiKeyStatus");
+  const copyAiBtn = document.getElementById("btnCopyCompactNewsAi");
   const key = getLocalGeminiApiKey();
   if (input) input.value = key;
   if (status) {
     status.innerText = key
-      ? "✅ 已設定本機 Gemini API Key（僅存於本機 localStorage，不會上傳 GitHub）"
-      : "ℹ️ 未設定本機 Key（可點「📋 複製精簡新聞給 AI」貼回，省約 85% Token）";
+      ? "✅ 已設定本機 Gemini API Key（拖曳 PDF 時自動產出中文摘要，無需手動複製）"
+      : "ℹ️ 未設定本機 Key（可點右上方「📋 複製精簡新聞給 AI」貼回，省約 85% Token）";
+  }
+  if (copyAiBtn) {
+    if (key) copyAiBtn.classList.add("hidden");
+    else copyAiBtn.classList.remove("hidden");
   }
 }
 
@@ -405,6 +417,247 @@ function getAllPriceHistory() {
   return Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
 }
 
+// ==================== B-3 階段性行情自動總結（一週結論 ／ 一個月趨勢） ====================
+function setB3DigestDays(days) {
+  window.B3_STATE.digestDays = days;
+  const b7 = document.getElementById("b3-digest-btn-7");
+  const b30 = document.getElementById("b3-digest-btn-30");
+  if (b7 && b30) {
+    b7.className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (days === 7 ? "bg-indigo-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
+    b30.className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (days === 30 ? "bg-indigo-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
+  }
+  renderB3PeriodDigest();
+}
+
+function computeB3PeriodDigestData(days) {
+  const history = getAllPriceHistory();
+  const summaries = getAllMarketSummaries();
+  const allDates = Array.from(new Set(history.map(h => h.date))).sort();
+  const latestDate = allDates[allDates.length - 1] || new Date().toISOString().slice(0, 10);
+  const latestMs = Date.parse(`${latestDate}T00:00:00`) || Date.now();
+  const cutoffMs = latestMs - days * 86400 * 1000;
+  const cutoffIso = new Date(cutoffMs).toISOString().slice(0, 10);
+
+  const keyBenchmarks = [
+    { symbol: "MB-STE-0185", name: "🇺🇸 美國本土出廠 CR", unit: "USD", priority: 1 },
+    { symbol: "MB-STE-0181", name: "🇺🇸 美國進口 DDP Houston CR", unit: "USD", priority: 2 },
+    { symbol: "MB-STE-0026", name: "🇪🇺 北歐本土出廠 CR", unit: "EUR", priority: 3 },
+    { symbol: "MB-STE-0044", name: "🇪🇺 北歐進口 CFR CR", unit: "EUR", priority: 4 },
+    { symbol: "MB-STE-0184", name: "🇺🇸 美國中西部本土 HR", unit: "USD", priority: 5 },
+    { symbol: "MB-STE-0028", name: "🇪🇺 北歐本土出廠 HR", unit: "EUR", priority: 6 },
+    { symbol: "MB-STE-0186", name: "🇺🇸 美國本土出廠 HDG", unit: "USD", priority: 7 },
+    { symbol: "MB-STE-0145", name: "🇨🇳 中國出口 FOB CR", unit: "USD", priority: 8 }
+  ];
+
+  const metrics = [];
+  keyBenchmarks.forEach(bm => {
+    const pts = history.filter(h => h.symbol === bm.symbol).sort((a, b) => a.date.localeCompare(b.date));
+    if (pts.length === 0) return;
+    const endPt = pts[pts.length - 1];
+    // 找區間內最早的一筆（若區間內只有一筆則往前抓最近一筆作基準）
+    const inWindow = pts.filter(p => p.date >= cutoffIso);
+    let startPt = inWindow.length >= 2 ? inWindow[0] : (pts.length >= 2 ? pts[pts.length - 2] : pts[0]);
+    const diff = Math.round((endPt.priceMt - startPt.priceMt) * 10) / 10;
+    const pct = startPt.priceMt > 0 ? ((diff / startPt.priceMt) * 100).toFixed(2) : "0.00";
+    metrics.push({
+      ...bm,
+      startDate: startPt.date,
+      endDate: endPt.date,
+      startVal: startPt.priceMt,
+      endVal: endPt.priceMt,
+      diff,
+      pct: Number(pct)
+    });
+  });
+
+  const periodSums = summaries.filter(s => s.date >= cutoffIso);
+  const activeSums = periodSums.length > 0 ? periodSums : summaries.slice(0, days <= 7 ? 2 : 5);
+  const macroList = [];
+  const steelList = [];
+  const compList = [];
+  const actionsList = [];
+
+  activeSums.forEach(s => {
+    (s.macroPolicy || []).forEach(x => { if (!x.includes("本期無新增") && macroList.length < 4) macroList.push(`[${s.date}] ${x}`); });
+    (s.steelDynamics || []).forEach(x => { if (!x.includes("詳見下方") && steelList.length < 4) steelList.push(`[${s.date}] ${x}`); });
+    (s.competitorMoves || []).forEach(x => { if (!x.includes("本期無新增") && compList.length < 3) compList.push(`[${s.date}] ${x}`); });
+    if (s.p15Action && !s.p15Action.includes("已設定本機 Gemini") && actionsList.length < 2) {
+      actionsList.push(`[${s.date}] ${s.p15Action}`);
+    }
+  });
+
+  // 計算美歐利差
+  const usDomCr = metrics.find(m => m.symbol === "MB-STE-0185")?.endVal || 0;
+  const usImpCr = metrics.find(m => m.symbol === "MB-STE-0181")?.endVal || 0;
+  const euDomCr = metrics.find(m => m.symbol === "MB-STE-0026")?.endVal || 0;
+  const euImpCr = metrics.find(m => m.symbol === "MB-STE-0044")?.endVal || 0;
+
+  return {
+    days,
+    cutoffIso,
+    latestDate,
+    metrics,
+    usSpread: usDomCr && usImpCr ? Math.round(usDomCr - usImpCr) : null,
+    euSpread: euDomCr && euImpCr ? Math.round(euDomCr - euImpCr) : null,
+    macroList,
+    steelList,
+    compList,
+    actionsList,
+    summaryCount: activeSums.length
+  };
+}
+
+function renderB3PeriodDigest() {
+  const box = document.getElementById("b3PeriodDigestContainer");
+  if (!box) return;
+
+  const days = window.B3_STATE.digestDays || 7;
+  const d = computeB3PeriodDigestData(days);
+  const periodTitle = days <= 7 ? "近 7 天（一週行情結論）" : "近 30 天（一個月趨勢總結）";
+
+  const metricCards = d.metrics.slice(0, 6).map(m => {
+    const sym = m.unit === "EUR" ? "€" : "$";
+    const isUp = m.diff > 0;
+    const isDown = m.diff < 0;
+    const badgeCls = isUp ? "bg-rose-100 text-rose-800" : (isDown ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600");
+    const arrow = isUp ? `▲ +${sym}${Math.abs(m.diff).toLocaleString()} (+${m.pct}%)` : (isDown ? `▼ -${sym}${Math.abs(m.diff).toLocaleString()} (${m.pct}%)` : "➡️ 持平 (0%)");
+    return `
+      <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+        <div class="text-[11px] font-bold text-slate-700 truncate" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</div>
+        <div class="flex items-baseline justify-between gap-1">
+          <span class="text-base font-black text-slate-900">${sym}${m.endVal.toLocaleString()}<span class="text-[10px] font-normal text-slate-500">/MT</span></span>
+          <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${badgeCls}">${arrow}</span>
+        </div>
+        <div class="text-[10px] text-slate-400">區間基準：${sym}${m.startVal.toLocaleString()} (${m.startDate.slice(5)}) &rarr; ${m.endDate.slice(5)}</div>
+      </div>
+    `;
+  }).join("");
+
+  const spreadHtml = `
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold text-blue-900">🇺🇸 美國本土 CR vs 進口 DDP Houston 價差</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">本土出廠高於進口完稅價，反映美國買家進口補庫誘因</div>
+        </div>
+        <div class="text-lg font-black text-blue-950 shrink-0 ml-2">${d.usSpread !== null ? `+$${d.usSpread.toLocaleString()}/MT` : "-"}</div>
+      </div>
+      <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold text-amber-900">🇪🇺 北歐本土 CR vs 進口 CFR 價差（需扣 AD+CBAM）</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">須搭配 A-4 扣除 20.7% AD 與 CBAM 評估實際競爭力</div>
+        </div>
+        <div class="text-lg font-black text-amber-950 shrink-0 ml-2">${d.euSpread !== null ? `+€${d.euSpread.toLocaleString()}/MT` : "-"}</div>
+      </div>
+    </div>
+  `;
+
+  const renderBulletList = (arr, emptyMsg) => arr.length
+    ? `<ul class="list-disc pl-4 space-y-1 text-slate-700 leading-relaxed">${arr.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`
+    : `<p class="text-slate-400">${emptyMsg}</p>`;
+
+  const aiHtml = window.__B3_AI_PERIOD_DIGEST__ && window.__B3_AI_PERIOD_DIGEST__.days === days
+    ? `<div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-300 text-indigo-950 space-y-1.5">
+        <div class="font-extrabold text-indigo-900">✨ Gemini AI 深度週／月戰情研判：</div>
+        <div class="leading-relaxed whitespace-pre-line">${escapeHtml(window.__B3_AI_PERIOD_DIGEST__.text)}</div>
+      </div>`
+    : "";
+
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <span>統計區間：<b>${d.cutoffIso} ~ ${d.latestDate}</b>（${periodTitle}｜彙整 ${d.summaryCount} 期日報與價格曲線）</span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${metricCards}</div>
+    ${spreadHtml}
+    ${aiHtml}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+        <div class="font-extrabold text-slate-900">📌 期間重點行情與供需脈動</div>
+        ${renderBulletList([...d.steelList, ...d.compList].slice(0, 4), "累積更多每日 PDF 後將自動彙整此區間供需變化。")}
+      </div>
+      <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 space-y-1.5">
+        <div class="font-extrabold text-rose-950">⚖️ 政策貿易壁壘與 P15 應對結論</div>
+        ${renderBulletList([...d.macroList, ...d.actionsList].slice(0, 4), "持續追蹤各國關稅與配額動態。")}
+      </div>
+    </div>
+  `;
+
+  window.__LAST_B3_DIGEST__ = { periodTitle, d };
+}
+
+async function runAiPeriodDigest() {
+  const apiKey = getLocalGeminiApiKey();
+  if (!apiKey) {
+    alert("⚠️ 請先在下方「本機 Gemini API Key」欄位儲存您的 Key，即可一鍵請 Gemini 產出週／月深度戰情總結！");
+    return;
+  }
+  const days = window.B3_STATE.digestDays || 7;
+  const d = computeB3PeriodDigestData(days);
+  const btn = document.getElementById("b3-ai-digest-btn");
+  if (btn) btn.innerText = "⏳ AI 分析中...";
+
+  try {
+    const { preferred } = await resolveAvailableGeminiModel(apiKey);
+    const metricsText = d.metrics.map(m => `${m.name}: ${m.startVal} -> ${m.endVal} (${m.diff >= 0 ? "+" : ""}${m.diff}, ${m.pct}%)`).join("\n");
+    const newsText = [...d.steelList, ...d.macroList, ...d.compList].join("\n");
+    const prompt = [
+      `請擔任中貿國際 P15（扁平材外銷：冷軋 CR、電磁鋼 ES、電鍍鋅 EG）資深市場分析師，根據以下「${days <= 7 ? "近一週" : "近一個月"}」的價格變化與新聞摘要，用繁體中文產出一份精煉的【階段性行情結論與接單策略建議】（分三點：1. 美國與歐洲價格趨勢與利差判讀、2. 競廠與貿易政策關鍵變數、3. P15 未來兩週報價與接單建議）：`,
+      `\n【價格變化數據】\n${metricsText}`,
+      `\n【期間新聞與政策重點】\n${newsText}`
+    ].join("\n");
+
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferred)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.25 }
+        })
+      }
+    );
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const outText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    window.__B3_AI_PERIOD_DIGEST__ = { days, text: outText.trim() };
+    renderB3PeriodDigest();
+  } catch (err) {
+    alert("❌ AI 深度彙整失敗：" + err.message);
+  } finally {
+    if (btn) btn.innerText = "✨ AI 深度彙整";
+  }
+}
+
+function copyB3PeriodDigest() {
+  const info = window.__LAST_B3_DIGEST__;
+  if (!info) return;
+  const { periodTitle, d } = info;
+  const lines = [
+    `【中貿國際 P15 | Fastmarkets ${periodTitle}（${d.cutoffIso} ~ ${d.latestDate}）】`,
+    ...d.metrics.slice(0, 6).map(m => {
+      const sym = m.unit === "EUR" ? "€" : "$";
+      return `• ${m.name}：${sym}${m.startVal} → ${sym}${m.endVal}/MT（${m.diff >= 0 ? "+" : ""}${m.diff}, ${m.pct}%）`;
+    }),
+    d.usSpread !== null ? `• 美國本土 vs 進口 DDP 利差：+$${d.usSpread}/MT` : "",
+    d.euSpread !== null ? `• 北歐本土 vs 進口 CFR 利差：+€${d.euSpread}/MT` : "",
+    ...(window.__B3_AI_PERIOD_DIGEST__?.text ? ["\n【AI 戰情研判】\n" + window.__B3_AI_PERIOD_DIGEST__.text] : [])
+  ].filter(Boolean);
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("✅ 已複製階段性行情結論至剪貼簿！")).catch(() => alert(lines.join("\n")));
+}
+
+// ==================== 價格走勢圖（單一幣別獨立視角，清晰易判讀） ====================
+function setChartCurrency(curr) {
+  window.B3_STATE.chartCurrency = curr;
+  const bUsd = document.getElementById("chart-curr-USD");
+  const bEur = document.getElementById("chart-curr-EUR");
+  if (bUsd && bEur) {
+    bUsd.className = "px-3 py-1.5 " + (curr === "USD" ? "font-bold bg-emerald-700 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+    bEur.className = "px-3 py-1.5 " + (curr === "EUR" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+  }
+  renderPriceTrendChart();
+}
+
 function setChartProduct(prod) {
   currentChartProduct = prod;
   const idMap = { "CR": "chart-btn-CR", "HR": "chart-btn-HR", "HDG/GL": "chart-btn-HDG" };
@@ -422,57 +675,92 @@ function renderPriceTrendChart() {
   if (!canvas || typeof Chart === "undefined") return;
 
   const history = getAllPriceHistory();
-  const region = window.CURRENT_REGION || "ALL";
+  const curCurr = window.B3_STATE.chartCurrency || "USD";
+  const symChar = curCurr === "EUR" ? "€" : "$";
 
-  let filtered = history.filter(h => h.product === currentChartProduct);
-  if (region !== "ALL") {
-    const regFiltered = filtered.filter(h => h.region && h.region.includes(region));
-    if (regFiltered.length > 0) filtered = regFiltered;
-  }
+  // 精選核心指標並賦予簡潔中文標籤（避免冗長英文指標全名）
+  const friendlyMeta = {
+    "MB-STE-0185": { label: "🇺🇸 美國本土出廠 CR", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0181": { label: "🇺🇸 美國進口 DDP Houston CR", dashed: true, color: "#0284c7" },
+    "MB-STE-0103": { label: "🇧🇷 南美進口 CFR CR", dashed: true, color: "#d97706" },
+    "MB-STE-0145": { label: "🇨🇳 中國出口 FOB CR", dashed: true, color: "#64748b" },
+    "MB-STE-0026": { label: "🇪🇺 北歐本土出廠 CR", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0044": { label: "🇪🇺 北歐進口 CFR CR", dashed: true, color: "#059669" },
+    "MB-STE-0184": { label: "🇺🇸 美國中西部本土 HR", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0180": { label: "🇺🇸 美國進口 DDP Houston HR", dashed: true, color: "#0284c7" },
+    "MB-STE-0144": { label: "🇨🇳 中國出口 FOB HR", dashed: true, color: "#64748b" },
+    "MB-STE-0028": { label: "🇪🇺 北歐本土出廠 HR", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0046": { label: "🇪🇺 北歐進口 CFR HR", dashed: true, color: "#059669" },
+    "MB-STE-0186": { label: "🇺🇸 美國本土出廠 HDG", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0030": { label: "🇪🇺 北歐本土出廠 HDG", dashed: false, color: "#1e3a8a" },
+    "MB-STE-0091": { label: "🇪🇺 北歐進口 CFR HDG", dashed: true, color: "#059669" }
+  };
 
-  const prioritySymbols = [
-    "MB-STE-0185", "MB-STE-0181", "MB-STE-0026", "MB-STE-0044", "MB-STE-0103", "MB-STE-0145",
-    "MB-STE-0184", "MB-STE-0180", "MB-STE-0028", "MB-STE-0046", "MB-STE-0102", "MB-STE-0144",
-    "MB-STE-0186", "MB-STE-0030", "MB-STE-0091", "MB-STE-0104", "MB-STE-0009"
-  ];
-
+  let filtered = history.filter(h => h.product === currentChartProduct && h.currency === curCurr);
   const allDates = Array.from(new Set(filtered.map(h => h.date))).sort();
+
   const bySymbol = {};
   filtered.forEach(item => {
     if (!bySymbol[item.symbol]) {
+      const fm = friendlyMeta[item.symbol];
       bySymbol[item.symbol] = {
         symbol: item.symbol,
-        label: item.label.replace(/\s*\(MB-STE-\d+\)/, ""),
-        currency: item.currency,
-        region: item.region,
+        label: fm ? fm.label : item.label.replace(/\s*\(MB-STE-\d+\)/, ""),
+        dashed: fm ? fm.dashed : item.label.toLowerCase().includes("import"),
+        color: fm ? fm.color : null,
         points: {}
       };
     }
     bySymbol[item.symbol].points[item.date] = item.priceMt;
   });
 
-  let seriesList = Object.values(bySymbol);
-  seriesList.sort((a, b) => {
-    const ia = prioritySymbols.indexOf(a.symbol);
-    const ib = prioritySymbols.indexOf(b.symbol);
+  const orderKeys = Object.keys(friendlyMeta);
+  let seriesList = Object.values(bySymbol).sort((a, b) => {
+    const ia = orderKeys.indexOf(a.symbol);
+    const ib = orderKeys.indexOf(b.symbol);
     return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-  });
-  seriesList = seriesList.slice(0, 7);
+  }).slice(0, 4);
 
-  const palette = ["#1d4ed8", "#dc2626", "#059669", "#d97706", "#7c3aed", "#0891b2", "#4b5563"];
+  // 渲染圖表上方速覽卡片（顯示每條線的最新價格與期初至今變化）
+  const spreadBox = document.getElementById("b3ChartSpreadCards");
+  if (spreadBox) {
+    spreadBox.innerHTML = seriesList.slice(0, 3).map(s => {
+      const vals = allDates.map(d => s.points[d]).filter(v => v !== undefined && v !== null);
+      const latestV = vals.length ? vals[vals.length - 1] : 0;
+      const firstV = vals.length ? vals[0] : 0;
+      const diff = Math.round((latestV - firstV) * 10) / 10;
+      return `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-slate-800">${escapeHtml(s.label)}</div>
+            <div class="text-[10px] text-slate-500">${s.dashed ? "虛線（進口／出口行情）" : "實線（當地鋼廠出廠價）"}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-base font-black text-blue-950">${symChar}${latestV.toLocaleString()}</div>
+            <div class="text-[10px] font-bold ${diff > 0 ? "text-rose-700" : (diff < 0 ? "text-emerald-700" : "text-slate-400")}">${diff > 0 ? `▲ +${symChar}${diff}` : (diff < 0 ? `▼ -${symChar}${Math.abs(diff)}` : "持平")}</div>
+          </div>
+        </div>
+      `;
+    }).join("") || `<div class="col-span-full p-3 rounded-xl bg-slate-50 text-slate-400 text-center">此幣別與鋼種尚無累積走勢數據，請上傳 Fastmarkets PDF 累積。</div>`;
+  }
+
+  const fallbackPalette = ["#1e3a8a", "#059669", "#d97706", "#64748b"];
   const datasets = seriesList.map((s, idx) => {
-    const color = palette[idx % palette.length];
+    const color = s.color || fallbackPalette[idx % fallbackPalette.length];
+    const vals = allDates.map(d => s.points[d] !== undefined ? s.points[d] : null);
+    const nonNull = vals.filter(v => v !== null);
+    const latestTag = nonNull.length ? ` [${symChar}${nonNull[nonNull.length - 1].toLocaleString()}]` : "";
     return {
-      label: `${s.label} (${s.currency}/MT)`,
-      data: allDates.map(d => s.points[d] !== undefined ? s.points[d] : null),
+      label: `${s.label}${latestTag}`,
+      data: vals,
       borderColor: color,
-      backgroundColor: color + "22",
-      yAxisID: s.currency === "EUR" ? "yEUR" : "yUSD",
+      backgroundColor: color + "18",
+      borderDash: s.dashed ? [6, 4] : [],
       tension: 0.25,
       spanGaps: true,
-      borderWidth: 2.5,
-      pointRadius: 4,
-      pointHoverRadius: 6
+      borderWidth: s.dashed ? 2.5 : 3,
+      pointRadius: 4.5,
+      pointHoverRadius: 6.5
     };
   });
 
@@ -488,28 +776,24 @@ function renderPriceTrendChart() {
       maintainAspectRatio: false,
       interaction: { mode: "index", intersect: false },
       plugins: {
-        legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+        legend: { position: "top", labels: { boxWidth: 18, font: { size: 12, weight: "bold" } } },
         tooltip: {
           callbacks: {
-            label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toLocaleString() : "-"}`
+            label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y !== null ? symChar + ctx.parsed.y.toLocaleString() + "/MT" : "-"}`
           }
         }
       },
       scales: {
-        yUSD: {
+        y: {
           type: "linear",
           position: "left",
-          title: { display: true, text: "USD / MT", font: { size: 11, weight: "bold" } },
-          ticks: { font: { size: 10 } }
+          title: { display: true, text: `${curCurr} / MT（公噸均價）`, font: { size: 11, weight: "bold" } },
+          ticks: {
+            font: { size: 11 },
+            callback: (val) => `${symChar}${Number(val).toLocaleString()}`
+          }
         },
-        yEUR: {
-          type: "linear",
-          position: "right",
-          grid: { drawOnChartArea: false },
-          title: { display: true, text: "EUR / MT", font: { size: 11, weight: "bold" } },
-          ticks: { font: { size: 10 } }
-        },
-        x: { ticks: { font: { size: 11 } } }
+        x: { ticks: { font: { size: 11, weight: "bold" } } }
       }
     }
   });
@@ -575,7 +859,7 @@ function renderMarketSummaries() {
   const isAutoDraft = String(chosen.source || "").includes("自動萃取");
   const autoNotice = isAutoDraft
     ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 flex flex-wrap items-center justify-between gap-2">
-        <span>💡 <b>目前為離線分欄快篩版：</b>若已設定本機 Gemini API Key，拖曳 PDF 時會自動產出中文四大摘要與 P15 建議；未設定 Key 也可點「<b>📋 複製精簡新聞給 AI（省 85% Token）</b>」後貼回。</span>
+        <span>💡 <b>目前為離線分欄快篩版：</b>設定本機 Gemini API Key 後，拖曳 PDF 即可全自動產出中文四大摘要與 P15 建議。</span>
        </div>`
     : "";
 
@@ -704,6 +988,7 @@ function saveMarketSummaryForm() {
 
   upsertMarketSummaryObject(newObj);
   renderMarketSummaries();
+  renderB3PeriodDigest();
   const selectEl = document.getElementById("summaryDateSelect");
   if (selectEl) {
     selectEl.value = date;
@@ -793,13 +1078,71 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
   return compactNewsText;
 }
 
+// ==================== B-3 扁平材報價明細表（美國、歐洲優先排序 ＋ 地區／產品多維篩選） ====================
+const B3_REGION_PRIORITY_LIST = [
+  { id: "ALL", label: "🌐 全部市場", rank: 0, match: () => true },
+  { id: "US",  label: "🇺🇸 美國 (優先)", rank: 1, match: r => (r.country || "").includes("美") || (r.mill || "").includes("US") },
+  { id: "EU",  label: "🇪🇺 歐洲 (優先)", rank: 2, match: r => (r.region || "").includes("歐") || (r.country || "").includes("歐") || (r.country || "").includes("德") || (r.country || "").includes("比") },
+  { id: "UK",  label: "🇬🇧 英國", rank: 3, match: r => (r.region || "").includes("英") || (r.country || "").includes("英") },
+  { id: "CA",  label: "🇨🇦 加拿大", rank: 4, match: r => (r.country || "").includes("加") },
+  { id: "SA",  label: "🇧🇷 中南美/巴西", rank: 5, match: r => (r.region || "").includes("中南美") || (r.country || "").includes("巴") || (r.country || "").includes("南美") },
+  { id: "KR",  label: "🇰🇷 韓國", rank: 6, match: r => (r.region || "").includes("韓") || (r.country || "").includes("韓") },
+  { id: "OTH", label: "🌏 中國/亞洲/其他", rank: 7, match: r => !["美", "歐", "德", "比", "英", "加", "巴", "南美", "韓"].some(k => `${r.region || ""}${r.country || ""}`.includes(k)) }
+];
+
+const B3_PRODUCT_PILLS = [
+  { id: "ALL",    label: "全部鋼種" },
+  { id: "CR",     label: "冷軋 (CR)" },
+  { id: "HR",     label: "熱軋 (HR)" },
+  { id: "HDG/GL", label: "鍍鋅 (HDG/GL)" },
+  { id: "EG",     label: "電鍍鋅 (EG)" }
+];
+
+function getB3MarketPriorityRank(r) {
+  for (let i = 1; i < B3_REGION_PRIORITY_LIST.length; i++) {
+    if (B3_REGION_PRIORITY_LIST[i].match(r)) return B3_REGION_PRIORITY_LIST[i].rank;
+  }
+  return 99;
+}
+
+function getB3MarketPriorityBadge(r) {
+  const rank = getB3MarketPriorityRank(r);
+  if (rank === 1) return `<span class="inline-block px-1.5 py-0.5 rounded bg-blue-900 text-white text-[10px] font-bold mr-1">🇺🇸 美國</span>`;
+  if (rank === 2) return `<span class="inline-block px-1.5 py-0.5 rounded bg-indigo-800 text-white text-[10px] font-bold mr-1">🇪🇺 歐洲</span>`;
+  if (rank === 3) return `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-800 text-white text-[10px] font-bold mr-1">🇬🇧 英國</span>`;
+  if (rank === 4) return `<span class="inline-block px-1.5 py-0.5 rounded bg-teal-700 text-white text-[10px] font-bold mr-1">🇨🇦 加拿大</span>`;
+  if (rank === 5) return `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-700 text-white text-[10px] font-bold mr-1">🇧🇷 中南美</span>`;
+  if (rank === 6) return `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-700 text-white text-[10px] font-bold mr-1">🇰🇷 韓國</span>`;
+  return `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold mr-1">🌏 其他</span>`;
+}
+
+function setB3TableRegion(id) {
+  window.B3_STATE.tableRegion = id;
+  renderMarketPrices();
+}
+
+function setB3TableProduct(id) {
+  window.B3_STATE.tableProduct = id;
+  renderMarketPrices();
+}
+
+function resetB3TableFilters() {
+  window.B3_STATE.tableRegion = "ALL";
+  window.B3_STATE.tableProduct = "ALL";
+  const srcSel = document.getElementById("b3TableSourceSelect");
+  if (srcSel) srcSel.value = "ALL";
+  const sInput = document.getElementById("b3TableSearchInput");
+  if (sInput) sInput.value = "";
+  renderMarketPrices();
+}
+
 function setMarketTableMode(mode) {
   currentMarketTableMode = mode;
   const btnLatest = document.getElementById("tbl-mode-LATEST");
   const btnHist = document.getElementById("tbl-mode-HISTORY");
   if (btnLatest && btnHist) {
-    btnLatest.className = "px-3 py-1 " + (mode === "LATEST" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
-    btnHist.className = "px-3 py-1 " + (mode === "HISTORY" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+    btnLatest.className = "px-3 py-1.5 " + (mode === "LATEST" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+    btnHist.className = "px-3 py-1.5 " + (mode === "HISTORY" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
   }
   renderMarketPrices();
 }
@@ -821,18 +1164,23 @@ function updateMarketDateBadge() {
 
 function renderMarketPrices() {
   updateMarketDateBadge();
+  renderB3PeriodDigest();
   renderPriceTrendChart();
   renderMarketSummaries();
 
   const tbody = document.getElementById("competitorTableBody");
   if (!tbody) return;
-  const region = window.CURRENT_REGION || "ALL";
-  const search = (document.getElementById("globalSearch")?.value || "").toLowerCase();
+  const globalReg = window.CURRENT_REGION || "ALL";
+  const globalSearch = (document.getElementById("globalSearch")?.value || "").toLowerCase();
+  const localSearch = (document.getElementById("b3TableSearchInput")?.value || "").trim().toLowerCase();
+  const srcFilter = document.getElementById("b3TableSourceSelect")?.value || "ALL";
+  const curRegPill = window.B3_STATE.tableRegion || "ALL";
+  const curProdPill = window.B3_STATE.tableProduct || "ALL";
 
-  let rowsToRender = [];
+  let baseRows = [];
   if (currentMarketTableMode === "HISTORY") {
     const hist = getAllPriceHistory().slice().sort((a, b) => b.date.localeCompare(a.date));
-    rowsToRender = hist.map(h => ({
+    baseRows = hist.map(h => ({
       region: h.region,
       country: h.country,
       mill: h.label,
@@ -842,29 +1190,75 @@ function renderMarketPrices() {
     }));
   } else {
     const dbCompetitors = Array.isArray(window.DB?.competitors) ? window.DB.competitors : [];
-    rowsToRender = extraMarketPrices.length > 0
+    baseRows = extraMarketPrices.length > 0
       ? [...extraMarketPrices, ...dbCompetitors.filter(c => !String(c.mill || "").includes("(MB-STE-"))]
       : (dbCompetitors.length > 0 ? dbCompetitors : DEFAULT_FAST_PRICES);
   }
 
-  const filtered = rowsToRender.filter(item => {
-    if (region !== "ALL" && item.region && !item.region.includes(region)) return false;
-    if (search && !JSON.stringify(item).toLowerCase().includes(search)) return false;
+  // 渲染地區優先膠囊列
+  const regPillsEl = document.getElementById("b3TableRegionPills");
+  if (regPillsEl) {
+    regPillsEl.innerHTML = B3_REGION_PRIORITY_LIST.map(rp => {
+      const cnt = baseRows.filter(rp.match).length;
+      const active = curRegPill === rp.id;
+      return `<button type="button" onclick="setB3TableRegion('${rp.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${active ? "bg-blue-900 text-white shadow-sm" : "bg-white border border-slate-300 text-slate-700 hover:bg-blue-50"}">${rp.label} <span class="ml-0.5 text-[10px] opacity-80">(${cnt})</span></button>`;
+    }).join("");
+  }
+
+  // 渲染產品鋼種膠囊列
+  const prodPillsEl = document.getElementById("b3TableProductPills");
+  if (prodPillsEl) {
+    prodPillsEl.innerHTML = B3_PRODUCT_PILLS.map(pp => {
+      const active = curProdPill === pp.id;
+      return `<button type="button" onclick="setB3TableProduct('${pp.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${active ? "bg-teal-700 text-white border-teal-700" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}">${pp.label}</button>`;
+    }).join("");
+  }
+
+  const regObj = B3_REGION_PRIORITY_LIST.find(x => x.id === curRegPill) || B3_REGION_PRIORITY_LIST[0];
+
+  let filtered = baseRows.filter(item => {
+    if (globalReg !== "ALL" && item.region && !item.region.includes(globalReg)) return false;
+    if (!regObj.match(item)) return false;
+    if (curProdPill !== "ALL" && (item.product || "").toUpperCase() !== curProdPill) return false;
+    const isFm = String(item.mill || "").includes("(MB-STE-");
+    if (srcFilter === "FM" && !isFm) return false;
+    if (srcFilter === "TRIP" && isFm) return false;
+    if (globalSearch && !JSON.stringify(item).toLowerCase().includes(globalSearch)) return false;
+    if (localSearch) {
+      const tokens = localSearch.split(/\s+/).filter(Boolean);
+      const blob = JSON.stringify(item).toLowerCase();
+      if (!tokens.every(t => blob.includes(t))) return false;
+    }
     return true;
   });
 
+  // 強制依優先順序排序：美國 (1) -> 歐洲 (2) -> 英國 (3) -> 加拿大 (4) -> 中南美 (5) -> 韓國 (6) -> 其他 (7)，同區再依最新日期降冪
+  filtered.sort((a, b) => {
+    const pa = getB3MarketPriorityRank(a);
+    const pb = getB3MarketPriorityRank(b);
+    if (pa !== pb) return pa - pb;
+    const da = (String(a.note || "").match(/20\d{2}-\d{2}-\d{2}/) || [""])[0];
+    const db = (String(b.note || "").match(/20\d{2}-\d{2}-\d{2}/) || [""])[0];
+    return db.localeCompare(da);
+  });
+
+  const cntBadge = document.getElementById("b3TableCountBadge");
+  if (cntBadge) cntBadge.innerText = `（共 ${filtered.length} 筆）`;
+
   tbody.innerHTML = filtered.map(item => `
     <tr class="hover:bg-slate-50 transition">
-      <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">${item.region || "-"}</td>
-      <td class="py-2.5 px-4 font-semibold text-blue-900">
-        <span class="text-[11px] text-slate-500 block">${item.country || ""}</span>
-        <span>${item.mill || "-"}</span>
+      <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">
+        ${getB3MarketPriorityBadge(item)}
+        <span class="text-slate-700">${escapeHtml(item.country || item.region || "-")}</span>
       </td>
-      <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${item.product || "-"}</span></td>
-      <td class="py-2.5 px-4 font-extrabold text-emerald-800 whitespace-nowrap">${item.price || "-"}</td>
-      <td class="py-2.5 px-4 text-xs text-slate-600 leading-relaxed">${item.note || "-"}</td>
+      <td class="py-2.5 px-4 font-semibold text-blue-900">
+        <span>${escapeHtml(item.mill || "-")}</span>
+      </td>
+      <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${escapeHtml(item.product || "-")}</span></td>
+      <td class="py-2.5 px-4 font-extrabold text-emerald-800 whitespace-nowrap">${escapeHtml(item.price || "-")}</td>
+      <td class="py-2.5 px-4 text-xs text-slate-600 leading-relaxed">${escapeHtml(item.note || "-")}</td>
     </tr>
-  `).join("");
+  `).join("") || `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">無符合篩選條件的報價紀錄，請點選「重設篩選」。</td></tr>`;
 }
 
 function handlePdfDragOver(event) {
@@ -1033,7 +1427,7 @@ async function handleFastmarketsPdfUpload(event) {
       if (statusEl) {
         statusEl.innerText = `✅ 已更新 ${reportDate} 報價（CR ${crCount} / HR ${hrCount} / HDG ${hdgCount}）｜歷史庫累計 ${totalHist.length} 筆${aiSummaryGenerated ? "｜已產出中文四大摘要" : ""}`;
       }
-      alert(`✅ PDF 解析與歷史累加完成！（基準日：${reportDate}）\n• 本次最新報價：CR ${crCount} 筆、HR ${hrCount} 筆、HDG/GL ${hdgCount} 筆\n• 歷史價格資料庫累計：${totalHist.length} 筆數據點\n• 新聞摘要：${aiSummaryGenerated ? "已透過本機 Gemini API Key 自動產出中文四大摘要與 P15 建議" : "已建立精簡快取（可一鍵複製省 85% Token）"}`);
+      alert(`✅ PDF 解析與歷史累加完成！（基準日：${reportDate}）\n• 本次最新報價：CR ${crCount} 筆、HR ${hrCount} 筆、HDG/GL ${hdgCount} 筆\n• 歷史價格資料庫累計：${totalHist.length} 筆數據點\n• 新聞摘要：${aiSummaryGenerated ? "已透過本機 Gemini API Key 自動產出中文四大摘要與 P15 建議" : "已建立精簡快取"}`);
     }
   } catch (err) {
     console.error("PDF 解析失敗:", err);
@@ -1069,6 +1463,7 @@ function resetMarketPrices() {
     extraPriceHistory = [];
     extraMarketSummaries = [];
     cleanNewsCache = {};
+    window.__B3_AI_PERIOD_DIGEST__ = null;
     localStorage.removeItem("p15_market_prices_extra");
     localStorage.removeItem("p15_price_history_extra");
     localStorage.removeItem("p15_market_summaries_extra");
@@ -1846,6 +2241,13 @@ window.getLocalGeminiApiKey = getLocalGeminiApiKey;
 window.syncLocalGeminiKeyInput = syncLocalGeminiKeyInput;
 window.saveLocalGeminiApiKey = saveLocalGeminiApiKey;
 window.clearLocalGeminiApiKey = clearLocalGeminiApiKey;
+window.setB3DigestDays = setB3DigestDays;
+window.runAiPeriodDigest = runAiPeriodDigest;
+window.copyB3PeriodDigest = copyB3PeriodDigest;
+window.setChartCurrency = setChartCurrency;
+window.setB3TableRegion = setB3TableRegion;
+window.setB3TableProduct = setB3TableProduct;
+window.resetB3TableFilters = resetB3TableFilters;
 window.setChartProduct = setChartProduct;
 window.renderPriceTrendChart = renderPriceTrendChart;
 window.exportPriceHistoryCsv = exportPriceHistoryCsv;

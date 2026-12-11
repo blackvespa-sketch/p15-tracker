@@ -337,8 +337,44 @@ function renderDeepAnalysisBlock(deep, index) {
 }
 
 window.B1_STATE = {
-  countryFilter: "ALL"
+  countryFilter: "ALL",
+  viewMode: "COMPANY" // "COMPANY" or "CARDS"
 };
+
+const B1_ROLE_META = {
+  EXEC: { label: "👑 決策拍板", rank: 1, cls: "bg-amber-100 text-amber-950 border-amber-300" },
+  PROC: { label: "💰 採購議價", rank: 2, cls: "bg-emerald-100 text-emerald-950 border-emerald-300" },
+  TECH: { label: "🔬 技術品保", rank: 3, cls: "bg-indigo-100 text-indigo-950 border-indigo-300" },
+  LOGI: { label: "🚢 物流報關", rank: 4, cls: "bg-sky-100 text-sky-950 border-sky-300" }
+};
+
+function inferContactRole(titleStr) {
+  const t = String(titleStr || "").toLowerCase();
+  if (/ceo|president|vp|vice president|director|general manager|gm|會長|社長|總經理|副總|協理|執行長|owner|founder/.test(t)) return "EXEC";
+  if (/quality|qa|qc|metallurg|tech|engineer|r&d|品保|技術|研發|課長|品質/.test(t)) return "TECH";
+  if (/logistic|trade|import|export|customs|liaison|shipping|物流|船務|報關|關務/.test(t)) return "LOGI";
+  return "PROC";
+}
+
+function getSortedContacts(c) {
+  const list = Array.isArray(c?.contacts) ? c.contacts : [];
+  return list.slice().sort((a, b) => {
+    const ra = B1_ROLE_META[a.role || inferContactRole(a.title)]?.rank || 9;
+    const rb = B1_ROLE_META[b.role || inferContactRole(b.title)]?.rank || 9;
+    return ra - rb;
+  });
+}
+
+function setB1ViewMode(mode) {
+  window.B1_STATE.viewMode = mode;
+  const bComp = document.getElementById("b1-vmode-COMPANY");
+  const bCards = document.getElementById("b1-vmode-CARDS");
+  if (bComp && bCards) {
+    bComp.className = "px-3 py-1.5 " + (mode === "COMPANY" ? "font-bold bg-blue-900 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+    bCards.className = "px-3 py-1.5 " + (mode === "CARDS" ? "font-bold bg-indigo-800 text-white" : "font-semibold bg-white text-slate-700 hover:bg-slate-100");
+  }
+  renderCustomers();
+}
 
 function normalizeB1CountryLabel(rawCountry) {
   const s = String(rawCountry || "").trim();
@@ -366,11 +402,81 @@ function resetB1Filters() {
   window.B1_STATE.countryFilter = "ALL";
   const sInput = document.getElementById("b1CustomerSearchInput");
   if (sInput) sInput.value = "";
+  const rSel = document.getElementById("b1RoleFilter");
+  if (rSel) rSel.value = "ALL";
   const mSel = document.getElementById("interactionModeFilter");
   if (mSel) mSel.value = "ALL";
   const sortSel = document.getElementById("b1SortSelect");
   if (sortSel) sortSel.value = "DATE_DESC";
   renderCustomers();
+}
+
+function copySingleEmail(email, evt) {
+  if (evt && evt.stopPropagation) evt.stopPropagation();
+  if (!email) return;
+  navigator.clipboard.writeText(email).then(() => {
+    alert(`✅ 已複製 Email：${email}`);
+  }).catch(() => prompt("請複製 Email：", email));
+}
+
+function copyCompanyEmails(custIdx) {
+  const c = (window.DB?.customers || [])[custIdx];
+  if (!c) return;
+  const emails = getSortedContacts(c).map(x => x.email).filter(Boolean);
+  if (emails.length === 0) {
+    alert("⚠️ 此公司目前建檔的聯絡人尚未填寫 Email 地址。");
+    return;
+  }
+  const joined = emails.join("; ");
+  navigator.clipboard.writeText(joined).then(() => {
+    alert(`✅ 已複製 ${c.name} 共 ${emails.length} 位聯絡人 Email：\n${joined}`);
+  }).catch(() => prompt("請複製 Email 清單：", joined));
+}
+
+function deleteCompanyContact(custIdx, contactIdx) {
+  const c = (window.DB?.customers || [])[custIdx];
+  if (!c || !Array.isArray(c.contacts)) return;
+  const target = c.contacts[contactIdx];
+  if (!target) return;
+  if (!confirm(`確定要刪除「${c.name}」的聯絡人「${target.name}」嗎？`)) return;
+  c.contacts.splice(contactIdx, 1);
+  saveDraftToLocal();
+  renderCustomers();
+  openCustomerModal(custIdx);
+}
+
+function exportContactsCsv() {
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const rows = [];
+  customers.forEach(c => {
+    getSortedContacts(c).forEach(ct => {
+      const rLabel = B1_ROLE_META[ct.role || inferContactRole(ct.title)]?.label || "";
+      rows.push([
+        `"${(c.region || "").replace(/"/g, '""')}"`,
+        `"${(c.country || "").replace(/"/g, '""')}"`,
+        `"${(c.name || "").replace(/"/g, '""')}"`,
+        `"${(ct.name || "").replace(/"/g, '""')}"`,
+        `"${(ct.title || "").replace(/"/g, '""')}"`,
+        `"${rLabel}"`,
+        `"${(ct.email || "").replace(/"/g, '""')}"`,
+        `"${(ct.phone || "").replace(/"/g, '""')}"`,
+        `"${(ct.note || "").replace(/"/g, '""')}"`
+      ].join(","));
+    });
+  });
+  if (rows.length === 0) {
+    alert("目前尚無聯絡人名片可匯出。");
+    return;
+  }
+  const header = ["區域", "國家", "公司名稱", "聯絡人姓名", "職稱", "決策角色", "Email", "電話/手機", "見面備註"];
+  const csv = "\uFEFF" + [header.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `P15_Customer_Contacts_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 function renderCustomers() {
@@ -379,8 +485,10 @@ function renderCustomers() {
   if (!grid) return;
 
   const modeFilter = document.getElementById("interactionModeFilter")?.value || "ALL";
+  const roleFilter = document.getElementById("b1RoleFilter")?.value || "ALL";
   const localSearch = (document.getElementById("b1CustomerSearchInput")?.value || "").trim().toLowerCase();
   const sortMode = document.getElementById("b1SortSelect")?.value || "DATE_DESC";
+  const viewMode = window.B1_STATE.viewMode || "COMPANY";
   const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
 
   const regionCustomers = customers.filter(c => {
@@ -435,9 +543,13 @@ function renderCustomers() {
       const logs = JSON.stringify(c.interactions || []);
       if (!logs.includes(modeFilter)) return false;
     }
+    if (roleFilter !== "ALL") {
+      const cts = getSortedContacts(c);
+      if (!cts.some(ct => (ct.role || inferContactRole(ct.title)) === roleFilter)) return false;
+    }
     if (localSearch) {
       const tokens = localSearch.split(/\s+/).filter(Boolean);
-      const searchBlob = `${c.name || ""} ${c.country || ""} ${c.address || ""} ${c.annualDemand || ""} ${c.latestSummary || ""} ${JSON.stringify(c.interactions || [])}`.toLowerCase();
+      const searchBlob = `${c.name || ""} ${c.country || ""} ${c.address || ""} ${c.annualDemand || ""} ${c.latestSummary || ""} ${JSON.stringify(c.contacts || [])} ${JSON.stringify(c.interactions || [])}`.toLowerCase();
       if (!tokens.every(t => searchBlob.includes(t))) return false;
     }
     return true;
@@ -445,11 +557,69 @@ function renderCustomers() {
 
   if (sortMode === "NAME_ASC") {
     filtered = filtered.slice().sort((a, b) => (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" }));
+  } else if (sortMode === "CONTACTS_DESC") {
+    filtered = filtered.slice().sort((a, b) => getSortedContacts(b).length - getSortedContacts(a).length);
   } else {
     filtered = filtered.slice().sort((a, b) => (b.visitDate || "").localeCompare(a.visitDate || ""));
   }
 
-  if (countEl) countEl.innerText = `（共顯示 ${filtered.length} / ${customers.length} 家客戶）`;
+  const totalContactsCount = customers.reduce((sum, c) => sum + getSortedContacts(c).length, 0);
+
+  // 模式 B：📇 全部名片牆檢視
+  if (viewMode === "CARDS") {
+    const cardEntries = [];
+    filtered.forEach(c => {
+      const realIndex = customers.indexOf(c);
+      getSortedContacts(c).forEach((ct, ctIdx) => {
+        const rCode = ct.role || inferContactRole(ct.title);
+        if (roleFilter !== "ALL" && rCode !== roleFilter) return;
+        if (localSearch) {
+          const tokens = localSearch.split(/\s+/).filter(Boolean);
+          const blob = `${c.name || ""} ${c.country || ""} ${ct.name || ""} ${ct.title || ""} ${ct.email || ""} ${ct.phone || ""} ${ct.note || ""}`.toLowerCase();
+          if (!tokens.every(t => blob.includes(t))) return;
+        }
+        cardEntries.push({ c, realIndex, ct, ctIdx, rCode });
+      });
+    });
+
+    if (countEl) countEl.innerText = `（名片牆共顯示 ${cardEntries.length} / ${totalContactsCount} 張名片）`;
+
+    if (cardEntries.length === 0) {
+      grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">目前篩選條件下無符合的名片聯絡人，請點擊「📇 AI 批量掃描 / 新增名片」建立或放寬搜尋條件。</div>`;
+      return;
+    }
+
+    grid.innerHTML = cardEntries.map(({ c, realIndex, ct, rCode }) => {
+      const rMeta = B1_ROLE_META[rCode] || B1_ROLE_META.PROC;
+      return `
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-indigo-400 transition flex flex-col justify-between space-y-3 text-xs">
+          <div class="space-y-2">
+            <div class="flex justify-between items-center gap-2">
+              <button type="button" onclick="openCustomerModal(${realIndex})" class="text-left font-extrabold text-blue-900 hover:underline truncate">🏢 ${escapeHtml(c.name || "")}</button>
+              <span class="px-2 py-0.5 rounded border text-[10px] font-bold shrink-0 ${rMeta.cls}">${rMeta.label}</span>
+            </div>
+            <div>
+              <div class="text-base font-black text-slate-900">${escapeHtml(ct.name || "未具名")}</div>
+              <div class="text-xs font-semibold text-slate-600 mt-0.5">${escapeHtml(ct.title || "窗口")}</div>
+            </div>
+            <div class="space-y-1 pt-1 text-[11px] text-slate-600">
+              ${ct.email ? `<div class="flex items-center justify-between gap-1 bg-slate-50 px-2 py-1 rounded border border-slate-200"><span class="font-mono truncate">✉️ ${escapeHtml(ct.email)}</span><button type="button" onclick="copySingleEmail('${escapeHtml(ct.email)}', event)" class="text-blue-800 font-bold hover:underline shrink-0">複製</button></div>` : ""}
+              ${ct.phone ? `<div>📞 ${escapeHtml(ct.phone)}</div>` : ""}
+              ${ct.note ? `<div class="text-slate-500">📝 ${escapeHtml(ct.note)}</div>` : ""}
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-400">
+            <span>${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</span>
+            <button type="button" onclick="openCustomerModal(${realIndex})" class="text-indigo-800 font-bold hover:underline">檢視公司檔案 &rarr;</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+    return;
+  }
+
+  // 模式 A：🏢 依公司檢視（含公司內部聯絡人預覽膠囊）
+  if (countEl) countEl.innerText = `（共顯示 ${filtered.length} / ${customers.length} 家客戶｜累計 ${totalContactsCount} 張名片）`;
 
   if (filtered.length === 0) {
     grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">目前篩選條件下無符合的客戶資料，請放寬國別或關鍵字條件。</div>`;
@@ -460,9 +630,26 @@ function renderCustomers() {
     const logs = Array.isArray(c.interactions) ? c.interactions : [];
     const latest = logs.length > 0 ? logs[0] : null;
     const hasDeep = logs.some(l => l && l.deepAnalysis);
+    const contacts = getSortedContacts(c);
     const realIndex = customers.indexOf(c);
     const typeBadge = c.type ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(c.type)}</span>` : "";
-    const deepBadge = hasDeep ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">🔍 含深入分析</span>` : "";
+    const deepBadge = hasDeep ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">🔍 深入分析</span>` : "";
+    const contactCountBadge = contacts.length > 0
+      ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 font-bold">📇 ${contacts.length} 位聯絡人</span>`
+      : "";
+
+    const contactsPreviewHtml = contacts.length > 0
+      ? `<div class="flex flex-wrap gap-1 pt-2">
+          ${contacts.slice(0, 3).map(ct => {
+            const isMatch = localSearch && `${ct.name} ${ct.title} ${ct.email}`.toLowerCase().includes(localSearch);
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] border ${isMatch ? "bg-amber-100 border-amber-400 text-amber-950 font-bold" : "bg-slate-50 border-slate-200 text-slate-700"}">
+              <span>👤 ${escapeHtml(ct.name)}</span>
+              ${ct.title ? `<span class="text-[10px] text-slate-400">(${escapeHtml(ct.title.split("(")[0].trim())})</span>` : ""}
+            </span>`;
+          }).join("")}
+          ${contacts.length > 3 ? `<span class="text-[10px] text-slate-400 self-center">+${contacts.length - 3}</span>` : ""}
+        </div>`
+      : "";
 
     return `
       <div onclick="openCustomerModal(${realIndex})" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between space-y-3">
@@ -471,6 +658,7 @@ function renderCustomers() {
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</span>
               ${typeBadge}
+              ${contactCountBadge}
               ${deepBadge}
             </div>
             <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(c.visitDate || "")}</span>
@@ -478,6 +666,7 @@ function renderCustomers() {
           <h3 class="text-base font-bold text-slate-900 mt-2">${escapeHtml(c.name || "未命名客戶")}</h3>
           <p class="text-[11px] font-semibold text-teal-800 mt-1">${escapeHtml(c.annualDemand || "")}</p>
           <p class="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">${escapeHtml(c.latestSummary || "點擊檢視精簡摘要與深入分析")}</p>
+          ${contactsPreviewHtml}
         </div>
         <div class="pt-2.5 border-t border-slate-100 text-[11px] text-slate-600">
           ${latest
@@ -496,6 +685,43 @@ function openCustomerModal(idx) {
   document.getElementById("modalBadge").innerText = `${c.region || ""} • ${c.country || ""} ${c.type ? "｜" + c.type : ""}`;
   document.getElementById("modalTitle").innerText = c.name || "";
   document.getElementById("modalSub").innerText = `${c.address || ""} ${c.visitDate ? "｜最近更新：" + c.visitDate : ""}`;
+
+  const contacts = getSortedContacts(c);
+  const contactsHtml = `
+    <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-2.5">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div class="text-xs font-extrabold text-amber-950">📇 公司聯絡人名冊與數位名片（共 ${contacts.length} 位）</div>
+        <div class="flex items-center gap-1.5">
+          ${contacts.some(x => x.email) ? `<button type="button" onclick="copyCompanyEmails(${idx})" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 text-[11px] font-bold">📋 複製全部 Email</button>` : ""}
+          <button type="button" onclick="closeModal('customerModal'); openBusinessCardModal('${escapeHtml(c.id || "")}');" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-[11px] font-bold">➕ 掃描 / 新增此公司名片</button>
+        </div>
+      </div>
+      ${contacts.length > 0 ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${contacts.map(ct => {
+            const rawIdx = (c.contacts || []).indexOf(ct);
+            const rCode = ct.role || inferContactRole(ct.title);
+            const rMeta = B1_ROLE_META[rCode] || B1_ROLE_META.PROC;
+            return `
+              <div class="p-3 rounded-lg bg-white border border-slate-200 space-y-1 text-xs">
+                <div class="flex justify-between items-start gap-1">
+                  <div>
+                    <span class="font-black text-slate-900 text-sm">${escapeHtml(ct.name || "-")}</span>
+                    <span class="ml-1.5 px-1.5 py-0.2 rounded border text-[10px] font-bold ${rMeta.cls}">${rMeta.label}</span>
+                  </div>
+                  <button type="button" onclick="deleteCompanyContact(${idx}, ${rawIdx})" class="text-slate-400 hover:text-rose-600 text-xs font-bold" title="刪除此名片">&times;</button>
+                </div>
+                <div class="text-slate-600 font-semibold">${escapeHtml(ct.title || "-")}</div>
+                ${ct.email ? `<div class="flex items-center justify-between bg-slate-50 px-2 py-0.5 rounded border border-slate-100 text-[11px]"><span class="font-mono truncate">✉️ ${escapeHtml(ct.email)}</span><button type="button" onclick="copySingleEmail('${escapeHtml(ct.email)}', event)" class="text-blue-800 font-bold hover:underline ml-1 shrink-0">複製</button></div>` : ""}
+                ${ct.phone ? `<div class="text-[11px] text-slate-600">📞 ${escapeHtml(ct.phone)}</div>` : ""}
+                ${ct.note ? `<div class="text-[11px] text-slate-400">📝 ${escapeHtml(ct.note)}</div>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : `<p class="text-xs text-slate-500">尚無數位名片建檔，點擊右上角「➕ 掃描 / 新增此公司名片」即可拍照辨識或手動建立。</p>`}
+    </div>
+  `;
 
   const ordersHtml = Array.isArray(c.orders) && c.orders.length > 0
     ? `<div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
@@ -542,6 +768,7 @@ function openCustomerModal(idx) {
       <div><span class="font-bold text-slate-700">規模與需求概況：</span><span class="text-teal-900 font-semibold">${escapeHtml(c.annualDemand || "-")}</span></div>
       <div><span class="font-bold text-slate-700">最新戰情摘要：</span><span class="text-slate-800">${escapeHtml(c.latestSummary || "-")}</span></div>
     </div>
+    ${contactsHtml}
     ${ordersHtml}
     <div class="space-y-2">
       <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">互動與拜訪時間軸（支援摘要＋深入分析展開）</h4>
@@ -549,6 +776,368 @@ function openCustomerModal(idx) {
     </div>
   `;
   openModal("customerModal");
+}
+
+// ==================== AI 批量名片辨識與歸戶引擎 ====================
+window.__PENDING_BIZ_CARDS__ = [];
+window.__DEFAULT_CARD_CUST_ID__ = "";
+
+function openBusinessCardModal(preselectCustId) {
+  window.__DEFAULT_CARD_CUST_ID__ = preselectCustId || "";
+  if (window.__PENDING_BIZ_CARDS__.length === 0) {
+    addEmptyBizCardRow(true);
+  } else {
+    renderPendingBizCardsList();
+  }
+  const stEl = document.getElementById("bizCardScanStatus");
+  if (stEl) {
+    const hasKey = typeof getLocalGeminiApiKey === "function" && Boolean(getLocalGeminiApiKey());
+    stEl.innerText = hasKey
+      ? "✅ 已偵測到本機 Gemini API Key，拖曳或選取多張名片照片即可自動辨識！"
+      : "ℹ️ 未設定本機 Gemini Key 時，仍可直接在下方手動輸入名片資料並歸戶。";
+  }
+  openModal("businessCardModal");
+}
+
+function handleBizCardDragOver(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("bizCardDropZone")?.classList.add("border-indigo-700", "bg-indigo-100", "scale-[1.01]");
+}
+
+function handleBizCardDragLeave(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("bizCardDropZone")?.classList.remove("border-indigo-700", "bg-indigo-100", "scale-[1.01]");
+}
+
+function handleBizCardDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("bizCardDropZone")?.classList.remove("border-indigo-700", "bg-indigo-100", "scale-[1.01]");
+  const files = e.dataTransfer?.files;
+  if (files && files.length > 0) {
+    processBizCardImages(files);
+  }
+}
+
+function handleBizCardImageSelect(e) {
+  const files = e.target?.files;
+  if (files && files.length > 0) {
+    processBizCardImages(files);
+  }
+  if (e.target) e.target.value = "";
+}
+
+function compressImageToJpegBase64(file, maxDim = 1600) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        resolve(dataUrl.split(",")[1]);
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function matchExistingCustomerIdByCompanyName(compName, hintId) {
+  if (hintId) return hintId;
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const clean = String(compName || "").toLowerCase().replace(/ltd|inc|corp|corporation|gmbh|co\.|llc|limited|steel|metals/gi, "").trim();
+  if (!clean) return "__NEW__";
+  const found = customers.find(c => {
+    const cn = (c.name || "").toLowerCase();
+    return cn.includes(clean) || clean.includes(cn.split("(")[0].trim());
+  });
+  return found ? (found.id || found.name) : "__NEW__";
+}
+
+async function processBizCardImages(fileList) {
+  const apiKey = typeof getLocalGeminiApiKey === "function" ? getLocalGeminiApiKey() : "";
+  if (!apiKey) {
+    alert("⚠️ 尚未設定本機 Gemini API Key！\n請先至「B-3 競品情報」貼上並儲存您的 Gemini API Key，或直接在下方手動新增名片。");
+    return;
+  }
+
+  const images = Array.from(fileList).filter(f => f.type.startsWith("image/"));
+  if (images.length === 0) {
+    alert("⚠️ 請選取圖片檔案（JPG / PNG / WEBP）。");
+    return;
+  }
+
+  const stEl = document.getElementById("bizCardScanStatus");
+  if (stEl) stEl.innerText = `⏳ 正在壓縮並呼叫 Gemini 辨識 ${images.length} 張名片（每張自動拆解公司、人名、職稱、電話與 Email）...`;
+
+  try {
+    const { preferred } = await resolveAvailableGeminiModel(apiKey);
+    const recognizedAll = [];
+
+    for (let i = 0; i < images.length; i++) {
+      if (stEl) stEl.innerText = `⏳ 正在辨識第 ${i + 1} / ${images.length} 張名片（${images[i].name}）...`;
+      const b64 = await compressImageToJpegBase64(images[i], 1600);
+      const prompt = [
+        "請辨識這張商務名片照片中的所有聯絡人資訊（若一張照片內有多張名片，請全部列出）。",
+        "請嚴格輸出純 JSON 陣列（不要包含 markdown 或多餘說明），格式如下：",
+        '[{"company":"公司英文或原文全名","country":"國家(如 美國/加拿大/英國/德國/巴西/韓國)","region":"區域(北美/歐洲/英國/韓國/中南美)","name":"姓名(保留原文並可附中文)","title":"職稱","role":"EXEC或PROC或TECH或LOGI","email":"Email","phone":"手機或公司電話","address":"公司地址","note":"其他備註"}]'
+      ].join("\n");
+
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferred)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: b64 } }
+              ]
+            }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+          })
+        }
+      );
+
+      if (!resp.ok) {
+        const errTxt = await resp.text();
+        throw new Error(`第 ${i + 1} 張辨識失敗 (HTTP ${resp.status})：${errTxt.slice(0, 140)}`);
+      }
+
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+      const parsed = JSON.parse(rawText.replace(/```json/gi, "").replace(/```/g, "").trim());
+      const arr = Array.isArray(parsed) ? parsed : [parsed];
+      arr.forEach(item => {
+        if (!item || (!item.name && !item.company)) return;
+        recognizedAll.push({
+          targetCustId: matchExistingCustomerIdByCompanyName(item.company, window.__DEFAULT_CARD_CUST_ID__),
+          company: item.company || "",
+          country: item.country || "",
+          region: item.region || "北美",
+          name: item.name || "",
+          title: item.title || "",
+          role: B1_ROLE_META[item.role] ? item.role : inferContactRole(item.title),
+          email: item.email || "",
+          phone: item.phone || "",
+          address: item.address || "",
+          note: item.note || `AI 名片辨識 (${new Date().toISOString().slice(0, 10)})`
+        });
+      });
+    }
+
+    // 移除空白預設列並加入辨識結果
+    window.__PENDING_BIZ_CARDS__ = [
+      ...window.__PENDING_BIZ_CARDS__.filter(x => x.name || x.company || x.email),
+      ...recognizedAll
+    ];
+    renderPendingBizCardsList();
+    if (stEl) stEl.innerText = `✅ 已成功辨識 ${recognizedAll.length} 張名片！請核對下方公司歸屬後點擊「✅ 確認全部歸戶入庫」。`;
+  } catch (err) {
+    console.error("名片辨識失敗:", err);
+    if (stEl) stEl.innerText = "❌ 辨識失敗：" + err.message;
+    alert("❌ 名片辨識發生錯誤：" + err.message);
+  }
+}
+
+function addEmptyBizCardRow(resetFirst = false) {
+  if (resetFirst) window.__PENDING_BIZ_CARDS__ = [];
+  window.__PENDING_BIZ_CARDS__.push({
+    targetCustId: window.__DEFAULT_CARD_CUST_ID__ || "__NEW__",
+    company: "",
+    country: "美國",
+    region: "北美",
+    name: "",
+    title: "",
+    role: "PROC",
+    email: "",
+    phone: "",
+    address: "",
+    note: `手動建檔 (${new Date().toISOString().slice(0, 10)})`
+  });
+  renderPendingBizCardsList();
+}
+
+function updatePendingBizCardField(idx, field, val) {
+  if (!window.__PENDING_BIZ_CARDS__[idx]) return;
+  window.__PENDING_BIZ_CARDS__[idx][field] = val;
+  if (field === "targetCustId") renderPendingBizCardsList();
+}
+
+function removePendingBizCard(idx) {
+  window.__PENDING_BIZ_CARDS__.splice(idx, 1);
+  renderPendingBizCardsList();
+}
+
+function renderPendingBizCardsList() {
+  const box = document.getElementById("bizCardPendingList");
+  if (!box) return;
+  const list = window.__PENDING_BIZ_CARDS__;
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+
+  if (list.length === 0) {
+    box.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-slate-500">尚無待確認名片，請拖曳名片照片或點「➕ 手動新增一筆空白名片」。</div>`;
+    return;
+  }
+
+  const custOptionsHtml = (selId) => {
+    const sorted = customers.slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    return `<option value="__NEW__" ${selId === "__NEW__" ? "selected" : ""}>🆕 建立為新客戶公司檔案</option>` +
+      sorted.map(c => {
+        const val = c.id || c.name;
+        return `<option value="${escapeHtml(val)}" ${val === selId ? "selected" : ""}>🏢 歸入現有：${escapeHtml(c.name)} (${escapeHtml(c.country || "")})</option>`;
+      }).join("");
+  };
+
+  box.innerHTML = list.map((item, idx) => `
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-1.5">
+        <span class="font-extrabold text-indigo-950">📇 名片 #${idx + 1}</span>
+        <button type="button" onclick="removePendingBizCard(${idx})" class="text-rose-600 hover:underline font-bold">移除</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+        <div class="md:col-span-6">
+          <label class="block font-bold text-slate-700 mb-0.5">歸屬客戶檔案</label>
+          <select onchange="updatePendingBizCardField(${idx}, 'targetCustId', this.value)" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-semibold">
+            ${custOptionsHtml(item.targetCustId)}
+          </select>
+        </div>
+        <div class="md:col-span-6">
+          <label class="block font-bold text-slate-700 mb-0.5">名片公司名稱 ${item.targetCustId === "__NEW__" ? "*" : "(新建時必填)"}</label>
+          <input type="text" value="${escapeHtml(item.company)}" oninput="updatePendingBizCardField(${idx}, 'company', this.value)" placeholder="公司全名" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white" />
+        </div>
+        <div class="md:col-span-3">
+          <label class="block font-bold text-slate-700 mb-0.5">聯絡人姓名 *</label>
+          <input type="text" value="${escapeHtml(item.name)}" oninput="updatePendingBizCardField(${idx}, 'name', this.value)" placeholder="姓名" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-bold" />
+        </div>
+        <div class="md:col-span-3">
+          <label class="block font-bold text-slate-700 mb-0.5">職稱 Title</label>
+          <input type="text" value="${escapeHtml(item.title)}" oninput="updatePendingBizCardField(${idx}, 'title', this.value)" placeholder="如 Purchasing Manager" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white" />
+        </div>
+        <div class="md:col-span-3">
+          <label class="block font-bold text-slate-700 mb-0.5">決策角色</label>
+          <select onchange="updatePendingBizCardField(${idx}, 'role', this.value)" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-semibold">
+            <option value="EXEC" ${item.role === "EXEC" ? "selected" : ""}>👑 決策拍板</option>
+            <option value="PROC" ${item.role === "PROC" ? "selected" : ""}>💰 採購議價</option>
+            <option value="TECH" ${item.role === "TECH" ? "selected" : ""}>🔬 技術品保</option>
+            <option value="LOGI" ${item.role === "LOGI" ? "selected" : ""}>🚢 物流報關</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <label class="block font-bold text-slate-700 mb-0.5">國家 / 區域</label>
+          <input type="text" value="${escapeHtml(item.country)}" oninput="updatePendingBizCardField(${idx}, 'country', this.value)" placeholder="如 美國 / 德國" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white" />
+        </div>
+        <div class="md:col-span-4">
+          <label class="block font-bold text-slate-700 mb-0.5">Email</label>
+          <input type="text" value="${escapeHtml(item.email)}" oninput="updatePendingBizCardField(${idx}, 'email', this.value)" placeholder="name@company.com" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-mono" />
+        </div>
+        <div class="md:col-span-4">
+          <label class="block font-bold text-slate-700 mb-0.5">電話 / 手機</label>
+          <input type="text" value="${escapeHtml(item.phone)}" oninput="updatePendingBizCardField(${idx}, 'phone', this.value)" placeholder="+1-..." class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-mono" />
+        </div>
+        <div class="md:col-span-4">
+          <label class="block font-bold text-slate-700 mb-0.5">交換場合 / 備註</label>
+          <input type="text" value="${escapeHtml(item.note)}" oninput="updatePendingBizCardField(${idx}, 'note', this.value)" placeholder="如 2026/12 高雄來訪交換" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white" />
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function commitScannedBizCards() {
+  const validItems = window.__PENDING_BIZ_CARDS__.filter(x => (x.name || "").trim());
+  if (validItems.length === 0) {
+    alert("⚠️ 請至少填寫一筆聯絡人姓名再執行入庫！");
+    return;
+  }
+
+  await ensureBaseDbLoadedBeforeMerge();
+  if (!Array.isArray(window.DB.customers)) window.DB.customers = [];
+
+  let addedCount = 0;
+  let newCompanyCount = 0;
+
+  validItems.forEach(item => {
+    const contactObj = {
+      name: item.name.trim(),
+      title: (item.title || "").trim(),
+      role: item.role || inferContactRole(item.title),
+      email: (item.email || "").trim(),
+      phone: (item.phone || "").trim(),
+      note: (item.note || "").trim(),
+      addedDate: new Date().toISOString().slice(0, 10)
+    };
+
+    let targetCust = null;
+    if (item.targetCustId && item.targetCustId !== "__NEW__") {
+      targetCust = window.DB.customers.find(c => (c.id || c.name) === item.targetCustId);
+    }
+
+    if (!targetCust) {
+      const compName = (item.company || `${item.name} 所屬公司`).trim();
+      const cStr = (item.country || "美國").trim();
+      let normReg = item.region || "北美";
+      if (cStr.includes("英")) normReg = "英國";
+      else if (cStr.includes("德") || cStr.includes("歐") || cStr.includes("比") || cStr.includes("義")) normReg = "歐洲";
+      else if (cStr.includes("韓") || cStr.includes("日")) normReg = "韓國";
+      else if (cStr.includes("巴") || cStr.includes("墨") || cStr.includes("印")) normReg = "中南美";
+
+      targetCust = {
+        id: `CUST-CARD-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        region: normReg,
+        country: cStr,
+        name: compName,
+        type: "名片建檔客戶",
+        address: item.address || cStr,
+        visitDate: new Date().toISOString().slice(0, 10),
+        annualDemand: "透過數位名片掃描建立之潛在客戶檔案",
+        latestSummary: `聯絡窗口：${contactObj.name}${contactObj.title ? " (" + contactObj.title + ")" : ""}`,
+        contacts: [],
+        interactions: []
+      };
+      window.DB.customers.unshift(targetCust);
+      newCompanyCount += 1;
+    }
+
+    if (!Array.isArray(targetCust.contacts)) targetCust.contacts = [];
+    const dupIdx = targetCust.contacts.findIndex(x =>
+      (contactObj.email && x.email && x.email.toLowerCase() === contactObj.email.toLowerCase()) ||
+      (x.name || "").trim().toLowerCase() === contactObj.name.toLowerCase()
+    );
+    if (dupIdx >= 0) {
+      targetCust.contacts[dupIdx] = Object.assign({}, targetCust.contacts[dupIdx], contactObj);
+    } else {
+      targetCust.contacts.push(contactObj);
+    }
+    addedCount += 1;
+  });
+
+  window.__PENDING_BIZ_CARDS__ = [];
+  saveDraftToLocal();
+  renderAllViews();
+  closeModal("businessCardModal");
+  alert(`✅ 已成功將 ${addedCount} 張數位名片歸戶入庫！${newCompanyCount > 0 ? `（含新建 ${newCompanyCount} 家客戶檔案）` : ""}\n\n💡 請記得點擊頂部「儲存並發布至 GitHub」永久保存至雲端資料庫。`);
 }
 
 // ==================== NotebookLM 情報包自動轉譯器 ====================
@@ -2003,14 +2592,103 @@ function renderTrackers() {
   }).join("");
 }
 
-// ==================== 6. B-5 全球客戶防重疊地圖 ====================
+// ==================== 6. B-5 全球客戶、競爭鋼廠產能與物流輻射戰情地圖 ====================
+let mapRadiusLayer = null;
+let mapRouteLayer = null;
+window.__B5_MARKER_REGISTRY__ = new Map();
+
+window.__B5_COUNTRY_CODE__ = "ALL";
+
+const B5_COUNTRY_META = {
+  ALL: { label: "🌐 全部國家", center: [28.0, 10.0], zoom: 2, kw: [] },
+  US:  { label: "🇺🇸 美國", center: [37.5, -96.0], zoom: 4, kw: ["美國", "usa", "california", "fontana", "los angeles", "texas", "houston", "savannah", "indiana", "arkansas", "michigan", "ohio", "kentucky"] },
+  CA:  { label: "🇨🇦 加拿大", center: [51.5, -114.0], zoom: 5, kw: ["加拿大", "canada", "delta", "vancouver", "edmonton", "lethbridge", "ontario", "hamilton"] },
+  MX:  { label: "🇲🇽 墨西哥", center: [23.6, -102.5], zoom: 5, kw: ["墨西哥", "mexico", "monterrey", "pesquería", "tsb"] },
+  BR:  { label: "🇧🇷 巴西", center: [-14.2, -51.9], zoom: 4, kw: ["巴西", "brazil", "são paulo", "fortaleza", "manaus", "santa catarina", "volta redonda", "ipatinga"] },
+  DE:  { label: "🇩🇪 德國", center: [51.2, 8.5], zoom: 6, kw: ["德國", "germany", "duisburg", "krefeld", "hagen", "bremen", "salzgitter", "ratingen", "essen"] },
+  BE:  { label: "🇧🇪 比利時", center: [50.85, 4.35], zoom: 7, kw: ["比利時", "belgium", "gent", "antwerp", "oudenaarde"] },
+  NL:  { label: "🇳🇱 荷蘭", center: [52.35, 5.2], zoom: 7, kw: ["荷蘭", "netherlands", "ijmuiden"] },
+  IT:  { label: "🇮🇹 義大利", center: [43.5, 11.5], zoom: 6, kw: ["義大利", "italy", "milan"] },
+  UK:  { label: "🇬🇧 英國", center: [52.6, -1.8], zoom: 6, kw: ["英國", "uk", "united kingdom", "wolverhampton", "birmingham", "manchester", "leicestershire", "bristol", "london", "wales", "port talbot"] },
+  KR:  { label: "🇰🇷 韓國", center: [36.2, 127.8], zoom: 7, kw: ["韓國", "korea", "seoul", "busan", "yangsan", "gwangyang", "pohang", "dangjin"] },
+  JP:  { label: "🇯🇵 日本", center: [35.6, 136.5], zoom: 6, kw: ["日本", "japan", "kimitsu", "nagoya", "fukuyama"] },
+  VN:  { label: "🇻🇳 越南", center: [16.5, 107.0], zoom: 6, kw: ["越南", "vietnam", "ha tinh", "河靜", "dung quat", "榕桔", "vung ang", "永昂"] },
+  IN:  { label: "🇮🇳 印度", center: [19.5, 78.0], zoom: 5, kw: ["印度", "india", "vijayanagar", "dolvi", "kalinganagar"] },
+  ID:  { label: "🇮🇩 印尼", center: [-3.5, 113.0], zoom: 5, kw: ["印尼", "indonesia", "morowali", "cilegon", "dexin", "krakatau"] },
+  MY:  { label: "🇲🇾 馬來西亞", center: [4.2, 102.5], zoom: 6, kw: ["馬來西亞", "malaysia", "kuantan", "kemaman"] },
+  CN:  { label: "🇨🇳 中國大陸", center: [31.2, 118.5], zoom: 5, kw: ["中國", "china", "寶鋼", "baosteel", "上海", "湛江"] },
+  ME:  { label: "🇸🇦 中東", center: [25.2, 51.5], zoom: 5, kw: ["中東", "沙烏地", "阿聯", "uae", "saudi", "dammam", "dubai"] }
+};
+
+function matchesB5Country(code, textBlob) {
+  if (!code || code === "ALL") return true;
+  const meta = B5_COUNTRY_META[code];
+  if (!meta || !Array.isArray(meta.kw) || meta.kw.length === 0) return true;
+  const low = String(textBlob || "").toLowerCase();
+  return meta.kw.some(k => low.includes(k));
+}
+
+function setB5CountryFilter(code) {
+  window.__B5_COUNTRY_CODE__ = code || "ALL";
+  const sel = document.getElementById("b5CountryFilterSelect");
+  if (sel && sel.value !== window.__B5_COUNTRY_CODE__) sel.value = window.__B5_COUNTRY_CODE__;
+  const meta = B5_COUNTRY_META[window.__B5_COUNTRY_CODE__] || B5_COUNTRY_META.ALL;
+  if (leafletMap && Array.isArray(meta.center)) {
+    leafletMap.flyTo(meta.center, meta.zoom || 5, { duration: 0.7 });
+  }
+  renderMapMarkers();
+}
+
+function resetB5CountryFilter() {
+  setB5CountryFilter("ALL");
+}
+
+window.__B5_TRIP_STOPS__ = [];
+
+function getB5SteelMills() {
+  if (Array.isArray(window.DB?.steelMills) && window.DB.steelMills.length > 0) return window.DB.steelMills;
+  return Array.isArray(window.__EMBEDDED_DB__?.steelMills) ? window.__EMBEDDED_DB__.steelMills : [];
+}
+
+function getB5PortsWarehouses() {
+  if (Array.isArray(window.DB?.portsWarehouses) && window.DB.portsWarehouses.length > 0) return window.DB.portsWarehouses;
+  return Array.isArray(window.__EMBEDDED_DB__?.portsWarehouses) ? window.__EMBEDDED_DB__.portsWarehouses : [];
+}
+
+function createColoredDivIcon(bgColor, emojiChar, sizePx = 28) {
+  return L.divIcon({
+    className: "custom-b5-pin",
+    html: `<div style="width:${sizePx}px;height:${sizePx}px;border-radius:9999px;background:${bgColor};color:#fff;display:flex;align-items:center;justify-content:center;font-size:${Math.round(sizePx * 0.5)}px;border:2.5px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.38);">${emojiChar}</div>`,
+    iconSize: [sizePx, sizePx],
+    iconAnchor: [sizePx / 2, sizePx / 2],
+    popupAnchor: [0, -sizePx / 2]
+  });
+}
+
+function getCustomerOrderVolumeMap() {
+  const map = new Map();
+  const addRows = (arr) => {
+    (Array.isArray(arr) ? arr : []).forEach(r => {
+      const sum = numVal(r.q1_2027) + numVal(r.q4_2026) + numVal(r.q3_2026) + numVal(r.q2_2026) + numVal(r.q1_2026);
+      const key = String(r.customer || "").toLowerCase().trim();
+      if (key) map.set(key, (map.get(key) || 0) + sum);
+    });
+  };
+  addRows(window.DB?.crOrders);
+  addRows(window.DB?.esOrders);
+  addRows(window.DB?.egOrders);
+  return map;
+}
+
 function initMap() {
   const mapEl = document.getElementById("map");
   if (!mapEl || typeof L === "undefined") return;
   if (!leafletMap) {
-    leafletMap = L.map("map").setView([36.0, -15.0], 2);
+    leafletMap = L.map("map").setView([34.0, -15.0], 2);
     applyB5TileLayer(leafletMap, 0);
     mapMarkersLayer = L.layerGroup().addTo(leafletMap);
+    mapRadiusLayer = L.layerGroup().addTo(leafletMap);
+    mapRouteLayer = L.layerGroup().addTo(leafletMap);
   } else if (!leafletMap._b5TileLayer) {
     applyB5TileLayer(leafletMap, 0);
   }
@@ -2020,41 +2698,426 @@ function initMap() {
 function renderMapMarkers() {
   if (!leafletMap || !mapMarkersLayer) return;
   mapMarkersLayer.clearLayers();
+  window.__B5_MARKER_REGISTRY__.clear();
+
+  const showCust = document.getElementById("layer-customers")?.checked !== false;
+  const showMills = document.getElementById("layer-mills")?.checked !== false;
+  const showPorts = document.getElementById("layer-ports")?.checked !== false;
+  const bubbleMode = Boolean(document.getElementById("layer-bubble")?.checked);
+
   const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const mills = getB5SteelMills();
+  const ports = getB5PortsWarehouses();
+  const volMap = getCustomerOrderVolumeMap();
   const seenCoords = {};
 
-  customers.forEach(c => {
-    let lat = parseFloat(c.lat);
-    let lng = parseFloat(c.lng);
-    if (isNaN(lat) || isNaN(lng)) return;
-
+  const jitterCoord = (lat, lng) => {
     const key = `${lat.toFixed(2)}_${lng.toFixed(2)}`;
     const count = seenCoords[key] || 0;
     seenCoords[key] = count + 1;
     if (count > 0) {
       const angle = count * 1.15;
-      lat += Math.sin(angle) * 0.06 * count;
-      lng += Math.cos(angle) * 0.06 * count;
+      lat += Math.sin(angle) * 0.055 * count;
+      lng += Math.cos(angle) * 0.055 * count;
     }
+    return [lat, lng];
+  };
 
-    const marker = L.marker([lat, lng]);
-    marker.bindPopup(`
-      <div style="min-width:180px;">
-        <div style="font-size:11px;color:#1e3a8a;font-weight:bold;">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</div>
-        <div style="font-size:13px;font-weight:bold;margin:2px 0;">${escapeHtml(c.name || "")}</div>
-        <div style="font-size:11px;color:#475569;">${escapeHtml(c.address || "")}</div>
-        <div style="font-size:11px;color:#0f766e;margin-top:4px;">${escapeHtml(c.annualDemand || "")}</div>
-      </div>
-    `);
-    marker.addTo(mapMarkersLayer);
+  let custRendered = 0;
+  let millRendered = 0;
+  let portRendered = 0;
+
+  // 1. 渲染客戶據點
+  const b5CountryCode = window.__B5_COUNTRY_CODE__ || "ALL";
+  const b5FilterAllByCountry = document.getElementById("b5FilterAllLayersByCountry")?.checked !== false;
+  const b5CountryBadge = document.getElementById("b5CountryActiveBadge");
+  if (b5CountryBadge) {
+    const cMeta = B5_COUNTRY_META[b5CountryCode] || B5_COUNTRY_META.ALL;
+    b5CountryBadge.innerText = b5CountryCode === "ALL" ? "目前：全球視角" : `目前聚焦：${cMeta.label}`;
+  }
+
+  if (showCust) {
+    customers.forEach((c, cIdx) => {
+      if (b5CountryCode !== "ALL" && !matchesB5Country(b5CountryCode, `${c.country || ""} ${c.address || ""} ${c.name || ""}`)) return;
+      let lat = parseFloat(c.lat);
+      let lng = parseFloat(c.lng);
+      if (isNaN(lat) || isNaN(lng)) return;
+      [lat, lng] = jitterCoord(lat, lng);
+
+      const cLow = (c.name || "").toLowerCase();
+      let matchedMt = 0;
+      volMap.forEach((mt, k) => { if (cLow.includes(k) || k.includes(cLow.split("(")[0].trim())) matchedMt += mt; });
+
+      const sz = bubbleMode ? Math.min(46, Math.max(24, 22 + Math.round(matchedMt / 3500))) : 26;
+      const icon = createColoredDivIcon("#1d4ed8", "🏢", sz);
+      const marker = L.marker([lat, lng], { icon });
+      const contacts = typeof getSortedContacts === "function" ? getSortedContacts(c) : [];
+      const ctSummary = contacts.length > 0
+        ? `<div style="margin-top:4px;padding:4px 6px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:11px;color:#78350f;"><b>📇 聯絡人 (${contacts.length})：</b>${escapeHtml(contacts.slice(0, 2).map(x => `${x.name} (${x.title || ""})`).join("、"))}</div>`
+        : "";
+
+      marker.bindPopup(`
+        <div style="min-width:230px;max-width:290px;">
+          <div style="font-size:10px;color:#1e3a8a;font-weight:bold;">🔵 客戶據點｜${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</div>
+          <div style="font-size:13px;font-weight:900;color:#0f172a;margin:2px 0;">${escapeHtml(c.name || "")}</div>
+          <div style="font-size:11px;color:#475569;">${escapeHtml(c.address || "")}</div>
+          ${matchedMt > 0 ? `<div style="font-size:11px;color:#1d4ed8;font-weight:bold;margin-top:3px;">📦 B-2 累計接單：${matchedMt.toLocaleString()} MT</div>` : ""}
+          <div style="font-size:11px;color:#0f766e;margin-top:3px;">${escapeHtml(c.annualDemand || "")}</div>
+          ${ctSummary}
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;">
+            <button type="button" onclick="openCustomerModal(${cIdx})" style="padding:3px 7px;background:#1e3a8a;color:#fff;border:none;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">詳情</button>
+            <button type="button" onclick="drawMapRadiusRings(${lat}, ${lng}, '${escapeHtml((c.name || "").replace(/'/g, ""))}')" style="padding:3px 7px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">⭕ 200/500km</button>
+            <button type="button" onclick="addTripRouteStop('客戶', '${escapeHtml((c.name || "").replace(/'/g, ""))}', ${lat}, ${lng})" style="padding:3px 7px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">➕ 出差路線</button>
+          </div>
+        </div>
+      `);
+      marker.addTo(mapMarkersLayer);
+      window.__B5_MARKER_REGISTRY__.set(`CUST_${cIdx}`, { marker, lat, lng, kind: "CUST", title: c.name, sub: `${c.country || ""}｜${c.type || "客戶"}`, isEaf: false });
+      custRendered++;
+    });
+  }
+
+  // 2. 渲染全球主要競爭鋼廠
+  if (showMills) {
+    mills.forEach((m, mIdx) => {
+      if (b5CountryCode !== "ALL" && b5FilterAllByCountry && !matchesB5Country(b5CountryCode, `${m.country || ""} ${m.name || ""} ${m.group || ""}`)) return;
+      let lat = parseFloat(m.lat);
+      let lng = parseFloat(m.lng);
+      if (isNaN(lat) || isNaN(lng)) return;
+      [lat, lng] = jitterCoord(lat, lng);
+
+      const procStr = String(m.process || "");
+      const isEaf = procStr.toUpperCase().includes("EAF") || procStr.includes("電爐");
+      const pinColor = isEaf ? "#ea580c" : "#be123c"; // 橘色=電爐, 深紅=一貫高爐/單軋
+      const icon = createColoredDivIcon(pinColor, "🏭", 28);
+      const marker = L.marker([lat, lng], { icon });
+
+      marker.bindPopup(`
+        <div style="min-width:240px;max-width:300px;">
+          <div style="font-size:10px;color:${pinColor};font-weight:bold;">🏭 競爭鋼廠｜${escapeHtml(m.group || "")} (${escapeHtml(m.country || "")})</div>
+          <div style="font-size:13px;font-weight:900;color:#0f172a;margin:2px 0;">${escapeHtml(m.name || "")}</div>
+          <div style="display:inline-block;padding:1px 6px;border-radius:4px;background:${isEaf ? "#ffedd5" : "#ffe4e6"};color:${pinColor};font-size:10px;font-weight:bold;margin-bottom:4px;">製程：${escapeHtml(procStr || "鋼廠")}</div>
+          <div style="font-size:11px;color:#1e293b;"><b>產能規模：</b>${escapeHtml(m.capacity || "-")}</div>
+          ${m.products ? `<div style="font-size:11px;color:#334155;"><b>主力品項：</b>${escapeHtml(m.products)}</div>` : ""}
+          ${m.note ? `<div style="margin-top:4px;padding:4px 6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:5px;font-size:11px;color:#475569;">${escapeHtml(m.note)}</div>` : ""}
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;">
+            <button type="button" onclick="drawMapRadiusRings(${lat}, ${lng}, '${escapeHtml((m.name || "").replace(/'/g, ""))}')" style="padding:3px 7px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">⭕ 200/500km 輻射圈</button>
+            <button type="button" onclick="addTripRouteStop('鋼廠', '${escapeHtml((m.name || "").replace(/'/g, ""))}', ${lat}, ${lng})" style="padding:3px 7px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">➕ 出差路線</button>
+          </div>
+        </div>
+      `);
+      marker.addTo(mapMarkersLayer);
+      const isNewExp = Boolean(m.isNewExpansion);
+      window.__B5_MARKER_REGISTRY__.set(`MILL_${mIdx}`, { marker, lat, lng, kind: "MILL", title: m.name, sub: `${m.group || ""}｜${procStr}`, isEaf, isNewExp });
+      millRendered++;
+    });
+  }
+
+  // 3. 渲染關鍵卸貨港與保稅倉
+  if (showPorts) {
+    ports.forEach((p, pIdx) => {
+      if (b5CountryCode !== "ALL" && b5FilterAllByCountry && !matchesB5Country(b5CountryCode, `${p.country || ""} ${p.name || ""} ${p.freightNote || ""}`)) return;
+      let lat = parseFloat(p.lat);
+      let lng = parseFloat(p.lng);
+      if (isNaN(lat) || isNaN(lng)) return;
+      [lat, lng] = jitterCoord(lat, lng);
+
+      const icon = createColoredDivIcon("#047857", "⚓", 27);
+      const marker = L.marker([lat, lng], { icon });
+      marker.bindPopup(`
+        <div style="min-width:230px;max-width:290px;">
+          <div style="font-size:10px;color:#047857;font-weight:bold;">⚓ ${escapeHtml(p.type || "卸貨港/保稅倉")}｜${escapeHtml(p.country || "")}</div>
+          <div style="font-size:13px;font-weight:900;color:#0f172a;margin:2px 0;">${escapeHtml(p.name || "")}</div>
+          <div style="font-size:11px;color:#334155;line-height:1.4;margin-top:3px;">${escapeHtml(p.freightNote || "")}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;">
+            <button type="button" onclick="drawMapRadiusRings(${lat}, ${lng}, '${escapeHtml((p.name || "").replace(/'/g, ""))}')" style="padding:3px 7px;background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">⭕ 200/500km 卡車/鐵路圈</button>
+            <button type="button" onclick="addTripRouteStop('港口', '${escapeHtml((p.name || "").replace(/'/g, ""))}', ${lat}, ${lng})" style="padding:3px 7px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">➕ 出差路線</button>
+          </div>
+        </div>
+      `);
+      marker.addTo(mapMarkersLayer);
+      window.__B5_MARKER_REGISTRY__.set(`PORT_${pIdx}`, { marker, lat, lng, kind: "PORT", title: p.name, sub: `${p.country || ""}｜${p.type || ""}`, isEaf: false });
+      portRendered++;
+    });
+  }
+
+  const badge = document.getElementById("b5LayerSummaryBadge");
+  if (badge) {
+    badge.innerText = `已顯示：客戶 ${custRendered} 處 ｜ 競爭鋼廠 ${millRendered} 座 ｜ 港口/保稅倉 ${portRendered} 處`;
+  }
+
+  renderB5SidebarList();
+}
+
+function renderB5SidebarList() {
+  const box = document.getElementById("b5SidebarList");
+  if (!box) return;
+  const typeFilter = document.getElementById("b5SidebarTypeFilter")?.value || "ALL";
+  const kw = (document.getElementById("b5SidebarSearch")?.value || "").trim().toLowerCase();
+
+  const items = [];
+  window.__B5_MARKER_REGISTRY__.forEach((val, key) => {
+    if (typeFilter === "MILL" && val.kind !== "MILL") return;
+    if (typeFilter === "EAF" && !(val.kind === "MILL" && val.isEaf)) return;
+    if (typeFilter === "NEW_EXP" && !(val.kind === "MILL" && val.isNewExp)) return;
+    if (typeFilter === "CUST" && val.kind !== "CUST") return;
+    if (typeFilter === "PORT" && val.kind !== "PORT") return;
+    if (kw && !`${val.title} ${val.sub}`.toLowerCase().includes(kw)) return;
+    items.push({ key, ...val });
   });
+
+  box.innerHTML = items.map(it => {
+    const tag = it.kind === "MILL"
+      ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${it.isNewExp ? "bg-purple-100 text-purple-950" : (it.isEaf ? "bg-orange-100 text-orange-900" : "bg-rose-100 text-rose-900")}">${it.isNewExp ? "🆕擴產" : (it.isEaf ? "⚡電爐" : "🏭鋼廠")}</span>`
+      : (it.kind === "PORT"
+        ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900">⚓港口</span>`
+        : `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-100 text-blue-900">🔵客戶</span>`);
+    return `
+      <div onclick="flyToB5Marker('${it.key}')" class="p-2 rounded-lg bg-white border border-slate-200 hover:border-blue-500 cursor-pointer transition">
+        <div class="flex items-center gap-1.5">
+          ${tag}
+          <span class="font-bold text-slate-900 truncate">${escapeHtml(it.title || "")}</span>
+        </div>
+        <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(it.sub || "")}</div>
+      </div>
+    `;
+  }).join("") || `<div class="p-4 text-center text-slate-400">無符合的據點或鋼廠</div>`;
+}
+
+function flyToB5Marker(key) {
+  const entry = window.__B5_MARKER_REGISTRY__.get(key);
+  if (!entry || !leafletMap) return;
+  leafletMap.flyTo([entry.lat, entry.lng], 7, { duration: 0.8 });
+  setTimeout(() => entry.marker.openPopup(), 450);
+}
+
+function drawMapRadiusRings(lat, lng, label) {
+  if (!leafletMap || !mapRadiusLayer) return;
+  mapRadiusLayer.clearLayers();
+  L.circle([lat, lng], {
+    radius: 200000,
+    color: "#0284c7",
+    weight: 2,
+    fillColor: "#38bdf8",
+    fillOpacity: 0.12
+  }).bindTooltip(`${label}：200 km 卡車當日達半徑`).addTo(mapRadiusLayer);
+
+  L.circle([lat, lng], {
+    radius: 500000,
+    color: "#6366f1",
+    weight: 1.5,
+    dashArray: "6, 6",
+    fillColor: "#818cf8",
+    fillOpacity: 0.06
+  }).bindTooltip(`${label}：500 km 鐵路/駁船經濟輻射圈`).addTo(mapRadiusLayer);
+}
+
+function clearMapRadiusRings() {
+  if (mapRadiusLayer) mapRadiusLayer.clearLayers();
+}
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const toRad = d => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function toggleTripRoutePanel() {
+  const panel = document.getElementById("b5TripRoutePanel");
+  if (!panel) return;
+  panel.classList.toggle("hidden");
+  renderTripRouteOverlay();
+}
+
+function addTripRouteStop(kind, name, lat, lng) {
+  window.__B5_TRIP_STOPS__.push({ kind, name, lat: Number(lat), lng: Number(lng) });
+  const panel = document.getElementById("b5TripRoutePanel");
+  if (panel) panel.classList.remove("hidden");
+  renderTripRouteOverlay();
+}
+
+function removeTripRouteStop(idx) {
+  window.__B5_TRIP_STOPS__.splice(idx, 1);
+  renderTripRouteOverlay();
+}
+
+function clearTripRoute() {
+  window.__B5_TRIP_STOPS__ = [];
+  renderTripRouteOverlay();
+}
+
+function renderTripRouteOverlay() {
+  const stops = window.__B5_TRIP_STOPS__;
+  const cntEl = document.getElementById("b5RouteCount");
+  if (cntEl) cntEl.innerText = String(stops.length);
+
+  if (mapRouteLayer) {
+    mapRouteLayer.clearLayers();
+    if (stops.length >= 2) {
+      const latlngs = stops.map(s => [s.lat, s.lng]);
+      L.polyline(latlngs, { color: "#d97706", weight: 3.5, dashArray: "8, 6" }).addTo(mapRouteLayer);
+    }
+  }
+
+  const listEl = document.getElementById("b5TripRouteStopsList");
+  if (!listEl) return;
+  if (stops.length === 0) {
+    listEl.innerHTML = `<span class="text-slate-500">尚未加入任何站點，請點選地圖上客戶、鋼廠或港口標記並按「➕ 出差路線」。</span>`;
+    return;
+  }
+
+  let totalKm = 0;
+  const chips = stops.map((s, i) => {
+    let segStr = "";
+    if (i > 0) {
+      const dist = Math.round(haversineKm(stops[i - 1].lat, stops[i - 1].lng, s.lat, s.lng));
+      totalKm += dist;
+      segStr = `<span class="text-[11px] font-bold text-amber-800 mx-1">&rarr; (~${dist} km) &rarr;</span>`;
+    }
+    return `${segStr}<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-amber-300 font-bold text-slate-900">
+      <span>${i + 1}. [${s.kind}] ${escapeHtml(s.name)}</span>
+      <button type="button" onclick="removeTripRouteStop(${i})" class="text-rose-600 font-black ml-0.5">&times;</button>
+    </span>`;
+  }).join("");
+
+  listEl.innerHTML = `<div class="flex flex-wrap items-center gap-y-1">${chips}</div>
+    <div class="mt-1.5 text-[11px] font-bold text-amber-950">📏 串聯總直線距離：約 ${totalKm.toLocaleString()} km（預估陸路車程約 ${(totalKm * 1.22 / 85).toFixed(1)} 小時）</div>`;
+}
+
+function copyTripRouteSummary() {
+  const stops = window.__B5_TRIP_STOPS__;
+  if (stops.length === 0) {
+    alert("請先加入至少一個出差拜訪站點！");
+    return;
+  }
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  let totalKm = 0;
+  const lines = ["【中貿國際 P15 | 出差拜訪動線與聯絡人備忘】"];
+  stops.forEach((s, i) => {
+    let distNote = "";
+    if (i > 0) {
+      const d = Math.round(haversineKm(stops[i - 1].lat, stops[i - 1].lng, s.lat, s.lng));
+      totalKm += d;
+      distNote = `（距前站約 ${d} km）`;
+    }
+    lines.push(`${i + 1}. [${s.kind}] ${s.name} ${distNote}`);
+    if (s.kind === "客戶") {
+      const matched = customers.find(c => (c.name || "").includes(s.name) || s.name.includes(c.name || ""));
+      if (matched && Array.isArray(matched.contacts) && matched.contacts.length > 0) {
+        lines.push(`   • 聯絡窗口：${matched.contacts.map(x => `${x.name} (${x.title || ""}${x.email ? ", " + x.email : ""})`).join("；")}`);
+      }
+    }
+  });
+  lines.push(`總直線距離：約 ${totalKm.toLocaleString()} km`);
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("✅ 已複製出差路線與聯絡窗口至剪貼簿！")).catch(() => alert(lines.join("\n")));
 }
 
 function focusMapRegion(code) {
   if (!leafletMap) initMap();
   if (!leafletMap) return;
-  if (code === "NA") leafletMap.setView([38.5, -102.0], 4);
-  if (code === "EU") leafletMap.setView([50.5, 4.0], 5);
+  if (code === "ALL") leafletMap.setView([28.0, 10.0], 2);
+  if (code === "NA") leafletMap.setView([39.5, -100.0], 4);
+  if (code === "EU") leafletMap.setView([51.0, 4.5], 5);
+  if (code === "ASIA") leafletMap.setView([34.5, 130.0], 5);
+  if (code === "SEA") leafletMap.setView([12.0, 102.0], 4);
+  if (code === "SA") leafletMap.setView([-16.0, -50.0], 4);
+}
+
+function openAddMillModal() {
+  ["mill-name", "mill-group", "mill-country", "mill-process", "mill-capacity", "mill-lat", "mill-lng", "mill-note"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  openModal("addMillModal");
+}
+
+async function aiLookupSteelMillInfo() {
+  const millName = (document.getElementById("mill-name")?.value || "").trim();
+  if (!millName) {
+    alert("⚠️ 請先在「鋼廠據點名稱」輸入鋼廠名稱（例如 Stegra Boden 或 Nippon Steel Nagoya）！");
+    return;
+  }
+  const apiKey = typeof getLocalGeminiApiKey === "function" ? getLocalGeminiApiKey() : "";
+  if (!apiKey) {
+    alert("⚠️ 尚未設定本機 Gemini API Key！請先至「B-3 競品情報」設定您的 Key，或手動填寫下方欄位。");
+    return;
+  }
+  const btn = document.getElementById("btnAiLookupMill");
+  if (btn) btn.innerText = "⏳ AI 查詢中...";
+
+  try {
+    const { preferred } = await resolveAvailableGeminiModel(apiKey);
+    const prompt = [
+      `請提供全球鋼鐵廠「${millName}」的公開地理座標、煉鋼製程（BF-BOF 一貫高爐或 EAF 電爐）、扁平材（CR/HR/HDG/ES）年產能與產品線資訊。`,
+      `請嚴格輸出純 JSON（不要包含 markdown），格式如下：`,
+      `{"name":"完整英文與中文廠名","group":"所屬集團","region":"北美或歐洲或英國或韓國或中南美或其他","country":"國家中文名","process":"BF-BOF 一貫高爐 或 EAF 電爐","capacity":"扁平材年產能與主力品項","lat":0.0,"lng":0.0,"note":"產品特色與市場動態簡述"}`
+    ].join("\n");
+
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferred)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+        })
+      }
+    );
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const obj = JSON.parse(raw.replace(/```json/gi, "").replace(/```/g, "").trim());
+
+    if (obj.name) document.getElementById("mill-name").value = obj.name;
+    if (obj.group) document.getElementById("mill-group").value = obj.group;
+    if (obj.region) document.getElementById("mill-region").value = obj.region;
+    if (obj.country) document.getElementById("mill-country").value = obj.country;
+    if (obj.process) document.getElementById("mill-process").value = obj.process;
+    if (obj.capacity) document.getElementById("mill-capacity").value = obj.capacity;
+    if (obj.lat) document.getElementById("mill-lat").value = obj.lat;
+    if (obj.lng) document.getElementById("mill-lng").value = obj.lng;
+    if (obj.note) document.getElementById("mill-note").value = obj.note;
+  } catch (err) {
+    alert("❌ AI 查詢鋼廠資訊失敗：" + err.message);
+  } finally {
+    if (btn) btn.innerText = "✨ AI 自動帶入產能與座標";
+  }
+}
+
+async function saveNewSteelMill() {
+  const name = (document.getElementById("mill-name")?.value || "").trim();
+  const lat = parseFloat(document.getElementById("mill-lat")?.value || "");
+  const lng = parseFloat(document.getElementById("mill-lng")?.value || "");
+  if (!name || isNaN(lat) || isNaN(lng)) {
+    alert("⚠️ 請填寫鋼廠據點名稱與有效經緯度座標！");
+    return;
+  }
+
+  await ensureBaseDbLoadedBeforeMerge();
+  if (!Array.isArray(window.DB.steelMills)) window.DB.steelMills = [...getB5SteelMills()];
+
+  window.DB.steelMills.unshift({
+    id: `MILL-${Date.now()}`,
+    region: document.getElementById("mill-region")?.value || "北美",
+    country: (document.getElementById("mill-country")?.value || "").trim(),
+    group: (document.getElementById("mill-group")?.value || "").trim(),
+    name,
+    process: (document.getElementById("mill-process")?.value || "").trim(),
+    lat,
+    lng,
+    capacity: (document.getElementById("mill-capacity")?.value || "").trim(),
+    note: (document.getElementById("mill-note")?.value || "").trim()
+  });
+
+  saveDraftToLocal();
+  renderMapMarkers();
+  closeModal("addMillModal");
+  if (leafletMap) leafletMap.flyTo([lat, lng], 7);
+  alert(`✅ 已將鋼廠「${name}」加入 B-5 地圖圖層！\n💡 請記得點擊頂部「儲存並發布至 GitHub」永久保存。`);
 }
 
 // ==================== 7. C-2 歐盟配額帳務結算 ====================
@@ -2176,6 +3239,20 @@ function deepMergeDatabases(remoteDb, localDb) {
         const newLogs = Array.isArray(incC.interactions) ? incC.interactions : [];
         const filteredOld = oldLogs.filter(o => !newLogs.some(n => n.date === o.date && n.location === o.location));
         existing.interactions = [...newLogs, ...filteredOld];
+        const oldContacts = Array.isArray(existing.contacts) ? existing.contacts : [];
+        const newContacts = Array.isArray(incC.contacts) ? incC.contacts : [];
+        if (newContacts.length > 0) {
+          const mergedCt = [...oldContacts];
+          newContacts.forEach(nc => {
+            const idx = mergedCt.findIndex(oc =>
+              (nc.email && oc.email && oc.email.toLowerCase() === nc.email.toLowerCase()) ||
+              (oc.name || "").trim().toLowerCase() === (nc.name || "").trim().toLowerCase()
+            );
+            if (idx >= 0) mergedCt[idx] = Object.assign({}, mergedCt[idx], nc);
+            else mergedCt.push(nc);
+          });
+          existing.contacts = mergedCt;
+        }
         if (incC.latestSummary) existing.latestSummary = incC.latestSummary;
         if (incC.visitDate) existing.visitDate = incC.visitDate;
         if (incC.annualDemand) existing.annualDemand = incC.annualDemand;
@@ -2235,7 +3312,7 @@ function deepMergeDatabases(remoteDb, localDb) {
     base.marketSummaries = Array.from(sumMap.values()).sort((a, b) => b.date.localeCompare(a.date));
   }
 
-  ["orderSummary", "crOrders", "esOrders", "egOrders", "quotas"].forEach(k => {
+  ["orderSummary", "crOrders", "esOrders", "egOrders", "quotas", "steelMills", "portsWarehouses"].forEach(k => {
     if (Array.isArray(incoming[k]) && incoming[k].length > 0) base[k] = incoming[k];
     else if (incoming[k] && typeof incoming[k] === "object" && !Array.isArray(incoming[k]) && Object.keys(incoming[k]).length > 0) {
       base[k] = incoming[k];
@@ -2357,6 +3434,20 @@ window.setRegionFilter = setRegionFilter;
 window.clearSearch = clearSearch;
 window.setB1CountryFilter = setB1CountryFilter;
 window.resetB1Filters = resetB1Filters;
+window.setB1ViewMode = setB1ViewMode;
+window.copySingleEmail = copySingleEmail;
+window.copyCompanyEmails = copyCompanyEmails;
+window.deleteCompanyContact = deleteCompanyContact;
+window.exportContactsCsv = exportContactsCsv;
+window.openBusinessCardModal = openBusinessCardModal;
+window.handleBizCardDragOver = handleBizCardDragOver;
+window.handleBizCardDragLeave = handleBizCardDragLeave;
+window.handleBizCardDrop = handleBizCardDrop;
+window.handleBizCardImageSelect = handleBizCardImageSelect;
+window.addEmptyBizCardRow = addEmptyBizCardRow;
+window.updatePendingBizCardField = updatePendingBizCardField;
+window.removePendingBizCard = removePendingBizCard;
+window.commitScannedBizCards = commitScannedBizCards;
 window.renderCustomers = renderCustomers;
 window.openCustomerModal = openCustomerModal;
 window.toggleDeepAnalysis = toggleDeepAnalysis;
@@ -2373,6 +3464,21 @@ window.resetB4Filters = resetB4Filters;
 window.jumpToCustomerFromB4 = jumpToCustomerFromB4;
 window.copyB4ActionBrief = copyB4ActionBrief;
 window.renderTrackers = renderTrackers;
+window.renderMapMarkers = renderMapMarkers;
+window.renderB5SidebarList = renderB5SidebarList;
+window.flyToB5Marker = flyToB5Marker;
+window.drawMapRadiusRings = drawMapRadiusRings;
+window.clearMapRadiusRings = clearMapRadiusRings;
+window.toggleTripRoutePanel = toggleTripRoutePanel;
+window.addTripRouteStop = addTripRouteStop;
+window.removeTripRouteStop = removeTripRouteStop;
+window.clearTripRoute = clearTripRoute;
+window.copyTripRouteSummary = copyTripRouteSummary;
+window.openAddMillModal = openAddMillModal;
+window.aiLookupSteelMillInfo = aiLookupSteelMillInfo;
+window.saveNewSteelMill = saveNewSteelMill;
+window.setB5CountryFilter = setB5CountryFilter;
+window.resetB5CountryFilter = resetB5CountryFilter;
 window.focusMapRegion = focusMapRegion;
 window.openModal = openModal;
 window.closeModal = closeModal;
