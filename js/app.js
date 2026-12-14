@@ -1325,15 +1325,20 @@ async function loadDatabaseAndRender() {
 }
 
 function renderAllViews() {
-  checkStaleDataReminder();
-  if (typeof renderExecutiveDashboard === "function") renderExecutiveDashboard();
-  renderCustomers();
-  renderOrdersView();
-  renderTrackers();
-  renderQuotas();
-  if (typeof renderMarketPrices === "function") renderMarketPrices();
-  if (typeof renderTradeBarriers === "function") renderTradeBarriers();
-  if (leafletMap) renderMapMarkers();
+  const steps = [
+    ["checkStaleDataReminder", () => checkStaleDataReminder()],
+    ["renderExecutiveDashboard", () => { if (typeof renderExecutiveDashboard === "function") renderExecutiveDashboard(); }],
+    ["renderCustomers", () => renderCustomers()],
+    ["renderOrdersView", () => renderOrdersView()],
+    ["renderTrackers", () => renderTrackers()],
+    ["renderQuotas", () => renderQuotas()],
+    ["renderMarketPrices", () => { if (typeof renderMarketPrices === "function") renderMarketPrices(); }],
+    ["renderTradeBarriers", () => { if (typeof renderTradeBarriers === "function") renderTradeBarriers(); }],
+    ["renderMapMarkers", () => { if (leafletMap) renderMapMarkers(); }]
+  ];
+  steps.forEach(([name, fn]) => {
+    try { fn(); } catch (err) { console.error(`[P15 Render Warning] ${name}:`, err); }
+  });
 }
 
 // ==================== 2. 導覽與全域篩選 ====================
@@ -4589,6 +4594,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+window.escapeHtml = escapeHtml;
 window.handleLogin = handleLogin;
 window.logoutSystem = logoutSystem;
 window.switchView = switchView;
