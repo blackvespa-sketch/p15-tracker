@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.43 (Security Hardened)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.44 (Security Hardened)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.43 (Security Hardened) 高階戰情指揮中心＋Net-Back套利＋免費情報庫</p>
+        <p class="text-xs text-slate-500">V6.44 (Security Hardened) 高階戰情指揮中心＋Net-Back套利＋免費情報庫</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -57,7 +57,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.43 (Security Hardened)</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.44 (Security Hardened)</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -738,7 +738,7 @@
               <div class="flex flex-col md:flex-row gap-4 items-stretch">
                 <div class="flex-1 bg-white p-4 rounded-lg border border-blue-200 text-xs space-y-2">
                   <div class="flex justify-between items-center text-slate-500"><span>1. 扣除 CBAM/港雜/內陸：</span><span id="rev-non-cif-costs">- €117.00</span></div>
-                  <div class="flex justify-between items-center text-slate-500"><span>2. 扣除 20.7% AD 稅率：</span><span>&divide; 1.207</span></div>
+                  <div class="flex justify-between items-center text-slate-500"><span id="ddp-ad-formula-text">2. 扣除 20.7% AD 稅率：</span><span id="ddp-ad-divisor-text">&divide; 1.207</span></div>
                   <div class="flex justify-between items-center font-semibold text-slate-700 border-t pt-1"><span>3. 允許最高 CIF (EUR)：</span><span id="rev-cif-eur">€0.00</span></div>
                   <div class="flex justify-between items-center font-semibold text-slate-700"><span>4. 轉換 CIF (USD)：</span><span id="rev-cif-usd">$0.00</span></div>
                   <div class="flex justify-between items-center text-slate-500"><span>5. 扣除海運與利潤 (USD)：</span><span id="rev-freight-margin">- $85.00</span></div>
@@ -3372,7 +3372,22 @@ function recalculateEuPrice(autoLookup) {
   document.getElementById("eu-total-tons-summary").innerText = `總試算量：${qty.toLocaleString()} MT`;
   document.getElementById("eu-total-amount-summary").innerText = `預估 CFR 總金額：$${Math.round(cfr * qty).toLocaleString()}`;
 }
-function resetEuCalculator() { document.getElementById("eu-calc-grade").selectedIndex = 0; document.getElementById("eu-calc-thick-mm").value = "1.00"; document.getElementById("eu-calc-width-mm").value = "1219.2"; recalculateEuPrice(true); }
+function resetEuCalculator() {
+  const gradeEl = document.getElementById("eu-calc-grade");
+  const surfEl = document.getElementById("eu-calc-surface");
+  const roughEl = document.getElementById("eu-calc-roughness");
+  const thickEl = document.getElementById("eu-calc-thick-mm");
+  const widthEl = document.getElementById("eu-calc-width-mm");
+  const qtyEl = document.getElementById("eu-calc-qty");
+  if (gradeEl) gradeEl.selectedIndex = 0;
+  if (surfEl) surfEl.value = "UE";
+  if (roughEl) roughEl.value = "35";
+  if (thickEl) thickEl.value = "1.00";
+  if (widthEl) widthEl.value = "1219.2";
+  if (qtyEl) qtyEl.value = "100";
+  document.querySelectorAll(".eu-proc-checkbox").forEach(cb => { cb.checked = false; });
+  recalculateEuPrice(true);
+}
 function copyEuQuoteSummary() { const txt = `【中貿國際 P15 | 歐洲冷軋試算】FOB ${document.getElementById("eu-total-fob").innerText} ｜ CFR ${document.getElementById("eu-total-cfr").innerText}`; navigator.clipboard.writeText(txt).then(() => alert("已複製歐洲試算摘要！")).catch(() => alert(txt)); }
 window.initEuPricing = initEuPricing;
 window.recalculateEuPrice = recalculateEuPrice;
@@ -3386,18 +3401,24 @@ else initEuPricing();
   <script>
 // js/calc-ddp.js (V6.42 IIFE-isolated module)
 (function() {
+function numOrDefault(id, defaultVal) {
+  const raw = document.getElementById(id)?.value;
+  if (raw === undefined || raw === null || String(raw).trim() === "") return defaultVal;
+  const val = parseFloat(raw);
+  return Number.isNaN(val) ? defaultVal : val;
+}
 function calcEUDDP() {
-  const fobUsd = parseFloat(document.getElementById("ddp-fob-usd")?.value) || 0;
-  const freightUsd = parseFloat(document.getElementById("ddp-freight-usd")?.value) || 80;
-  const fx = parseFloat(document.getElementById("ddp-fx")?.value) || 1.05;
-  const marginUsd = parseFloat(document.getElementById("ddp-lugano-margin")?.value) || 5;
-  const adPct = parseFloat(document.getElementById("ddp-ad-pct")?.value) || 0;
-  const cbam = parseFloat(document.getElementById("ddp-cbam")?.value) || 0;
-  const port = parseFloat(document.getElementById("ddp-port")?.value) || 0;
-  const clearance = parseFloat(document.getElementById("ddp-clearance")?.value) || 0;
-  const inland = parseFloat(document.getElementById("ddp-inland")?.value) || 0;
+  const fobUsd = numOrDefault("ddp-fob-usd", 0);
+  const freightUsd = numOrDefault("ddp-freight-usd", 80);
+  const fx = numOrDefault("ddp-fx", 1.05);
+  const marginUsd = numOrDefault("ddp-lugano-margin", 5);
+  const adPct = numOrDefault("ddp-ad-pct", 0);
+  const cbam = numOrDefault("ddp-cbam", 0);
+  const port = numOrDefault("ddp-port", 0);
+  const clearance = numOrDefault("ddp-clearance", 0);
+  const inland = numOrDefault("ddp-inland", 0);
   const cifUsd = fobUsd + freightUsd + marginUsd;
-  const cifEur = cifUsd / fx;
+  const cifEur = fx > 0 ? (cifUsd / fx) : 0;
   const adCost = cifEur * (adPct / 100);
   const finalDdp = cifEur + adCost + cbam + port + clearance + inland;
   if (document.getElementById("ddp-cif-usd-res")) document.getElementById("ddp-cif-usd-res").innerText = `$${cifUsd.toFixed(2)}`;
@@ -3409,23 +3430,29 @@ function calcEUDDP() {
   if (document.getElementById("res-ddp")) document.getElementById("res-ddp").innerText = `€${finalDdp.toFixed(2)}`;
 }
 function applyLocalMillToTarget() {
-  document.getElementById("ddp-target-ddp").value = (parseFloat(document.getElementById("ddp-local-mill-price").value) || 0) - (parseFloat(document.getElementById("ddp-import-discount").value) || 0);
+  document.getElementById("ddp-target-ddp").value = numOrDefault("ddp-local-mill-price", 0) - numOrDefault("ddp-import-discount", 0);
   calcEUReverse();
 }
 function calcEUReverse() {
-  const targetDdp = parseFloat(document.getElementById("ddp-target-ddp")?.value) || 0;
-  const freightUsd = parseFloat(document.getElementById("ddp-freight-usd")?.value) || 80;
-  const marginUsd = parseFloat(document.getElementById("ddp-lugano-margin")?.value) || 5;
-  const fx = parseFloat(document.getElementById("ddp-fx")?.value) || 1.05;
-  const adPct = parseFloat(document.getElementById("ddp-ad-pct")?.value) || 0;
-  const cbam = parseFloat(document.getElementById("ddp-cbam")?.value) || 0;
-  const port = parseFloat(document.getElementById("ddp-port")?.value) || 0;
-  const clearance = parseFloat(document.getElementById("ddp-clearance")?.value) || 0;
-  const inland = parseFloat(document.getElementById("ddp-inland")?.value) || 0;
+  const targetDdp = numOrDefault("ddp-target-ddp", 0);
+  const freightUsd = numOrDefault("ddp-freight-usd", 80);
+  const marginUsd = numOrDefault("ddp-lugano-margin", 5);
+  const fx = numOrDefault("ddp-fx", 1.05);
+  const adPct = numOrDefault("ddp-ad-pct", 0);
+  const cbam = numOrDefault("ddp-cbam", 0);
+  const port = numOrDefault("ddp-port", 0);
+  const clearance = numOrDefault("ddp-clearance", 0);
+  const inland = numOrDefault("ddp-inland", 0);
   const nonCifCosts = cbam + port + clearance + inland;
-  const targetCifEur = (targetDdp - nonCifCosts) / (1 + adPct / 100);
+  const adFactor = 1 + adPct / 100;
+  const targetCifEur = adFactor > 0 ? (targetDdp - nonCifCosts) / adFactor : (targetDdp - nonCifCosts);
   const targetCifUsd = targetCifEur * fx;
   const targetFobUsd = targetCifUsd - freightUsd - marginUsd;
+  const adLabelEl = document.getElementById("ddp-ad-formula-text");
+  const adDivisorEl = document.getElementById("ddp-ad-divisor-text");
+  const divisorStr = adFactor.toFixed(4).replace(/\.?0+$/, "");
+  if (adLabelEl) adLabelEl.innerText = `2. 扣除 ${adPct}% AD 稅率：`;
+  if (adDivisorEl) adDivisorEl.innerText = `÷ ${divisorStr}`;
   if (document.getElementById("rev-non-cif-costs")) document.getElementById("rev-non-cif-costs").innerText = `- €${nonCifCosts.toFixed(2)}`;
   if (document.getElementById("rev-cif-eur")) document.getElementById("rev-cif-eur").innerText = `€${targetCifEur.toFixed(2)}`;
   if (document.getElementById("rev-cif-usd")) document.getElementById("rev-cif-usd").innerText = `$${targetCifUsd.toFixed(2)}`;
