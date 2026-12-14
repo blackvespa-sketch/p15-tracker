@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.44 (Security Hardened)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.45 (Security Hardened)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.44 (Security Hardened) 高階戰情指揮中心＋Net-Back套利＋免費情報庫</p>
+        <p class="text-xs text-slate-500">V6.45 (Security Hardened) 高階戰情指揮中心＋Net-Back套利＋免費情報庫</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -57,7 +57,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.44 (Security Hardened)</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.45 (Security Hardened)</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -781,6 +781,60 @@
 
       <!-- A-3 多筆詢單批次試算 -->
       <section id="view-calc-batch" class="hidden space-y-5">
+        <!-- ✨ AI 萬能詢單解析器 (V6.45) -->
+        <div class="bg-gradient-to-br from-indigo-50 via-white to-blue-50 p-5 rounded-xl shadow-sm border-2 border-indigo-200 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white text-sm font-black shadow-sm">✨</span>
+              <div>
+                <h2 class="text-sm md:text-base font-extrabold text-indigo-950">AI 萬能詢單解析器（支援任意 Email 內文／雜亂表格／非標準 Excel）</h2>
+                <p class="text-[11px] text-slate-600">直接貼上客戶整封詢單 Email 或拖曳任意格式 Excel，自動萃取鋼種、單位換算 (ST/lbs→MT)、加工附價與共同條件並一鍵灌入 A-3 試算。</p>
+              </div>
+            </div>
+            <button type="button" id="a3-smart-rfq-toggle-btn" onclick="toggleSmartRfqPanel()" class="px-3 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 rounded-lg text-xs font-bold shadow-sm transition">收合面板 ▲</button>
+          </div>
+
+          <div id="a3-smart-rfq-body" class="space-y-3 pt-2 border-t border-indigo-100">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white/90 p-3 rounded-xl border border-indigo-100 text-xs">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="font-bold text-indigo-950">目標報價市場：</span>
+                <select id="a3-smart-rfq-market" onchange="syncSmartRfqMarket(this.value)" class="border border-indigo-300 rounded-lg px-2.5 py-1.5 bg-white font-bold text-indigo-900">
+                  <option value="NA">🇺🇸 美加市場 (D-4：CS Type A/B、FS、DDS、EDDS 等)</option>
+                  <option value="EU">🇪🇺 歐洲市場 (D-2：DC01、DC03、DC04、DC05 等)</option>
+                </select>
+              </div>
+              <div id="a3-smart-rfq-token-hint" class="text-[11px] text-slate-500 font-medium">字數上限安全保護：12,000 字元（自動讀取本機 Gemini API Key）</div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+              <div class="lg:col-span-8 space-y-1.5">
+                <label class="block text-xs font-bold text-slate-700">模式 A｜直接貼上 Email 內文或雜亂表格</label>
+                <textarea id="a3-smart-rfq-text" rows="5" oninput="updateSmartRfqCharHint()" placeholder="直接全選貼上客戶整封詢單 Email（含內文條件備註與任意格式表格，例如：All items CS Type A, Cut Edge, 50mg oil...）" class="w-full border border-indigo-200 rounded-xl p-3 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"></textarea>
+              </div>
+              <div class="lg:col-span-4 space-y-1.5 flex flex-col">
+                <label class="block text-xs font-bold text-slate-700">模式 B｜拖曳／選取任意格式客戶 Excel</label>
+                <div id="a3-smart-rfq-dropzone"
+                     ondragover="handleSmartRfqDragOver(event)"
+                     ondragleave="handleSmartRfqDragLeave(event)"
+                     ondrop="handleSmartRfqDrop(event)"
+                     onclick="document.getElementById('a3-smart-rfq-file').click()"
+                     class="flex-1 border-2 border-dashed border-indigo-300 bg-white/80 hover:bg-indigo-50 rounded-xl p-3 flex flex-col items-center justify-center text-center cursor-pointer transition space-y-1">
+                  <input id="a3-smart-rfq-file" type="file" accept=".xlsx,.xls,.csv" onchange="handleSmartRfqFileSelect(event)" class="hidden" />
+                  <div class="text-xl">📑🤖</div>
+                  <div class="text-xs font-bold text-indigo-950">拖曳或點擊上傳任意格式 Excel</div>
+                  <div class="text-[10px] text-slate-500">自動讀取所有工作表與表頭上方備註，轉成純文字交由 AI 解析</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="a3-smart-rfq-run-btn" onclick="runSmartRfqAiParse()" class="px-4 py-2.5 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-xl text-xs shadow transition">🤖 AI 智慧拆解並填入 A-3 試算表</button>
+              <button type="button" onclick="clearSmartRfqPanel()" class="px-3.5 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold rounded-xl text-xs transition">清空</button>
+              <div id="a3-smart-rfq-status" class="text-xs font-semibold text-indigo-900 ml-1"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3">
             <div>
@@ -813,8 +867,8 @@
             <div class="text-xs">
               <label class="block font-bold text-slate-700 mb-1">目標市場 (Target Market)</label>
               <div class="flex items-center gap-4 bg-blue-50 p-2 rounded-lg border border-blue-200 font-semibold text-blue-900">
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="NA" checked onchange="runBatchPricingFromText()"> 🇺🇸 美加 (D-4 附價)</label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="EU" onchange="runBatchPricingFromText()"> 🇪🇺 歐洲 (D-2 附價)</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="NA" checked onchange="syncSmartRfqSelectFromRadio(); runBatchPricingFromText()"> 🇺🇸 美加 (D-4 附價)</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="EU" onchange="syncSmartRfqSelectFromRadio(); runBatchPricingFromText()"> 🇪🇺 歐洲 (D-2 附價)</label>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3 text-xs">
@@ -834,7 +888,7 @@
             </div>
             <div class="flex gap-2">
               <button type="button" onclick="runBatchPricingFromText()" class="flex-1 py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow">⚡ 立即批次換算與試算</button>
-              <button type="button" onclick="document.getElementById('batch-paste-input').value=''; runBatchPricingFromText();" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">清空</button>
+              <button type="button" onclick="window.__A3_SMART_RFQ_META__=null; document.getElementById('batch-paste-input').value=''; runBatchPricingFromText();" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">清空</button>
             </div>
           </div>
 
@@ -3618,10 +3672,15 @@ function runBatchPricingFromText() {
   let totalCfrAmount = 0;
   const renderedRows = [];
 
+  const smartMetaList = Array.isArray(window.__A3_SMART_RFQ_META__) && window.__A3_SMART_RFQ_META__.length === lines.length
+    ? window.__A3_SMART_RFQ_META__
+    : null;
+
   lines.forEach((line, idx) => {
     const parts = line.includes("\t") ? line.split("\t").map(s => s.trim()) : line.split(",").map(s => s.trim());
     if (parts.length < 4) return;
 
+    const meta = smartMetaList ? smartMetaList[idx] : null;
     const rawGrade = parts[0];
     const thickInfo = parseBatchThicknessToMm(parts[1]);
     const widthInfo = parseBatchWidthToMm(parts[2]);
@@ -3630,7 +3689,30 @@ function runBatchPricingFromText() {
     const surfCode = surfRaw.includes("GE") ? "GE" : (surfRaw.includes("GP") ? "GP" : "UE");
     const extraNote = parts.slice(5).join(" ");
 
-    if (!thickInfo.mm || !widthInfo.mm) return;
+    if (!thickInfo.mm || !widthInfo.mm) {
+      if (meta) {
+        validCount += 1;
+        renderedRows.push(`
+          <tr class="bg-amber-50 border-l-4 border-amber-400 hover:bg-amber-100/70">
+            <td class="py-2 px-3 font-mono text-amber-800 font-bold">${validCount}</td>
+            <td class="py-2 px-3">
+              <div class="font-bold text-slate-900">${escapeHtml(rawGrade || "-")} <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold">⚠️ 建議複核</span></div>
+              <div class="text-[10px] text-slate-600">${meta.itemNo ? "料號：" + escapeHtml(meta.itemNo) + "｜" : ""}${meta.note ? escapeHtml(meta.note) : "缺少厚度或寬度數值"}</div>
+            </td>
+            <td class="py-2 px-3 text-right font-mono text-rose-700 font-bold">${escapeHtml(parts[1] || "缺")}</td>
+            <td class="py-2 px-3 text-right font-mono text-rose-700 font-bold">${escapeHtml(parts[2] || "缺")}</td>
+            <td class="py-2 px-3 text-right font-mono font-bold">${qty.toLocaleString()}</td>
+            <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded border text-[11px] font-bold bg-amber-100 text-amber-900 border-amber-300">⚠️ 缺尺寸待補</span></td>
+            <td class="py-2 px-3 text-right font-mono text-slate-400">-</td>
+            <td class="py-2 px-3 text-right font-mono text-slate-400">-</td>
+            <td class="py-2 px-3 text-right font-mono text-slate-400">-</td>
+            <td class="py-2 px-3 text-right font-mono text-slate-400 bg-blue-50/40">-</td>
+            <td class="py-2 px-3 text-right font-mono text-slate-400 bg-emerald-50/40">-</td>
+          </tr>
+        `);
+      }
+      return;
+    }
 
     validCount += 1;
     const gradeObj = matchBatchGrade(rawGrade, isEu);
@@ -3677,16 +3759,19 @@ function runBatchPricingFromText() {
     totalFobAmount += fob * qty;
     totalCfrAmount += cfr * qty;
 
+    const needsReview = !!(meta && (meta.confidence === "review" || qty <= 0));
+    const rowCls = needsReview ? "bg-amber-50 border-l-4 border-amber-400 hover:bg-amber-100/70" : "hover:bg-slate-50";
     const badgeCls = checkRes.status === "ok"
       ? "bg-emerald-100 text-emerald-800 border-emerald-200"
       : (checkRes.status === "warn" ? "bg-amber-100 text-amber-800 border-amber-200" : "bg-rose-100 text-rose-800 border-rose-200");
 
     renderedRows.push(`
-      <tr class="hover:bg-slate-50">
+      <tr class="${rowCls}">
         <td class="py-2 px-3 font-mono text-slate-500">${validCount}</td>
         <td class="py-2 px-3">
-          <div class="font-bold text-slate-900">${gradeObj.name}</div>
-          <div class="text-[10px] text-slate-500">原輸入：${rawGrade}｜${surfCode}${procInfo.tags.length ? "｜" + procInfo.tags.join(", ") : ""}</div>
+          <div class="font-bold text-slate-900">${gradeObj.name}${needsReview ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold">⚠️ 建議複核</span>` : ""}</div>
+          <div class="text-[10px] text-slate-500">${meta && meta.itemNo ? "料號：" + escapeHtml(meta.itemNo) + "｜" : ""}原輸入：${escapeHtml(rawGrade)}｜${surfCode}${procInfo.tags.length ? "｜" + procInfo.tags.join(", ") : ""}</div>
+          ${meta && meta.note ? `<div class="text-[10px] text-indigo-700 font-medium mt-0.5">📝 ${escapeHtml(meta.note)}</div>` : ""}
         </td>
         <td class="py-2 px-3 text-right font-mono">
           <div class="font-semibold">${thickInfo.mm.toFixed(3)}</div>
@@ -3696,7 +3781,7 @@ function runBatchPricingFromText() {
           <div class="font-semibold">${widthInfo.mm.toFixed(1)}</div>
           ${widthInfo.note ? `<div class="text-[10px] text-blue-700">${widthInfo.note}</div>` : ""}
         </td>
-        <td class="py-2 px-3 text-right font-mono font-bold">${qty.toLocaleString()}</td>
+        <td class="py-2 px-3 text-right font-mono font-bold ${qty <= 0 ? "text-rose-700" : ""}">${qty.toLocaleString()}</td>
         <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded border text-[11px] font-bold ${badgeCls}">${checkRes.shortBadge}</span></td>
         <td class="py-2 px-3 text-right font-mono">${sizeExtra >= 0 ? "+$" + sizeExtra : "-$" + Math.abs(sizeExtra)}</td>
         <td class="py-2 px-3 text-right font-mono">${gradeExtra >= 0 ? "+$" + gradeExtra : "-$" + Math.abs(gradeExtra)}</td>
@@ -3852,6 +3937,255 @@ function exportBatchCsv() {
   a.click();
 }
 
+// ==================== ✨ A-3 AI 萬能詢單解析器 (V6.45) ====================
+const A3_SMART_RFQ_MAX_CHARS = 12000;
+
+function toggleSmartRfqPanel() {
+  const body = document.getElementById("a3-smart-rfq-body");
+  const btn = document.getElementById("a3-smart-rfq-toggle-btn");
+  if (!body || !btn) return;
+  const isHidden = body.classList.toggle("hidden");
+  btn.innerText = isHidden ? "展開面板 ▼" : "收合面板 ▲";
+}
+
+function syncSmartRfqMarket(val) {
+  const radio = document.querySelector(`input[name="batch-region"][value="${val}"]`);
+  if (radio) radio.checked = true;
+  if (document.getElementById("batch-paste-input")?.value.trim()) {
+    runBatchPricingFromText();
+  }
+}
+
+function syncSmartRfqSelectFromRadio() {
+  const val = document.querySelector('input[name="batch-region"]:checked')?.value || "NA";
+  const sel = document.getElementById("a3-smart-rfq-market");
+  if (sel) sel.value = val;
+}
+
+function updateSmartRfqCharHint() {
+  const text = document.getElementById("a3-smart-rfq-text")?.value || "";
+  const hint = document.getElementById("a3-smart-rfq-token-hint");
+  if (!hint) return;
+  const estTokens = Math.ceil(text.length / 3.5);
+  if (text.length > A3_SMART_RFQ_MAX_CHARS) {
+    hint.innerHTML = `<span class="text-amber-700 font-bold">⚠️ 目前 ${text.length.toLocaleString()} 字元（超過上限 ${A3_SMART_RFQ_MAX_CHARS.toLocaleString()}，送出時將自動截斷以防超額報錯）</span>`;
+  } else {
+    hint.innerText = `目前字數：${text.length.toLocaleString()} / ${A3_SMART_RFQ_MAX_CHARS.toLocaleString()} 字元（預估 ~${estTokens.toLocaleString()} Tokens）`;
+  }
+}
+
+function handleSmartRfqDragOver(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("a3-smart-rfq-dropzone")?.classList.add("border-indigo-600", "bg-indigo-100");
+}
+
+function handleSmartRfqDragLeave(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("a3-smart-rfq-dropzone")?.classList.remove("border-indigo-600", "bg-indigo-100");
+}
+
+function handleSmartRfqDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("a3-smart-rfq-dropzone")?.classList.remove("border-indigo-600", "bg-indigo-100");
+  const files = e.dataTransfer?.files;
+  if (files && files.length > 0) processSmartRfqSpreadsheet(files[0]);
+}
+
+function handleSmartRfqFileSelect(event) {
+  const file = event.target?.files?.[0];
+  if (file) processSmartRfqSpreadsheet(file);
+  if (event.target) event.target.value = "";
+}
+
+function processSmartRfqSpreadsheet(file) {
+  const statusEl = document.getElementById("a3-smart-rfq-status");
+  if (typeof XLSX === "undefined") {
+    alert("Excel 解析元件 (SheetJS) 尚未載入完成，請稍候再試。");
+    return;
+  }
+  if (statusEl) statusEl.innerText = `⏳ 正在讀取「${file.name}」所有工作表與備註...`;
+
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try {
+      const wb = XLSX.read(new Uint8Array(evt.target.result), { type: "array" });
+      const chunks = [];
+      wb.SheetNames.forEach((sName) => {
+        const ws = wb.Sheets[sName];
+        if (!ws) return;
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+        const nonEmptyLines = rows
+          .map(r => (r || []).map(c => String(c ?? "").replace(/\r?\n/g, " ").trim()).filter(Boolean).join(" | "))
+          .filter(Boolean);
+        if (nonEmptyLines.length > 0) {
+          chunks.push(`[工作表: ${sName}]\n` + nonEmptyLines.join("\n"));
+        }
+      });
+      const combined = chunks.join("\n\n");
+      const ta = document.getElementById("a3-smart-rfq-text");
+      if (ta) {
+        ta.value = combined;
+        updateSmartRfqCharHint();
+      }
+      if (statusEl) {
+        statusEl.innerText = `📄 已將「${file.name}」（共 ${wb.SheetNames.length} 個工作表）轉為文字，請點擊「🤖 AI 智慧拆解並填入 A-3 試算表」。`;
+      }
+    } catch (err) {
+      if (statusEl) statusEl.innerText = "❌ 讀取 Excel 失敗：" + err.message;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function clearSmartRfqPanel() {
+  const ta = document.getElementById("a3-smart-rfq-text");
+  const statusEl = document.getElementById("a3-smart-rfq-status");
+  if (ta) ta.value = "";
+  if (statusEl) statusEl.innerText = "";
+  updateSmartRfqCharHint();
+}
+
+async function runSmartRfqAiParse() {
+  const ta = document.getElementById("a3-smart-rfq-text");
+  const statusEl = document.getElementById("a3-smart-rfq-status");
+  const runBtn = document.getElementById("a3-smart-rfq-run-btn");
+  const rawText = (ta?.value || "").trim();
+
+  if (!rawText) {
+    alert("請先貼上客戶詢單 Email 內容，或拖曳上傳客戶 Excel 檔案。");
+    return;
+  }
+
+  const apiKey = typeof window.getLocalGeminiApiKey === "function" ? window.getLocalGeminiApiKey() : "";
+  if (!apiKey) {
+    if (statusEl) {
+      statusEl.innerHTML = `<span class="text-rose-700 font-bold">⚠️ 尚未設定本機 Gemini API Key，請先至頁首右上角或「B-3 鋼市情報」設定 API Key（僅存於瀏覽器 localStorage）。</span>`;
+    }
+    alert("⚠️ 尚未設定本機 Gemini API Key！\n\n請先點擊頁首右上角或前往「B-3 鋼市情報」輸入並儲存您的 Gemini API Key，即可使用 AI 萬能詢單解析器。");
+    return;
+  }
+
+  const market = document.getElementById("a3-smart-rfq-market")?.value || document.querySelector('input[name="batch-region"]:checked')?.value || "NA";
+  const isEu = market === "EU";
+  const wasTruncated = rawText.length > A3_SMART_RFQ_MAX_CHARS;
+  const safeInput = wasTruncated ? rawText.slice(0, A3_SMART_RFQ_MAX_CHARS) : rawText;
+
+  if (runBtn) runBtn.disabled = true;
+  if (statusEl) {
+    statusEl.innerText = wasTruncated
+      ? `⚠️ 原文超過 ${A3_SMART_RFQ_MAX_CHARS.toLocaleString()} 字元，已自動截斷前段送出；🤖 正在呼叫 Gemini AI 智慧拆解中...`
+      : "🤖 正在呼叫本機 Gemini AI 智慧拆解詢單明細與共同條件...";
+  }
+
+  const marketGuide = isEu
+    ? "目標市場為歐洲 (D-2 附價表)：請將鋼種對應至標準牌號如 DC01, DC03, DC04, DC05, DC06, DC07, SPCC, SPP, SPPD 等。"
+    : "目標市場為美加 (D-4 附價表)：請將鋼種對應至標準牌號如 CS Type A, CS Type B, DS Type B, DDS, EDDS, HSLAS Gr. 50, HSLAS Gr. 55, HSLAS Gr. 60, SS33, SPCC, SPP 等。";
+
+  const systemPrompt = [
+    "請擔任中鋼／中貿國際 P15 冷軋外銷資深報價專員，從客戶雜亂的 Email 內文、備註與表格中萃取每一筆冷軋鋼捲詢單明細。",
+    marketGuide,
+    "重要規則：",
+    "1. 上下文繼承：若信件開頭或表頭統一註明共同條件（例如「全部報 CS Type A」、「All Cut Edge」、「50mg/m2 塗油」、「UE」），請自動套用至所有未單獨覆寫的明細列。",
+    "2. 單位換算：qtyMt 必須為公噸 (MT)。若客戶寫短噸 ST (Short Ton)，請乘以 0.907185 換算並四捨五入至小數 1 位；若寫 lbs 磅，請除以 2204.62 換算；若未標明單位且數字合理則視為 MT。",
+    "3. 厚度與寬度請保留原始單位字串（如 \"0.0323\\\"\"、\"18G\"、\"0.80mm\"、\"44\\\"\"、\"1219mm\"），交由後續引擎換算。",
+    "4. 表面等級請在 extras 或 note 標示 UE / GP / GE（預設 UE）；加工／附價關鍵字（如 \"CUT EDGE\", \"SPP\", \"R20\", \"R25\", \"1/4 JIS\", \"ASCF\", \"GE\"）請放入 extras 陣列。",
+    "5. 若規格模糊、缺少厚度/寬度/數量、或牌號需業務人工確認，請將 confidence 設為 \"review\"；清楚明確則設為 \"high\"。",
+    "6. 嚴格只輸出純 JSON 陣列（Array of objects），不要加任何 markdown 標記或解釋文字。每個物件欄位：",
+    '{"itemNo":"項次或料號","grade":"標準鋼種","thickness":"含單位厚度","width":"含單位寬度","qtyMt":100,"surface":"UE或GP或GE","extras":["CUT EDGE"],"note":"交期/塗油量/備註","confidence":"high或review"}'
+  ].join("\n");
+
+  try {
+    const { preferred, fallbackList } = await window.resolveAvailableGeminiModel(apiKey);
+    const modelsToTry = [preferred, ...(fallbackList || []).filter(m => m !== preferred)].slice(0, 3);
+    let parsedArray = null;
+    let lastErr = null;
+
+    for (const model of modelsToTry) {
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${systemPrompt}\n\n--- 客戶詢單原文 ---\n${safeInput}` }] }],
+              generationConfig: { temperature: 0.1 }
+            })
+          }
+        );
+        if (!resp.ok) {
+          const errTxt = await resp.text();
+          lastErr = new Error(`模型 ${model} 回應 HTTP ${resp.status}：${errTxt.slice(0, 140)}`);
+          continue;
+        }
+        const data = await resp.json();
+        const rawOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleaned = rawOut
+          .replace(/```json\s*/gi, "")
+          .replace(/```\s*/g, "")
+          .trim();
+        const arrMatch = cleaned.match(/\[[\s\S]*\]/);
+        const jsonCandidate = arrMatch ? arrMatch[0] : cleaned;
+        const arr = JSON.parse(jsonCandidate);
+        if (Array.isArray(arr)) {
+          parsedArray = arr;
+          break;
+        }
+      } catch (innerErr) {
+        lastErr = innerErr;
+      }
+    }
+
+    if (!parsedArray || parsedArray.length === 0) {
+      throw lastErr || new Error("AI 未回傳有效的 JSON 詢單陣列，請確認原文是否包含規格明細。");
+    }
+
+    const lines = [];
+    const metaList = [];
+    let totalMt = 0;
+    let reviewCount = 0;
+
+    parsedArray.forEach((item, idx) => {
+      const qtyVal = Number(item.qtyMt || 0);
+      const safeQty = Number.isFinite(qtyVal) && qtyVal > 0 ? Math.round(qtyVal * 10) / 10 : 0;
+      const surfRaw = String(item.surface || "UE").toUpperCase();
+      const surf = surfRaw.includes("GE") ? "GE" : (surfRaw.includes("GP") ? "GP" : "UE");
+      const extrasArr = Array.isArray(item.extras) ? item.extras.map(x => String(x).trim()).filter(Boolean) : [];
+      const thickStr = String(item.thickness || "").trim();
+      const widthStr = String(item.width || "").trim();
+      const gradeStr = String(item.grade || "CS Type A").trim();
+      const isReview = String(item.confidence || "").toLowerCase() === "review" || !thickStr || !widthStr || safeQty <= 0;
+
+      if (isReview) reviewCount += 1;
+      totalMt += safeQty;
+
+      lines.push([gradeStr, thickStr, widthStr, safeQty, surf, extrasArr.join(" ")].join(", "));
+      metaList.push({
+        itemNo: String(item.itemNo || `Item ${idx + 1}`).trim(),
+        note: String(item.note || "").trim(),
+        confidence: isReview ? "review" : "high"
+      });
+    });
+
+    window.__A3_SMART_RFQ_META__ = metaList;
+    syncSmartRfqMarket(market);
+    const pasteEl = document.getElementById("batch-paste-input");
+    if (pasteEl) pasteEl.value = lines.join("\n");
+    runBatchPricingFromText();
+
+    if (statusEl) {
+      statusEl.innerHTML = `✅ 成功解析 <b>${parsedArray.length}</b> 筆明細，總計 <b>${Math.round(totalMt).toLocaleString()} MT</b>${reviewCount > 0 ? `，其中 <span class="text-amber-700 font-bold">${reviewCount} 筆標記為黃色建議人工複核備註</span>` : "（全部為高信心明細）"}${wasTruncated ? "（已自動截斷超長原文）" : ""}`;
+    }
+  } catch (err) {
+    if (statusEl) statusEl.innerHTML = `<span class="text-rose-700 font-bold">❌ AI 解析失敗：${escapeHtml(err.message)}</span>`;
+  } finally {
+    if (runBtn) runBtn.disabled = false;
+  }
+}
+
 window.runBatchPricingFromText = runBatchPricingFromText;
 window.handleBatchDragOver = handleBatchDragOver;
 window.handleBatchDragLeave = handleBatchDragLeave;
@@ -3859,6 +4193,16 @@ window.handleBatchDrop = handleBatchDrop;
 window.handleBatchExcelUpload = handleBatchExcelUpload;
 window.downloadBatchTemplateXlsx = downloadBatchTemplateXlsx;
 window.exportBatchCsv = exportBatchCsv;
+window.toggleSmartRfqPanel = toggleSmartRfqPanel;
+window.syncSmartRfqMarket = syncSmartRfqMarket;
+window.syncSmartRfqSelectFromRadio = syncSmartRfqSelectFromRadio;
+window.updateSmartRfqCharHint = updateSmartRfqCharHint;
+window.handleSmartRfqDragOver = handleSmartRfqDragOver;
+window.handleSmartRfqDragLeave = handleSmartRfqDragLeave;
+window.handleSmartRfqDrop = handleSmartRfqDrop;
+window.handleSmartRfqFileSelect = handleSmartRfqFileSelect;
+window.runSmartRfqAiParse = runSmartRfqAiParse;
+window.clearSmartRfqPanel = clearSmartRfqPanel;
 })();
 
   </script>
