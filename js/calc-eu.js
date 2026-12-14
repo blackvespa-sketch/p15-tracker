@@ -1,4 +1,4 @@
-// js/calc-eu.js (V6.36 IIFE-isolated module)
+// js/calc-eu.js (V6.38 IIFE-isolated module)
 (function() {
 const D2_EU_PRICING = {
   "meta": {

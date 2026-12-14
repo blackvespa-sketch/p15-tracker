@@ -1,4 +1,4 @@
-// js/intel-barriers.js (V6.36 IIFE-isolated module)
+// js/intel-barriers.js (V6.38 IIFE-isolated module)
 (function() {
 // js/intel-barriers.js - V6.16 全球行情長期趨勢圖 (Chart.js) + 每日新聞摘要庫 + Fastmarkets PDF 拖曳自動擷取 + 本機 Gemini API Key + 各國貿易壁壘庫
 

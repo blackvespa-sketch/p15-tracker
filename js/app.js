@@ -1,4 +1,4 @@
-// js/app.js (V6.36 IIFE-isolated module)
+// js/app.js (V6.38 IIFE-isolated module)
 (function() {
 // js/app.js - V6.16 全模組拖曳上傳整併 + B-5 彩色穩定底圖備援 + 逾 2 天未更新提醒 + 三道資料保護鎖
 

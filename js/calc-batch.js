@@ -1,4 +1,4 @@
-// js/calc-batch.js (V6.36 IIFE-isolated module)
+// js/calc-batch.js (V6.38 IIFE-isolated module)
 (function() {
 // js/calc-batch.js - A-3 多筆詢單批次試算器（支援拖曳上傳 Excel / CSV、智慧欄位辨識、美規 Gauge/Inch 換算、D-4/D-2 真實附價與 115/4Q 產製檢核）
 

@@ -1,4 +1,4 @@
-// js/calc-ddp.js (V6.36 IIFE-isolated module)
+// js/calc-ddp.js (V6.38 IIFE-isolated module)
 (function() {
 function calcEUDDP() {
   const fobUsd = parseFloat(document.getElementById("ddp-fob-usd")?.value) || 0;
