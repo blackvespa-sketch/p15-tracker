@@ -1245,7 +1245,17 @@
           "summary": "近四週採購約 5,000 MT；汽車年度談判與 Daimler Truck 轉售合作推進中。3 月排程對漲價較謹慎，2 月底前裝船與 EPD 門檻為近期核心。"
         }
       ],
-      "contacts": []
+      "contacts": [
+        {
+          "name": "Torsten Fischer",
+          "title": "Handlungsbevollmächtigter / Internationaler Einkauf / Vertrieb Industrie (Global Purchase / Sales Non-Automotive)",
+          "role": "PROC",
+          "email": "tfischer@emw-stahlservice.de",
+          "phone": "+49 151 5679 3184",
+          "note": "Global Purchase / Sales Non-Automotive",
+          "addedDate": "2026-12-14"
+        }
+      ]
     },
     {
       "id": "CUST-EU-03",
