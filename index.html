@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.18</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.34</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.18 遠國視覺化戰情＋各國稅率查詢＆SWOT決策版</p>
+        <p class="text-xs text-slate-500">V6.34 高階戰情指揮中心＋Net-Back套利＋免費情報庫</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -57,7 +57,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.18 遠國戰情＋稅率SWOT決策版</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.34 高階戰情與套利決策版</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -106,7 +106,8 @@
           <button onclick="setRegionFilter('中南美')" data-region="中南美" class="region-btn px-3 py-1.5 rounded-lg text-xs font-medium tab-inactive">中南美/墨印</button>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 border-t md:border-t-0 pt-3 md:pt-0 w-full md:w-auto">
-          <button onclick="switchView('calc')" id="nav-calc" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-900">A-1 美加單筆試算</button>
+          <button onclick="switchView('exec')" id="nav-exec" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-blue-900 text-white shadow-sm">S-0 戰情總覽</button>
+          <button onclick="switchView('calc')" id="nav-calc" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">A-1 美加單筆試算</button>
           <button onclick="switchView('calc-eu')" id="nav-calc-eu" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">A-2 歐洲單筆試算</button>
           <button onclick="switchView('calc-batch')" id="nav-calc-batch" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">A-3 批次 Excel/貼上試算</button>
           <button onclick="switchView('calc-ddp')" id="nav-calc-ddp" class="view-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">A-4 歐盟 DDP 正逆推</button>
@@ -119,8 +120,223 @@
         </div>
       </div>
 
+      <!-- S-0 高階戰情指揮中心、Net-Back 套利羅盤與全球免費情報庫 -->
+      <section id="view-exec" class="space-y-5">
+        <!-- 頂部指揮中心橫幅 ＋ 一鍵生成主管週報 -->
+        <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-5 rounded-2xl shadow-md border border-blue-800/60 space-y-4">
+          <div class="flex flex-wrap justify-between items-start gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">EXECUTIVE COMMAND CENTER</span>
+                <h2 class="text-base md:text-lg font-black tracking-wide">S-0 | P15 外銷決策總覽、跨市場淨回推套利羅盤與免費情報庫</h2>
+              </div>
+              <p class="text-xs text-blue-200 mt-1">自動彙整 B-2 接單、C-2 配額死線、B-3 全球行情與 B-4 急件商機，讓業務 10 秒掌握全局、長官一目瞭然。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="copyExecutiveWeeklyBrief()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs shadow-lg transition">📋 一鍵生成長官週報簡報</button>
+              <button type="button" onclick="switchView('calc')" class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white font-bold rounded-xl text-xs border border-white/20">🧮 A-1 美加報價</button>
+              <button type="button" onclick="switchView('calc-eu')" class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white font-bold rounded-xl text-xs border border-white/20">🇪🇺 A-2 歐洲報價</button>
+            </div>
+          </div>
+
+          <!-- 快速模組直達捷徑列 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 pt-1 text-xs">
+            <button type="button" onclick="switchView('calc')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-left border border-white/10 transition">
+              <div class="font-extrabold text-amber-300">A-1 美加試算</div>
+              <div class="text-[10px] text-blue-200 truncate">D-4 自動附價</div>
+            </button>
+            <button type="button" onclick="switchView('calc-eu')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-left border border-white/10 transition">
+              <div class="font-extrabold text-amber-300">A-2 歐洲試算</div>
+              <div class="text-[10px] text-blue-200 truncate">D-2 自動附價</div>
+            </button>
+            <button type="button" onclick="switchView('calc-batch')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-left border border-white/10 transition">
+              <div class="font-extrabold text-amber-300">A-3 批次試算</div>
+              <div class="text-[10px] text-blue-200 truncate">Excel 整批算</div>
+            </button>
+            <button type="button" onclick="switchView('calc-ddp')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-left border border-white/10 transition">
+              <div class="font-extrabold text-amber-300">A-4 歐盟 DDP</div>
+              <div class="text-[10px] text-blue-200 truncate">逆推底價防線</div>
+            </button>
+            <button type="button" onclick="switchView('orders')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-left border border-white/10 transition">
+              <div class="font-extrabold text-emerald-300">B-2 遠國接單</div>
+              <div class="text-[10px] text-blue-200 truncate">最新季與佔比</div>
+            </button>
+            <button type="button" onclick="switchView('market')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-left border border-white/10 transition">
+              <div class="font-extrabold text-emerald-300">B-3 全球行情</div>
+              <div class="text-[10px] text-blue-200 truncate">週/月趨勢結論</div>
+            </button>
+            <button type="button" onclick="switchView('map')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-left border border-white/10 transition">
+              <div class="font-extrabold text-sky-300">B-5 戰情地圖</div>
+              <div class="text-[10px] text-blue-200 truncate">36鋼廠+國別篩</div>
+            </button>
+            <button type="button" onclick="switchView('policy')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-left border border-white/10 transition">
+              <div class="font-extrabold text-rose-300">C-1 稅率/配額</div>
+              <div class="text-[10px] text-blue-200 truncate">17國查詢+SWOT</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 第一區：四大即時戰情紅綠燈卡片 -->
+        <div id="s0KpiCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- 第二區：全球五大市場「Net-Back 淨回推 FOB」橫向套利羅盤 -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-blue-900 text-white">跨市場資源配置羅盤</span>
+                <h3 class="text-sm font-bold text-slate-900">🧭 全球五大主力市場「Net-Back 淨回推高雄 FOB」即時套利比較表</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">將各國最新流通市價扣除「買方折讓、海運費、232/AD/TRQ 關稅、CBAM 與港雜內陸費」，一秒算出<b>高雄出廠最高淨回推 FOB (USD/MT)</b> 並自動排名（可直接修改黃框數字即時重算）。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                <span class="font-bold text-slate-700">歐元匯率：</span>
+                <input id="nb-eur-usd" type="number" value="1.05" step="0.01" oninput="renderS0NetBackCompass()" class="w-14 text-right font-bold bg-white border border-slate-300 rounded px-1 py-0.5" />
+              </div>
+              <button type="button" onclick="copyS0NetBackTable()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-semibold">📋 複製套利比較表</button>
+              <button type="button" onclick="resetS0NetBackDefaults()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">重設參數</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3">排名</th>
+                  <th class="py-2.5 px-3">目標市場</th>
+                  <th class="py-2.5 px-3 text-right">當地鋼廠市價</th>
+                  <th class="py-2.5 px-3 text-right">買方進口折讓</th>
+                  <th class="py-2.5 px-3 text-right">海運費 (USD)</th>
+                  <th class="py-2.5 px-3 text-right">關稅 / AD / 232</th>
+                  <th class="py-2.5 px-3 text-right">CBAM / 港雜內陸</th>
+                  <th class="py-2.5 px-3 text-right bg-blue-900 text-white font-extrabold">最高淨回推 FOB</th>
+                  <th class="py-2.5 px-3">配額狀態與 P15 接單建議</th>
+                </tr>
+              </thead>
+              <tbody id="s0NetBackBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 第二之二區：各國配額即時戰情 ＆ 台灣冷軋海關出口統計（HS 7209/7211/7225/7226）站內直查面板 -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-indigo-900 text-white">站內一鍵直查＋官方直連</span>
+                <h3 class="text-sm font-bold text-slate-900">📊 各國鋼鐵配額現況 ＆ 台灣冷軋海關出口數量（HS 稅則追蹤面板）</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">點擊下方按鈕即可<b>直接在站內檢視「歐盟、加拿大、英國」配額水位與「台灣海關冷軋 (7209/7211/7225/7226)」出口實績</b>，並支援匯入海關 CSV/Excel 即時更新。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button type="button" id="s0-qtab-EU" onclick="setS0MonitorTab('EU')" class="px-3 py-1.5 rounded-lg font-extrabold bg-blue-900 text-white shadow-sm">🇪🇺 歐盟配額</button>
+              <button type="button" id="s0-qtab-CA" onclick="setS0MonitorTab('CA')" class="px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🇨🇦 加拿大配額</button>
+              <button type="button" id="s0-qtab-UK" onclick="setS0MonitorTab('UK')" class="px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🇬🇧 英國配額</button>
+              <button type="button" id="s0-qtab-TW" onclick="setS0MonitorTab('TW')" class="px-3 py-1.5 rounded-lg font-bold bg-teal-50 text-teal-900 border border-teal-300 hover:bg-teal-100">🇹🇼 台灣冷軋海關出口 (HS Code)</button>
+              <button type="button" id="s0-qtab-CERT" onclick="setS0MonitorTab('CERT')" class="px-3 py-1.5 rounded-lg font-bold bg-purple-50 text-purple-950 border border-purple-300 hover:bg-purple-100">🛡️ 各國強制認證 (BIS/SNI/TISI/KS)</button>
+            </div>
+          </div>
+
+          <div id="s0MonitorPanelBody" class="space-y-3 text-xs"></div>
+        </div>
+
+        <!-- 第二之三區：💱 匯差（FX 匯率波動）對外銷售價與毛利衝擊試算器 -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-600 text-white">FX 匯率風險與報價調整試算</span>
+                <h3 class="text-sm font-bold text-slate-900">💱 「匯差」對外銷售價、當地比價與利潤衝擊試算器</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">模擬「報價接單時匯率」與「收款／報關／客戶當地比價時匯率」變動，一秒算出每公噸匯兌損益與<b>建議美金報價調整幅度</b>。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button type="button" id="fx-mode-USDTWD" onclick="setFxMode('USDTWD')" class="px-3 py-1.5 rounded-lg font-extrabold bg-blue-900 text-white">🇹🇼 美元/台幣結匯匯差</button>
+              <button type="button" id="fx-mode-EURUSD" onclick="setFxMode('EURUSD')" class="px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🇪🇺 歐元/美元歐陸報價</button>
+              <button type="button" id="fx-mode-USDBRL" onclick="setFxMode('USDBRL')" class="px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🇧🇷 巴西里爾現地比價</button>
+              <button type="button" id="fx-mode-USDKRW" onclick="setFxMode('USDKRW')" class="px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🇰🇷 韓元貶值競品壓力</button>
+            </div>
+          </div>
+
+          <div id="s0FxSimulatorBody" class="space-y-3 text-xs"></div>
+        </div>
+
+        <!-- 第二之四區：⛏️ 煤鐵原料行情與高爐煉鋼成本風向標 Monitor -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-stone-800 text-amber-300">RAW MATERIALS COST RADAR</span>
+                <h3 class="text-sm font-bold text-slate-900">⛏️ 煤鐵原料行情與高爐煉鋼成本風向標（鐵礦砂 62% Fe ＆ 澳洲優質焦煤 HCC）</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">監控「鐵礦砂（1.6噸/噸鐵）＋ 焦煤（0.77噸/噸鐵）」原料成本籃子與亞洲鋼價利差，提前預判中鋼與亞洲大廠下一季盤價支撐力道。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <a href="https://tradingeconomics.com/commodity/iron-ore" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-white font-bold">🔗 鐵礦砂即時走勢 &nearr;</a>
+              <a href="https://tradingeconomics.com/commodity/coking-coal" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-900 border border-stone-300 font-bold">🔗 焦煤即時走勢 &nearr;</a>
+              <a href="https://www.yieh.com/en/News" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-bold">🔗 燁聯煤鐵/鋼市快訊 &nearr;</a>
+            </div>
+          </div>
+
+          <div id="s0RawMaterialsBody" class="space-y-3 text-xs"></div>
+        </div>
+
+        <!-- 第二之五區：📋 主管週會紀錄一鍵解析 ＆ 裁示事項自動分發器 -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-indigo-950 text-amber-300">MANAGEMENT MEETING SYNC</span>
+                <h3 class="text-sm font-bold text-slate-900">📋 每週主管會議紀錄（週會裁示）一鍵解析 ＆ 戰情入庫器</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">貼上每週主管會議紀錄文字，系統自動萃取出<b>「長官核心裁示、配額／盤價異動、指派 P15 待辦（自動寫入 B-4 追蹤總表）」</b>並留存歷史週會紀要。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button type="button" onclick="openModal('weeklyMeetingModal')" class="px-3.5 py-2 bg-indigo-800 hover:bg-indigo-700 text-white font-extrabold rounded-xl shadow-sm transition">➕ 貼上 / 解析本週主管會議紀錄</button>
+            </div>
+          </div>
+
+          <div id="s0WeeklyMeetingArchive" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- 第三區：本週高優先級急件行動清單 ＋ 免費全球權威鋼鐵情報工具箱 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- 左側 5 欄：本週最急 5 項行動與卡關追蹤 -->
+          <div class="lg:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                <h3 class="text-sm font-bold text-slate-900">🔥 本週 P15 最急迫商機與風控前 5 案</h3>
+                <button type="button" onclick="switchView('tracker')" class="text-xs font-bold text-blue-800 hover:underline">查看全部 B-4 &rarr;</button>
+              </div>
+              <div id="s0TopActionList" class="space-y-2.5 text-xs"></div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+              💡 提示：點擊任一案件可直接開啟客戶訪談紀錄或跳轉報價試算器。
+            </div>
+          </div>
+
+          <!-- 右側 7 欄：全球免費權威鋼鐵情報與官方配額數據源導航庫 -->
+          <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2.5">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">🌐 全球免費權威鋼鐵情報與官方配額數據源（免付費帳號・日常實戰工具箱）</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">精選各國政府官方配額即時網、WorldSteel／OECD 宏觀資料庫與免付費鋼市新聞來源，點擊即可開啟。</p>
+              </div>
+              <select id="s0IntelCatFilter" onchange="renderS0FreeIntelHub()" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-slate-50 font-bold text-slate-800">
+                <option value="ALL">全部免費情報源 (10項)</option>
+                <option value="QUOTA">⚖️ 官方配額與進口預警 (4項)</option>
+                <option value="MACRO">📊 全球產量與產能過剩 (3項)</option>
+                <option value="NEWS">📰 每日免費鋼市新聞快訊 (3項)</option>
+              </select>
+            </div>
+            <div id="s0FreeIntelGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs max-h-[430px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- A-1 美加冷軋單筆試算 -->
-      <section id="view-calc" class="space-y-5">
+      <section id="view-calc" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
           <div>
             <div class="flex items-center gap-2">
@@ -931,6 +1147,7 @@
               <p class="text-[11px] text-slate-500 mt-0.5">自動彙算累積價格庫與每日新聞摘要，提煉近期漲跌方向、美歐利差變化與 P15 報價建議。</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="b3-digest-btn-1" onclick="setB3DigestDays(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">📌 單日焦點（今日快報）</button>
               <button type="button" id="b3-digest-btn-7" onclick="setB3DigestDays(7)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-900 text-white shadow-sm">📅 近 7 天（一週結論）</button>
               <button type="button" id="b3-digest-btn-30" onclick="setB3DigestDays(30)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🗓️ 近 30 天（一個月趨勢）</button>
               <button type="button" id="b3-ai-digest-btn" onclick="runAiPeriodDigest()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-600 text-white shadow-sm">✨ AI 深度彙整</button>
@@ -976,6 +1193,7 @@
               <select id="summaryDateSelect" onchange="renderMarketSummaries()" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-bold bg-slate-50 text-blue-950"></select>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openModal('sbbImportModal')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-extrabold shadow-sm">📨 貼上 SBB (Platts) 每日新聞/報價</button>
               <button id="btnCopyCompactNewsAi" onclick="copyCompactNewsPromptForAi()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold shadow-sm">📋 複製精簡新聞給 AI（無 Key 備用）</button>
               <button onclick="openEditSummaryModal()" class="px-3 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">➕ 新增 / 編輯當日摘要</button>
             </div>
@@ -1704,6 +1922,108 @@
     </div>
   </div>
 
+
+  <!-- 主管週會紀錄解析 Modal -->
+  <div id="weeklyMeetingModal" class="fixed inset-0 bg-slate-900/55 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
+      <div class="flex justify-between items-start border-b pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">📋 每週主管會議紀錄一鍵解析 ＆ 戰情分發</h3>
+          <p class="text-slate-500 mt-0.5">貼上會議紀錄全文後，可使用「✨ 本機 Gemini AI 自動解析入庫」或「📋 複製指令貼給 AI」自動寫入 S-0 週會紀要與 B-4 待辦追蹤。</p>
+        </div>
+        <button onclick="closeModal('weeklyMeetingModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold mb-1">會議日期 (YYYY-MM-DD) *</label>
+          <input id="wm-date" type="text" class="w-full border rounded-lg p-2 font-mono" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">會議名稱 / 主持長官</label>
+          <input id="wm-title" type="text" placeholder="例：中貿遠國業務週會（協理主持）" class="w-full border rounded-lg p-2" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-800 mb-1">貼上主管會議紀錄全文 *</label>
+        <textarea id="wm-raw-text" rows="7" placeholder="將每週主管會議紀錄的討論重點、盤價／配額指示與交辦事項直接貼在此處..." class="w-full border border-slate-300 rounded-xl p-3 bg-slate-50 leading-relaxed"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50 p-3 rounded-xl border border-indigo-200">
+        <span id="wm-parse-status" class="font-bold text-indigo-950">選擇解析方式：</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="copyWeeklyMeetingPromptForAi()" class="px-3 py-1.5 bg-white border border-indigo-300 hover:bg-indigo-100 text-indigo-950 font-bold rounded-lg">📋 複製會議內容＋AI 指令</button>
+          <button type="button" id="btnAiParseWeeklyMeeting" onclick="runAiParseWeeklyMeeting()" class="px-3.5 py-1.5 bg-indigo-800 hover:bg-indigo-700 text-white font-extrabold rounded-lg shadow-sm">✨ AI 自動解析並分發入庫</button>
+        </div>
+      </div>
+
+      <details class="text-xs">
+        <summary class="font-bold text-slate-600 cursor-pointer select-none">⚡ 備用方式：貼上 AI 回傳的週會 JSON 一鍵入庫</summary>
+        <div class="mt-2 space-y-2">
+          <textarea id="wm-json-paste" rows="4" placeholder='將 AI 回傳的 {"date":"...","directives":[...],"actionItems":[...]} 貼在此處...' class="w-full border border-slate-300 rounded-xl p-2.5 font-mono text-[11px] bg-slate-50"></textarea>
+          <div class="flex justify-end">
+            <button type="button" onclick="commitWeeklyMeetingJsonPaste()" class="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg">確認套用 JSON 入庫</button>
+          </div>
+        </div>
+      </details>
+
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('weeklyMeetingModal')" class="px-4 py-1.5 border rounded-lg">關閉視窗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SBB (Platts Steel Business Briefing) 每日新聞與報價匯入 Modal -->
+  <div id="sbbImportModal" class="fixed inset-0 bg-slate-900/55 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
+      <div class="flex justify-between items-start border-b pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">📨 SBB (Platts Steel Business Briefing) 每日新聞與報價整合器</h3>
+          <p class="text-slate-500 mt-0.5">將客戶轉寄的 SBB 每日信件內容直接複製貼上，系統自動萃取「Platts 報價評估」與「亞洲／全球鋼市新聞」，與同日 Fastmarkets 摘要合併顯示。</p>
+        </div>
+        <button onclick="closeModal('sbbImportModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold mb-1">SBB 報告日期 (YYYY-MM-DD) *</label>
+          <input id="sbb-date" type="text" class="w-full border rounded-lg p-2 font-mono" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">來源備註</label>
+          <input id="sbb-source" type="text" value="S&P Global Platts / SBB Daily Briefing" class="w-full border rounded-lg p-2" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-800 mb-1">貼上 SBB 每日新聞與價格信件全文 *</label>
+        <textarea id="sbb-raw-text" rows="8" placeholder="直接從 Email 全選複製 SBB (Platts Steel Business Briefing) 的今日新聞與價格快訊貼在此處..." class="w-full border border-slate-300 rounded-xl p-3 bg-slate-50 leading-relaxed"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 p-3 rounded-xl border border-amber-200">
+        <span id="sbb-parse-status" class="font-bold text-amber-950">自動整併至 B-3 價格走勢與當日摘要：</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="copySbbPromptForAi()" class="px-3 py-1.5 bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 font-bold rounded-lg">📋 複製 SBB 內容＋AI 指令</button>
+          <button type="button" id="btnAiParseSbb" onclick="runAiParseSbbEmail()" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-500 text-white font-extrabold rounded-lg shadow-sm">✨ AI 自動萃取報價並合併摘要</button>
+        </div>
+      </div>
+
+      <details class="text-xs">
+        <summary class="font-bold text-slate-600 cursor-pointer select-none">⚡ 備用方式：貼上 AI 回傳的 SBB JSON 一鍵合併</summary>
+        <div class="mt-2 space-y-2">
+          <textarea id="sbb-json-paste" rows="4" placeholder='將 AI 回傳的 {"date":"...","prices":[...],"summary":{...}} 貼在此處...' class="w-full border border-slate-300 rounded-xl p-2.5 font-mono text-[11px] bg-slate-50"></textarea>
+          <div class="flex justify-end">
+            <button type="button" onclick="commitSbbJsonPaste()" class="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg">確認合併至 B-3</button>
+          </div>
+        </div>
+      </details>
+
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('sbbImportModal')" class="px-4 py-1.5 border rounded-lg">關閉視窗</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 模組化載入外部 JS（GitHub Pages 線上版優先載入外部模組與 data/db.json） -->
   <script src="js/calc-cr.js"></script>
@@ -5726,6 +6046,62 @@
     }
   ],
   "competitors": [
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "Nucor CSP 美國本土每週現貨報盤（2026/12/07 最新調漲）",
+      "product": "HR",
+      "price": "$1,365/ST（約 $1,505/MT，連週調漲 +$20/ST）",
+      "note": "[2026-12-07] Nucor 12/7 致客戶信函再度調漲每週 CSP 現貨價 $20/ST；自 8 月初 $1,155/ST 累計漲幅逾 18%，交期緊俏支撐美國冷軋高檔。"
+    },
+    {
+      "region": "北美",
+      "country": "美國",
+      "mill": "California Steel Industries (CSI / 美西 Nucor 合資廠) 最新報盤",
+      "product": "HR",
+      "price": "$1,435/ST（約 $1,582/MT，美西溢價 +$70/ST）",
+      "note": "[2026-12-08] 美西熱軋現貨報盤同步調漲 $20/ST 至 $1,435/ST，受惠 50% 232 關稅阻隔進口與西岸產能集中。"
+    },
+    {
+      "region": "歐洲",
+      "country": "北歐 / 德國",
+      "mill": "ArcelorMittal Europe（2027 Q1 歐洲平板材官方新報盤）",
+      "product": "CR",
+      "price": "北歐 CRC €940/MT｜HDG €920/MT｜HRC €840/MT（交貨價）",
+      "note": "[2026-11-23] 歐盟配額縮減與能源成本推升，AM 調高 Q1 報盤；另 12 月初萊茵河 Kaub 水位驟降至 86~99 cm 醞釀低水位運費附加費。"
+    },
+    {
+      "region": "歐洲",
+      "country": "南歐 / 義大利",
+      "mill": "ArcelorMittal Southern Europe（南歐最新報盤與義廠停產動態）",
+      "product": "CR",
+      "price": "南歐 CRC €980/MT｜HDG €940/MT｜HRC €850/MT",
+      "note": "[2026-12-04] 義大利多數鋼廠因高電價自 11 月起停產預計延續至 2027/1/15，南歐供應偏緊使報價高出北歐 €10~40/MT。"
+    },
+    {
+      "region": "其他",
+      "country": "越南",
+      "mill": "越南河靜鋼鐵 (FHS) ＆ 和發鋼鐵 (Hoa Phat) 2026 年 12 月新盤",
+      "product": "HR",
+      "price": "FHS SAE1006/1008 ~$550–558/MT｜Hoa Phat ~$552–562/MT",
+      "note": "[2026-12-05] 越南內銷報盤 VND 13,950~14,250/kg 持穩微調，1 萬噸以上大單小幅加價，外銷南美熱軋報盤同步調升。"
+    },
+    {
+      "region": "其他",
+      "country": "土耳其",
+      "mill": "土耳其鋼廠 HRC 內外銷報盤（2026 年 12 月初）",
+      "product": "HR",
+      "price": "土耳其出廠 EXW $635–665/MT（進口 CFR $520–555/MT）",
+      "note": "[2026-12-06] 土耳其國內報盤持穩於 $635–665/MT，出口歐盟受制於季配額爆量清關風險。"
+    },
+    {
+      "region": "中南美",
+      "country": "巴西",
+      "mill": "巴西本地鋼廠 CSN / Usiminas / Gerdau / AM Brasil 全面調漲",
+      "product": "CR",
+      "price": "2026 年底至 2027 年初平板材牌價全面調漲 +6% ~ +8%",
+      "note": "[2026-11-30] 受惠巴西政府對中國熱軋、冷軋與鍍面全面課徵高額反傾銷稅，四大本地鋼廠同步調升平板材報價 6%~8%。"
+    },
     {
       "region": "韓國",
       "country": "韓國",
@@ -31902,7 +32278,8 @@
       "lng": -59.985,
       "freightNote": "Amazon Aço 自有碼頭日卸貨 7,000~8,800 MT，免受巴西 TRQ 配額限制；注意 9~11 月亞馬遜河乾季低水位。"
     }
-  ]
+  ],
+  "weeklyMeetingLogs": []
 };
   </script>
   <script>
@@ -33868,6 +34245,7 @@ function detectRegionAndCountry(desc) {
 }
 
 function detectProductTag(desc, symbol) {
+  if (symbol && (symbol.startsWith("MB-IRO-") || symbol.startsWith("MB-COA-"))) return "RAW_MAT";
   if (symbol && symbol.startsWith("MB-STS-")) return "OTHER";
   const d = desc.toLowerCase();
   if (["steel bar", "pipe", "tube", "plate", "wire rod", "rebar", "beam", "section", "billet", "slab"].some(k => d.includes(k))) {
@@ -34054,9 +34432,11 @@ function getAllPriceHistory() {
 // ==================== B-3 階段性行情自動總結（一週結論 ／ 一個月趨勢） ====================
 function setB3DigestDays(days) {
   window.B3_STATE.digestDays = days;
+  const b1 = document.getElementById("b3-digest-btn-1");
   const b7 = document.getElementById("b3-digest-btn-7");
   const b30 = document.getElementById("b3-digest-btn-30");
-  if (b7 && b30) {
+  if (b1 && b7 && b30) {
+    b1.className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (days === 1 ? "bg-indigo-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
     b7.className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (days === 7 ? "bg-indigo-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
     b30.className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (days === 30 ? "bg-indigo-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
   }
@@ -34104,8 +34484,10 @@ function computeB3PeriodDigestData(days) {
     });
   });
 
-  const periodSums = summaries.filter(s => s.date >= cutoffIso);
-  const activeSums = periodSums.length > 0 ? periodSums : summaries.slice(0, days <= 7 ? 2 : 5);
+  const periodSums = days === 1
+    ? summaries.filter(s => s.date === latestDate)
+    : summaries.filter(s => s.date >= cutoffIso);
+  const activeSums = periodSums.length > 0 ? periodSums : summaries.slice(0, days === 1 ? 1 : (days <= 7 ? 2 : 5));
   const macroList = [];
   const steelList = [];
   const compList = [];
@@ -34147,7 +34529,7 @@ function renderB3PeriodDigest() {
 
   const days = window.B3_STATE.digestDays || 7;
   const d = computeB3PeriodDigestData(days);
-  const periodTitle = days <= 7 ? "近 7 天（一週行情結論）" : "近 30 天（一個月趨勢總結）";
+  const periodTitle = days === 1 ? "單日最新焦點（今日快報）" : (days <= 7 ? "近 7 天（一週行情結論）" : "近 30 天（一個月趨勢總結）");
 
   const metricCards = d.metrics.slice(0, 6).map(m => {
     const sym = m.unit === "EUR" ? "€" : "$";
@@ -34235,7 +34617,7 @@ async function runAiPeriodDigest() {
     const metricsText = d.metrics.map(m => `${m.name}: ${m.startVal} -> ${m.endVal} (${m.diff >= 0 ? "+" : ""}${m.diff}, ${m.pct}%)`).join("\n");
     const newsText = [...d.steelList, ...d.macroList, ...d.compList].join("\n");
     const prompt = [
-      `請擔任中貿國際 P15（扁平材外銷：冷軋 CR、電磁鋼 ES、電鍍鋅 EG）資深市場分析師，根據以下「${days <= 7 ? "近一週" : "近一個月"}」的價格變化與新聞摘要，用繁體中文產出一份精煉的【階段性行情結論與接單策略建議】（分三點：1. 美國與歐洲價格趨勢與利差判讀、2. 競廠與貿易政策關鍵變數、3. P15 未來兩週報價與接單建議）：`,
+      `請擔任中貿國際 P15（扁平材外銷：冷軋 CR、電磁鋼 ES、電鍍鋅 EG）資深市場分析師，根據以下「${days === 1 ? "最新單日快報" : (days <= 7 ? "近一週" : "近一個月")}」的價格變化與新聞摘要，用繁體中文產出一份精煉的【階段性行情結論與接單策略建議】（分三點：1. 美國與歐洲價格趨勢與利差判讀、2. 競廠與貿易政策關鍵變數、3. P15 未來兩週報價與接單建議）：`,
       `\n【價格變化數據】\n${metricsText}`,
       `\n【期間新聞與政策重點】\n${newsText}`
     ].join("\n");
@@ -34465,8 +34847,176 @@ function getAllMarketSummaries() {
   return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
 }
 
+
+function getSbbPromptText(dateStr, sourceStr, rawText) {
+  return [
+    "請擔任中貿國際 P15（扁平材外銷：冷軋 CR、熱軋 HR、鍍鋅 HDG/GL、電磁鋼 ES）市場分析師，從以下客戶轉寄的 SBB (S&P Global Platts Steel Business Briefing) 每日新聞與價格快訊中，萃取出所有價格評估（統一換算為公噸 MT）與繁體中文四大新聞摘要，並嚴格輸出為純 JSON（不要包含 markdown）：",
+    `{"date":"${dateStr}","source":"${sourceStr}","prices":[{"region":"北美或歐洲或英國或韓國或中南美或其他","country":"國家","mill":"指標名稱或鋼廠 (SBB/Platts)","product":"CR或HR或HDG/GL或ES","price":"$XXX/MT","priceMt":0,"currency":"USD或EUR","change":"漲跌說明"}],"summary":{"macroPolicy":["[SBB] 總經與政策重點"],"steelDynamics":["[SBB] 鋼鐵行情與供需重點"],"competitorMoves":["[SBB] 競廠調盤動態"],"taiwanAsia":["[SBB] 台灣與亞洲動態"],"p15Action":"[SBB] P15 報價建議"}}`,
+    "",
+    "--- 以下為 SBB 每日信件全文 ---",
+    rawText.slice(0, 9000)
+  ].join("\n");
+}
+
+function copySbbPromptForAi() {
+  const dateStr = (document.getElementById("sbb-date")?.value || new Date().toISOString().slice(0, 10)).trim();
+  const sourceStr = (document.getElementById("sbb-source")?.value || "SBB / Platts Daily").trim();
+  const rawText = (document.getElementById("sbb-raw-text")?.value || "").trim();
+  if (!rawText) {
+    alert("⚠️ 請先貼上 SBB 每日新聞信件內容！");
+    return;
+  }
+  const prompt = getSbbPromptText(dateStr, sourceStr, rawText);
+  navigator.clipboard.writeText(prompt).then(() => {
+    alert("✅ 已複製「SBB 新聞＋AI 萃取指令」至剪貼簿！貼給 Gemini 後將回傳的 JSON 貼入下方即可合併至 B-3。");
+  }).catch(() => prompt("請複製以下指令：", prompt));
+}
+
+function applyParsedSbbData(obj) {
+  const dateStr = obj.date || new Date().toISOString().slice(0, 10);
+  const sourceStr = obj.source || "SBB / Platts Daily";
+
+  // 1. 合併價格至 competitors 與 priceHistory
+  const prices = Array.isArray(obj.prices) ? obj.prices : [];
+  const histEntries = [];
+  prices.forEach((p, idx) => {
+    if (!p || !p.mill) return;
+    const compItem = {
+      region: p.region || "其他",
+      country: p.country || "國際市場",
+      mill: p.mill.includes("SBB") || p.mill.includes("Platts") ? p.mill : `${p.mill} (SBB/Platts)`,
+      product: p.product || "CR",
+      price: p.price || (p.priceMt ? `$${p.priceMt}/MT` : "-"),
+      note: `[${dateStr}] ${p.change || "SBB/Platts 評估"}`
+    };
+    extraMarketPrices = [compItem, ...extraMarketPrices.filter(x => !(x.mill === compItem.mill && x.product === compItem.product))];
+    if (window.DB) {
+      if (!Array.isArray(window.DB.competitors)) window.DB.competitors = [];
+      window.DB.competitors = [compItem, ...window.DB.competitors.filter(x => !(x.mill === compItem.mill && x.product === compItem.product))];
+    }
+    if (Number(p.priceMt) > 0 && (p.currency === "USD" || p.currency === "EUR")) {
+      histEntries.push({
+        date: dateStr,
+        symbol: `SBB-${(p.product || "CR").replace(/[^A-Z]/g, "")}-${idx + 1}`,
+        product: p.product || "CR",
+        region: p.region || "其他",
+        country: p.country || "國際",
+        label: compItem.mill,
+        priceMt: Number(p.priceMt),
+        currency: p.currency,
+        rawPrice: compItem.price,
+        change: p.change || "SBB"
+      });
+    }
+  });
+  localStorage.setItem("p15_market_prices_extra", JSON.stringify(extraMarketPrices));
+  if (histEntries.length > 0) mergePriceHistory(histEntries);
+
+  // 2. 與同日 Fastmarkets 摘要合併（保留既有 Fastmarkets 重點並追加 [SBB] 重點）
+  const s = obj.summary || {};
+  const existingSums = getAllMarketSummaries();
+  const sameDay = existingSums.find(x => x.date === dateStr);
+  const mergeUniqueArr = (oldArr, newArr) => {
+    const out = Array.isArray(oldArr) ? [...oldArr] : [];
+    (Array.isArray(newArr) ? newArr : []).forEach(line => {
+      const tagged = line.startsWith("[SBB]") ? line : `[SBB] ${line}`;
+      if (line && !out.includes(tagged)) out.push(tagged);
+    });
+    return out;
+  };
+
+  const mergedSummary = {
+    date: dateStr,
+    source: sameDay ? `${sameDay.source} + ${sourceStr}` : sourceStr,
+    macroPolicy: mergeUniqueArr(sameDay?.macroPolicy, s.macroPolicy),
+    steelDynamics: mergeUniqueArr(sameDay?.steelDynamics, s.steelDynamics),
+    competitorMoves: mergeUniqueArr(sameDay?.competitorMoves, s.competitorMoves),
+    taiwanAsia: mergeUniqueArr(sameDay?.taiwanAsia, s.taiwanAsia),
+    p15Action: sameDay?.p15Action && s.p15Action
+      ? `${sameDay.p15Action}\n${s.p15Action.startsWith("[SBB]") ? s.p15Action : "[SBB] " + s.p15Action}`
+      : (s.p15Action || sameDay?.p15Action || "")
+  };
+
+  upsertMarketSummaryObject(mergedSummary);
+  renderMarketPrices();
+  const selectEl = document.getElementById("summaryDateSelect");
+  if (selectEl) {
+    selectEl.value = dateStr;
+    renderMarketSummaries();
+  }
+  return prices.length;
+}
+
+async function runAiParseSbbEmail() {
+  const apiKey = getLocalGeminiApiKey();
+  if (!apiKey) {
+    alert("⚠️ 尚未設定本機 Gemini API Key！您可先點左側「📋 複製 SBB 內容＋AI 指令」貼給 Gemini，再將 JSON 貼入下方合併。");
+    return;
+  }
+  const dateStr = (document.getElementById("sbb-date")?.value || new Date().toISOString().slice(0, 10)).trim();
+  const sourceStr = (document.getElementById("sbb-source")?.value || "SBB / Platts Daily").trim();
+  const rawText = (document.getElementById("sbb-raw-text")?.value || "").trim();
+  if (!rawText) {
+    alert("⚠️ 請先貼上 SBB 每日新聞信件內容！");
+    return;
+  }
+
+  const btn = document.getElementById("btnAiParseSbb");
+  const stEl = document.getElementById("sbb-parse-status");
+  if (btn) btn.innerText = "⏳ AI 萃取合併中...";
+  if (stEl) stEl.innerText = "⏳ 正在呼叫 Gemini 萃取 SBB 報價與新聞重點...";
+
+  try {
+    const { preferred } = await resolveAvailableGeminiModel(apiKey);
+    const prompt = getSbbPromptText(dateStr, sourceStr, rawText);
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferred)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.15 }
+        })
+      }
+    );
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const obj = JSON.parse(txt.replace(/```json/gi, "").replace(/```/g, "").trim());
+    const pCnt = applyParsedSbbData(obj);
+    document.getElementById("sbb-raw-text").value = "";
+    closeModal("sbbImportModal");
+    alert(`✅ SBB (Platts) 新聞與報價已成功整併至 B-3！\n• 萃取報價指標：${pCnt} 筆\n• 新聞摘要已與 ${dateStr} Fastmarkets 摘要合併顯示。`);
+  } catch (err) {
+    if (stEl) stEl.innerText = "❌ 解析失敗：" + err.message;
+    alert("❌ AI 解析 SBB 信件失敗：" + err.message);
+  } finally {
+    if (btn) btn.innerText = "✨ AI 自動萃取報價並合併摘要";
+  }
+}
+
+async function commitSbbJsonPaste() {
+  const raw = (document.getElementById("sbb-json-paste")?.value || "").trim();
+  if (!raw) {
+    alert("⚠️ 請先貼上 SBB JSON 內容！");
+    return;
+  }
+  try {
+    const obj = JSON.parse(raw.replace(/```json/gi, "").replace(/```/g, "").trim());
+    const pCnt = applyParsedSbbData(obj);
+    document.getElementById("sbb-json-paste").value = "";
+    closeModal("sbbImportModal");
+    alert(`✅ 已將 SBB 報價（${pCnt} 筆）與新聞摘要合併至 B-3！`);
+  } catch (e) {
+    alert("❌ JSON 格式錯誤：" + e.message);
+  }
+}
+
 function renderMarketSummaries() {
   syncLocalGeminiKeyInput();
+  const sbbDateEl = document.getElementById("sbb-date");
+  if (sbbDateEl && !sbbDateEl.value) sbbDateEl.value = new Date().toISOString().slice(0, 10);
   const selectEl = document.getElementById("summaryDateSelect");
   const container = document.getElementById("marketSummaryContainer");
   if (!selectEl || !container) return;
@@ -34993,7 +35543,7 @@ async function handleFastmarketsPdfUpload(event) {
       const colText = [...buildLines(leftMap), ...buildLines(rightMap)].join("\n");
       columnAwareNewsArray.push(colText);
 
-      if (pageText.includes("MB-STE-")) {
+      if (pageText.includes("MB-STE-") || pageText.includes("MB-IRO-") || pageText.includes("MB-COA-")) {
         const { latestList, historyList } = parseFastmarketsBlockWithHistory(pageText);
         allLatest.push(...latestList);
         allHistory.push(...historyList);
@@ -35900,6 +36450,9 @@ window.importFastmarketsText = importFastmarketsText;
 window.resetMarketPrices = resetMarketPrices;
 window.renderTradeBarriers = renderTradeBarriers;
 window.addNewBarrierRule = addNewBarrierRule;
+window.copySbbPromptForAi = copySbbPromptForAi;
+window.runAiParseSbbEmail = runAiParseSbbEmail;
+window.commitSbbJsonPaste = commitSbbJsonPaste;
 
 document.addEventListener("DOMContentLoaded", () => {
   syncLocalGeminiKeyInput();
@@ -36005,6 +36558,1157 @@ function checkStaleDataReminder() {
   }
 }
 
+
+// ==================== 0. S-0 高階戰情指揮中心、Net-Back 套利羅盤與免費情報庫 ====================
+window.__S0_NETBACK_ROWS__ = [
+  {
+    id: "US",
+    market: "🇺🇸 美國 (Houston / LA)",
+    currency: "USD",
+    localPrice: 1764,
+    buyerDiscount: 180,
+    freightUsd: 110,
+    tariffDesc: "50% 232關稅 (按FOB計) + 0% AD",
+    tariffType: "US_232",
+    extraUsd: 45,
+    extraDesc: "港雜與內陸轉運 ~$45",
+    quotaNote: "無配額上限；美本土冷軋高達 $1,764/MT 且交期延誤，CSVC 越南料課 232 但 FOB 較低可分流操作。"
+  },
+  {
+    id: "CA",
+    market: "🇨🇦 加拿大 (Vancouver / Calgary)",
+    currency: "USD",
+    localPrice: 1500,
+    buyerDiscount: 120,
+    freightUsd: 80,
+    tariffDesc: "配額內 0% (非FTA季配 5,671 MT)",
+    tariffType: "PCT_CIF",
+    tariffPct: 0,
+    extraUsd: 125,
+    extraDesc: "溫哥華碼頭 $32 + 內陸鐵路 ~$93",
+    quotaNote: "加西資料中心與 Stelco 停線缺口大；須控管單季非 FTA 配額（超額課 50% 附加稅）。"
+  },
+  {
+    id: "EU",
+    market: "🇪🇺 歐盟 (Antwerp / Duisburg)",
+    currency: "EUR",
+    localPrice: 915,
+    buyerDiscount: 40,
+    freightUsd: 80,
+    tariffDesc: "20.7% 台灣冷軋 AD + 5% 貿易利潤",
+    tariffType: "EU_AD",
+    tariffPct: 20.7,
+    extraEur: 117,
+    extraDesc: "CBAM €72 + 港雜清關 €20 + 內陸 €25",
+    quotaNote: "歐盟冷軋淨可用空間約 4,198 MT，務必集中配置給 DC06 深衝與車用高毛利規格。"
+  },
+  {
+    id: "UK",
+    market: "🇬🇧 英國 (West Midlands / Bristol)",
+    currency: "USD",
+    localPrice: 885,
+    buyerDiscount: 35,
+    freightUsd: 85,
+    tariffDesc: "0% 關稅 / 無配額 / 無冷軋 AD",
+    tariffType: "PCT_CIF",
+    tariffPct: 0,
+    extraUsd: 95,
+    extraDesc: "UK CBAM 預估 ~$35 + 清關內陸 ~$60",
+    quotaNote: "英國冷軋無配額且無 AD！可主推 2.4~3.0mm 厚規冷軋與 HC340LA「以冷代熱」替代 P&O。"
+  },
+  {
+    id: "BR",
+    market: "🇧🇷 巴西 (Santa Catarina / Manaus)",
+    currency: "USD",
+    localPrice: 940,
+    buyerDiscount: 95,
+    freightUsd: 95,
+    tariffDesc: "10.8% TRQ 配額內關稅 (Manaus免配額)",
+    tariffType: "PCT_CIF",
+    tariffPct: 10.8,
+    extraUsd: 90,
+    extraDesc: "ICMS 抵扣差 8% + 港雜內陸 ~$90",
+    quotaNote: "一般港口熱冷軋配額砍 30%；優先鎖定 Manaus 自貿區（免配額）整船專船直航大單。"
+  }
+];
+
+const S0_FREE_INTEL_SOURCES = [
+  {
+    cat: "QUOTA",
+    badge: "⚖️ 歐盟官方即時配額",
+    title: "EU TARIC Tariff Quota Consultation (歐盟海關配額餘額查詢網)",
+    desc: "2026/7/1 歐盟鋼鐵新制上路後（超額關稅 50%），輸入台灣冷軋/熱軋/電磁鋼 Order Number 即可即時查詢剩餘噸數、待審量與是否進入臨界狀態。",
+    url: "https://ec.europa.eu/taxation_customs/dds2/taric/quota_consultation.jsp?Lang=en"
+  },
+  {
+    cat: "QUOTA",
+    badge: "🇬🇧 英國官方即時配額",
+    title: "UK Steel Quota Tracker (英國 HMRC 鋼鐵配額餘額與用罄日預測)",
+    desc: "直接串接英國海關 HMRC Trade Tariff 每日數據，顯示各鋼品類別剩餘公噸、已使用率及「預計用罄日期 (Predicted Exhaustion)」，抓準 1B 熱軋與鍍鋅清關時機。",
+    url: "https://dyfedsteels.co.uk/uk-steel-quota-tracker/"
+  },
+  {
+    cat: "QUOTA",
+    badge: "🇺🇸 美國進口許可預警",
+    title: "U.S. Steel Import Monitor (SIMA 美國商務部鋼鐵進口監控系統)",
+    desc: "官方免費視覺化平台！在貨物實際報關前即可查到各國（韓、越、巴、台、日）輸美「進口許可證 (License)」申請噸數與單價，提前 3~4 週預警對手傾銷或 232/AD 請願風險。",
+    url: "https://www.trade.gov/data-visualization/us-steel-import-monitor"
+  },
+  {
+    cat: "QUOTA",
+    badge: "🇨🇦 加拿大 TRQ 季報",
+    title: "Global Affairs Canada — Steel TRQ Utilization Reports",
+    desc: "加拿大外交部官方免費下載每季非 FTA（20% 上限）與 FTA（75% 上限）23 大類鋼品配額使用率（提供 .xlsx 與 .csv），避免誤觸 50% 超額附加稅。",
+    url: "https://www.international.gc.ca/trade-commerce/controls-controles/steel-acier/trq_data-donnees_tarifaires.aspx?lang=eng"
+  },
+  {
+    cat: "MACRO",
+    badge: "🌍 全球粗鋼產量月報",
+    title: "World Steel Association (worldsteel 全球 70 國粗鋼產量與數據庫)",
+    desc: "每月免費發布涵蓋全球 98% 粗鋼產量之 70 國統計（中、印、美、日、韓、歐、巴、越增減幅），並提供免費 Steel Data Viewer 檢視各國表觀消費量。",
+    url: "https://worldsteel.org/data/"
+  },
+  {
+    cat: "MACRO",
+    badge: "🏭 全球產能過剩資料庫",
+    title: "OECD Steel Committee & GFSEC Excess Capacity Data Explorer",
+    desc: "免費查詢全球 132 個經濟體的高爐 (BOF) 與電爐 (EAF) 粗鋼產能擴張統計與最新鋼鐵委員會會議結論，掌握東南亞與印度新增產能趨勢。",
+    url: "https://www.oecd.org/en/topics/sub-issues/steel.html"
+  },
+  {
+    cat: "MACRO",
+    badge: "⚖️ 全球貿易救濟資料庫",
+    title: "WTO Trade Remedies Data Portal (世界貿易組織反傾銷/防衛措施查詢)",
+    desc: "免費檢索全球各國對鋼鐵產品發起的 AD、CVD 與 Safeguard 立案、初判、終裁稅率與到期日，與 C54 週報交叉比對。",
+    url: "https://trade-remedies.wto.org/"
+  },
+  {
+    cat: "NEWS",
+    badge: "🇹🇼 亞洲與台灣免費日報",
+    title: "Yieh Corp Steel Market News (燁聯集團免費英文鋼市新聞與價格快訊)",
+    desc: "完全免費且免付費訂閱牆！每日即時更新中鋼 (CSC)、美國 Nucor 每週調價、中韓台反傾銷動態與亞洲熱冷軋行情摘要。",
+    url: "https://www.yieh.com/en/News"
+  },
+  {
+    cat: "NEWS",
+    badge: "🇪🇺 歐洲鋼市免費深度分析",
+    title: "GMK Center — Global & European Steel Market Intelligence",
+    desc: "免費提供德國鋼廠銷售數據、EUROFER 季報解讀、歐盟 CBAM 碳價與下游需求預測，資訊密度極高，適合補足歐洲市場背景判讀。",
+    url: "https://gmk.center/en/tag/rinok-stali-en/"
+  },
+  {
+    cat: "NEWS",
+    badge: "📰 國際鋼市免費快訊",
+    title: "Kallanish Steel Market Reports & Pricing Notices (免費快訊區)",
+    desc: "免訂閱即可瀏覽每日全球各區（歐、亞、北美、中東、南美）最新鋼廠報盤頭條與美國廢鋼/熱冷軋變動幅度公告。",
+    url: "https://www.kallanish.com/en/news/steel/market-reports/"
+  }
+];
+
+function computeNetBackRow(row, eurUsd) {
+  const targetDelivered = Math.max(0, Number(row.localPrice || 0) - Number(row.buyerDiscount || 0));
+  let netFobUsd = 0;
+  let calcFormulaNote = "";
+
+  if (row.tariffType === "US_232") {
+    // 美國 232 關稅 50% 依 FOB 計徵：targetDelivered = FOB * 1.50 + freightUsd + extraUsd
+    const availableForFobAnd232 = targetDelivered - Number(row.freightUsd || 0) - Number(row.extraUsd || 0);
+    netFobUsd = Math.round(availableForFobAnd232 / 1.50);
+    calcFormulaNote = `(目標價 $${targetDelivered} - 運費 $${row.freightUsd} - 雜費 $${row.extraUsd}) ÷ 1.50`;
+  } else if (row.tariffType === "EU_AD") {
+    // 歐盟：targetDelivered (EUR) = CIF_EUR * (1 + adPct/100) + extraEur
+    const adFactor = 1 + (Number(row.tariffPct || 20.7) / 100);
+    const maxCifEur = (targetDelivered - Number(row.extraEur || 0)) / adFactor;
+    const maxCifUsd = maxCifEur * eurUsd;
+    netFobUsd = Math.round(maxCifUsd - Number(row.freightUsd || 0) - 5);
+    calcFormulaNote = `[(€${targetDelivered} - €${row.extraEur}) ÷ ${adFactor.toFixed(3)} × ${eurUsd}] - 運費 $${row.freightUsd} - 利潤 $5`;
+  } else {
+    // 一般市場：targetDelivered (USD) = CIF_USD * (1 + tariffPct/100) + extraUsd
+    const dutyFactor = 1 + (Number(row.tariffPct || 0) / 100);
+    const maxCifUsd = (targetDelivered - Number(row.extraUsd || 0)) / dutyFactor;
+    netFobUsd = Math.round(maxCifUsd - Number(row.freightUsd || 0));
+    calcFormulaNote = `[(目標價 $${targetDelivered} - 費用 $${row.extraUsd}) ÷ ${dutyFactor.toFixed(3)}] - 運費 $${row.freightUsd}`;
+  }
+
+  return Object.assign({}, row, { targetDelivered, netFobUsd, calcFormulaNote });
+}
+
+function updateS0NetBackField(rowId, field, rawVal) {
+  const target = window.__S0_NETBACK_ROWS__.find(r => r.id === rowId);
+  if (!target) return;
+  target[field] = Number(rawVal) || 0;
+  renderS0NetBackCompass();
+}
+
+function resetS0NetBackDefaults() {
+  const fxEl = document.getElementById("nb-eur-usd");
+  if (fxEl) fxEl.value = "1.05";
+  const defaults = {
+    US: { localPrice: 1764, buyerDiscount: 180, freightUsd: 110 },
+    CA: { localPrice: 1500, buyerDiscount: 120, freightUsd: 80 },
+    EU: { localPrice: 915, buyerDiscount: 40, freightUsd: 80 },
+    UK: { localPrice: 885, buyerDiscount: 35, freightUsd: 85 },
+    BR: { localPrice: 940, buyerDiscount: 95, freightUsd: 95 }
+  };
+  window.__S0_NETBACK_ROWS__.forEach(r => {
+    if (defaults[r.id]) Object.assign(r, defaults[r.id]);
+  });
+  renderS0NetBackCompass();
+}
+
+function renderS0NetBackCompass() {
+  const tbody = document.getElementById("s0NetBackBody");
+  if (!tbody) return;
+  const eurUsd = Number(document.getElementById("nb-eur-usd")?.value || 1.05) || 1.05;
+
+  const computed = window.__S0_NETBACK_ROWS__
+    .map(r => computeNetBackRow(r, eurUsd))
+    .sort((a, b) => b.netFobUsd - a.netFobUsd);
+
+  window.__LAST_S0_NETBACK__ = computed;
+
+  tbody.innerHTML = computed.map((r, idx) => {
+    const rankBadge = idx === 0
+      ? `<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">🥇 #1 最高</span>`
+      : (idx === 1
+        ? `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-900 font-extrabold">🥈 #2</span>`
+        : (idx === 2
+          ? `<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-900 font-bold">🥉 #3</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">#${idx + 1}</span>`));
+    const currSym = r.currency === "EUR" ? "€" : "$";
+    const fobColor = r.netFobUsd >= 750 ? "bg-emerald-700 text-white" : (r.netFobUsd >= 650 ? "bg-blue-900 text-white" : "bg-amber-700 text-white");
+
+    return `
+      <tr class="hover:bg-blue-50/40">
+        <td class="py-2.5 px-3 whitespace-nowrap">${rankBadge}</td>
+        <td class="py-2.5 px-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(r.market)}</td>
+        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+          <span class="text-slate-400 mr-0.5">${currSym}</span>
+          <input type="number" value="${r.localPrice}" step="5" oninput="updateS0NetBackField('${r.id}', 'localPrice', this.value)" class="w-16 text-right font-mono font-bold border border-amber-300 bg-amber-50/60 rounded px-1.5 py-0.5" />
+        </td>
+        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+          <span class="text-slate-400 mr-0.5">-${currSym}</span>
+          <input type="number" value="${r.buyerDiscount}" step="5" oninput="updateS0NetBackField('${r.id}', 'buyerDiscount', this.value)" class="w-14 text-right font-mono border border-amber-300 bg-amber-50/60 rounded px-1.5 py-0.5 text-rose-700 font-semibold" />
+        </td>
+        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+          <span class="text-slate-400 mr-0.5">$</span>
+          <input type="number" value="${r.freightUsd}" step="5" oninput="updateS0NetBackField('${r.id}', 'freightUsd', this.value)" class="w-14 text-right font-mono border border-amber-300 bg-amber-50/60 rounded px-1.5 py-0.5" />
+        </td>
+        <td class="py-2.5 px-3 text-right text-[11px] font-semibold text-rose-800">${escapeHtml(r.tariffDesc)}</td>
+        <td class="py-2.5 px-3 text-right text-[11px] text-slate-600">${escapeHtml(r.extraDesc)}</td>
+        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+          <div class="inline-block px-2.5 py-1 rounded-lg font-mono text-sm font-black ${fobColor}" title="${escapeHtml(r.calcFormulaNote)}">$${r.netFobUsd.toLocaleString()}</div>
+        </td>
+        <td class="py-2.5 px-3 text-[11px] text-slate-700 leading-snug max-w-xs">${escapeHtml(r.quotaNote)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function copyS0NetBackTable() {
+  const rows = window.__LAST_S0_NETBACK__ || [];
+  if (!rows.length) return;
+  const lines = [
+    "【中貿國際 P15 | 全球五大主力市場 Net-Back 淨回推高雄 FOB 套利排名】",
+    ...rows.map((r, i) => `${i + 1}. ${r.market}：最高淨回推 FOB $${r.netFobUsd}/MT（當地市價 ${r.currency === "EUR" ? "€" : "$"}${r.localPrice}、折讓 ${r.buyerDiscount}、海運 $${r.freightUsd}）｜${r.quotaNote}`)
+  ];
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("✅ 已複製五大市場 Net-Back 套利比較表！")).catch(() => alert(lines.join("\n")));
+}
+
+function renderS0FreeIntelHub() {
+  const grid = document.getElementById("s0FreeIntelGrid");
+  if (!grid) return;
+  const cat = document.getElementById("s0IntelCatFilter")?.value || "ALL";
+  const items = S0_FREE_INTEL_SOURCES.filter(x => cat === "ALL" || x.cat === cat);
+  grid.innerHTML = items.map(item => `
+    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-400 transition flex flex-col justify-between space-y-2">
+      <div class="space-y-1">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-blue-100 text-blue-950">${escapeHtml(item.badge)}</span>
+          <span class="text-[10px] font-bold text-emerald-700">FREE 免費官方/公開</span>
+        </div>
+        <div class="font-extrabold text-slate-900 leading-snug">${escapeHtml(item.title)}</div>
+        <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(item.desc)}</p>
+      </div>
+      <div class="pt-1 border-t border-slate-200/70 flex justify-end">
+        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold text-[11px] transition">🔗 開啟官網查詢 &nearr;</a>
+      </div>
+    </div>
+  `).join("");
+}
+
+function daysUntilDateStr(targetDateStr) {
+  const targetMs = Date.parse(`${targetDateStr}T23:59:59`);
+  if (Number.isNaN(targetMs)) return null;
+  return Math.ceil((targetMs - Date.now()) / (1000 * 60 * 60 * 24));
+}
+
+
+window.__S0_MONITOR_TAB__ = "EU";
+
+const S0_COLD_ROLLED_HS_CODES = [
+  {
+    hs: "7209.15 ~ 7209.18",
+    category: "非合金鋼冷軋鋼捲 (Width ≥ 600mm)",
+    specs: "7209.15 (≥3.0mm)｜7209.16 (>1.0~<3.0mm)｜7209.17 (0.5~1.0mm)｜7209.18 (<0.5mm)",
+    note: "台灣外銷冷軋第一大宗核心稅號（SPCC、DC01~DC06、ASTM CS/DS/DDS），直接對應 B-2 遠國冷軋接單。"
+  },
+  {
+    hs: "7209.25 ~ 7209.28",
+    category: "非合金鋼冷軋定尺鋼板 (非捲狀, Width ≥ 600mm)",
+    specs: "7209.25 (≥3.0mm)｜7209.26 (>1.0~<3.0mm)｜7209.27 (0.5~1.0mm)｜7209.28 (<0.5mm)",
+    note: "裁剪定尺冷軋板（Sheet），歐美加工中心轉售件常用。"
+  },
+  {
+    hs: "7211.23 / 7211.29",
+    category: "非合金鋼窄幅冷軋鋼帶 (Width < 600mm)",
+    specs: "7211.23 (含碳量 <0.25% 低碳分條料)｜7211.29 (含碳量 ≥0.25% 中高碳鋼帶)",
+    note: "分條窄幅冷軋鋼帶（Slit Coils），用於精密衝壓、汽車零件與五金管材。"
+  },
+  {
+    hs: "7225.50 / 7226.92",
+    category: "其他合金鋼冷軋扁軋製品 (含硼鋼 / HSLA / DP)",
+    specs: "7225.50 (寬度 ≥600mm 合金冷軋)｜7226.92 (寬度 <600mm 合金冷軋)",
+    note: "高張力低合金鋼 (HC340LA/HSLAS) 及含硼合金冷軋；須注意歐盟/巴西/加拿大海關對含硼鋼歸類查核。"
+  },
+  {
+    hs: "7225.19 / 7210.30 (區隔)",
+    category: "電磁鋼片 (ES) 與電鍍鋅 (EG) 稅號區隔",
+    specs: "7225.19 / 7226.19 (無取向電磁鋼 ES)｜7210.30 / 7212.20 (電鍍鋅 EG)",
+    note: "查詢冷軋 (CR) 統計時須與 ES (7225.19) 及 EG (7210.30) 明確分開，避免加總失真。"
+  }
+];
+
+function getTaiwanCrExportRecords() {
+  if (Array.isArray(window.DB?.twCustomsCrExports) && window.DB.twCustomsCrExports.length > 0) {
+    return window.DB.twCustomsCrExports;
+  }
+  return [
+    { period: "2026 Q1~Q3 累計 (市調彙整)", dest: "🇺🇸 美國", hs: "7209 / 7211", qtyMt: 48200, yoy: "+18.4%", note: "受惠美國本土交期延誤與無 AD 優勢，美西/美灣補庫強勁" },
+    { period: "2026 Q1~Q3 累計 (市調彙整)", dest: "🇪🇺 歐盟", hs: "7209 / 7225.50", qtyMt: 74500, yoy: "-22.1%", note: "受 Cat.2 配額縮減及 20.7% AD 調查影響，集中高值汽車與深衝材" },
+    { period: "2026 Q1~Q3 累計 (市調彙整)", dest: "🇬🇧 英國", hs: "7209", qtyMt: 19800, yoy: "+34.6%", note: "英國冷軋無配額且無 AD，以冷代熱（替代 P&O）與資料中心需求大增" },
+    { period: "2026 Q1~Q3 累計 (市調彙整)", dest: "🇨🇦 加拿大", hs: "7209", qtyMt: 14600, yoy: "-8.5%", note: "受制非 FTA 季配 5,671 MT 門檻，集中供應加西資料中心與 Stelco 缺口" },
+    { period: "2026 Q1~Q3 累計 (市調彙整)", dest: "🇧🇷 巴西 / 🇲🇽 墨西哥", hs: "7209 / 7225.50", qtyMt: 46500, yoy: "+6.2%", note: "巴西對中國冷軋課重稅帶來轉單，墨西哥主攻非返美家電與工業用途" }
+  ];
+}
+
+function setS0MonitorTab(tab) {
+  window.__S0_MONITOR_TAB__ = tab;
+  ["EU", "CA", "UK", "TW", "CERT"].forEach(t => {
+    const btn = document.getElementById("s0-qtab-" + t);
+    if (!btn) return;
+    if (t === tab) {
+      btn.className = "px-3 py-1.5 rounded-lg font-extrabold bg-blue-900 text-white shadow-sm";
+    } else if (t === "TW") {
+      btn.className = "px-3 py-1.5 rounded-lg font-bold bg-teal-50 text-teal-900 border border-teal-300 hover:bg-teal-100";
+    } else if (t === "CERT") {
+      btn.className = "px-3 py-1.5 rounded-lg font-bold bg-purple-50 text-purple-950 border border-purple-300 hover:bg-purple-100";
+    } else {
+      btn.className = "px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+    }
+  });
+  renderS0MonitorPanel();
+}
+
+const S0_COUNTRY_CERTIFICATIONS = [
+  {
+    country: "🇮🇳 印度 (India)",
+    agency: "BIS (印度標準局) ＋ SIMS 進口監控",
+    standards: "冷軋 IS 513 (CR1~CR5)｜鍍鋅 IS 277｜熱軋 IS 1079｜無取向電磁鋼 IS 648",
+    customsDocs: "① 鋼廠 BIS 證書號與 ISI 標誌（鋼捲噴印/標籤必須標示）；② 買方於鋼鐵進口監控系統 (SIMS) 事前申領之登記號；③ MTC 材質證明書（含熔鑄地與爐號）。",
+    riskNote: "未在 BIS 強制認證名單內之外國鋼廠無法清關（中鋼與 CSCI 均持有多項 BIS 認證）；注意印度對上游母材與成品之雙重認證最新寬限期動態。",
+    url: "https://www.bis.gov.in/"
+  },
+  {
+    country: "🇮🇩 印尼 (Indonesia)",
+    agency: "SNI (印尼國家標準) ＋ PI 進口許可 ＋ LS 裝船前檢驗",
+    standards: "冷軋 SNI 07-3567｜熱浸鍍鋅 SNI 07-2053｜熱軋 SNI 07-0601｜建築結構 SNI 9274",
+    customsDocs: "① SPPT SNI 證書（須經印尼工業部 SIINas 登錄與工廠查核）；② 進口商取得之 PI (Persetujuan Impor) 進口配額許可；③ 裝船前於起運港由指定公證行（如 KSO Sucofindo-Surveyor Indonesia）出具之 LS (Laporan Surveyor) 報告。",
+    riskNote: "印尼通關採「PI 配額＋SNI 認證＋裝船前 LS 檢驗」三道關卡，缺一不可；未做裝船前 LS 檢驗到港將直接退運或罰款。",
+    url: "https://bsn.go.id/"
+  },
+  {
+    country: "🇹🇭 泰國 (Thailand)",
+    agency: "TISI (泰國工業標準局 มอก.) ＋ TC 材質證明書查驗",
+    standards: "商規/深衝冷軋 TIS 2012｜汽車冷軋 TIS 2140｜鍍鋅冷軋 TIS 50｜電鍍鋅 TIS 2223｜鍍鋁鋅 TIS 2228",
+    customsDocs: "① 泰國進口商持有之 TISI 進口許可證（e-License）；② 鋼捲標籤印有 TISI 標誌與證書號；③ 完整 TC (Mill Test Certificate 材質證明書，爐號須與捲號 100% 吻合)；④ 適用 FTA 則檢附原產地證明。",
+    riskNote: "一般商規與汽車冷軋均屬泰國強制 TISI 目錄；若未取得 TISI 許可證，僅能以「保稅區加工再出口（BOI / Free Zone）」專案申請免驗進口。",
+    url: "https://www.tisi.go.th/"
+  },
+  {
+    country: "🇲🇾 馬來西亞 (Malaysia)",
+    agency: "SIRIM (COA 合格證書) ＋ CIDB (建築用鋼 PPS)",
+    standards: "冷軋 MS 2651 / JIS G3141｜鍍鋅 MS 2384 / MS 2385｜結構熱軋 MS EN 10025",
+    customsDocs: "① 進口商向 SIRIM 申請之 COA (Certificate of Approval)；② 若為建築工程用途須另辦 CIDB 認證 (PPS)；③ MTC 材質證明書與原產地證明（注意中馬 CSC Steel 亦為當地主要冷軋廠）。",
+    riskNote: "製造業自用原料（非建築用途）可憑工廠執照申請 SIRIM 工業自用豁免 COA，大幅縮短通關時間。",
+    url: "https://www.sirim-qas.com.my/"
+  },
+  {
+    country: "🇰🇷 韓國 (South Korea)",
+    agency: "KS (韓國產業標準認證) ＋ 鋼鐵進口申報",
+    standards: "冷軋 KS D 3512｜熱浸鍍鋅 KS D 3506｜電鍍鋅 KS D 3528｜防火門標準 KS F 2268-1 / KS F 3109",
+    customsDocs: "① 鋼廠 KS 認證證書（中鋼 EG 已取得 KS 認證，成功切入 Younsan Metal 防火門供應鏈）；② MTC 材質證明書；③ 韓國海關原產地與反傾銷 MIP 價格查核文件。",
+    riskNote: "公共工程與防火門等建築法規強制要求 KS 認證鋼材；汽車廠則有極高本土化採購慣例。",
+    url: "https://www.kats.go.kr/"
+  },
+  {
+    country: "🇲🇽 墨西哥 (Mexico)",
+    agency: "經濟部自動進口許可 (Avisos Automáticos) ＋ NOM 標準",
+    standards: "鋼鐵自動進口監控 (7208~7229 全稅號)｜建築/管材 NOM 標準｜PROSEC 產業優惠稅率",
+    customsDocs: "① 裝船前 5~10 個工作天必須在墨西哥經濟部 SNICE 系統取得「自動進口許可證」（須載明鋼廠全名、爐號、MTC 編號與單價）；② 完整 MTC（含 Melt & Pour 熔鑄國）；③ PROSEC 製造業優惠資格文件。",
+    riskNote: "墨西哥海關對自動進口許可上的「鋼廠名稱、爐號與重量誤差」審核極嚴，任何拼字不符都會卡關。",
+    url: "https://www.snice.gob.mx/"
+  },
+  {
+    country: "🇪🇺 歐盟 / 🇬🇧 英國 (EU & UK)",
+    agency: "CE / UKCA 結構標誌 ＋ EN 10204 3.1 MTC (Melt & Pour) ＋ EPD",
+    standards: "冷軋 EN 10130 (DC01~DC06)｜高強冷軋 EN 10268 (HC340LA)｜建築結構 EN 1090 / EN 10346",
+    customsDocs: "① EN 10204 3.1 材質證明書（自 2026/10/1 起歐盟強制載明 Melt & Pour 熔鑄國與爐號）；② 歐盟/英國配額清關文件；③ CBAM 查證碳排報告（SGS 查證）及資料中心專案必備之第三方 EPD 認證。",
+    riskNote: "歐盟自 2026/10/1 實施熔鑄地證明，第三方單軋廠若用他國母材將依熔鑄國計入配額與 AD；資料中心專案無 EPD 證書幾乎無法投標。",
+    url: "https://ec.europa.eu/taxation_customs/dds2/taric/quota_consultation.jsp?Lang=en"
+  }
+];
+
+window.__FX_MODE__ = "USDTWD";
+
+function setFxMode(mode) {
+  window.__FX_MODE__ = mode;
+  ["USDTWD", "EURUSD", "USDBRL", "USDKRW"].forEach(m => {
+    const btn = document.getElementById("fx-mode-" + m);
+    if (!btn) return;
+    btn.className = "px-3 py-1.5 rounded-lg " + (m === mode ? "font-extrabold bg-blue-900 text-white" : "font-bold bg-slate-100 text-slate-700 hover:bg-slate-200");
+  });
+  renderS0FxSimulator();
+}
+
+function renderS0FxSimulator() {
+  const box = document.getElementById("s0FxSimulatorBody");
+  if (!box) return;
+  const mode = window.__FX_MODE__ || "USDTWD";
+
+  const configs = {
+    USDTWD: {
+      title: "情境 1：對外報美金 (USD)，但母廠成本／營收以台幣 (TWD) 結算",
+      quoteLabel: "目前報價 FOB (USD/MT)",
+      quoteDefault: 760,
+      qtyDefault: 2000,
+      fxOldLabel: "接單/訂價時匯率 (USD/TWD)",
+      fxOldDefault: 32.50,
+      fxNewLabel: "收款/結匯時匯率 (USD/TWD)",
+      fxNewDefault: 31.60,
+      step: 0.05,
+      explain: "當台幣升值（匯率數字變小，如 32.50 → 31.60），同樣收到 $760 美金換回的台幣變少，直接侵蝕毛利；若要保住原本的台幣營收，必須調高美金報價。"
+    },
+    EURUSD: {
+      title: "情境 2：歐洲客戶以歐元 (EUR) 採購，中鋼以美金 (USD) 報價",
+      quoteLabel: "歐洲目標 DDP/CIF 換算基準 (EUR/MT)",
+      quoteDefault: 915,
+      qtyDefault: 3000,
+      fxOldLabel: "原報價時匯率 (EUR/USD)",
+      fxOldDefault: 1.10,
+      fxNewLabel: "最新市場匯率 (EUR/USD)",
+      fxNewDefault: 1.05,
+      step: 0.01,
+      explain: "當歐元貶值（如 1.10 → 1.05），歐洲客戶手上的歐元購買力下降，同樣 €915 歐元能換成的美金變少，迫使我們美金 FOB 底價必須跟著下修才能成交。"
+    },
+    USDBRL: {
+      title: "情境 3：巴西本地鋼廠 CSN 以里爾 (BRL) 報價，與我方美金進口料比價",
+      quoteLabel: "CSN 當地出廠價 (BRL 里爾/MT)",
+      quoteDefault: 4800,
+      qtyDefault: 5000,
+      fxOldLabel: "原比價時匯率 (USD/BRL)",
+      fxOldDefault: 5.10,
+      fxNewLabel: "最新巴西匯率 (USD/BRL)",
+      fxNewDefault: 5.65,
+      step: 0.05,
+      explain: "當巴西里爾貶值（數字變大，如 5.10 → 5.65），巴西本地鋼廠的里爾報價換算成美金變便宜了，進口料必須降價才能維持 10% 稅後價差優勢。"
+    },
+    USDKRW: {
+      title: "情境 4：韓國 POSCO 受惠韓元 (KRW) 貶值，在美歐市場低價搶單",
+      quoteLabel: "競品韓國鋼廠報價基準 (USD/MT)",
+      quoteDefault: 720,
+      qtyDefault: 2500,
+      fxOldLabel: "基準期匯率 (USD/KRW)",
+      fxOldDefault: 1320,
+      fxNewLabel: "最新韓元匯率 (USD/KRW)",
+      fxNewDefault: 1410,
+      step: 5,
+      explain: "當韓元貶值（數字變大，如 1,320 → 1,410），POSCO 出口收美金換回韓元變多，因此有空間把美金報價壓低搶單，對我方形成直接比價壓力。"
+    }
+  };
+
+  const cfg = configs[mode];
+  box.innerHTML = `
+    <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-950 leading-relaxed">
+      <b>💡 為什麼常說「匯差吃掉售價」？</b> ${escapeHtml(cfg.explain)}
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">${escapeHtml(cfg.quoteLabel)}</label>
+        <input id="fx-in-price" type="number" value="${cfg.quoteDefault}" step="1" oninput="recalcS0FxResult()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-mono font-bold" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">訂單數量 (MT)</label>
+        <input id="fx-in-qty" type="number" value="${cfg.qtyDefault}" step="100" oninput="recalcS0FxResult()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-mono font-bold" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">${escapeHtml(cfg.fxOldLabel)}</label>
+        <input id="fx-in-old" type="number" value="${cfg.fxOldDefault}" step="${cfg.step}" oninput="recalcS0FxResult()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-mono font-bold" />
+      </div>
+      <div>
+        <label class="block font-bold text-blue-900 mb-1">${escapeHtml(cfg.fxNewLabel)}</label>
+        <input id="fx-in-new" type="number" value="${cfg.fxNewDefault}" step="${cfg.step}" oninput="recalcS0FxResult()" class="w-full border-2 border-blue-400 rounded-lg p-2 bg-white font-mono font-extrabold text-blue-950" />
+      </div>
+      <div id="fx-result-box" class="p-2.5 rounded-xl bg-blue-900 text-white flex flex-col justify-center"></div>
+    </div>
+  `;
+  recalcS0FxResult();
+}
+
+function recalcS0FxResult() {
+  const mode = window.__FX_MODE__ || "USDTWD";
+  const price = Number(document.getElementById("fx-in-price")?.value || 0);
+  const qty = Number(document.getElementById("fx-in-qty")?.value || 0);
+  const fxOld = Number(document.getElementById("fx-in-old")?.value || 1);
+  const fxNew = Number(document.getElementById("fx-in-new")?.value || 1);
+  const resBox = document.getElementById("fx-result-box");
+  if (!resBox || fxOld <= 0 || fxNew <= 0) return;
+
+  let diffUsdPerMt = 0;
+  let actionText = "";
+
+  if (mode === "USDTWD") {
+    const ntdOld = price * fxOld;
+    const ntdNew = price * fxNew;
+    const diffNtd = ntdNew - ntdOld;
+    diffUsdPerMt = diffNtd / fxNew;
+    const requiredUsd = Math.round(ntdOld / fxNew);
+    actionText = diffUsdPerMt < 0
+      ? `匯損 $${Math.abs(diffUsdPerMt).toFixed(1)}/MT（整批 ${Math.round(diffNtd * qty).toLocaleString()} NTD）｜建議報價調升至 $${requiredUsd}/MT`
+      : `匯益 +$${diffUsdPerMt.toFixed(1)}/MT（整批 +${Math.round(diffNtd * qty).toLocaleString()} NTD）｜具備讓利空間至 $${requiredUsd}/MT`;
+  } else if (mode === "EURUSD") {
+    const usdOld = price * fxOld;
+    const usdNew = price * fxNew;
+    diffUsdPerMt = usdNew - usdOld;
+    actionText = diffUsdPerMt < 0
+      ? `歐元貶值使美金空間縮水 $${Math.abs(diffUsdPerMt).toFixed(1)}/MT（整批 -$${Math.round(Math.abs(diffUsdPerMt) * qty).toLocaleString()}）`
+      : `歐元升值增加美金空間 +$${diffUsdPerMt.toFixed(1)}/MT（整批 +$${Math.round(diffUsdPerMt * qty).toLocaleString()}）`;
+  } else if (mode === "USDBRL") {
+    const usdOld = price / fxOld;
+    const usdNew = price / fxNew;
+    diffUsdPerMt = usdNew - usdOld;
+    actionText = diffUsdPerMt < 0
+      ? `里爾貶值使 CSN 變便宜 $${Math.abs(diffUsdPerMt).toFixed(1)}/MT（當地現折算 $${usdNew.toFixed(0)}/MT）`
+      : `里爾升值使 CSN 變貴 +$${diffUsdPerMt.toFixed(1)}/MT（當地現折算 $${usdNew.toFixed(0)}/MT）`;
+  } else {
+    const pctMove = (fxNew - fxOld) / fxOld;
+    diffUsdPerMt = -(price * pctMove * 0.65);
+    actionText = diffUsdPerMt < 0
+      ? `韓元貶值 ${(pctMove * 100).toFixed(1)}%，POSCO 具約 $${Math.abs(diffUsdPerMt).toFixed(1)}/MT 降價搶單空間`
+      : `韓元升值 ${(Math.abs(pctMove) * 100).toFixed(1)}%，POSCO 報價壓力減輕約 $${diffUsdPerMt.toFixed(1)}/MT`;
+  }
+
+  const isNeg = diffUsdPerMt < 0;
+  resBox.className = `p-2.5 rounded-xl ${isNeg ? "bg-rose-900" : "bg-emerald-800"} text-white flex flex-col justify-center space-y-0.5`;
+  resBox.innerHTML = `
+    <div class="text-[10px] font-bold opacity-80">每公噸售價／毛利匯差衝擊</div>
+    <div class="text-lg font-black font-mono">${isNeg ? "-" : "+"}$${Math.abs(diffUsdPerMt).toFixed(1)} <span class="text-xs font-normal">USD/MT</span></div>
+    <div class="text-[10px] leading-tight opacity-95">${escapeHtml(actionText)}</div>
+  `;
+}
+
+function handleTwCustomsFileUpload(event) {
+  const file = event.target?.files?.[0];
+  if (!file || typeof XLSX === "undefined") return;
+  file.arrayBuffer().then(async buf => {
+    await ensureBaseDbLoadedBeforeMerge();
+    const wb = XLSX.read(buf, { type: "array" });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+    const parsed = [];
+    rows.forEach(r => {
+      const vals = Object.values(r);
+      const keys = Object.keys(r);
+      const destKey = keys.find(k => /國|國家|地區|country|market/i.test(k)) || keys[0];
+      const hsKey = keys.find(k => /稅則|稅號|貨品|hs|ccc/i.test(k)) || keys[1];
+      const qtyKey = keys.find(k => /重量|數量|公噸|噸|qty|weight|mt/i.test(k)) || keys[2];
+      const periodKey = keys.find(k => /期間|年|月|季|period|date/i.test(k));
+      const qty = numVal(r[qtyKey]);
+      const dest = String(r[destKey] || "").trim();
+      if (dest && qty > 0 && !/合計|總計|total/i.test(dest)) {
+        parsed.push({
+          period: periodKey ? String(r[periodKey]) : new Date().toISOString().slice(0, 7),
+          dest,
+          hs: String(r[hsKey] || "7209").trim(),
+          qtyMt: Math.round(qty),
+          yoy: "-",
+          note: `匯入自 ${file.name}`
+        });
+      }
+    });
+    if (parsed.length === 0) {
+      alert("⚠️ 未在檔案中解析到有效的「國別 + 稅號 + 噸數」欄位，請確認第一列為欄位標題。");
+      return;
+    }
+    window.DB.twCustomsCrExports = parsed;
+    saveDraftToLocal();
+    renderS0MonitorPanel();
+    alert(`✅ 已成功匯入 ${parsed.length} 筆台灣冷軋海關出口統計數據！`);
+  }).catch(err => alert("❌ 解析海關統計檔案失敗：" + err.message));
+  if (event.target) event.target.value = "";
+}
+
+function renderS0MonitorPanel() {
+  const box = document.getElementById("s0MonitorPanelBody");
+  if (!box) return;
+  const tab = window.__S0_MONITOR_TAB__ || "EU";
+
+  if (tab === "EU") {
+    const qData = (window.DB?.quotas?.[0]?.rows) || [];
+    box.innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        ${qData.map((r, i) => `
+          <div class="p-3 rounded-xl border ${i === 3 ? "bg-rose-50 border-rose-300" : "bg-slate-50 border-slate-200"}">
+            <div class="text-[11px] font-bold text-slate-600">${escapeHtml(r.cat || "")}｜${escapeHtml(r.name || "")}</div>
+            <div class="text-lg font-black ${i === 3 ? "text-rose-900" : "text-blue-950"} mt-0.5">${escapeHtml(r.remain || r.quota || "-")}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">核配：${escapeHtml(r.quota || "-")}｜已用：${escapeHtml(r.used || "-")}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 flex flex-wrap justify-between items-center gap-2">
+        <div class="space-y-0.5">
+          <div class="font-extrabold text-blue-950">🇪🇺 歐盟 Cat.2 冷軋配額關鍵規則（2026/7/1 新制｜超額稅率 50% ＋ 台灣 AD 20.7%）</div>
+          <div class="text-slate-700">台灣年配額 134,346 MT（中鋼核配 109,035 MT）；中鋼＋中鴻轉讓＋自由額度目前尚可接單 <b>24,198 MT</b>（扣 3 月意向 2 萬噸後淨空間 <b>4,198 MT</b>），實績配額須於 <b>2027/01/29</b> 前報關。</div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <a href="https://ec.europa.eu/taxation_customs/dds2/taric/quota_consultation.jsp?Lang=en&Origin=TW" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold">🔗 開啟 EU TARIC 查台灣配額 &nearr;</a>
+          <button type="button" onclick="switchView('policy')" class="px-3 py-1.5 rounded-lg bg-white border border-blue-300 text-blue-950 font-bold">前往 C-2 額度帳務</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (tab === "CA") {
+    const caQuotas = [
+      { cat: "冷軋鋼捲 (CR / 7209)", cap: "5,671 MT / 季 (部分時期緊縮至 3,454 MT)", penalty: "超額課徵 50% 附加稅", status: "中鋼 2026 Q4 美加冷軋接單 4,560 MT，須嚴控船期報關順序" },
+      { cat: "中厚鋼板 (Plate / 7208)", cap: "1,872 MT / 季 (非 FTA 20% 額度)", penalty: "超額 50% ＋ 中鋼 7% AD (依 NV 地板價)", status: "Varsteel / Russel / Price Steel 須提前對齊季度開艙日" },
+      { cat: "熱軋鋼捲 (HR / 7208)", cap: "972 MT / 季 (部分時期僅 758 MT)", penalty: "超額課徵 50% 附加稅", status: "非 FTA 額度極小，多數買家改以厚規冷軋或完稅專案操作" },
+      { cat: "塗鍍鋼品 (GI/GL / 7210)", cap: "6,931 MT / 季", penalty: "超額 50% ＋ 台灣鍍面 33.2% AD (CSVC 4.7%)", status: "非汽車鍍面稅負高，優先以 CSVC 或豁免項目操作" }
+    ];
+    box.innerHTML = `
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b">
+              <th class="py-2 px-3">加拿大 TRQ 鋼品類別</th>
+              <th class="py-2 px-3">非 FTA 單季免稅額度上限</th>
+              <th class="py-2 px-3">超額與反傾銷稅負</th>
+              <th class="py-2 px-3">P15 實戰控管建議</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${caQuotas.map(r => `
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-slate-900">${escapeHtml(r.cat)}</td>
+                <td class="py-2 px-3 font-mono font-bold text-blue-900">${escapeHtml(r.cap)}</td>
+                <td class="py-2 px-3 font-semibold text-rose-700">${escapeHtml(r.penalty)}</td>
+                <td class="py-2 px-3 text-slate-600">${escapeHtml(r.status)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 flex flex-wrap justify-between items-center gap-2">
+        <div class="text-amber-950 font-semibold">🇨🇦 加拿大採「先搶先贏」季配額制（延長至 2027/6 底），建議到港前 2 週於官網下載最新 TRQ 使用率報表確認餘額。</div>
+        <a href="https://www.international.gc.ca/trade-commerce/controls-controles/steel-acier/trq_data-donnees_tarifaires.aspx?lang=eng" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-800 hover:bg-amber-700 text-white font-bold shrink-0">🔗 下載加國官方 TRQ 季報 (.xlsx/.csv) &nearr;</a>
+      </div>
+    `;
+    return;
+  }
+
+  if (tab === "UK") {
+    const ukQuotas = [
+      { cat: "Cat. 2 冷軋鋼捲 (CR / 7209)", rule: "🟢 無配額上限 ＆ 無冷軋反傾銷稅", strategy: "英國第一主力突破口！主推 2.4~3.0mm 厚規冷軋（Upton）與 HC340LA/HC380「以冷代熱」替代 P&O。" },
+      { cat: "Cat. 1B 熱軋授權用途 (Authorized Use)", rule: "🟡 年額度 236.44 萬噸（須具授權用途資格）", strategy: "僅限 Tata UK（年配 23 萬噸）與 Top Tubes 等持證製管廠使用，一般貿易商無法清關。" },
+      { cat: "Cat. 4A/4B 金屬塗鍍 (HDG)", rule: "🟠 台灣國家季配 33,000 MT（5家台廠共用）", strategy: "季初額度搶奪激烈；主攻 >2.0mm 厚規鍍鋅（Tata 無法生產、POSCO 限量）避開薄板紅海。" }
+    ];
+    box.innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        ${ukQuotas.map(u => `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-extrabold text-slate-900">${escapeHtml(u.cat)}</div>
+            <div class="text-[11px] font-bold text-blue-900">${escapeHtml(u.rule)}</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(u.strategy)}</p>
+          </div>
+        `).join("")}
+      </div>
+      <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap justify-between items-center gap-2">
+        <div class="text-emerald-950 font-semibold">🇬🇧 英國 HMRC 配額不允許未用完額度結轉至下一季，點擊右側可直接查看 HMRC 每日剩餘噸數與預計用罄日。</div>
+        <a href="https://dyfedsteels.co.uk/uk-steel-quota-tracker/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold shrink-0">🔗 開啟英國 HMRC 配額即時追蹤器 &nearr;</a>
+      </div>
+    `;
+    return;
+  }
+
+  if (tab === "CERT") {
+    box.innerHTML = `
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-purple-50 text-purple-950 border-b border-purple-200">
+              <th class="py-2.5 px-3">進口國 / 市場</th>
+              <th class="py-2.5 px-3">強制認證與通關制度</th>
+              <th class="py-2.5 px-3">主要標準號 (CR / GI / HR / ES)</th>
+              <th class="py-2.5 px-3">報關必備文件 (TC / 許可證)</th>
+              <th class="py-2.5 px-3">卡關紅線與實務提醒</th>
+              <th class="py-2.5 px-3 text-right">官網</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            ${S0_COUNTRY_CERTIFICATIONS.map(c => `
+              <tr class="hover:bg-purple-50/30">
+                <td class="py-2.5 px-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(c.country)}</td>
+                <td class="py-2.5 px-3 font-bold text-purple-900">${escapeHtml(c.agency)}</td>
+                <td class="py-2.5 px-3 font-mono text-[11px] text-blue-950">${escapeHtml(c.standards)}</td>
+                <td class="py-2.5 px-3 text-[11px] text-slate-700 leading-relaxed">${escapeHtml(c.customsDocs)}</td>
+                <td class="py-2.5 px-3 text-[11px] text-rose-800 leading-relaxed">${escapeHtml(c.riskNote)}</td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                  <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-purple-900 hover:bg-purple-800 text-white font-bold text-[11px]">查詢 &nearr;</a>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+    return;
+  }
+
+  // tab === "TW" (台灣冷軋海關出口統計與 HS Code 稅號庫)
+  const twRecords = getTaiwanCrExportRecords();
+  box.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-6 space-y-2">
+        <div class="flex justify-between items-center">
+          <div class="font-extrabold text-teal-950">📑 冷軋鋼品海關稅則號列 (HS Code / CCC Code) 速查表</div>
+          <a href="https://portal.sw.nat.gov.tw/APGQO/GC411" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-blue-800 hover:underline">財政部 GC411 稅則查詢 &nearr;</a>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="bg-teal-50 text-teal-950 border-b border-teal-200">
+                <th class="py-2 px-2.5">HS 稅號</th>
+                <th class="py-2 px-2.5">品名分類與厚度規格</th>
+                <th class="py-2 px-2.5">P15 外銷實務備註</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              ${S0_COLD_ROLLED_HS_CODES.map(h => `
+                <tr>
+                  <td class="py-2 px-2.5 font-mono font-extrabold text-blue-950 whitespace-nowrap">${escapeHtml(h.hs)}</td>
+                  <td class="py-2 px-2.5"><div class="font-bold text-slate-900">${escapeHtml(h.category)}</div><div class="text-slate-500">${escapeHtml(h.specs)}</div></td>
+                  <td class="py-2 px-2.5 text-slate-600">${escapeHtml(h.note)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 space-y-2">
+        <div class="flex flex-wrap justify-between items-center gap-1">
+          <div class="font-extrabold text-blue-950">🚢 台灣冷軋 (7209/7211/7225.50) 主要外銷國出口數量監控</div>
+          <div class="flex items-center gap-1.5">
+            <label class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px] cursor-pointer">
+              📥 匯入海關統計 (.xlsx/.csv)
+              <input type="file" accept=".xlsx,.xls,.csv" onchange="handleTwCustomsFileUpload(event)" class="hidden" />
+            </label>
+            <a href="https://portal.sw.nat.gov.tw/APGA/GA30_LIST" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold text-[11px]">🔗 財政部海關統計網 &nearr;</a>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="py-2 px-2.5">統計期間</th>
+                <th class="py-2 px-2.5">出口目的國</th>
+                <th class="py-2 px-2.5">申報稅號</th>
+                <th class="py-2 px-2.5 text-right">台灣出口量 (MT)</th>
+                <th class="py-2 px-2.5 text-right">年增減</th>
+                <th class="py-2 px-2.5">趨勢解讀</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              ${twRecords.map(r => `
+                <tr>
+                  <td class="py-2 px-2.5 text-slate-500">${escapeHtml(r.period || "-")}</td>
+                  <td class="py-2 px-2.5 font-extrabold text-slate-900">${escapeHtml(r.dest || "-")}</td>
+                  <td class="py-2 px-2.5 font-mono text-blue-900">${escapeHtml(r.hs || "-")}</td>
+                  <td class="py-2 px-2.5 text-right font-mono font-extrabold text-slate-900">${Number(r.qtyMt || 0).toLocaleString()}</td>
+                  <td class="py-2 px-2.5 text-right font-bold ${String(r.yoy).startsWith("+") ? "text-emerald-700" : "text-rose-700"}">${escapeHtml(r.yoy || "-")}</td>
+                  <td class="py-2 px-2.5 text-slate-600">${escapeHtml(r.note || "-")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="text-[11px] text-slate-500">
+          💡 <b>查表秘訣：</b>至「財政部關港貿單一窗口統計資料庫 (`GA30`)」選擇「貨品別（輸入 `7209` 或 `722550`）× 國家別」，匯出 Excel 後點上方綠色按鈕即可直接更新並算市佔率！
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+
+function renderS0RawMaterialsMonitor() {
+  const box = document.getElementById("s0RawMaterialsBody");
+  if (!box) return;
+
+  const hist = Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
+  const latestIro = hist.filter(h => (h.symbol || "").startsWith("MB-IRO-")).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const latestCoa = hist.filter(h => (h.symbol || "").startsWith("MB-COA-")).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const latestCnCr = hist.filter(h => h.symbol === "MB-STE-0145").sort((a, b) => b.date.localeCompare(a.date))[0];
+
+  const defaultIro = latestIro?.priceMt || 104;
+  const defaultCoa = latestCoa?.priceMt || 205;
+  const defaultCr = latestCnCr?.priceMt || 542.5;
+
+  box.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-stone-50 p-3.5 rounded-xl border border-stone-200">
+      <div class="md:col-span-2">
+        <label class="block font-bold text-stone-700 mb-1">鐵礦砂 62% Fe (USD/DMT)</label>
+        <input id="rm-iron-ore" type="number" value="${defaultIro}" step="1" oninput="recalcS0RawMaterials()" class="w-full border border-stone-300 rounded-lg p-2 bg-white font-mono font-bold" />
+        <div class="text-[10px] text-stone-500 mt-0.5">系數：1.60 噸/噸鐵水</div>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block font-bold text-stone-700 mb-1">澳洲焦煤 HCC (USD/MT)</label>
+        <input id="rm-coking-coal" type="number" value="${defaultCoa}" step="1" oninput="recalcS0RawMaterials()" class="w-full border border-stone-300 rounded-lg p-2 bg-white font-mono font-bold" />
+        <div class="text-[10px] text-stone-500 mt-0.5">系數：0.77 噸/噸鐵水</div>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block font-bold text-stone-700 mb-1">煉鋼＋冷軋加工費 (USD)</label>
+        <input id="rm-conv-cost" type="number" value="210" step="5" oninput="recalcS0RawMaterials()" class="w-full border border-stone-300 rounded-lg p-2 bg-white font-mono font-bold" />
+        <div class="text-[10px] text-stone-500 mt-0.5">高爐轉爐＋熱軋＋冷軋</div>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block font-bold text-blue-900 mb-1">亞洲冷軋出口指標 (USD/MT)</label>
+        <input id="rm-asia-cr" type="number" value="${defaultCr}" step="2.5" oninput="recalcS0RawMaterials()" class="w-full border-2 border-blue-400 rounded-lg p-2 bg-white font-mono font-extrabold text-blue-950" />
+        <div class="text-[10px] text-slate-500 mt-0.5">參考 MB-STE-0145</div>
+      </div>
+      <div id="rm-result-card" class="md:col-span-4 p-3 rounded-xl bg-stone-900 text-white flex flex-col justify-center"></div>
+    </div>
+  `;
+  recalcS0RawMaterials();
+}
+
+function recalcS0RawMaterials() {
+  const iro = Number(document.getElementById("rm-iron-ore")?.value || 0);
+  const coa = Number(document.getElementById("rm-coking-coal")?.value || 0);
+  const conv = Number(document.getElementById("rm-conv-cost")?.value || 0);
+  const crPrice = Number(document.getElementById("rm-asia-cr")?.value || 0);
+  const card = document.getElementById("rm-result-card");
+  if (!card) return;
+
+  const hotMetalRawCost = Math.round(iro * 1.6 + coa * 0.77);
+  const estCrFullCost = hotMetalRawCost + conv;
+  const millMargin = Math.round((crPrice - estCrFullCost) * 10) / 10;
+  const isSqueezed = millMargin <= 15;
+
+  card.className = `md:col-span-4 p-3 rounded-xl ${isSqueezed ? "bg-rose-950 border border-rose-500" : "bg-emerald-950 border border-emerald-500"} text-white flex flex-col justify-center space-y-1`;
+  card.innerHTML = `
+    <div class="flex justify-between items-center text-[11px]">
+      <span class="opacity-80">高爐煤鐵原料籃子：<b>$${hotMetalRawCost}/MT</b></span>
+      <span class="px-1.5 py-0.2 rounded font-bold ${isSqueezed ? "bg-rose-600" : "bg-emerald-600"}">${isSqueezed ? "🔥 鋼廠成本虧損撐盤" : "✅ 鋼廠仍有毛利空間"}</span>
+    </div>
+    <div class="text-base font-black font-mono">預估冷軋全成本 $${estCrFullCost}/MT ｜ 鋼廠利差 ${millMargin >= 0 ? "+" : ""}$${millMargin}/MT</div>
+    <div class="text-[10px] opacity-90 leading-snug">${isSqueezed ? "原料成本高企壓縮鋼廠毛利，亞洲鋼廠降價空間極有限，後續醞釀挺價／反彈支撐！" : "原料成本處於舒適區間，亞洲鋼廠具一定讓利搶單空間，須留意低價競品報盤。"}</div>
+  `;
+}
+
+
+function renderS0WeeklyMeetingArchive() {
+  const box = document.getElementById("s0WeeklyMeetingArchive");
+  if (!box) return;
+  const wmDateInput = document.getElementById("wm-date");
+  if (wmDateInput && !wmDateInput.value) {
+    wmDateInput.value = new Date().toISOString().slice(0, 10);
+  }
+  const logs = Array.isArray(window.DB?.weeklyMeetingLogs) ? window.DB.weeklyMeetingLogs : [];
+  if (logs.length === 0) {
+    box.innerHTML = `<div class="p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-slate-500">
+      尚未匯入主管週會紀錄。每週收到會議紀錄後，點擊右上角 <b>「➕ 貼上 / 解析本週主管會議紀錄」</b>，即可自動把長官裁示歸檔並把指派 P15 的待辦事項同步寫入 <b>B-4 追蹤總表</b>。
+    </div>`;
+    return;
+  }
+
+  box.innerHTML = logs.slice(0, 3).map(m => `
+    <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-1.5">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <span class="font-extrabold text-indigo-950">🗓️ ${escapeHtml(m.date || "")}｜${escapeHtml(m.title || "主管週會紀錄")}</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-900">已同步 ${(m.actionItems || []).length} 項待辦至 B-4</span>
+      </div>
+      ${Array.isArray(m.directives) && m.directives.length > 0
+        ? `<ul class="list-disc pl-4 space-y-1 text-slate-700 leading-relaxed">${m.directives.map(d => `<li>${escapeHtml(d)}</li>`).join("")}</ul>`
+        : ""}
+    </div>
+  `).join("");
+}
+
+function getWeeklyMeetingPromptText(dateStr, titleStr, rawText) {
+  return [
+    "請擔任中貿國際 P15（外銷冷軋 CR、電磁鋼 ES、電鍍鋅 EG）業務經理的戰情幕僚，將以下每週主管會議紀錄拆解為結構化重點，嚴格輸出為純 JSON（不要包含 markdown 或多餘說明）：",
+    `{"date":"${dateStr}","title":"${titleStr}","directives":["長官核心裁示或盤價/配額方針1","裁示2"],"actionItems":[{"region":"北美或歐洲或英國或韓國或中南美或全球","customer":"相關客戶或單位","steelType":"CR或ES或GI/EG或PLT","title":"指派給P15的具體行動事項","detail":"會議背景與死線說明"}],"policyNotes":[{"market":"相關國家","issue":"政策/配額/盤價異動標題","detail":"詳細內容"}]}`,
+    "",
+    "--- 以下為主管會議紀錄全文 ---",
+    rawText
+  ].join("\n");
+}
+
+function copyWeeklyMeetingPromptForAi() {
+  const dateStr = (document.getElementById("wm-date")?.value || new Date().toISOString().slice(0, 10)).trim();
+  const titleStr = (document.getElementById("wm-title")?.value || "主管週會紀錄").trim();
+  const rawText = (document.getElementById("wm-raw-text")?.value || "").trim();
+  if (!rawText) {
+    alert("⚠️ 請先貼上主管會議紀錄文字！");
+    return;
+  }
+  const prompt = getWeeklyMeetingPromptText(dateStr, titleStr, rawText);
+  navigator.clipboard.writeText(prompt).then(() => {
+    alert("✅ 已複製「主管會議紀錄＋AI 解析指令」至剪貼簿！貼給 Gemini 後將回傳的 JSON 貼入下方即可一鍵入庫。");
+  }).catch(() => prompt("請複製以下指令：", prompt));
+}
+
+async function applyParsedWeeklyMeetingObj(obj) {
+  await ensureBaseDbLoadedBeforeMerge();
+  if (!Array.isArray(window.DB.weeklyMeetingLogs)) window.DB.weeklyMeetingLogs = [];
+  const entry = {
+    date: obj.date || new Date().toISOString().slice(0, 10),
+    title: obj.title || "主管週會紀錄",
+    directives: Array.isArray(obj.directives) ? obj.directives : [],
+    actionItems: Array.isArray(obj.actionItems) ? obj.actionItems : []
+  };
+  window.DB.weeklyMeetingLogs = [entry, ...window.DB.weeklyMeetingLogs.filter(x => !(x.date === entry.date && x.title === entry.title))];
+
+  let addedTrk = 0;
+  if (!Array.isArray(window.DB.trackers)) window.DB.trackers = [];
+  entry.actionItems.forEach((act, idx) => {
+    if (!act || !act.title) return;
+    window.DB.trackers.unshift({
+      id: `WM-${entry.date.replace(/-/g, "")}-${idx + 1}`,
+      region: act.region || "歐洲",
+      customer: act.customer || "主管週會交辦",
+      category: "主管週會裁示",
+      title: act.title,
+      detail: `來源：${entry.title}（${entry.date}）｜${act.detail || ""}`,
+      pic: "中貿 P15",
+      status: "進行中",
+      steelType: act.steelType || "CR"
+    });
+    addedTrk += 1;
+  });
+
+  if (Array.isArray(obj.policyNotes) && obj.policyNotes.length > 0) {
+    if (!Array.isArray(window.DB.tradePolicies)) window.DB.tradePolicies = [];
+    obj.policyNotes.forEach(p => {
+      if (p && p.issue) {
+        window.DB.tradePolicies.unshift({
+          market: p.market || "全球市場",
+          issue: `[${entry.date} 週會] ${p.issue}`,
+          detail: p.detail || ""
+        });
+      }
+    });
+  }
+
+  saveDraftToLocal();
+  renderAllViews();
+  return addedTrk;
+}
+
+async function runAiParseWeeklyMeeting() {
+  const apiKey = typeof getLocalGeminiApiKey === "function" ? getLocalGeminiApiKey() : "";
+  if (!apiKey) {
+    alert("⚠️ 尚未設定本機 Gemini API Key！您可先點左側「📋 複製會議內容＋AI 指令」貼給 Gemini，再將 JSON 貼入下方入庫。");
+    return;
+  }
+  const dateStr = (document.getElementById("wm-date")?.value || new Date().toISOString().slice(0, 10)).trim();
+  const titleStr = (document.getElementById("wm-title")?.value || "主管週會紀錄").trim();
+  const rawText = (document.getElementById("wm-raw-text")?.value || "").trim();
+  if (!rawText) {
+    alert("⚠️ 請先貼上主管會議紀錄文字！");
+    return;
+  }
+
+  const btn = document.getElementById("btnAiParseWeeklyMeeting");
+  const stEl = document.getElementById("wm-parse-status");
+  if (btn) btn.innerText = "⏳ AI 解析分發中...";
+  if (stEl) stEl.innerText = "⏳ 正在呼叫 Gemini 萃取長官裁示與待辦事項...";
+
+  try {
+    const { preferred } = await resolveAvailableGeminiModel(apiKey);
+    const prompt = getWeeklyMeetingPromptText(dateStr, titleStr, rawText);
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferred)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.15 }
+        })
+      }
+    );
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const obj = JSON.parse(txt.replace(/```json/gi, "").replace(/```/g, "").trim());
+    const addedTrk = await applyParsedWeeklyMeetingObj(obj);
+    document.getElementById("wm-raw-text").value = "";
+    closeModal("weeklyMeetingModal");
+    alert(`✅ 主管週會紀錄解析並分發入庫完成！\n• 已歸檔長官裁示 ${(obj.directives || []).length} 項\n• 已自動新增 ${addedTrk} 筆待辦事項至 B-4 追蹤總表\n\n💡 請記得點擊頂部「儲存並發布至 GitHub」永久保存。`);
+  } catch (err) {
+    if (stEl) stEl.innerText = "❌ 解析失敗：" + err.message;
+    alert("❌ AI 解析週會紀錄失敗：" + err.message);
+  } finally {
+    if (btn) btn.innerText = "✨ AI 自動解析並分發入庫";
+  }
+}
+
+async function commitWeeklyMeetingJsonPaste() {
+  const raw = (document.getElementById("wm-json-paste")?.value || "").trim();
+  if (!raw) {
+    alert("⚠️ 請先貼上週會 JSON 內容！");
+    return;
+  }
+  try {
+    const obj = JSON.parse(raw.replace(/```json/gi, "").replace(/```/g, "").trim());
+    const addedTrk = await applyParsedWeeklyMeetingObj(obj);
+    document.getElementById("wm-json-paste").value = "";
+    closeModal("weeklyMeetingModal");
+    alert(`✅ 已套用週會 JSON 並新增 ${addedTrk} 筆待辦至 B-4！`);
+  } catch (e) {
+    alert("❌ JSON 格式錯誤：" + e.message);
+  }
+}
+
+function renderExecutiveDashboard() {
+  const kpiGrid = document.getElementById("s0KpiCardsGrid");
+  if (!kpiGrid) return;
+
+  const crSum = window.DB?.orderSummary?.CR || {};
+  const q4 = crSum.q4_2026 || { planned: 76800, confirmed: 79837, diff: 3037, rate: "103.95%" };
+  const q1 = crSum.q1_2027 || { planned: 75700, confirmed: 68450, diff: -7250, rate: "90.42%" };
+
+  const daysToEuCustoms = daysUntilDateStr("2027-01-29");
+  const daysToFebShip = daysUntilDateStr("2027-02-28");
+
+  const hist = Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
+  const latestBySym = {};
+  hist.forEach(h => {
+    if (!latestBySym[h.symbol] || h.date >= latestBySym[h.symbol].date) {
+      latestBySym[h.symbol] = h;
+    }
+  });
+  const usCrPrice = latestBySym["MB-STE-0185"]?.priceMt || 1764;
+  const euCrDom = latestBySym["MB-STE-0026"]?.priceMt || 915;
+  const euCrImp = latestBySym["MB-STE-0044"]?.priceMt || 725;
+  const cnCrExp = latestBySym["MB-STE-0145"]?.priceMt || 542.5;
+
+  const rawTrackers = Array.isArray(window.DB?.trackers) ? window.DB.trackers : [];
+  const enrichedTrackers = typeof enrichTrackerRuntime === "function" ? rawTrackers.map(enrichTrackerRuntime) : rawTrackers;
+  const urgentQuotes = enrichedTrackers.filter(t => t.oppType === "QUOTE_WINDOW");
+  const riskItems = enrichedTrackers.filter(t => t.oppType === "RISK_GUARDRAIL");
+
+  kpiGrid.innerHTML = `
+    <div onclick="switchView('orders')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-slate-200 hover:border-blue-500 transition space-y-1.5">
+      <div class="flex justify-between items-center text-xs font-bold text-blue-900">
+        <span>📦 冷軋 (CR) 接單進度</span>
+        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">Q4 ${escapeHtml(q4.rate || "-")}</span>
+      </div>
+      <div class="text-2xl font-black text-slate-950">${Number(q1.confirmed || 0).toLocaleString()} <span class="text-xs font-normal text-slate-500">/ ${Number(q1.planned || 0).toLocaleString()} MT (27Q1)</span></div>
+      <div class="text-xs text-slate-600">2027 Q1 達成率 <b>${escapeHtml(q1.rate || "-")}</b>（尚餘 <b>${Math.abs(Number(q1.diff || 0)).toLocaleString()} MT</b> 待補滿）</div>
+    </div>
+
+    <div onclick="switchView('policy')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-rose-200 hover:border-rose-500 transition space-y-1.5">
+      <div class="flex justify-between items-center text-xs font-bold text-rose-900">
+        <span>⏳ 歐盟額度與裝船死線</span>
+        <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900">淨空間 4,198 MT</span>
+      </div>
+      <div class="text-2xl font-black text-rose-950">${daysToEuCustoms !== null ? `倒數 ${daysToEuCustoms} 天` : "2027/01/29"} <span class="text-xs font-normal text-slate-500">歐盟實績報關截止</span></div>
+      <div class="text-xs text-slate-600">尚可接單 24,198 MT（扣 3 月意向 2 萬噸）；2 月底裝船倒數 <b>${daysToFebShip ?? "-"} 天</b></div>
+    </div>
+
+    <div onclick="switchView('market')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 hover:border-emerald-500 transition space-y-1.5">
+      <div class="flex justify-between items-center text-xs font-bold text-emerald-900">
+        <span>📈 美歐冷軋市價與套利窗</span>
+        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">美國無 AD</span>
+      </div>
+      <div class="text-2xl font-black text-emerald-950">$${Number(usCrPrice).toLocaleString()} <span class="text-xs font-normal text-slate-500">USD/MT (美本土 CR)</span></div>
+      <div class="text-xs text-slate-600">北歐本土 <b>€${euCrDom}</b>｜北歐進口 <b>€${euCrImp}</b>｜中國出口 <b>$${cnCrExp}</b></div>
+    </div>
+
+    <div onclick="switchView('tracker')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-amber-200 hover:border-amber-500 transition space-y-1.5">
+      <div class="flex justify-between items-center text-xs font-bold text-amber-900">
+        <span>🎯 跨市場急件與風控雷達</span>
+        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-950">共 ${enrichedTrackers.length} 案</span>
+      </div>
+      <div class="text-2xl font-black text-amber-950">${urgentQuotes.length} <span class="text-xs font-normal text-slate-500">案立即搶單窗口</span></div>
+      <div class="text-xs text-slate-600">另含 <b>${riskItems.length} 案</b>配額／稅率／CBAM 護城河風控事項</div>
+    </div>
+  `;
+
+  const topActBox = document.getElementById("s0TopActionList");
+  if (topActBox) {
+    const top5 = enrichedTrackers.slice(0, 5);
+    topActBox.innerHTML = top5.map((t, i) => `
+      <div onclick="jumpToCustomerFromB4('${escapeHtml((t.customer || "").replace(/'/g, ""))}')" class="p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 cursor-pointer transition space-y-1">
+        <div class="flex justify-between items-center gap-1">
+          <span class="font-extrabold text-blue-950">${i + 1}. [${escapeHtml(t.region || "")}] ${escapeHtml(t.customer || "")}</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 shrink-0">${escapeHtml(t.estVolume || "")}</span>
+        </div>
+        <div class="text-slate-700 leading-snug line-clamp-2">${escapeHtml(t.title || "")}</div>
+      </div>
+    `).join("");
+  }
+
+  renderS0NetBackCompass();
+  renderS0MonitorPanel();
+  renderS0FxSimulator();
+  renderS0RawMaterialsMonitor();
+  renderS0WeeklyMeetingArchive();
+  renderS0FreeIntelHub();
+}
+
+function copyExecutiveWeeklyBrief() {
+  const crSum = window.DB?.orderSummary?.CR || {};
+  const q4 = crSum.q4_2026 || { confirmed: 79837, rate: "103.95%" };
+  const q1 = crSum.q1_2027 || { confirmed: 68450, diff: -7250, rate: "90.42%" };
+  const netBack = window.__LAST_S0_NETBACK__ || [];
+  const rawTrackers = Array.isArray(window.DB?.trackers) ? window.DB.trackers : [];
+
+  const lines = [
+    `【中貿國際 P15 外銷冷軋單位｜主管戰情週報摘要（${new Date().toISOString().slice(0, 10)}）】`,
+    "",
+    "一、遠國冷軋 (CR) 接單進度：",
+    `• 2026 Q4 確認接單 ${Number(q4.confirmed || 0).toLocaleString()} MT（達成率 ${q4.rate || "-"}）。`,
+    `• 2027 Q1 確認接單 ${Number(q1.confirmed || 0).toLocaleString()} MT（達成率 ${q1.rate || "-"}，尚餘 ${Math.abs(Number(q1.diff || 0)).toLocaleString()} MT 待補）。`,
+    "• 歐盟配額控管：中鋼剩餘＋中鴻轉讓＋自由額度合計 24,198 MT（扣 3 月意向 2 萬噸後淨空間 4,198 MT），實績配額須於 2027/1/29 前完成報關。",
+    "",
+    "二、全球五大市場 Net-Back 淨回推高雄 FOB 套利排序：",
+    ...netBack.map((r, i) => `• 第 ${i + 1} 名 ${r.market}：最高淨回推 FOB $${r.netFobUsd}/MT（${r.quotaNote}）`),
+    "",
+    "三、本週重點搶單與風控推進事項：",
+    ...rawTrackers.slice(0, 5).map((t, i) => `${i + 1}. [${t.region}｜${t.customer}] ${t.title}`)
+  ];
+
+  const text = lines.join("\n");
+  navigator.clipboard.writeText(text).then(() => {
+    alert("✅ 已一鍵生成並複製《長官戰情週報簡報》！\n\n可直接貼入 Email、LINE 群組或週會簡報中呈報。");
+  }).catch(() => alert(text));
+}
+
 // ==================== 1. 登入與資料庫載入 ====================
 function handleLogin(e) {
   if (e && e.preventDefault) e.preventDefault();
@@ -36086,6 +37790,7 @@ async function loadDatabaseAndRender() {
 
 function renderAllViews() {
   checkStaleDataReminder();
+  if (typeof renderExecutiveDashboard === "function") renderExecutiveDashboard();
   renderCustomers();
   renderOrdersView();
   renderTrackers();
@@ -36102,14 +37807,19 @@ function switchView(viewId) {
   if (target) target.classList.remove("hidden");
 
   document.querySelectorAll(".view-btn").forEach(btn => {
-    btn.classList.remove("bg-blue-100", "text-blue-900");
+    btn.classList.remove("bg-blue-100", "text-blue-900", "bg-blue-900", "text-white", "shadow-sm");
     btn.classList.add("text-slate-600");
   });
   const activeBtn = document.getElementById("nav-" + viewId);
   if (activeBtn) {
     activeBtn.classList.remove("text-slate-600");
-    activeBtn.classList.add("bg-blue-100", "text-blue-900");
+    if (viewId === "exec") {
+      activeBtn.classList.add("bg-blue-900", "text-white", "shadow-sm");
+    } else {
+      activeBtn.classList.add("bg-blue-100", "text-blue-900");
+    }
   }
+  if (viewId === "exec" && typeof renderExecutiveDashboard === "function") renderExecutiveDashboard();
 
   if (viewId === "calc-ddp" && typeof calcEUDDP === "function") {
     calcEUDDP();
@@ -39400,6 +41110,25 @@ window.openPublishModal = openPublishModal;
 window.pushToGitHub = pushToGitHub;
 window.dismissStaleBanner = dismissStaleBanner;
 window.checkStaleDataReminder = checkStaleDataReminder;
+window.renderExecutiveDashboard = renderExecutiveDashboard;
+window.renderS0NetBackCompass = renderS0NetBackCompass;
+window.updateS0NetBackField = updateS0NetBackField;
+window.resetS0NetBackDefaults = resetS0NetBackDefaults;
+window.copyS0NetBackTable = copyS0NetBackTable;
+window.renderS0FreeIntelHub = renderS0FreeIntelHub;
+window.copyExecutiveWeeklyBrief = copyExecutiveWeeklyBrief;
+window.setS0MonitorTab = setS0MonitorTab;
+window.renderS0MonitorPanel = renderS0MonitorPanel;
+window.handleTwCustomsFileUpload = handleTwCustomsFileUpload;
+window.setFxMode = setFxMode;
+window.renderS0FxSimulator = renderS0FxSimulator;
+window.recalcS0FxResult = recalcS0FxResult;
+window.renderS0RawMaterialsMonitor = renderS0RawMaterialsMonitor;
+window.recalcS0RawMaterials = recalcS0RawMaterials;
+window.renderS0WeeklyMeetingArchive = renderS0WeeklyMeetingArchive;
+window.copyWeeklyMeetingPromptForAi = copyWeeklyMeetingPromptForAi;
+window.runAiParseWeeklyMeeting = runAiParseWeeklyMeeting;
+window.commitWeeklyMeetingJsonPaste = commitWeeklyMeetingJsonPaste;
 
     }
   </script>
