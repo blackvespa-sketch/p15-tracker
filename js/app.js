@@ -4577,10 +4577,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (searchEl) {
     searchEl.addEventListener("input", () => renderAllViews());
   }
-  checkStaleDataReminder();
-  const ts = parseInt(localStorage.getItem("p15_auth_ts") || "0", 10);
-  if (ts && (Date.now() - ts < 7 * 86400 * 1000)) {
-    handleLogin();
+  // 直接解除登入遮罩並載入戰情資料
+  try {
+    handleLogin({ preventDefault: function() {} });
+  } catch (e) {
+    document.getElementById("loginOverlay")?.classList.add("hidden");
+    document.getElementById("appContainer")?.classList.remove("hidden");
+    loadDatabaseAndRender();
   }
 });
 
