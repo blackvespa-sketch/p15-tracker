@@ -234,6 +234,7 @@ function detectRegionAndCountry(desc) {
 }
 
 function detectProductTag(desc, symbol) {
+  if (symbol && (symbol.startsWith("MB-IRO-") || symbol.startsWith("MB-COA-"))) return "RAW_MAT";
   if (symbol && symbol.startsWith("MB-STS-")) return "OTHER";
   const d = desc.toLowerCase();
   if (["steel bar", "pipe", "tube", "plate", "wire rod", "rebar", "beam", "section", "billet", "slab"].some(k => d.includes(k))) {
@@ -420,9 +421,11 @@ function getAllPriceHistory() {
 // ==================== B-3 階段性行情自動總結（一週結論 ／ 一個月趨勢） ====================
 function setB3DigestDays(days) {
   window.B3_STATE.digestDays = days;
+  const b1 = document.getElementById("b3-digest-btn-1");
   const b7 = document.getElementById("b3-digest-btn-7");
   const b30 = document.getElementById("b3-digest-btn-30");
-  if (b7 && b30) {
+  if (b1 && b7 && b30) {
+    b1.className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (days === 1 ? "bg-indigo-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
     b7.className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (days === 7 ? "bg-indigo-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
     b30.className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (days === 30 ? "bg-indigo-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
   }
@@ -470,8 +473,10 @@ function computeB3PeriodDigestData(days) {
     });
   });
 
-  const periodSums = summaries.filter(s => s.date >= cutoffIso);
-  const activeSums = periodSums.length > 0 ? periodSums : summaries.slice(0, days <= 7 ? 2 : 5);
+  const periodSums = days === 1
+    ? summaries.filter(s => s.date === latestDate)
+    : summaries.filter(s => s.date >= cutoffIso);
+  const activeSums = periodSums.length > 0 ? periodSums : summaries.slice(0, days === 1 ? 1 : (days <= 7 ? 2 : 5));
   const macroList = [];
   const steelList = [];
   const compList = [];
@@ -513,7 +518,7 @@ function renderB3PeriodDigest() {
 
   const days = window.B3_STATE.digestDays || 7;
   const d = computeB3PeriodDigestData(days);
-  const periodTitle = days <= 7 ? "近 7 天（一週行情結論）" : "近 30 天（一個月趨勢總結）";
+  const periodTitle = days === 1 ? "單日最新焦點（今日快報）" : (days <= 7 ? "近 7 天（一週行情結論）" : "近 30 天（一個月趨勢總結）");
 
   const metricCards = d.metrics.slice(0, 6).map(m => {
     const sym = m.unit === "EUR" ? "€" : "$";
@@ -601,7 +606,7 @@ async function runAiPeriodDigest() {
     const metricsText = d.metrics.map(m => `${m.name}: ${m.startVal} -> ${m.endVal} (${m.diff >= 0 ? "+" : ""}${m.diff}, ${m.pct}%)`).join("\n");
     const newsText = [...d.steelList, ...d.macroList, ...d.compList].join("\n");
     const prompt = [
-      `請擔任中貿國際 P15（扁平材外銷：冷軋 CR、電磁鋼 ES、電鍍鋅 EG）資深市場分析師，根據以下「${days <= 7 ? "近一週" : "近一個月"}」的價格變化與新聞摘要，用繁體中文產出一份精煉的【階段性行情結論與接單策略建議】（分三點：1. 美國與歐洲價格趨勢與利差判讀、2. 競廠與貿易政策關鍵變數、3. P15 未來兩週報價與接單建議）：`,
+      `請擔任中貿國際 P15（扁平材外銷：冷軋 CR、電磁鋼 ES、電鍍鋅 EG）資深市場分析師，根據以下「${days === 1 ? "最新單日快報" : (days <= 7 ? "近一週" : "近一個月")}」的價格變化與新聞摘要，用繁體中文產出一份精煉的【階段性行情結論與接單策略建議】（分三點：1. 美國與歐洲價格趨勢與利差判讀、2. 競廠與貿易政策關鍵變數、3. P15 未來兩週報價與接單建議）：`,
       `\n【價格變化數據】\n${metricsText}`,
       `\n【期間新聞與政策重點】\n${newsText}`
     ].join("\n");
@@ -831,8 +836,176 @@ function getAllMarketSummaries() {
   return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
 }
 
+
+function getSbbPromptText(dateStr, sourceStr, rawText) {
+  return [
+    "請擔任中貿國際 P15（扁平材外銷：冷軋 CR、熱軋 HR、鍍鋅 HDG/GL、電磁鋼 ES）市場分析師，從以下客戶轉寄的 SBB (S&P Global Platts Steel Business Briefing) 每日新聞與價格快訊中，萃取出所有價格評估（統一換算為公噸 MT）與繁體中文四大新聞摘要，並嚴格輸出為純 JSON（不要包含 markdown）：",
+    `{"date":"${dateStr}","source":"${sourceStr}","prices":[{"region":"北美或歐洲或英國或韓國或中南美或其他","country":"國家","mill":"指標名稱或鋼廠 (SBB/Platts)","product":"CR或HR或HDG/GL或ES","price":"$XXX/MT","priceMt":0,"currency":"USD或EUR","change":"漲跌說明"}],"summary":{"macroPolicy":["[SBB] 總經與政策重點"],"steelDynamics":["[SBB] 鋼鐵行情與供需重點"],"competitorMoves":["[SBB] 競廠調盤動態"],"taiwanAsia":["[SBB] 台灣與亞洲動態"],"p15Action":"[SBB] P15 報價建議"}}`,
+    "",
+    "--- 以下為 SBB 每日信件全文 ---",
+    rawText.slice(0, 9000)
+  ].join("\n");
+}
+
+function copySbbPromptForAi() {
+  const dateStr = (document.getElementById("sbb-date")?.value || new Date().toISOString().slice(0, 10)).trim();
+  const sourceStr = (document.getElementById("sbb-source")?.value || "SBB / Platts Daily").trim();
+  const rawText = (document.getElementById("sbb-raw-text")?.value || "").trim();
+  if (!rawText) {
+    alert("⚠️ 請先貼上 SBB 每日新聞信件內容！");
+    return;
+  }
+  const prompt = getSbbPromptText(dateStr, sourceStr, rawText);
+  navigator.clipboard.writeText(prompt).then(() => {
+    alert("✅ 已複製「SBB 新聞＋AI 萃取指令」至剪貼簿！貼給 Gemini 後將回傳的 JSON 貼入下方即可合併至 B-3。");
+  }).catch(() => prompt("請複製以下指令：", prompt));
+}
+
+function applyParsedSbbData(obj) {
+  const dateStr = obj.date || new Date().toISOString().slice(0, 10);
+  const sourceStr = obj.source || "SBB / Platts Daily";
+
+  // 1. 合併價格至 competitors 與 priceHistory
+  const prices = Array.isArray(obj.prices) ? obj.prices : [];
+  const histEntries = [];
+  prices.forEach((p, idx) => {
+    if (!p || !p.mill) return;
+    const compItem = {
+      region: p.region || "其他",
+      country: p.country || "國際市場",
+      mill: p.mill.includes("SBB") || p.mill.includes("Platts") ? p.mill : `${p.mill} (SBB/Platts)`,
+      product: p.product || "CR",
+      price: p.price || (p.priceMt ? `$${p.priceMt}/MT` : "-"),
+      note: `[${dateStr}] ${p.change || "SBB/Platts 評估"}`
+    };
+    extraMarketPrices = [compItem, ...extraMarketPrices.filter(x => !(x.mill === compItem.mill && x.product === compItem.product))];
+    if (window.DB) {
+      if (!Array.isArray(window.DB.competitors)) window.DB.competitors = [];
+      window.DB.competitors = [compItem, ...window.DB.competitors.filter(x => !(x.mill === compItem.mill && x.product === compItem.product))];
+    }
+    if (Number(p.priceMt) > 0 && (p.currency === "USD" || p.currency === "EUR")) {
+      histEntries.push({
+        date: dateStr,
+        symbol: `SBB-${(p.product || "CR").replace(/[^A-Z]/g, "")}-${idx + 1}`,
+        product: p.product || "CR",
+        region: p.region || "其他",
+        country: p.country || "國際",
+        label: compItem.mill,
+        priceMt: Number(p.priceMt),
+        currency: p.currency,
+        rawPrice: compItem.price,
+        change: p.change || "SBB"
+      });
+    }
+  });
+  localStorage.setItem("p15_market_prices_extra", JSON.stringify(extraMarketPrices));
+  if (histEntries.length > 0) mergePriceHistory(histEntries);
+
+  // 2. 與同日 Fastmarkets 摘要合併（保留既有 Fastmarkets 重點並追加 [SBB] 重點）
+  const s = obj.summary || {};
+  const existingSums = getAllMarketSummaries();
+  const sameDay = existingSums.find(x => x.date === dateStr);
+  const mergeUniqueArr = (oldArr, newArr) => {
+    const out = Array.isArray(oldArr) ? [...oldArr] : [];
+    (Array.isArray(newArr) ? newArr : []).forEach(line => {
+      const tagged = line.startsWith("[SBB]") ? line : `[SBB] ${line}`;
+      if (line && !out.includes(tagged)) out.push(tagged);
+    });
+    return out;
+  };
+
+  const mergedSummary = {
+    date: dateStr,
+    source: sameDay ? `${sameDay.source} + ${sourceStr}` : sourceStr,
+    macroPolicy: mergeUniqueArr(sameDay?.macroPolicy, s.macroPolicy),
+    steelDynamics: mergeUniqueArr(sameDay?.steelDynamics, s.steelDynamics),
+    competitorMoves: mergeUniqueArr(sameDay?.competitorMoves, s.competitorMoves),
+    taiwanAsia: mergeUniqueArr(sameDay?.taiwanAsia, s.taiwanAsia),
+    p15Action: sameDay?.p15Action && s.p15Action
+      ? `${sameDay.p15Action}\n${s.p15Action.startsWith("[SBB]") ? s.p15Action : "[SBB] " + s.p15Action}`
+      : (s.p15Action || sameDay?.p15Action || "")
+  };
+
+  upsertMarketSummaryObject(mergedSummary);
+  renderMarketPrices();
+  const selectEl = document.getElementById("summaryDateSelect");
+  if (selectEl) {
+    selectEl.value = dateStr;
+    renderMarketSummaries();
+  }
+  return prices.length;
+}
+
+async function runAiParseSbbEmail() {
+  const apiKey = getLocalGeminiApiKey();
+  if (!apiKey) {
+    alert("⚠️ 尚未設定本機 Gemini API Key！您可先點左側「📋 複製 SBB 內容＋AI 指令」貼給 Gemini，再將 JSON 貼入下方合併。");
+    return;
+  }
+  const dateStr = (document.getElementById("sbb-date")?.value || new Date().toISOString().slice(0, 10)).trim();
+  const sourceStr = (document.getElementById("sbb-source")?.value || "SBB / Platts Daily").trim();
+  const rawText = (document.getElementById("sbb-raw-text")?.value || "").trim();
+  if (!rawText) {
+    alert("⚠️ 請先貼上 SBB 每日新聞信件內容！");
+    return;
+  }
+
+  const btn = document.getElementById("btnAiParseSbb");
+  const stEl = document.getElementById("sbb-parse-status");
+  if (btn) btn.innerText = "⏳ AI 萃取合併中...";
+  if (stEl) stEl.innerText = "⏳ 正在呼叫 Gemini 萃取 SBB 報價與新聞重點...";
+
+  try {
+    const { preferred } = await resolveAvailableGeminiModel(apiKey);
+    const prompt = getSbbPromptText(dateStr, sourceStr, rawText);
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferred)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.15 }
+        })
+      }
+    );
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const obj = JSON.parse(txt.replace(/```json/gi, "").replace(/```/g, "").trim());
+    const pCnt = applyParsedSbbData(obj);
+    document.getElementById("sbb-raw-text").value = "";
+    closeModal("sbbImportModal");
+    alert(`✅ SBB (Platts) 新聞與報價已成功整併至 B-3！\n• 萃取報價指標：${pCnt} 筆\n• 新聞摘要已與 ${dateStr} Fastmarkets 摘要合併顯示。`);
+  } catch (err) {
+    if (stEl) stEl.innerText = "❌ 解析失敗：" + err.message;
+    alert("❌ AI 解析 SBB 信件失敗：" + err.message);
+  } finally {
+    if (btn) btn.innerText = "✨ AI 自動萃取報價並合併摘要";
+  }
+}
+
+async function commitSbbJsonPaste() {
+  const raw = (document.getElementById("sbb-json-paste")?.value || "").trim();
+  if (!raw) {
+    alert("⚠️ 請先貼上 SBB JSON 內容！");
+    return;
+  }
+  try {
+    const obj = JSON.parse(raw.replace(/```json/gi, "").replace(/```/g, "").trim());
+    const pCnt = applyParsedSbbData(obj);
+    document.getElementById("sbb-json-paste").value = "";
+    closeModal("sbbImportModal");
+    alert(`✅ 已將 SBB 報價（${pCnt} 筆）與新聞摘要合併至 B-3！`);
+  } catch (e) {
+    alert("❌ JSON 格式錯誤：" + e.message);
+  }
+}
+
 function renderMarketSummaries() {
   syncLocalGeminiKeyInput();
+  const sbbDateEl = document.getElementById("sbb-date");
+  if (sbbDateEl && !sbbDateEl.value) sbbDateEl.value = new Date().toISOString().slice(0, 10);
   const selectEl = document.getElementById("summaryDateSelect");
   const container = document.getElementById("marketSummaryContainer");
   if (!selectEl || !container) return;
@@ -1359,7 +1532,7 @@ async function handleFastmarketsPdfUpload(event) {
       const colText = [...buildLines(leftMap), ...buildLines(rightMap)].join("\n");
       columnAwareNewsArray.push(colText);
 
-      if (pageText.includes("MB-STE-")) {
+      if (pageText.includes("MB-STE-") || pageText.includes("MB-IRO-") || pageText.includes("MB-COA-")) {
         const { latestList, historyList } = parseFastmarketsBlockWithHistory(pageText);
         allLatest.push(...latestList);
         allHistory.push(...historyList);
@@ -2266,6 +2439,9 @@ window.importFastmarketsText = importFastmarketsText;
 window.resetMarketPrices = resetMarketPrices;
 window.renderTradeBarriers = renderTradeBarriers;
 window.addNewBarrierRule = addNewBarrierRule;
+window.copySbbPromptForAi = copySbbPromptForAi;
+window.runAiParseSbbEmail = runAiParseSbbEmail;
+window.commitSbbJsonPaste = commitSbbJsonPaste;
 
 document.addEventListener("DOMContentLoaded", () => {
   syncLocalGeminiKeyInput();
