@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.45 (Security Hardened)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.46 (Security Hardened)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.45 (Security Hardened) 高階戰情指揮中心＋Net-Back套利＋免費情報庫</p>
+        <p class="text-xs text-slate-500">V6.46 (Security Hardened) 高階戰情指揮中心＋Net-Back套利＋免費情報庫</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -57,7 +57,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.45 (Security Hardened)</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.46 (Security Hardened)</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -835,88 +835,96 @@
           </div>
         </div>
 
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
-          <div class="flex flex-wrap justify-between items-center gap-3">
+        <!-- ⚙️ 進階選項：傳統標準 Excel 匯入 / 手動修改原始明細（預設收合） -->
+        <details id="a3-legacy-import-details" class="bg-white rounded-xl shadow-sm border border-slate-200">
+          <summary class="cursor-pointer px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-xl select-none">
+            <span>⚙️ 進階選項：傳統標準 Excel 匯入 / 手動修改原始明細（預設收合）</span>
+            <span class="text-[11px] font-medium text-slate-400">點擊展開 / 收合</span>
+          </summary>
+          <div class="p-5 pt-2 border-t border-slate-100 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">A-3 | 多筆詢單批次試算器（傳統 Excel 拖曳上傳 ／ 範本匯入 ／ 直接貼上）</h2>
+                <p class="text-xs text-slate-500 mt-0.5">自動辨識美規 Gauge (10G~30G)、英吋 (Inch / ") 或公釐 (mm)，逐筆執行 115/4Q 產製檢核並套用 D-4 / D-2 附價表計算 FOB / CFR。</p>
+              </div>
+              <button type="button" onclick="downloadBatchTemplateXlsx()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-xs font-bold shadow-sm">📥 下載標準範本 (.xlsx)</button>
+            </div>
+
+            <div id="batchExcelDropZone"
+                 ondragover="handleBatchDragOver(event)"
+                 ondragleave="handleBatchDragLeave(event)"
+                 ondrop="handleBatchDrop(event)"
+                 onclick="document.getElementById('batchExcelFileInput').click()"
+                 class="border-2 border-dashed border-blue-400 bg-blue-50/60 hover:bg-blue-100/70 rounded-2xl p-4 text-center cursor-pointer transition space-y-1">
+              <input id="batchExcelFileInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleBatchExcelUpload(event)" class="hidden" />
+              <div class="text-lg">📂📊</div>
+              <div class="text-sm font-extrabold text-blue-950">將客戶詢單 Excel (.xlsx / .xls / .csv) 直接拖曳至此處，或點擊選取檔案</div>
+              <div class="text-xs text-slate-600">支援自動偵測欄位標題（材質、厚度、寬度、數量、表面 UE/GP/GE、加工 Cut Edge/R20/1/4 JIS）</div>
+              <div id="batchUploadStatus" class="text-xs font-bold text-emerald-800 pt-0.5"></div>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <h3 class="text-xs font-bold text-slate-800 border-b border-slate-200 pb-2">1. 選擇市場、基價與編輯詢單明細</h3>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">目標市場 (Target Market)</label>
+                  <div class="flex items-center gap-4 bg-blue-50 p-2 rounded-lg border border-blue-200 font-semibold text-blue-900">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="NA" checked onchange="syncSmartRfqSelectFromRadio(); runBatchPricingFromText()"> 🇺🇸 美加 (D-4 附價)</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="EU" onchange="syncSmartRfqSelectFromRadio(); runBatchPricingFromText()"> 🇪🇺 歐洲 (D-2 附價)</label>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">基價 Base FOB (USD)</label>
+                  <input id="batch-base-fob" type="number" value="760" oninput="runBatchPricingFromText()" class="w-full border border-blue-400 rounded-lg p-2 font-bold text-right bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">預估海運費 (USD)</label>
+                  <input id="batch-freight" type="number" value="110" oninput="runBatchPricingFromText()" class="w-full border border-slate-300 rounded-lg p-2 text-right bg-white" />
+                </div>
+              </div>
+              <div class="text-xs space-y-1">
+                <label class="block font-bold text-slate-700">多列規格（格式：材質, 厚度, 寬度, 噸數, 等級, 加工）</label>
+                <textarea id="batch-paste-input" rows="6" placeholder="CS Type B, 0.0323&quot;, 44&quot;, 300, UE, Cut Edge&#10;CS Type B, 18G, 48&quot;, 250, UE&#10;DS Type B, 0.0209&quot;, 44&quot;, 180, UE, R20&#10;DDS, 0.90, 1219.2, 500, GP, 1/4 JIS"
+                  class="w-full border border-slate-300 rounded-xl p-2.5 font-mono text-xs bg-white"></textarea>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="runBatchPricingFromText()" class="px-5 py-2 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow">⚡ 立即批次換算與試算</button>
+                <button type="button" onclick="window.__A3_SMART_RFQ_META__=null; document.getElementById('batch-paste-input').value=''; runBatchPricingFromText();" class="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold rounded-xl text-xs">清空</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+          <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">A-3 | 多筆詢單批次試算器（支援 Excel 拖曳上傳 ／ 範本匯入 ／ 直接貼上）</h2>
-              <p class="text-xs text-slate-500 mt-1">自動辨識美規 Gauge (10G~30G)、英吋 (Inch / ") 或公釐 (mm)，逐筆執行 115/4Q 產製檢核並套用 D-4 / D-2 附價表計算 FOB / CFR。</p>
+              <h3 class="text-sm font-bold text-slate-800">2. 逐項試算與產製可行性檢核結果</h3>
+              <p id="batchSummaryBar" class="text-xs text-blue-900 font-semibold mt-1">請於上方貼上詢單或開啟進階選項匯入明細</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="downloadBatchTemplateXlsx()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-xs font-bold shadow-sm">📥 下載標準範本 (.xlsx)</button>
-              <button type="button" onclick="exportBatchCsv()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm">↓ 匯出試算明細 (CSV)</button>
+              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-3.5 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm transition">✉️ 複製英文報價草稿</button>
+              <button type="button" onclick="exportBatchCsv()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm transition">↓ 匯出試算明細 (CSV)</button>
             </div>
           </div>
-
-          <div id="batchExcelDropZone"
-               ondragover="handleBatchDragOver(event)"
-               ondragleave="handleBatchDragLeave(event)"
-               ondrop="handleBatchDrop(event)"
-               onclick="document.getElementById('batchExcelFileInput').click()"
-               class="border-2 border-dashed border-blue-400 bg-blue-50/60 hover:bg-blue-100/70 rounded-2xl p-4 text-center cursor-pointer transition space-y-1">
-            <input id="batchExcelFileInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleBatchExcelUpload(event)" class="hidden" />
-            <div class="text-lg">📂📊</div>
-            <div class="text-sm font-extrabold text-blue-950">將客戶詢單 Excel (.xlsx / .xls / .csv) 直接拖曳至此處，或點擊選取檔案</div>
-            <div class="text-xs text-slate-600">支援自動偵測欄位標題（材質、厚度、寬度、數量、表面 UE/GP/GE、加工 Cut Edge/R20/1/4 JIS）</div>
-            <div id="batchUploadStatus" class="text-xs font-bold text-emerald-800 pt-0.5"></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-4 bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
-            <h3 class="text-sm font-bold text-slate-800 border-b pb-2">1. 選擇市場、基價與編輯詢單明細</h3>
-            <div class="text-xs">
-              <label class="block font-bold text-slate-700 mb-1">目標市場 (Target Market)</label>
-              <div class="flex items-center gap-4 bg-blue-50 p-2 rounded-lg border border-blue-200 font-semibold text-blue-900">
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="NA" checked onchange="syncSmartRfqSelectFromRadio(); runBatchPricingFromText()"> 🇺🇸 美加 (D-4 附價)</label>
-                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="batch-region" value="EU" onchange="syncSmartRfqSelectFromRadio(); runBatchPricingFromText()"> 🇪🇺 歐洲 (D-2 附價)</label>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">基價 Base FOB (USD)</label>
-                <input id="batch-base-fob" type="number" value="760" oninput="runBatchPricingFromText()" class="w-full border border-blue-400 rounded-lg p-2 font-bold text-right" />
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">預估海運費 (USD)</label>
-                <input id="batch-freight" type="number" value="110" oninput="runBatchPricingFromText()" class="w-full border border-slate-300 rounded-lg p-2 text-right" />
-              </div>
-            </div>
-            <div class="text-xs space-y-1">
-              <label class="block font-bold text-slate-700">多列規格（格式：材質, 厚度, 寬度, 噸數, 等級, 加工）</label>
-              <textarea id="batch-paste-input" rows="8" placeholder="CS Type B, 0.0323&quot;, 44&quot;, 300, UE, Cut Edge&#10;CS Type B, 18G, 48&quot;, 250, UE&#10;DS Type B, 0.0209&quot;, 44&quot;, 180, UE, R20&#10;DDS, 0.90, 1219.2, 500, GP, 1/4 JIS"
-                class="w-full border border-slate-300 rounded-xl p-2.5 font-mono text-xs bg-slate-50"></textarea>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="runBatchPricingFromText()" class="flex-1 py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow">⚡ 立即批次換算與試算</button>
-              <button type="button" onclick="window.__A3_SMART_RFQ_META__=null; document.getElementById('batch-paste-input').value=''; runBatchPricingFromText();" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">清空</button>
-            </div>
-          </div>
-
-          <div class="lg:col-span-8 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-            <div class="p-4 bg-slate-50 border-b border-slate-200">
-              <h3 class="text-sm font-bold text-slate-800">2. 逐項試算與產製可行性檢核結果</h3>
-              <p id="batchSummaryBar" class="text-xs text-blue-900 font-semibold mt-1">請在左側貼上詢單明細或拖曳上傳 Excel 檔案</p>
-            </div>
-            <div class="overflow-x-auto flex-1">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-slate-100 text-slate-700 border-b">
-                    <th class="py-2.5 px-3">#</th>
-                    <th class="py-2.5 px-3">材質牌號</th>
-                    <th class="py-2.5 px-3 text-right">厚度(mm)</th>
-                    <th class="py-2.5 px-3 text-right">寬度(mm)</th>
-                    <th class="py-2.5 px-3 text-right">數量(MT)</th>
-                    <th class="py-2.5 px-3">產製檢核</th>
-                    <th class="py-2.5 px-3 text-right">尺寸</th>
-                    <th class="py-2.5 px-3 text-right">材質</th>
-                    <th class="py-2.5 px-3 text-right">量折</th>
-                    <th class="py-2.5 px-3 text-right bg-blue-50 font-bold">FOB</th>
-                    <th class="py-2.5 px-3 text-right bg-emerald-50 font-bold">CFR</th>
-                  </tr>
-                </thead>
-                <tbody id="batchResultBody" class="divide-y divide-slate-200"></tbody>
-              </table>
-            </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b">
+                  <th class="py-2.5 px-3">#</th>
+                  <th class="py-2.5 px-3">材質牌號</th>
+                  <th class="py-2.5 px-3 text-right">厚度(mm)</th>
+                  <th class="py-2.5 px-3 text-right">寬度(mm)</th>
+                  <th class="py-2.5 px-3 text-right">數量(MT)</th>
+                  <th class="py-2.5 px-3">產製檢核</th>
+                  <th class="py-2.5 px-3 text-right">尺寸</th>
+                  <th class="py-2.5 px-3 text-right">材質</th>
+                  <th class="py-2.5 px-3 text-right">量折</th>
+                  <th class="py-2.5 px-3 text-right bg-blue-50 font-bold">FOB</th>
+                  <th class="py-2.5 px-3 text-right bg-emerald-50 font-bold">CFR</th>
+                </tr>
+              </thead>
+              <tbody id="batchResultBody" class="divide-y divide-slate-200"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -3660,8 +3668,9 @@ function runBatchPricingFromText() {
   if (!tbody) return;
 
   if (lines.length === 0) {
+    window.__A3_LAST_CALC_ROWS__ = [];
     tbody.innerHTML = `<tr><td colspan="11" class="p-6 text-center text-xs text-slate-400">請貼上多列規格或拖曳上傳 Excel / CSV 檔案</td></tr>`;
-    if (summaryBar) summaryBar.innerText = "請在左側貼上詢單明細或上傳 Excel 檔案";
+    if (summaryBar) summaryBar.innerText = "請於上方貼上詢單或開啟進階選項匯入明細";
     return;
   }
 
@@ -3671,6 +3680,7 @@ function runBatchPricingFromText() {
   let totalFobAmount = 0;
   let totalCfrAmount = 0;
   const renderedRows = [];
+  const calcSnapshotRows = [];
 
   const smartMetaList = Array.isArray(window.__A3_SMART_RFQ_META__) && window.__A3_SMART_RFQ_META__.length === lines.length
     ? window.__A3_SMART_RFQ_META__
@@ -3759,6 +3769,23 @@ function runBatchPricingFromText() {
     totalFobAmount += fob * qty;
     totalCfrAmount += cfr * qty;
 
+    calcSnapshotRows.push({
+      seq: validCount,
+      itemNo: meta && meta.itemNo ? meta.itemNo : `Item ${validCount}`,
+      gradeName: gradeObj.name,
+      surfCode,
+      thickMm: thickInfo.mm,
+      widthMm: widthInfo.mm,
+      qtyMt: qty,
+      fob: Math.round(fob),
+      cfr: Math.round(cfr),
+      freight,
+      isEu,
+      checkStatus: checkRes.status || "ok",
+      extrasTags: procInfo.tags,
+      note: meta && meta.note ? meta.note : ""
+    });
+
     const needsReview = !!(meta && (meta.confidence === "review" || qty <= 0));
     const rowCls = needsReview ? "bg-amber-50 border-l-4 border-amber-400 hover:bg-amber-100/70" : "hover:bg-slate-50";
     const badgeCls = checkRes.status === "ok"
@@ -3792,6 +3819,7 @@ function runBatchPricingFromText() {
     `);
   });
 
+  window.__A3_LAST_CALC_ROWS__ = calcSnapshotRows;
   tbody.innerHTML = renderedRows.join("") || `<tr><td colspan="11" class="p-6 text-center text-xs text-rose-600">無法解析有效數字，請確認格式為「材質, 厚度, 寬度, 數量」。</td></tr>`;
 
   if (summaryBar && validCount > 0) {
@@ -4186,6 +4214,75 @@ async function runSmartRfqAiParse() {
   }
 }
 
+function copyBatchEnglishQuoteDraft() {
+  const rows = Array.isArray(window.__A3_LAST_CALC_ROWS__) ? window.__A3_LAST_CALC_ROWS__ : [];
+  if (rows.length === 0) {
+    alert("尚無試算結果可產生英文報價草稿，請先執行試算。");
+    return;
+  }
+  const producible = rows.filter(r => r.checkStatus !== "err");
+  if (producible.length === 0) {
+    alert("⚠️ 目前試算明細皆未通過 115/4Q 可接單檢核，請先調整規格後再產生報價草稿。");
+    return;
+  }
+
+  const hasFreight = (producible[0].freight || 0) > 0;
+  const incoterm = hasFreight ? "CFR" : "FOB Kaohsiung";
+  const quoteDate = new Date().toISOString().slice(0, 10);
+  const totalMt = producible.reduce((s, r) => s + (r.qtyMt || 0), 0);
+
+  const tableHeader = "Item               | Grade                          | Size (mm)         | Qty (MT) | Unit Price (USD/MT) | Remarks";
+  const tableSep    = "-------------------+--------------------------------+-------------------+----------+---------------------+------------------------";
+  const tableLines = producible.map((r) => {
+    const itemCol = String(r.itemNo || "-").slice(0, 18).padEnd(18);
+    const gradeCol = `${r.gradeName} (${r.surfCode})`.slice(0, 30).padEnd(30);
+    const sizeCol = `${r.thickMm.toFixed(2)} x ${r.widthMm.toFixed(1)}`.padEnd(17);
+    const qtyCol = (r.qtyMt || 0).toLocaleString().padStart(8);
+    const unitPrice = hasFreight ? r.cfr : r.fob;
+    const priceCol = `$${unitPrice.toLocaleString()}`.padStart(19);
+    const remarkParts = [...(r.extrasTags || [])];
+    if (r.note) remarkParts.push(r.note);
+    if (r.checkStatus === "warn") remarkParts.push("Subject to mill spec confirmation");
+    const remCol = remarkParts.join("; ") || "Standard CSC export spec";
+    return `${itemCol} | ${gradeCol} | ${sizeCol} | ${qtyCol} | ${priceCol} | ${remCol}`;
+  });
+
+  const draft = [
+    `Subject: Quotation for Cold Rolled Steel Coils (CRC) - ${quoteDate}`,
+    "",
+    "Dear Valued Customer,",
+    "",
+    "Thank you very much for your inquiry. On behalf of China Steel Global Trading Corp. (CSGT), we are pleased to submit our indicative offer for your kind consideration as follows:",
+    "",
+    `- Price Basis: ${incoterm}, USD per Metric Ton (USD/MT)`,
+    "- Quantity Tolerance: +/- 10% at seller's option",
+    `- Total Offered Quantity: ${totalMt.toLocaleString()} MT`,
+    "",
+    tableHeader,
+    tableSep,
+    ...tableLines,
+    "",
+    "Commercial Terms & Conditions:",
+    "1. Origin / Mill: China Steel Corporation (CSC), Kaohsiung, Taiwan",
+    "2. Shipment Schedule: Subject to mill rolling schedule upon order confirmation",
+    "3. Payment Terms: Irrevocable L/C at sight or T/T in advance",
+    "4. Validity: 3 working days from the date of this offer, subject to mill confirmation and final order acceptance",
+    "",
+    "Please feel free to let us know if you need any further technical details or adjustments. We look forward to your favorable feedback.",
+    "",
+    "Best regards,",
+    "P15 Cold Rolled Export Sales Team",
+    "China Steel Global Trading Corp. (CSGT)"
+  ].join("\n");
+
+  navigator.clipboard.writeText(draft).then(() => {
+    alert(`✅ 已複製商務英文報價回覆草稿至剪貼簿！（共納入 ${producible.length} 筆可接單項目，總計 ${totalMt.toLocaleString()} MT）`);
+  }).catch(() => {
+    alert(draft);
+  });
+}
+
+window.copyBatchEnglishQuoteDraft = copyBatchEnglishQuoteDraft;
 window.runBatchPricingFromText = runBatchPricingFromText;
 window.handleBatchDragOver = handleBatchDragOver;
 window.handleBatchDragLeave = handleBatchDragLeave;
