@@ -1,3 +1,5 @@
+// js/calc-eu.js (V6.36 IIFE-isolated module)
+(function() {
 const D2_EU_PRICING = {
   "meta": {
     "title": "D-2 日、美/加、港陸以外地區 外銷冷軋鋼捲加價表",
@@ -942,3 +944,4 @@ window.resetEuCalculator = resetEuCalculator;
 window.copyEuQuoteSummary = copyEuQuoteSummary;
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initEuPricing);
 else initEuPricing();
+})();

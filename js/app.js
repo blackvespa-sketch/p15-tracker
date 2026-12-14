@@ -1,3 +1,5 @@
+// js/app.js (V6.36 IIFE-isolated module)
+(function() {
 // js/app.js - V6.16 全模組拖曳上傳整併 + B-5 彩色穩定底圖備援 + 逾 2 天未更新提醒 + 三道資料保護鎖
 
 window.CURRENT_REGION = "ALL";
@@ -4666,3 +4668,4 @@ window.renderS0WeeklyMeetingArchive = renderS0WeeklyMeetingArchive;
 window.copyWeeklyMeetingPromptForAi = copyWeeklyMeetingPromptForAi;
 window.runAiParseWeeklyMeeting = runAiParseWeeklyMeeting;
 window.commitWeeklyMeetingJsonPaste = commitWeeklyMeetingJsonPaste;
+})();

@@ -1,3 +1,5 @@
+// js/calc-cr.js (V6.36 IIFE-isolated module)
+(function() {
 // js/calc-cr.js - A-1 美加冷軋單筆試算引擎（D-4 附價表 + 115/4Q 全鋼種產製檢核）
 
 const SPEC_MATRIX_115Q4 = [
@@ -345,3 +347,4 @@ window.copyQuoteSummary = copyQuoteSummary;
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPricingEngine);
 else initPricingEngine();
+})();
