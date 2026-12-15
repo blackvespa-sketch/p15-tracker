@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.48 (Security Hardened)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.49-A (Security Hardened)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.48 (Security Hardened) 高階戰情指揮中心＋Net-Back套利＋免費情報庫</p>
+        <p class="text-xs text-slate-500">V6.49-A (Security Hardened) 高階戰情指揮中心＋Net-Back套利＋免費情報庫</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -57,14 +57,14 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.48 (Security Hardened)</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.49-A (Security Hardened)</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
             <input id="globalSearch" type="text" placeholder="全站搜尋：客戶、國家、競品、待辦..." class="w-full px-3 py-1.5 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
             <button onclick="clearSearch()" class="px-2.5 py-1.5 text-xs bg-blue-800 hover:bg-blue-700 rounded-lg whitespace-nowrap">清除</button>
           </div>
-          <button onclick="openMasterDbSyncModal()" title="綁定本機或 Google Drive P15_Master_DB.json 自動直寫與匯出還原" class="px-2.5 py-1.5 text-xs bg-indigo-700 hover:bg-indigo-600 text-white font-semibold rounded-lg whitespace-nowrap shadow-sm">💾 大資料庫同步</button>
+          <button onclick="openMasterDbSyncModal()" title="綁定本機或 Google Drive P15_Master_DB.json 自動直寫與匯出還原" class="relative px-2.5 py-1.5 text-xs bg-indigo-700 hover:bg-indigo-600 text-white font-semibold rounded-lg whitespace-nowrap shadow-sm">💾 大資料庫同步<span id="masterDbDirtyBadge" class="hidden -top-1.5 -right-1.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-orange-600 text-white text-[10px] font-black items-center justify-center shadow">0</span></button>
           <button onclick="openModal('importReportModal')" title="支援直接將 .json 拖曳至網頁任意處入庫" class="px-2.5 py-1.5 text-xs bg-emerald-700 hover:bg-emerald-600 text-white font-semibold rounded-lg whitespace-nowrap shadow-sm">📥 拖曳 JSON 入庫</button>
           <button onclick="hardResetBrowserCache()" title="若按鈕異常或快取卡住，點此清除本機暫存並重載" class="px-2.5 py-1.5 text-xs bg-amber-700 hover:bg-amber-600 text-white font-semibold rounded-lg whitespace-nowrap">🔄 重整快取</button>
           <button onclick="logoutSystem()" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg whitespace-nowrap border border-slate-700">🔒 鎖定</button>
@@ -335,20 +335,6 @@
             <div id="s0FreeIntelGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs max-h-[430px] overflow-y-auto pr-1"></div>
           </div>
         </div>
-        <!-- 👁️ A-3 英文商務報價信預覽彈窗 (V6.47) -->
-        <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-              <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-            <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
-              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- A-1 美加冷軋單筆試算 -->
@@ -530,20 +516,10 @@
               <button onclick="copyQuoteSummary()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
                 📋 複製報價與產製檢核摘要（貼入信件）
               </button>
-            </div>
-          </div>
-        </div>
-        <!-- 👁️ A-3 英文商務報價信預覽彈窗 (V6.47) -->
-        <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-              <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-            <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
-              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
+              <details id="a1-cme-futures-details" class="border border-slate-200 rounded-xl bg-slate-50 text-xs">
+                <summary class="cursor-pointer px-3 py-2 font-bold text-slate-700 hover:bg-slate-100 rounded-xl select-none">▸ 美國 5–6 月期貨心理價參考</summary>
+                <div id="a1CmePsychologyText" class="px-3 pb-2.5 pt-1 text-[11px] text-slate-600 leading-relaxed">尚未輸入北美 CME HRC 5–6 月期貨報價（可於 S-0 美國現貨旁點擊 ✏️ 快速輸入）。</div>
+              </details>
             </div>
           </div>
         </div>
@@ -692,145 +668,164 @@
             </div>
           </div>
         </div>
-        <!-- 👁️ A-3 英文商務報價信預覽彈窗 (V6.47) -->
-        <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-              <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-            <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
-              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
-            </div>
-          </div>
-        </div>
       </section>
 
-      <!-- A-4 歐盟 DDP 正向試算 + 當地市價逆向回推 FOB -->
+      <!-- A-4 歐盟談判沙盤 (V6.49-A) -->
       <section id="view-calc-ddp" class="hidden space-y-5">
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-base font-bold text-slate-900">A-4 | 歐盟 DDP 完稅落地成本 & 逆推底價工具</h2>
-          <p class="text-xs text-slate-500 mt-1">左側確認海運與稅費環境；右側提供【步驟 2A：依當地市價逆推 FOB 底線】與【步驟 2B：正向算客戶落地成本】。</p>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">A-4 | 歐盟談判沙盤（DDP 完稅落地成本 ＆ 依目標貼水逆推 FOB）</h2>
+              <p class="text-xs text-slate-500 mt-1">含市場合理區間防呆（超區間亮黃框仍可計算）、Cost Waterfall 成本堆疊視覺條與 B-3 市況紅綠燈裁判。</p>
+            </div>
+            <button type="button" onclick="syncA4FromB3Market()" class="px-3.5 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm transition">🔄 帶入 B-3 最新匯率與碳價</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs pt-1 border-t border-slate-100">
+            <span class="font-bold text-slate-600">一鍵情境預設：</span>
+            <button type="button" onclick="applyA4Preset('NORD_IN')" class="px-3 py-1.5 rounded-lg bg-blue-900 text-white font-bold hover:bg-blue-800 shadow-sm">🇪🇺 北歐安特衛普・配額內</button>
+            <button type="button" onclick="applyA4Preset('NORD_OUT')" class="px-3 py-1.5 rounded-lg bg-rose-700 text-white font-bold hover:bg-rose-600 shadow-sm">🇪🇺 北歐・配額外 25%</button>
+            <button type="button" onclick="applyA4Preset('SOUTH_IN')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold hover:bg-emerald-600 shadow-sm">🇮🇹 南歐義大利・配額內</button>
+            <button type="button" onclick="applyA4Preset('DEFAULT')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-300">⚙️ 還原預設</button>
+            <span id="a4B3SyncStatus" class="text-[11px] font-semibold text-indigo-800 ml-1"></span>
+          </div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-4 space-y-4">
-            <div class="bg-slate-800 p-5 rounded-xl shadow-lg border border-slate-700 text-slate-200 space-y-4 text-xs">
-              <h3 class="text-sm font-bold text-white border-b border-slate-600 pb-2">🌍 步驟 1：確認市場環境參數</h3>
+            <div class="bg-slate-800 p-5 rounded-xl shadow-lg border border-slate-700 text-slate-200 space-y-3.5 text-xs">
+              <h3 class="text-sm font-bold text-white border-b border-slate-600 pb-2">🌍 步驟 1：市場環境與合理區間防呆</h3>
               <div class="space-y-1">
-                <label class="block font-semibold text-slate-400">避險匯率 (USD / 1 EUR)</label>
-                <input id="ddp-fx" type="number" value="1.05" step="0.01" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-amber-400 font-bold text-right outline-none ring-1 ring-slate-600 focus:ring-blue-400" />
+                <div class="flex justify-between"><label class="font-semibold text-slate-300">避險匯率 (USD / 1 EUR)</label><span class="text-[10px] text-slate-400">[1.03–1.12]</span></div>
+                <input id="ddp-fx" type="number" value="1.06" step="0.01" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-amber-400 font-bold text-right outline-none ring-1 ring-slate-600 focus:ring-blue-400" />
               </div>
-              <div class="grid grid-cols-2 gap-3 pt-2">
+              <div class="grid grid-cols-2 gap-3">
                 <div class="space-y-1">
-                  <label class="block font-semibold text-slate-400">海運費 (USD/MT)</label>
-                  <input id="ddp-freight-usd" type="number" value="80" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
+                  <div class="flex justify-between"><label class="font-semibold text-slate-300">海運 (USD/MT)</label><span class="text-[10px] text-slate-400">[$65–$115]</span></div>
+                  <input id="ddp-freight-usd" type="number" value="85" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
                 </div>
                 <div class="space-y-1">
-                  <label class="block font-semibold text-slate-400">貿易利潤 (USD/MT)</label>
-                  <input id="ddp-lugano-margin" type="number" value="5" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-3 pt-2">
-                <div class="space-y-1">
-                  <label class="block font-semibold text-rose-300">反傾銷稅 AD (%)</label>
-                  <input id="ddp-ad-pct" type="number" value="20.7" step="0.1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-rose-950 text-rose-300 font-bold text-right outline-none ring-1 ring-rose-800" />
-                </div>
-                <div class="space-y-1">
-                  <label class="block font-semibold text-slate-400">CBAM 預估 (€/MT)</label>
-                  <input id="ddp-cbam" type="number" value="72" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
+                  <div class="flex justify-between"><label class="font-semibold text-slate-300">保險費率 (%)</label><span class="text-[10px] text-slate-400">[0.15%–0.50%]</span></div>
+                  <input id="ddp-ins-pct" type="number" value="0.25" step="0.05" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
                 </div>
               </div>
-              <div class="grid grid-cols-3 gap-3 pt-2">
+              <div class="grid grid-cols-2 gap-3">
                 <div class="space-y-1">
-                  <label class="block font-semibold text-slate-400">卸裝 (€)</label>
-                  <input id="ddp-port" type="number" value="15" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-1.5 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
+                  <div class="flex justify-between"><label class="font-semibold text-rose-300">台灣 CRC AD (%)</label><span class="text-[10px] text-slate-400">預設 0%</span></div>
+                  <input id="ddp-ad-pct" type="number" value="0" step="0.1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-rose-950 text-rose-300 font-bold text-right outline-none ring-1 ring-rose-800" />
                 </div>
                 <div class="space-y-1">
-                  <label class="block font-semibold text-slate-400">清關 (€)</label>
+                  <div class="flex justify-between items-center">
+                    <label class="font-semibold text-amber-300">配額關稅 (%)</label>
+                    <span class="inline-flex gap-1">
+                      <button type="button" onclick="setA4QuotaPct(0)" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-emerald-700 text-[10px] font-bold">0%</button>
+                      <button type="button" onclick="setA4QuotaPct(25)" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-rose-700 text-[10px] font-bold">25%</button>
+                    </span>
+                  </div>
+                  <input id="ddp-quota-pct" type="number" value="0" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-amber-300 font-bold text-right outline-none ring-1 ring-slate-600" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <div class="flex justify-between"><label class="font-semibold text-slate-300">CBAM (€/MT)</label><span class="text-[10px] text-slate-400">[€10–€45]</span></div>
+                  <input id="ddp-cbam" type="number" value="15" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><label class="font-semibold text-slate-300">利潤/資金 (€)</label><span class="text-[10px] text-slate-400">[€15–€45 / 3%]</span></div>
+                  <input id="ddp-lugano-margin" type="number" value="25" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="space-y-1">
+                  <div class="flex justify-between"><label class="font-semibold text-slate-300">港雜 (€)</label><span class="text-[10px] text-slate-400">[20–40]</span></div>
+                  <input id="ddp-port" type="number" value="28" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-1.5 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><label class="font-semibold text-slate-300">清關 (€)</label><span class="text-[10px] text-slate-400">[3–10]</span></div>
                   <input id="ddp-clearance" type="number" value="5" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-1.5 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
                 </div>
                 <div class="space-y-1">
-                  <label class="block font-semibold text-slate-400">內陸卡車 (€)</label>
-                  <input id="ddp-inland" type="number" value="25" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-1.5 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
+                  <div class="flex justify-between"><label class="font-semibold text-slate-300">內陸 (€)</label><span class="text-[10px] text-slate-400">[20–65]</span></div>
+                  <input id="ddp-inland" type="number" value="35" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-1.5 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
                 </div>
               </div>
+              <div id="ddpRangeWarnMsg" class="hidden p-2 rounded-lg bg-amber-950/90 border border-amber-500 text-amber-200 text-[11px] font-semibold"></div>
             </div>
           </div>
 
           <div class="lg:col-span-8 space-y-5">
             <div class="bg-blue-50/50 p-6 rounded-xl shadow-sm border-2 border-blue-400 relative overflow-hidden">
-              <div class="absolute top-0 right-0 bg-blue-500 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg">業務談判必備</div>
-              <h3 class="text-base font-bold text-blue-950 mb-1">🎯 步驟 2A：依當地市價【逆推 FOB 底線】</h3>
-              <p class="text-xs text-slate-600 mb-4">輸入客戶能拿到的當地鋼廠價格，系統自動扣除各項規費與關稅，反推中鋼能報的最高 USD FOB。</p>
+              <div class="absolute top-0 right-0 bg-blue-500 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg">🎯 依目標貼水反推 FOB</div>
+              <h3 class="text-base font-bold text-blue-950 mb-1">🎯 步驟 2A：依當地 EXW 與目標進口貼水【逆推 FOB 底線】</h3>
+              <p class="text-xs text-slate-600 mb-4">自動帶入 B-3 最新北歐冷軋 EXW（可手動修改），預設較當地 EXW 便宜 €40，即時反推建議的 FOB Base 報價。</p>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div class="bg-white p-3 rounded-lg border border-blue-100 shadow-sm">
-                  <label class="block font-semibold text-slate-500 text-xs mb-1">歐洲鋼廠交貨價 (€/MT)</label>
-                  <div class="flex items-center"><span class="text-slate-400 mr-1">€</span><input id="ddp-local-mill-price" type="number" value="960" step="1" oninput="applyLocalMillToTarget()" class="w-full text-lg font-bold text-slate-800 outline-none" /></div>
+                  <label class="block font-semibold text-slate-500 text-xs mb-1">歐洲鋼廠 EXW 市價 (€/MT)</label>
+                  <div class="flex items-center"><span class="text-slate-400 mr-1">€</span><input id="ddp-local-mill-price" type="number" value="915" step="1" oninput="applyLocalMillToTarget()" class="w-full text-lg font-bold text-slate-800 outline-none" /></div>
                 </div>
                 <div class="bg-white p-3 rounded-lg border border-blue-100 shadow-sm">
-                  <label class="block font-semibold text-slate-500 text-xs mb-1">扣除：買方進口折讓 (€)</label>
+                  <label class="block font-semibold text-slate-500 text-xs mb-1">目標進口貼水折讓 (€)</label>
                   <div class="flex items-center"><span class="text-slate-400 mr-1">- €</span><input id="ddp-import-discount" type="number" value="40" step="1" oninput="applyLocalMillToTarget()" class="w-full text-lg font-bold text-rose-600 outline-none" /></div>
                 </div>
                 <div class="bg-blue-100 p-3 rounded-lg border border-blue-300 shadow-inner">
                   <label class="block font-bold text-blue-800 text-xs mb-1">等於：目標終端 DDP (€)</label>
-                  <div class="flex items-center"><span class="text-blue-600 mr-1">€</span><input id="ddp-target-ddp" type="number" value="920" step="1" oninput="calcEUReverse()" class="w-full text-xl font-extrabold text-blue-950 bg-transparent outline-none" /></div>
+                  <div class="flex items-center"><span class="text-blue-600 mr-1">€</span><input id="ddp-target-ddp" type="number" value="875" step="1" oninput="calcEUReverse()" class="w-full text-xl font-extrabold text-blue-950 bg-transparent outline-none" /></div>
                 </div>
               </div>
               <div class="flex flex-col md:flex-row gap-4 items-stretch">
                 <div class="flex-1 bg-white p-4 rounded-lg border border-blue-200 text-xs space-y-2">
-                  <div class="flex justify-between items-center text-slate-500"><span>1. 扣除 CBAM/港雜/內陸：</span><span id="rev-non-cif-costs">- €117.00</span></div>
-                  <div class="flex justify-between items-center text-slate-500"><span id="ddp-ad-formula-text">2. 扣除 20.7% AD 稅率：</span><span id="ddp-ad-divisor-text">&divide; 1.207</span></div>
+                  <div class="flex justify-between items-center text-slate-500"><span>1. 扣除 CBAM/港雜/清關/內陸/利潤：</span><span id="rev-non-cif-costs">- €108.00</span></div>
+                  <div class="flex justify-between items-center text-slate-500"><span id="ddp-ad-formula-text">2. 扣除 0% 關稅/AD 稅率：</span><span id="ddp-ad-divisor-text">&divide; 1</span></div>
                   <div class="flex justify-between items-center font-semibold text-slate-700 border-t pt-1"><span>3. 允許最高 CIF (EUR)：</span><span id="rev-cif-eur">€0.00</span></div>
                   <div class="flex justify-between items-center font-semibold text-slate-700"><span>4. 轉換 CIF (USD)：</span><span id="rev-cif-usd">$0.00</span></div>
-                  <div class="flex justify-between items-center text-slate-500"><span>5. 扣除海運與利潤 (USD)：</span><span id="rev-freight-margin">- $85.00</span></div>
+                  <div class="flex justify-between items-center text-slate-500"><span>5. 扣除海運與保險 (USD)：</span><span id="rev-freight-margin">- $85.00</span></div>
                 </div>
-                <div class="w-full md:w-48 bg-blue-900 rounded-lg flex flex-col justify-center items-center p-4 text-white shadow-md">
-                  <span class="text-xs font-semibold text-blue-200">中鋼最高可報 FOB 底價</span>
+                <div class="w-full md:w-52 bg-blue-900 rounded-lg flex flex-col justify-center items-center p-4 text-white shadow-md">
+                  <span class="text-xs font-semibold text-blue-200">建議中鋼可報 FOB Base</span>
                   <span id="rev-fob-usd" class="text-3xl font-black mt-1 tracking-tight">$0</span>
                   <span class="text-[10px] text-blue-300 mt-1">USD / MT</span>
                 </div>
               </div>
             </div>
 
-            <div class="bg-emerald-50/50 p-6 rounded-xl shadow-sm border border-emerald-300">
-              <h3 class="text-base font-bold text-emerald-950 mb-1">📋 步驟 2B：中鋼報價【正向推算 DDP 成本】</h3>
-              <p class="text-xs text-slate-600 mb-4">確認我們報出的 FOB，到了客戶工廠加上規費後，總成本是多少。</p>
-              <div class="flex flex-col md:flex-row gap-4 items-center mb-4">
+            <div class="bg-emerald-50/50 p-6 rounded-xl shadow-sm border border-emerald-300 space-y-4">
+              <div>
+                <h3 class="text-base font-bold text-emerald-950 mb-1">📋 步驟 2B：中鋼報價【正向推算 DDP ＋ 成本堆疊 ＋ 紅綠燈裁判】</h3>
+                <p class="text-xs text-slate-600">確認報出之 FOB 落地成本結構，並自動比對 B-3 最新北歐冷軋 EXW 判讀競爭力。</p>
+              </div>
+              <div class="flex flex-col md:flex-row gap-4 items-center">
                 <div class="w-full md:w-64 bg-white p-3 rounded-lg border-2 border-emerald-500 shadow-sm flex justify-between items-center">
                   <label class="font-bold text-emerald-900 text-sm">輸入中鋼 FOB (USD)</label>
-                  <input id="ddp-fob-usd" type="number" value="635" step="1" oninput="calcEUDDP()" class="w-20 text-xl font-extrabold text-emerald-950 outline-none text-right" />
+                  <input id="ddp-fob-usd" type="number" value="680" step="1" oninput="calcEUDDP()" class="w-20 text-xl font-extrabold text-emerald-950 outline-none text-right" />
                 </div>
                 <div class="flex-1 w-full text-xs text-slate-500 font-mono bg-white p-3 rounded-lg border border-slate-200">
-                  <span class="block">FOB + 海運 + 利潤 = <b id="ddp-cif-usd-res">$720.00</b> CIF</span>
-                  <span class="block">轉 EUR CIF = <b id="res-cif" class="text-slate-800">€685.71</b></span>
+                  <span class="block">FOB + 海運 + 保險 = <b id="ddp-cif-usd-res">$766.70</b> CIF</span>
+                  <span class="block">轉 EUR CIF = <b id="res-cif" class="text-slate-800">€723.30</b></span>
                 </div>
               </div>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs bg-white p-4 rounded-xl border border-emerald-100 mb-4">
-                <div class="p-2 bg-rose-50 rounded border border-rose-100 text-center"><span class="block text-rose-800 font-semibold mb-1">AD 關稅</span><span id="res-ad" class="text-sm font-bold text-rose-600">€0.00</span></div>
+              <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 text-xs bg-white p-3.5 rounded-xl border border-emerald-100">
+                <div class="p-2 bg-rose-50 rounded border border-rose-100 text-center"><span class="block text-rose-800 font-semibold mb-1">關稅 / AD</span><span id="res-ad" class="text-sm font-bold text-rose-600">€0.00</span></div>
                 <div class="p-2 bg-amber-50 rounded border border-amber-100 text-center"><span class="block text-amber-800 font-semibold mb-1">CBAM</span><span id="res-cbam-fwd" class="text-sm font-bold text-amber-600">€0.00</span></div>
                 <div class="p-2 bg-slate-50 rounded border border-slate-200 text-center"><span class="block text-slate-600 font-semibold mb-1">港雜清關</span><span id="res-port-fwd" class="text-sm font-bold text-slate-700">€0.00</span></div>
                 <div class="p-2 bg-slate-50 rounded border border-slate-200 text-center"><span class="block text-slate-600 font-semibold mb-1">內陸運輸</span><span id="res-inland-fwd" class="text-sm font-bold text-slate-700">€0.00</span></div>
+                <div class="p-2 bg-indigo-50 rounded border border-indigo-100 text-center"><span class="block text-indigo-800 font-semibold mb-1">資金利潤</span><span id="res-margin-fwd" class="text-sm font-bold text-indigo-700">€25.00</span></div>
               </div>
+
+              <!-- 成本堆疊視覺條 (Cost Waterfall) -->
+              <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2 text-xs">
+                <div class="flex justify-between items-center font-bold text-slate-800">
+                  <span>📊 成本堆疊視覺條 (Cost Waterfall)</span>
+                  <span id="ddpWaterfallTotalLabel" class="font-mono text-emerald-800">€0.00 / MT</span>
+                </div>
+                <div id="ddpWaterfallBar" class="w-full h-5 rounded-full overflow-hidden flex bg-slate-100 border border-slate-200"></div>
+                <div id="ddpWaterfallLegend" class="flex flex-wrap gap-3 text-[11px] text-slate-600"></div>
+              </div>
+
+              <!-- B-3 市況紅綠燈裁判儀表 -->
+              <div id="ddpTrafficLightBox" class="p-3.5 rounded-xl border text-xs font-semibold flex flex-wrap items-center justify-between gap-2"></div>
+
               <div class="flex justify-between items-center pt-3 border-t border-emerald-200">
                 <span class="font-bold text-emerald-950 text-sm">客戶最終負擔 DDP 成本 (EUR)</span>
                 <span id="res-ddp" class="text-3xl font-black text-emerald-700 tracking-tight">€0</span>
               </div>
-            </div>
-          </div>
-        </div>
-        <!-- 👁️ A-3 英文商務報價信預覽彈窗 (V6.47) -->
-        <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-              <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-            <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
-              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
             </div>
           </div>
         </div>
@@ -1008,20 +1003,6 @@
             </table>
           </div>
         </div>
-        <!-- 👁️ A-3 英文商務報價信預覽彈窗 (V6.47) -->
-        <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-              <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-            <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
-              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- B-1 客戶概況與數位名片聯絡人庫 -->
@@ -1090,20 +1071,6 @@
           </div>
         </div>
         <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        <!-- 👁️ A-3 英文商務報價信預覽彈窗 (V6.47) -->
-        <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-              <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-            <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
-              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- B-2 遠國接單（預設最新季 ＋ 最新交期靠左 ＋ 上下雙向地區連動 ＋ 佔比圓餅圖與長條圖） -->
@@ -1270,20 +1237,6 @@
             </table>
           </div>
         </div>
-        <!-- 👁️ A-3 英文商務報價信預覽彈窗 (V6.47) -->
-        <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-              <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-            <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
-              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- B-3 競品與進口情報 + 長期價格趨勢圖 + 每日重點新聞摘要庫 -->
@@ -1322,6 +1275,9 @@
           </div>
         </div>
 
+        <!-- 第一區半：P15 主力報價指標卡 (4張大字體重點指標, V6.49-A) -->
+        <div id="b3Top4KpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
         <!-- 第二區：週期行情自動彙整（一週結論 ／ 一個月趨勢） -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
@@ -1336,7 +1292,7 @@
               <button type="button" id="b3-digest-btn-1" onclick="setB3DigestDays(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">📌 單日焦點（今日快報）</button>
               <button type="button" id="b3-digest-btn-7" onclick="setB3DigestDays(7)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-900 text-white shadow-sm">📅 近 7 天（一週結論）</button>
               <button type="button" id="b3-digest-btn-30" onclick="setB3DigestDays(30)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🗓️ 近 30 天（一個月趨勢）</button>
-              <button type="button" id="b3-ai-digest-btn" onclick="runAiPeriodDigest()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-600 text-white shadow-sm">✨ AI 深度彙整</button>
+              <button type="button" id="b3-ai-digest-btn" onclick="runAiPeriodDigest()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-600 text-white shadow-sm">🧠 AI 跨日趨勢與談判週報（近 7/30 天 FM+SBB）</button>
               <button type="button" onclick="copyB3PeriodDigest()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white">📋 複製結論</button>
             </div>
           </div>
@@ -1418,6 +1374,8 @@
                 <button onclick="setMarketTableMode('LATEST')" id="tbl-mode-LATEST" class="px-3 py-1.5 font-bold bg-blue-900 text-white">最新一期報價</button>
                 <button onclick="setMarketTableMode('HISTORY')" id="tbl-mode-HISTORY" class="px-3 py-1.5 font-semibold bg-white text-slate-700 hover:bg-slate-100">歷史累積紀錄</button>
               </div>
+              <button type="button" id="b3-core-flat-btn" onclick="toggleB3CoreFlatOnly()" class="px-2.5 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold shadow-sm">🎯 僅看 P15 核心扁平材</button>
+              <button type="button" id="b3-unify-usd-btn" onclick="toggleB3UnifyUsd()" class="px-2.5 py-1.5 bg-white border border-slate-300 hover:bg-blue-50 text-slate-700 rounded-lg text-xs font-bold">💱 一鍵統一折算 USD/MT</button>
               <button type="button" onclick="resetB3TableFilters()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">重設篩選</button>
             </div>
           </div>
@@ -1467,20 +1425,6 @@
             </table>
           </div>
         </div>
-        <!-- 👁️ A-3 英文商務報價信預覽彈窗 (V6.47) -->
-        <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-              <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-            <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
-              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- B-4 跨市場接單商機與規格突破戰情引擎 -->
@@ -1524,20 +1468,6 @@
 
         <!-- 商機戰情卡片網格 -->
         <div id="b4OpportunityGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
-        <!-- 👁️ A-3 英文商務報價信預覽彈窗 (V6.47) -->
-        <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-              <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-            <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
-              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- B-5 全球客戶、競爭鋼廠產能與物流戰情地圖 -->
@@ -1657,20 +1587,6 @@
                 <input id="b5SidebarSearch" type="text" oninput="renderB5SidebarList()" placeholder="🔎 搜鋼廠(Nucor/CSI/Tata/POSCO)或客戶..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
               </div>
               <div id="b5SidebarList" class="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
-            </div>
-          </div>
-        </div>
-        <!-- 👁️ A-3 英文商務報價信預覽彈窗 (V6.47) -->
-        <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-              <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-            <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
-              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
             </div>
           </div>
         </div>
@@ -1873,20 +1789,6 @@
           <h2 class="text-base font-bold text-slate-800">C-2 | 歐盟配額帳務結算</h2>
           <div id="quotaContainer" class="mt-4"></div>
         </div>
-        <!-- 👁️ A-3 英文商務報價信預覽彈窗 (V6.47) -->
-        <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-          <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
-              <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
-            </div>
-            <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-              <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
-              <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
-            </div>
-          </div>
-        </div>
       </section>
     </main>
   </div>
@@ -2052,6 +1954,43 @@
     </div>
   </div>
 
+  <!-- 👁️ A-3 英文商務報價信預覽彈窗 (唯一實例) -->
+  <div id="a3QuotePreviewModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
+        <div class="text-sm font-bold">👁️ 商務英文報價信預覽（Outlook / Gmail 貼上實際效果）</div>
+        <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold px-2">&times;</button>
+      </div>
+      <div id="a3QuotePreviewBody" class="p-6 overflow-y-auto bg-white flex-1"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('a3QuotePreviewModal')" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">關閉</button>
+        <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">✉️ 一鍵複製 HTML 報價信</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📈 S-0 極簡 CME HRC 5–6 月期貨輸入框 (V6.49-A) -->
+  <div id="cmeFuturesModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3 text-xs">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="text-sm font-bold text-slate-900">📈 北美 CME HRC 5–6 個月期貨</h3>
+        <button type="button" onclick="closeModal('cmeFuturesModal')" class="text-slate-400 hover:text-slate-700 text-lg">&times;</button>
+      </div>
+      <p class="text-[11px] text-slate-500">僅需輸入 M+5 / M+6 CME HRC 報價數字，系統自動換算 USD/MT 並推算 5–6 月隱含美國冷軋心理價。</p>
+      <div class="flex items-center gap-2">
+        <input id="cme-hrc-input" type="number" step="1" placeholder="例如 920" class="flex-1 border-2 border-blue-400 rounded-lg px-3 py-2 text-sm font-bold text-right" />
+        <select id="cme-hrc-unit" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-slate-50">
+          <option value="st">USD/st (短噸)</option>
+          <option value="mt">USD/mt (公噸)</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button type="button" onclick="closeModal('cmeFuturesModal')" class="px-3 py-1.5 border rounded-lg">取消</button>
+        <button type="button" onclick="saveCmeFuturesForward()" class="px-4 py-1.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg">儲存並更新</button>
+      </div>
+    </div>
+  </div>
+
   <div id="masterDbSyncModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 text-xs">
       <div class="flex justify-between items-center border-b pb-3">
@@ -2067,11 +2006,21 @@
         </div>
       </div>
       <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
-        <div class="font-extrabold text-emerald-950">2. 一鍵匯出完整大資料庫（含 cmeHrcForward 預留鍵）</div>
-        <button type="button" onclick="exportMasterDatabaseJson()" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg shadow-sm">⬇️ 一鍵匯出完整大資料庫 (P15_Master_DB_YYYYMMDD.json)</button>
+        <div class="font-extrabold text-emerald-950">2. 匯出完整大資料庫（含 cmeHrcForward 預留鍵）</div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportMasterDatabaseFixed()" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg shadow-sm">⬇️ 立即匯出 P15_Master_DB.json</button>
+          <button type="button" onclick="exportMasterDatabaseJson()" class="px-3.5 py-1.5 bg-white border border-emerald-400 hover:bg-emerald-100 text-emerald-900 font-bold rounded-lg shadow-sm">📅 下載歷史快照備份 (P15_Master_DB_YYYYMMDD.json)</button>
+        </div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-2">
+        <div class="font-extrabold text-blue-950">3. Google Drive 雲端資料庫資料夾網址（選填，記住於本機）</div>
+        <div class="flex flex-wrap gap-2">
+          <input id="masterDbGdriveUrlInput" type="url" placeholder="貼上 Google Drive 專屬資料夾網址（如 https://drive.google.com/drive/folders/...）" onchange="saveMasterDbGdriveUrl(this.value)" class="flex-1 min-w-[220px] border border-blue-300 rounded-lg px-2.5 py-1.5 bg-white text-xs" />
+          <button type="button" onclick="openMasterDbGdriveFolder()" class="px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg shadow-sm">📂 打開雲端資料夾</button>
+        </div>
       </div>
       <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-        <div class="font-extrabold text-slate-900">3. 拖曳 / 選檔還原（預設增量合併，絕不覆蓋舊資料）</div>
+        <div class="font-extrabold text-slate-900">4. 拖曳 / 選檔還原（預設增量合併，絕不覆蓋舊資料）</div>
         <label class="inline-flex items-center gap-1.5 text-slate-700 font-semibold cursor-pointer">
           <input id="masterDbOverwriteMode" type="checkbox" class="rounded border-slate-300 text-rose-700" />
           <span>改採整包覆蓋模式（僅在確定要完全取代現有資料時勾選）</span>
@@ -2088,6 +2037,15 @@
       <div class="flex justify-end pt-2 border-t">
         <button onclick="closeModal('masterDbSyncModal')" class="px-4 py-1.5 border rounded-lg hover:bg-slate-50 font-semibold">關閉</button>
       </div>
+    </div>
+  </div>
+
+  <div id="masterDbFloatingToast" class="hidden fixed bottom-4 right-4 z-50 max-w-md bg-emerald-800 text-white px-4 py-3 rounded-2xl shadow-2xl border-2 border-emerald-400 text-xs space-y-2">
+    <div id="masterDbFloatingToastText" class="font-extrabold">✅ 新資料已存入瀏覽器（共 0 筆待備份）</div>
+    <div id="masterDbFloatingToastActions" class="flex flex-wrap items-center gap-1.5">
+      <button type="button" onclick="exportMasterDatabaseFixed()" class="px-2.5 py-1 bg-white text-emerald-950 hover:bg-emerald-50 font-extrabold rounded-lg shadow-sm">⬇️ 立即匯出 P15_Master_DB.json</button>
+      <button type="button" onclick="openMasterDbGdriveFolder()" class="px-2.5 py-1 bg-emerald-950/70 hover:bg-emerald-950 text-white border border-emerald-400/60 font-bold rounded-lg">📂 打開雲端資料夾</button>
+      <button type="button" onclick="dismissMasterDbToast()" class="px-2 py-1 text-emerald-200 hover:text-white font-semibold">稍後</button>
     </div>
   </div>
 
@@ -2863,6 +2821,7 @@ function recalculatePrice(autoLookup) {
   document.getElementById("total-cfr").innerText = `$${cfr.toFixed(0)}`;
   document.getElementById("total-tons-summary").innerText = `總試算量：${qtyMt.toLocaleString()} MT`;
   document.getElementById("total-amount-summary").innerText = `預估 CFR 總金額：$${Math.round(cfr * qtyMt).toLocaleString()}`;
+  if (typeof window.updateA1CmeFuturesHint === "function") window.updateA1CmeFuturesHint(cfr);
 }
 
 function resetCalculator() {
@@ -4111,61 +4070,218 @@ function numOrDefault(id, defaultVal) {
   const val = parseFloat(raw);
   return Number.isNaN(val) ? defaultVal : val;
 }
+function checkA4RangeGuardrails() {
+  const ranges = [
+    { id: "ddp-fx", min: 1.03, max: 1.12, label: "避險匯率 [1.03–1.12]" },
+    { id: "ddp-freight-usd", min: 65, max: 115, label: "海運 [$65–$115]" },
+    { id: "ddp-ins-pct", min: 0.15, max: 0.50, label: "保險 [0.15%–0.50%]" },
+    { id: "ddp-cbam", min: 10, max: 45, label: "CBAM [€10–€45]" },
+    { id: "ddp-port", min: 20, max: 40, label: "港雜 [€20–€40]" },
+    { id: "ddp-clearance", min: 3, max: 10, label: "清關 [€3–€10]" },
+    { id: "ddp-inland", min: 20, max: 65, label: "內陸 [€20–€65]" },
+    { id: "ddp-lugano-margin", min: 15, max: 45, label: "利潤/資金 [€15–€45]" }
+  ];
+  const warns = [];
+  ranges.forEach(r => {
+    const el = document.getElementById(r.id);
+    if (!el) return;
+    const v = parseFloat(el.value);
+    const out = !Number.isNaN(v) && (v < r.min || v > r.max);
+    el.classList.toggle("ring-2", out);
+    el.classList.toggle("ring-amber-400", out);
+    el.classList.toggle("bg-amber-950/60", out);
+    if (out) warns.push(`${r.label} 目前為 ${v}`);
+  });
+  const msgEl = document.getElementById("ddpRangeWarnMsg");
+  if (msgEl) {
+    if (warns.length > 0) {
+      msgEl.innerText = `⚠️ 超出合理區間提醒（仍可計算）：${warns.join("、")}`;
+      msgEl.classList.remove("hidden");
+    } else {
+      msgEl.classList.add("hidden");
+    }
+  }
+}
+
+function getLatestB3EuExwEur() {
+  const hist = typeof window.getAllPriceHistory === "function" ? window.getAllPriceHistory() : (window.DB?.priceHistory || []);
+  const euRows = hist.filter(h => h.symbol === "MB-STE-0026" || h.symbol === "STRRE00").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  if (euRows.length > 0 && Number(euRows[0].valueMt) > 0) return Number(euRows[0].valueMt);
+  return 915;
+}
+
+function setA4QuotaPct(val) {
+  const el = document.getElementById("ddp-quota-pct");
+  if (el) el.value = String(val);
+  calcEUDDP();
+  calcEUReverse();
+}
+
+function applyA4Preset(preset) {
+  const presets = {
+    NORD_IN:  { fx: 1.06, freight: 85, ins: 0.25, ad: 0, quota: 0,  cbam: 15, port: 28, clear: 5, inland: 35, margin: 25 },
+    NORD_OUT: { fx: 1.06, freight: 85, ins: 0.25, ad: 0, quota: 25, cbam: 15, port: 28, clear: 5, inland: 35, margin: 25 },
+    SOUTH_IN: { fx: 1.06, freight: 92, ins: 0.25, ad: 0, quota: 0,  cbam: 15, port: 26, clear: 5, inland: 40, margin: 25 },
+    DEFAULT:  { fx: 1.06, freight: 85, ins: 0.25, ad: 0, quota: 0,  cbam: 15, port: 28, clear: 5, inland: 35, margin: 25 }
+  };
+  const p = presets[preset] || presets.DEFAULT;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+  setVal("ddp-fx", p.fx);
+  setVal("ddp-freight-usd", p.freight);
+  setVal("ddp-ins-pct", p.ins);
+  setVal("ddp-ad-pct", p.ad);
+  setVal("ddp-quota-pct", p.quota);
+  setVal("ddp-cbam", p.cbam);
+  setVal("ddp-port", p.port);
+  setVal("ddp-clearance", p.clear);
+  setVal("ddp-inland", p.inland);
+  setVal("ddp-lugano-margin", p.margin);
+  const exw = getLatestB3EuExwEur();
+  setVal("ddp-local-mill-price", exw);
+  applyLocalMillToTarget();
+  calcEUDDP();
+}
+
+function syncA4FromB3Market() {
+  const exw = getLatestB3EuExwEur();
+  const millEl = document.getElementById("ddp-local-mill-price");
+  if (millEl) millEl.value = String(exw);
+  // 若 B-3 最新摘要有提及 EU ETS 碳價，可微調 CBAM 基準
+  const sums = typeof window.getAllMarketSummaries === "function" ? window.getAllMarketSummaries() : [];
+  const latestSum = sums[0];
+  const blob = JSON.stringify(latestSum || "");
+  const etsMatch = blob.match(/(?:ETS|carbon)[^\d]{0,18}(\d{2,3})/i);
+  const cbamEst = etsMatch ? Math.max(10, Math.min(45, Math.round(Number(etsMatch[1]) * 0.25))) : 15;
+  const cbamEl = document.getElementById("ddp-cbam");
+  if (cbamEl) cbamEl.value = String(cbamEst);
+  const st = document.getElementById("a4B3SyncStatus");
+  if (st) st.innerText = `✅ 已帶入 B-3 北歐 EXW €${exw}/MT｜CBAM €${cbamEst}/MT`;
+  applyLocalMillToTarget();
+  calcEUDDP();
+}
+
 function calcEUDDP() {
+  checkA4RangeGuardrails();
   const fobUsd = numOrDefault("ddp-fob-usd", 0);
-  const freightUsd = numOrDefault("ddp-freight-usd", 80);
-  const fx = numOrDefault("ddp-fx", 1.05);
-  const marginUsd = numOrDefault("ddp-lugano-margin", 5);
+  const freightUsd = numOrDefault("ddp-freight-usd", 85);
+  const insPct = numOrDefault("ddp-ins-pct", 0.25);
+  const fx = numOrDefault("ddp-fx", 1.06);
+  const marginEur = numOrDefault("ddp-lugano-margin", 25);
   const adPct = numOrDefault("ddp-ad-pct", 0);
-  const cbam = numOrDefault("ddp-cbam", 0);
-  const port = numOrDefault("ddp-port", 0);
-  const clearance = numOrDefault("ddp-clearance", 0);
-  const inland = numOrDefault("ddp-inland", 0);
-  const cifUsd = fobUsd + freightUsd + marginUsd;
+  const quotaPct = numOrDefault("ddp-quota-pct", 0);
+  const cbam = numOrDefault("ddp-cbam", 15);
+  const port = numOrDefault("ddp-port", 28);
+  const clearance = numOrDefault("ddp-clearance", 5);
+  const inland = numOrDefault("ddp-inland", 35);
+
+  const insUsd = (fobUsd + freightUsd) * (insPct / 100);
+  const cifUsd = fobUsd + freightUsd + insUsd;
   const cifEur = fx > 0 ? (cifUsd / fx) : 0;
-  const adCost = cifEur * (adPct / 100);
-  const finalDdp = cifEur + adCost + cbam + port + clearance + inland;
+  const fobEur = fx > 0 ? (fobUsd / fx) : 0;
+  const freightInsEur = Math.max(0, cifEur - fobEur);
+  const totalDutyPct = adPct + quotaPct;
+  const adCost = cifEur * (totalDutyPct / 100);
+  const portClear = port + clearance;
+  const finalDdp = cifEur + adCost + cbam + portClear + inland + marginEur;
+
   if (document.getElementById("ddp-cif-usd-res")) document.getElementById("ddp-cif-usd-res").innerText = `$${cifUsd.toFixed(2)}`;
   if (document.getElementById("res-cif")) document.getElementById("res-cif").innerText = `€${cifEur.toFixed(2)}`;
   if (document.getElementById("res-ad")) document.getElementById("res-ad").innerText = `€${adCost.toFixed(2)}`;
   if (document.getElementById("res-cbam-fwd")) document.getElementById("res-cbam-fwd").innerText = `€${cbam.toFixed(2)}`;
-  if (document.getElementById("res-port-fwd")) document.getElementById("res-port-fwd").innerText = `€${(port + clearance).toFixed(2)}`;
+  if (document.getElementById("res-port-fwd")) document.getElementById("res-port-fwd").innerText = `€${portClear.toFixed(2)}`;
   if (document.getElementById("res-inland-fwd")) document.getElementById("res-inland-fwd").innerText = `€${inland.toFixed(2)}`;
+  if (document.getElementById("res-margin-fwd")) document.getElementById("res-margin-fwd").innerText = `€${marginEur.toFixed(2)}`;
   if (document.getElementById("res-ddp")) document.getElementById("res-ddp").innerText = `€${finalDdp.toFixed(2)}`;
+
+  // 成本堆疊視覺條 (Cost Waterfall)
+  const wfBar = document.getElementById("ddpWaterfallBar");
+  const wfLeg = document.getElementById("ddpWaterfallLegend");
+  const wfTot = document.getElementById("ddpWaterfallTotalLabel");
+  if (wfTot) wfTot.innerText = `總落地 €${finalDdp.toFixed(2)} / MT`;
+  if (wfBar && wfLeg && finalDdp > 0) {
+    const segs = [
+      { label: "FOB Base", val: fobEur, color: "#1e3a8a" },
+      { label: "海運保險", val: freightInsEur, color: "#0284c7" },
+      { label: "關稅/AD", val: adCost, color: "#e11d48" },
+      { label: "CBAM", val: cbam, color: "#d97706" },
+      { label: "港口內陸", val: portClear + inland, color: "#475569" },
+      { label: "資金利潤", val: marginEur, color: "#6366f1" }
+    ].filter(s => s.val > 0);
+    wfBar.innerHTML = segs.map(s => {
+      const pct = (s.val / finalDdp) * 100;
+      return `<div title="${s.label}: €${s.val.toFixed(1)} (${pct.toFixed(1)}%)" style="width:${pct.toFixed(2)}%;background:${s.color};height:100%;"></div>`;
+    }).join("");
+    wfLeg.innerHTML = segs.map(s => {
+      const pct = (s.val / finalDdp) * 100;
+      return `<span class="inline-flex items-center gap-1"><span style="width:8px;height:8px;border-radius:2px;background:${s.color};display:inline-block;"></span><b>${s.label}</b> €${s.val.toFixed(0)} (${pct.toFixed(1)}%)</span>`;
+    }).join("");
+  }
+
+  // B-3 市況紅綠燈裁判儀表
+  const tlBox = document.getElementById("ddpTrafficLightBox");
+  if (tlBox) {
+    const exw = getLatestB3EuExwEur();
+    const diff = finalDdp - exw;
+    if (finalDdp <= exw - 50) {
+      tlBox.className = "p-3.5 rounded-xl border border-emerald-300 bg-emerald-100 text-emerald-950 text-xs font-semibold flex flex-wrap items-center justify-between gap-2";
+      tlBox.innerHTML = `<span>🟢 <b>具價格甜頭</b>：我方 DDP (€${finalDdp.toFixed(0)}) 低於 B-3 北歐鋼廠 EXW (€${exw}) 達 <b>€${Math.abs(diff).toFixed(0)}/MT</b>（已越過 €50 甜頭門檻）。</span><span class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[11px] font-bold">建議積極搶單</span>`;
+    } else if (finalDdp <= exw) {
+      tlBox.className = "p-3.5 rounded-xl border border-amber-300 bg-amber-100 text-amber-950 text-xs font-semibold flex flex-wrap items-center justify-between gap-2";
+      tlBox.innerHTML = `<span>🟡 <b>合理談判帶</b>：我方 DDP (€${finalDdp.toFixed(0)}) 較 B-3 北歐鋼廠 EXW (€${exw}) 便宜 <b>€${Math.abs(diff).toFixed(0)}/MT</b>（介於 EXW-€50 至 EXW）。</span><span class="px-2 py-0.5 rounded bg-amber-600 text-white text-[11px] font-bold">可議價爭取</span>`;
+    } else {
+      tlBox.className = "p-3.5 rounded-xl border border-rose-300 bg-rose-100 text-rose-950 text-xs font-semibold flex flex-wrap items-center justify-between gap-2";
+      tlBox.innerHTML = `<span>🔴 <b>缺乏競爭力</b>：我方 DDP (€${finalDdp.toFixed(0)}) 高於 B-3 北歐鋼廠 EXW (€${exw}) <b>+€${diff.toFixed(0)}/MT</b>，建議下修 FOB 或確認配額內稅率。</span><span class="px-2 py-0.5 rounded bg-rose-700 text-white text-[11px] font-bold">高價警示</span>`;
+    }
+  }
 }
+
 function applyLocalMillToTarget() {
   document.getElementById("ddp-target-ddp").value = numOrDefault("ddp-local-mill-price", 0) - numOrDefault("ddp-import-discount", 0);
   calcEUReverse();
 }
+
 function calcEUReverse() {
+  checkA4RangeGuardrails();
   const targetDdp = numOrDefault("ddp-target-ddp", 0);
-  const freightUsd = numOrDefault("ddp-freight-usd", 80);
-  const marginUsd = numOrDefault("ddp-lugano-margin", 5);
-  const fx = numOrDefault("ddp-fx", 1.05);
+  const freightUsd = numOrDefault("ddp-freight-usd", 85);
+  const insPct = numOrDefault("ddp-ins-pct", 0.25);
+  const marginEur = numOrDefault("ddp-lugano-margin", 25);
+  const fx = numOrDefault("ddp-fx", 1.06);
   const adPct = numOrDefault("ddp-ad-pct", 0);
-  const cbam = numOrDefault("ddp-cbam", 0);
-  const port = numOrDefault("ddp-port", 0);
-  const clearance = numOrDefault("ddp-clearance", 0);
-  const inland = numOrDefault("ddp-inland", 0);
-  const nonCifCosts = cbam + port + clearance + inland;
-  const adFactor = 1 + adPct / 100;
+  const quotaPct = numOrDefault("ddp-quota-pct", 0);
+  const cbam = numOrDefault("ddp-cbam", 15);
+  const port = numOrDefault("ddp-port", 28);
+  const clearance = numOrDefault("ddp-clearance", 5);
+  const inland = numOrDefault("ddp-inland", 35);
+
+  const nonCifCosts = cbam + port + clearance + inland + marginEur;
+  const totalDutyPct = adPct + quotaPct;
+  const adFactor = 1 + totalDutyPct / 100;
   const targetCifEur = adFactor > 0 ? (targetDdp - nonCifCosts) / adFactor : (targetDdp - nonCifCosts);
   const targetCifUsd = targetCifEur * fx;
-  const targetFobUsd = targetCifUsd - freightUsd - marginUsd;
+  const insFactor = 1 + insPct / 100;
+  const targetFobUsd = (targetCifUsd / insFactor) - freightUsd;
+  const estInsUsd = Math.max(0, targetCifUsd - (targetCifUsd / insFactor));
+
   const adLabelEl = document.getElementById("ddp-ad-formula-text");
   const adDivisorEl = document.getElementById("ddp-ad-divisor-text");
   const divisorStr = adFactor.toFixed(4).replace(/\.?0+$/, "");
-  if (adLabelEl) adLabelEl.innerText = `2. 扣除 ${adPct}% AD 稅率：`;
+  if (adLabelEl) adLabelEl.innerText = `2. 扣除 ${totalDutyPct}% 關稅/AD 稅率：`;
   if (adDivisorEl) adDivisorEl.innerText = `÷ ${divisorStr}`;
   if (document.getElementById("rev-non-cif-costs")) document.getElementById("rev-non-cif-costs").innerText = `- €${nonCifCosts.toFixed(2)}`;
   if (document.getElementById("rev-cif-eur")) document.getElementById("rev-cif-eur").innerText = `€${targetCifEur.toFixed(2)}`;
   if (document.getElementById("rev-cif-usd")) document.getElementById("rev-cif-usd").innerText = `$${targetCifUsd.toFixed(2)}`;
-  if (document.getElementById("rev-freight-margin")) document.getElementById("rev-freight-margin").innerText = `- $${(freightUsd + marginUsd).toFixed(2)}`;
+  if (document.getElementById("rev-freight-margin")) document.getElementById("rev-freight-margin").innerText = `- $${(freightUsd + estInsUsd).toFixed(2)}`;
   if (document.getElementById("rev-fob-usd")) document.getElementById("rev-fob-usd").innerText = `$${Math.max(0, targetFobUsd).toFixed(2)}`;
 }
+window.setA4QuotaPct = setA4QuotaPct;
+window.applyA4Preset = applyA4Preset;
+window.syncA4FromB3Market = syncA4FromB3Market;
 window.calcEUDDP = calcEUDDP;
 window.applyLocalMillToTarget = applyLocalMillToTarget;
 window.calcEUReverse = calcEUReverse;
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { calcEUDDP(); calcEUReverse(); });
+else { calcEUDDP(); calcEUReverse(); }
 })();
 
   </script>
@@ -5175,7 +5291,10 @@ window.B3_STATE = {
   chartCurrency: "USD",
   digestDays: 7,
   tableRegion: "ALL",
-  tableProduct: "ALL"
+  tableProduct: "ALL",
+  coreFlatOnly: true,
+  unifyUsd: false,
+  activeHashtag: ""
 };
 
 // ==================== 安全 API 回應與 JSON 斷尾復原工具 (V6.48) ====================
@@ -6210,6 +6329,81 @@ function copyNegotiationAmmo() {
   }).catch(() => alert(ammo));
 }
 
+const B3_STANDARD_HASHTAGS = [
+  { tag: "#歐盟配額", re: /歐盟配額|防衛配額|cat\.?\s*2|trq|safeguard|quota/i },
+  { tag: "#CBAM/ETS", re: /cbam|ets|碳排|碳價|碳邊境|carbon/i },
+  { tag: "#美國232", re: /232|美國關稅|section 232|usa|u\.s\./i },
+  { tag: "#墨西哥301", re: /墨西哥|301|mexico|melt\s*&\s*pour/i },
+  { tag: "#AISI產能", re: /aisi|產能利用率|capacity utilization/i },
+  { tag: "#鋼廠歲修", re: /歲修|減產|高爐|outage|maintenance|lead time|交期/i }
+];
+
+function extractSummaryHashtags(sumObj) {
+  const blob = [
+    ...(sumObj?.macroPolicy || []),
+    ...(sumObj?.steelDynamics || []),
+    ...(sumObj?.competitorMoves || []),
+    ...(sumObj?.taiwanAsia || []),
+    sumObj?.p15Action || ""
+  ].join(" ");
+  return B3_STANDARD_HASHTAGS.filter(h => h.re.test(blob)).map(h => h.tag);
+}
+
+function toggleB3HashtagFilter(tag) {
+  window.B3_STATE.activeHashtag = window.B3_STATE.activeHashtag === tag ? "" : tag;
+  renderMarketSummaries();
+}
+
+function renderB3Top4KpiCards() {
+  const grid = document.getElementById("b3Top4KpiGrid");
+  if (!grid) return;
+  const hist = getAllPriceHistory();
+  const latestBySym = {};
+  hist.forEach(h => {
+    if (!latestBySym[h.symbol] || h.date >= latestBySym[h.symbol].date) latestBySym[h.symbol] = h;
+  });
+  const fx = (typeof window.numOrDefault === "function" ? window.numOrDefault("ddp-fx", 1.06) : 1.06) || 1.06;
+
+  const usCrc = latestBySym["MB-STE-0185"]?.valueMt || latestBySym["STRR100"]?.valueMt || 1764;
+  const usCrcRaw = latestBySym["MB-STE-0185"]?.rawPrice || `$${usCrc.toLocaleString()}/MT`;
+  const euCrcEur = latestBySym["MB-STE-0026"]?.valueMt || latestBySym["STRRE00"]?.valueMt || 915;
+  const euCrcUsd = Math.round(euCrcEur * fx);
+  const usHrc = latestBySym["MB-STE-0184"]?.valueMt || latestBySym["STRRH00"]?.valueMt || 1050;
+  const euHrcEur = latestBySym["MB-STE-0028"]?.valueMt || latestBySym["STHRE00"]?.valueMt || 670;
+  const usSpread = Math.round(usCrc - usHrc);
+  const euSpreadEur = Math.round(euCrcEur - euHrcEur);
+
+  const sums = getAllMarketSummaries();
+  const sumBlob = JSON.stringify(sums[0] || {});
+  const aisiMatch = sumBlob.match(/(?:AISI|utilization|產能利用率)[^\d]{0,18}(\d{2}(?:\.\d+)?%)/i);
+  const etsMatch = sumBlob.match(/(?:EU\s*ETS|ETS|碳價)[^\d]{0,18}([€$]?\s?\d{2,3}(?:\.\d+)?)/i);
+  const aisiText = aisiMatch ? aisiMatch[1] : "待匯入 SBB";
+  const etsText = etsMatch ? etsMatch[1] : "待匯入 SBB";
+
+  grid.innerHTML = `
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
+      <div class="text-[11px] font-bold text-slate-500">🇺🇸 美國 CRC 主力指標</div>
+      <div class="text-2xl font-black text-blue-950 font-mono">$${Number(usCrc).toLocaleString()} <span class="text-xs font-normal text-slate-500">USD/MT</span></div>
+      <div class="text-[11px] text-slate-500 truncate">${escapeHtml(usCrcRaw)}</div>
+    </div>
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
+      <div class="text-[11px] font-bold text-slate-500">🇪🇺 北歐 CRC 主力指標</div>
+      <div class="text-2xl font-black text-emerald-900 font-mono">€${Number(euCrcEur).toLocaleString()} <span class="text-xs font-normal text-slate-500">EUR/MT</span></div>
+      <div class="text-[11px] text-slate-500 font-mono">折算約 <b>$${euCrcUsd.toLocaleString()} USD/MT</b> (@${fx})</div>
+    </div>
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
+      <div class="text-[11px] font-bold text-slate-500">⚖️ 美歐冷熱軋價差 (CR–HR Spread)</div>
+      <div class="text-2xl font-black text-indigo-900 font-mono">+$${usSpread.toLocaleString()} <span class="text-xs font-normal text-slate-500">US</span></div>
+      <div class="text-[11px] text-slate-500 font-mono">北歐冷熱軋價差：<b>+€${euSpreadEur.toLocaleString()}/MT</b></div>
+    </div>
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
+      <div class="text-[11px] font-bold text-slate-500">🏭 AISI 美國產能 ／ EU ETS 碳價</div>
+      <div class="text-xl font-black text-amber-900 font-mono">${escapeHtml(aisiText)} <span class="text-xs font-normal text-slate-400">|</span> ${escapeHtml(etsText)}</div>
+      <div class="text-[11px] text-slate-500">匯入 Platts SBB PDF 後自動擷取更新</div>
+    </div>
+  `;
+}
+
 function renderMarketSummaries() {
   syncLocalGeminiKeyInput();
   const sbbDateEl = document.getElementById("sbb-date");
@@ -6255,9 +6449,32 @@ function renderMarketSummaries() {
 
   const sent = chosen.quadrantSentiments || {};
   const ammoText = (chosen.negotiationAmmo || "").trim() || (chosen.p15Action ? "Current regional flat-rolled mill lead times remain extended with firm domestic offers; early booking is recommended to secure Q1/Q2 allocation." : "");
+  const hashtags = extractSummaryHashtags(chosen);
+  const activeTag = window.B3_STATE.activeHashtag || "";
+  const tagTimelineHtml = activeTag ? (() => {
+    const matchedSums = summaries.filter(s => extractSummaryHashtags(s).includes(activeTag));
+    return `
+      <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="font-extrabold text-amber-950 text-xs">🏷️ 議題追蹤時間軸：${escapeHtml(activeTag)}（共 ${matchedSums.length} 期）</span>
+          <button type="button" onclick="toggleB3HashtagFilter('')" class="text-[11px] font-bold text-amber-800 hover:underline">關閉篩選 ✕</button>
+        </div>
+        <div class="space-y-1.5 max-h-40 overflow-y-auto text-[11px] text-slate-700">
+          ${matchedSums.map(ms => `<div class="p-2 rounded bg-white border border-amber-200"><b>${escapeHtml(ms.date)}</b>｜${escapeHtml((ms.macroPolicy?.[0] || ms.steelDynamics?.[0] || ms.p15Action || "").slice(0, 120))}</div>`).join("")}
+        </div>
+      </div>
+    `;
+  })() : "";
 
   container.innerHTML = `
     ${autoNotice}
+    ${hashtags.length ? `
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-bold text-slate-500">🏷️ 議題標籤（點擊看演變）：</span>
+        ${hashtags.map(tag => `<button type="button" onclick="toggleB3HashtagFilter('${tag}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition ${activeTag === tag ? "bg-amber-600 text-white border-amber-600" : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-amber-50"}">${tag}</button>`).join("")}
+      </div>
+    ` : ""}
+    ${tagTimelineHtml}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
         <div class="flex items-center justify-between gap-2">
@@ -6289,8 +6506,14 @@ function renderMarketSummaries() {
       </div>
     </div>
     ${chosen.p15Action ? `
-      <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 leading-relaxed">
-        <span class="font-extrabold text-rose-800 mr-1">🎯 P15 業務行動建議：</span>${escapeHtml(chosen.p15Action)}
+      <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 leading-relaxed space-y-2">
+        <div><span class="font-extrabold text-rose-800 mr-1">🎯 P15 業務行動建議：</span>${escapeHtml(chosen.p15Action)}</div>
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-rose-200/70">
+          <span class="text-[11px] font-bold text-rose-800">⚡ 跨模組捷徑：</span>
+          <button type="button" onclick="switchView('calc-ddp')" class="px-2.5 py-1 rounded bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 text-[11px] font-bold">&rarr; 開啟 A-4 試算 DDP</button>
+          <button type="button" onclick="switchView('calc')" class="px-2.5 py-1 rounded bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 text-[11px] font-bold">&rarr; 開啟 A-1 北美報價</button>
+          <button type="button" onclick="setRegionFilter('北美'); switchView('customers');" class="px-2.5 py-1 rounded bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 text-[11px] font-bold">&rarr; 查看 B-1 美洲客戶</button>
+        </div>
       </div>
     ` : ""}
     ${ammoText ? `
@@ -6630,8 +6853,53 @@ function updateMarketDateBadge() {
   badgeEl.innerText = `📅 目前最新基準日：${maxDate}（歷史庫已累積 ${histCount} 筆｜${dbSource}）`;
 }
 
+function toggleB3CoreFlatOnly() {
+  window.B3_STATE.coreFlatOnly = !window.B3_STATE.coreFlatOnly;
+  const btn = document.getElementById("b3-core-flat-btn");
+  if (btn) {
+    btn.className = window.B3_STATE.coreFlatOnly
+      ? "px-2.5 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold shadow-sm"
+      : "px-2.5 py-1.5 bg-white border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold";
+    btn.innerText = window.B3_STATE.coreFlatOnly ? "🎯 僅看 P15 核心扁平材" : "🌐 顯示全部鋼品";
+  }
+  renderMarketPrices();
+}
+
+function toggleB3UnifyUsd() {
+  window.B3_STATE.unifyUsd = !window.B3_STATE.unifyUsd;
+  const btn = document.getElementById("b3-unify-usd-btn");
+  if (btn) {
+    btn.className = window.B3_STATE.unifyUsd
+      ? "px-2.5 py-1.5 bg-blue-900 text-white rounded-lg text-xs font-bold shadow-sm"
+      : "px-2.5 py-1.5 bg-white border border-slate-300 hover:bg-blue-50 text-slate-700 rounded-lg text-xs font-bold";
+  }
+  renderMarketPrices();
+}
+
+function toggleB3RowHistory(rowId, millText) {
+  const tr = document.getElementById(`b3-hist-row-${rowId}`);
+  if (!tr) return;
+  const isHidden = tr.classList.toggle("hidden");
+  if (!isHidden) {
+    const codeMatch = String(millText || "").match(/((?:MB-[A-Z]{3}-\d{4}|STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}))/);
+    const sym = codeMatch ? codeMatch[1] : "";
+    const hist = getAllPriceHistory()
+      .filter(h => sym ? h.symbol === sym : String(h.label || "").includes(String(millText || "").slice(0, 14)))
+      .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
+      .slice(0, 14);
+    const td = tr.querySelector("td");
+    if (td) {
+      td.innerHTML = hist.length > 0
+        ? `<div class="text-[11px] font-bold text-indigo-950 mb-1.5">📈 近 14 期歷史走勢（${escapeHtml(sym || millText)}）</div>
+           <div class="flex flex-wrap gap-2">${hist.map(h => `<span class="px-2 py-1 rounded bg-white border border-indigo-200 text-[11px] font-mono"><b>${escapeHtml(h.date)}</b>: ${escapeHtml(h.rawPrice || (h.unit === "EUR" ? "€" + h.valueMt : "$" + h.valueMt))}</span>`).join("")}</div>`
+        : `<div class="text-[11px] text-slate-500">暫無此品項近 14 期歷史序列（匯入更多日報後自動累加）。</div>`;
+    }
+  }
+}
+
 function renderMarketPrices() {
   updateMarketDateBadge();
+  renderB3Top4KpiCards();
   renderB3PeriodDigest();
   renderPriceTrendChart();
   renderMarketSummaries();
@@ -6687,8 +6955,13 @@ function renderMarketPrices() {
   let filtered = baseRows.filter(item => {
     if (globalReg !== "ALL" && item.region && !item.region.includes(globalReg)) return false;
     if (!regObj.match(item)) return false;
+    if (window.B3_STATE.coreFlatOnly) {
+      const pUp = String(item.product || "").toUpperCase();
+      const isCoreFlat = ["CR", "CRC", "HR", "HRC", "HDG", "HDG/GL", "GI", "GL", "EG", "ES"].some(k => pUp.includes(k));
+      if (!isCoreFlat) return false;
+    }
     if (curProdPill !== "ALL" && (item.product || "").toUpperCase() !== curProdPill) return false;
-    const isFm = String(item.mill || "").includes("(MB-STE-");
+    const isFm = String(item.mill || "").includes("(MB-STE-") || String(item.mill || "").includes("(STRR");
     if (srcFilter === "FM" && !isFm) return false;
     if (srcFilter === "TRIP" && isFm) return false;
     if (globalSearch && !JSON.stringify(item).toLowerCase().includes(globalSearch)) return false;
@@ -6711,22 +6984,61 @@ function renderMarketPrices() {
   });
 
   const cntBadge = document.getElementById("b3TableCountBadge");
-  if (cntBadge) cntBadge.innerText = `（共 ${filtered.length} 筆）`;
+  if (cntBadge) cntBadge.innerText = `（共 ${filtered.length} 筆${window.B3_STATE.unifyUsd ? "｜已折算 USD/MT" : ""}）`;
 
-  tbody.innerHTML = filtered.map(item => `
-    <tr class="hover:bg-slate-50 transition">
-      <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">
-        ${getB3MarketPriorityBadge(item)}
-        <span class="text-slate-700">${escapeHtml(item.country || item.region || "-")}</span>
-      </td>
-      <td class="py-2.5 px-4 font-semibold text-blue-900">
-        <span>${escapeHtml(item.mill || "-")}</span>
-      </td>
-      <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${escapeHtml(item.product || "-")}</span></td>
-      <td class="py-2.5 px-4 font-extrabold text-emerald-800 whitespace-nowrap">${escapeHtml(item.price || "-")}</td>
-      <td class="py-2.5 px-4 text-xs text-slate-600 leading-relaxed">${escapeHtml(item.note || "-")}</td>
-    </tr>
-  `).join("") || `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">無符合篩選條件的報價紀錄，請點選「重設篩選」。</td></tr>`;
+  const fx = (typeof window.numOrDefault === "function" ? window.numOrDefault("ddp-fx", 1.06) : 1.06) || 1.06;
+  const formatPriceCol = (item) => {
+    const raw = String(item.price || "-");
+    if (!window.B3_STATE.unifyUsd) return escapeHtml(raw);
+    const eurMatch = raw.match(/€\s*([0-9,]+(?:\.[0-9]+)?)/);
+    if (eurMatch) {
+      const valEur = parseFloat(eurMatch[1].replace(/,/g, ""));
+      const usdVal = Math.round(valEur * fx);
+      return `<span class="text-blue-900">$${usdVal.toLocaleString()}/MT</span> <span class="text-[10px] text-slate-400">(原 ${escapeHtml(raw)})</span>`;
+    }
+    return escapeHtml(raw);
+  };
+  const formatChangeNote = (noteStr) => {
+    const s = String(noteStr || "");
+    if (/漲跌\s*0\b|\(0\.00%\)|持平/.test(s)) {
+      return `<span class="text-slate-400">${escapeHtml(s)}</span>`;
+    }
+    if (/漲跌\s*-|-\d+\.\d+%/.test(s)) {
+      return `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">${escapeHtml(s)}</span>`;
+    }
+    if (/漲跌\s*[1-9]|\+\d+\.\d+%/.test(s)) {
+      return `<span class="inline-block px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 font-semibold">${escapeHtml(s)}</span>`;
+    }
+    return escapeHtml(s);
+  };
+
+  let lastGroup = "";
+  const rowsHtml = [];
+  filtered.forEach((item, idx) => {
+    const rank = getB3MarketPriorityRank(item);
+    const groupLabel = rank === 1 ? "🇺🇸 北美市場" : (rank <= 3 ? "🇪🇺 歐洲與英國市場" : "🌏 亞太與其他市場");
+    if (groupLabel !== lastGroup) {
+      lastGroup = groupLabel;
+      rowsHtml.push(`<tr class="bg-slate-100/90"><td colspan="5" class="py-1.5 px-4 text-xs font-extrabold text-slate-700">${groupLabel}</td></tr>`);
+    }
+    rowsHtml.push(`
+      <tr onclick="toggleB3RowHistory(${idx}, '${escapeHtml(String(item.mill || "")).replace(/'/g, "\\'")}')" class="hover:bg-blue-50/40 cursor-pointer transition">
+        <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">
+          ${getB3MarketPriorityBadge(item)}
+          <span class="text-slate-700">${escapeHtml(item.country || item.region || "-")}</span>
+        </td>
+        <td class="py-2.5 px-4 font-semibold text-blue-900">
+          <span>${escapeHtml(item.mill || "-")}</span> <span class="text-[10px] text-indigo-500 font-normal ml-1">▸走勢</span>
+        </td>
+        <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(item.product || "-")}</span></td>
+        <td class="py-2.5 px-4 text-right font-mono font-extrabold text-emerald-800 whitespace-nowrap">${formatPriceCol(item)}</td>
+        <td class="py-2.5 px-4 text-xs font-mono leading-relaxed">${formatChangeNote(item.note)}</td>
+      </tr>
+      <tr id="b3-hist-row-${idx}" class="hidden bg-indigo-50/50"><td colspan="5" class="p-3 border-b border-indigo-100"></td></tr>
+    `);
+  });
+
+  tbody.innerHTML = rowsHtml.join("") || `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">無符合篩選條件的報價紀錄，請點選「重設篩選」。</td></tr>`;
 }
 
 function handlePdfDragOver(event) {
@@ -7817,6 +8129,10 @@ window.renderMarketPrices = renderMarketPrices;
 window.handlePdfDragOver = handlePdfDragOver;
 window.handlePdfDragLeave = handlePdfDragLeave;
 window.handlePdfDrop = handlePdfDrop;
+window.toggleB3HashtagFilter = toggleB3HashtagFilter;
+window.toggleB3CoreFlatOnly = toggleB3CoreFlatOnly;
+window.toggleB3UnifyUsd = toggleB3UnifyUsd;
+window.toggleB3RowHistory = toggleB3RowHistory;
 window.copyNegotiationAmmo = copyNegotiationAmmo;
 window.getLatestMarketAssessmentDate = getLatestMarketAssessmentDate;
 window.upsertMarketSummaryObject = upsertMarketSummaryObject;
@@ -8992,6 +9308,10 @@ function renderExecutiveDashboard() {
   const euCrDom = latestBySym["MB-STE-0026"]?.priceMt || 915;
   const euCrImp = latestBySym["MB-STE-0044"]?.priceMt || 725;
   const cnCrExp = latestBySym["MB-STE-0145"]?.priceMt || 542.5;
+  const cmeInfo = typeof getCmeFuturesSummary === "function" ? getCmeFuturesSummary() : null;
+  const cmeTagHtml = cmeInfo && cmeInfo.hasData
+    ? `<span class="font-bold ${cmeInfo.diffMt < 0 ? "text-amber-800" : "text-emerald-800"}">CME 5–6月期貨：${cmeInfo.diffMt < 0 ? "逆價差" : "正價差"} ${cmeInfo.diffMt >= 0 ? "+" : "-"}$${Math.abs(cmeInfo.diffMt)}（${cmeInfo.diffMt < 0 ? "美客偏觀望" : "美客補庫意願強"}｜隱含CR $${cmeInfo.impliedCrcMt.toLocaleString()}）</span>`
+    : `<span class="text-slate-500">CME 5–6月期貨：待輸入 M+5/M+6 報價</span>`;
 
   const rawTrackers = Array.isArray(window.DB?.trackers) ? window.DB.trackers : [];
   const enrichedTrackers = typeof enrichTrackerRuntime === "function" ? rawTrackers.map(enrichTrackerRuntime) : rawTrackers;
@@ -9023,6 +9343,10 @@ function renderExecutiveDashboard() {
         <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">美國無 AD</span>
       </div>
       <div class="text-2xl font-black text-emerald-950">$${Number(usCrPrice).toLocaleString()} <span class="text-xs font-normal text-slate-500">USD/MT (美本土 CR)</span></div>
+      <div class="text-[11px] flex items-center justify-between gap-1 bg-emerald-50/90 px-2 py-1 rounded border border-emerald-200/80">
+        ${cmeTagHtml}
+        <button type="button" onclick="event.stopPropagation(); openCmeFuturesModal();" title="編輯 CME 5–6 月期貨報價" class="px-1.5 py-0.5 rounded bg-white border border-emerald-300 hover:bg-emerald-100 text-[10px] font-bold shrink-0">✏️</button>
+      </div>
       <div class="text-xs text-slate-600">北歐本土 <b>€${euCrDom}</b>｜北歐進口 <b>€${euCrImp}</b>｜中國出口 <b>$${cnCrExp}</b></div>
     </div>
 
@@ -12268,7 +12592,7 @@ function saveDraftToLocal() {
   }
   localStorage.setItem("p15_db_draft", JSON.stringify(window.DB));
   document.getElementById("publishBar")?.classList.remove("hidden");
-  if (typeof autoSyncMasterDbFile === "function") autoSyncMasterDbFile();
+  if (typeof markMasterDbDirty === "function") markMasterDbDirty();
 }
 
 function discardDraft() {
@@ -12469,6 +12793,91 @@ function deepMergeDatabases(remoteDb, localDb) {
 // ==================== P15_Master_DB.json 自動直寫同步與匯出還原 ====================
 window.__P15_MASTER_FILE_HANDLE__ = null;
 
+const P15_GDRIVE_URL_KEY = "p15_gdrive_folder_url";
+window.__P15_DIRTY_COUNT__ = 0;
+
+function updateMasterDbDirtyBadge() {
+  const badge = document.getElementById("masterDbDirtyBadge");
+  const count = Number(window.__P15_DIRTY_COUNT__ || 0);
+  if (badge) {
+    if (count > 0) {
+      badge.innerText = count > 99 ? "99+" : String(count);
+      badge.classList.remove("hidden");
+      badge.classList.add("flex");
+    } else {
+      badge.classList.add("hidden");
+      badge.classList.remove("flex");
+    }
+  }
+}
+
+function showMasterDbToast(message, autoFadeMs = 0, showActions = true) {
+  const toast = document.getElementById("masterDbFloatingToast");
+  const txt = document.getElementById("masterDbFloatingToastText");
+  const actions = document.getElementById("masterDbFloatingToastActions");
+  if (!toast || !txt) return;
+  txt.innerText = message;
+  if (actions) actions.classList.toggle("hidden", !showActions);
+  toast.classList.remove("hidden");
+  if (window.__P15_TOAST_TIMER__) clearTimeout(window.__P15_TOAST_TIMER__);
+  if (autoFadeMs > 0) {
+    window.__P15_TOAST_TIMER__ = setTimeout(() => {
+      toast.classList.add("hidden");
+    }, autoFadeMs);
+  }
+}
+
+function dismissMasterDbToast() {
+  document.getElementById("masterDbFloatingToast")?.classList.add("hidden");
+}
+
+function resetMasterDbDirty(autoSynced = false) {
+  window.__P15_DIRTY_COUNT__ = 0;
+  updateMasterDbDirtyBadge();
+  if (autoSynced) {
+    showMasterDbToast("✅ 已自動寫入本機 P15_Master_DB.json", 4000, false);
+  } else {
+    dismissMasterDbToast();
+  }
+}
+
+async function markMasterDbDirty() {
+  window.__P15_DIRTY_COUNT__ = Number(window.__P15_DIRTY_COUNT__ || 0) + 1;
+  updateMasterDbDirtyBadge();
+  if (window.__P15_MASTER_FILE_HANDLE__) {
+    const ok = await autoSyncMasterDbFile();
+    if (ok) {
+      resetMasterDbDirty(true);
+      return;
+    }
+  }
+  showMasterDbToast(`✅ 新資料已存入瀏覽器（共 ${window.__P15_DIRTY_COUNT__} 筆待備份）`, 0, true);
+}
+
+window.addEventListener("beforeunload", (e) => {
+  if (Number(window.__P15_DIRTY_COUNT__ || 0) > 0) {
+    e.preventDefault();
+    e.returnValue = "您尚有未匯出至 P15_Master_DB.json 的異動資料，確定要離開嗎？";
+    return e.returnValue;
+  }
+});
+
+function saveMasterDbGdriveUrl(val) {
+  const clean = String(val || "").trim();
+  if (clean) localStorage.setItem(P15_GDRIVE_URL_KEY, clean);
+  else localStorage.removeItem(P15_GDRIVE_URL_KEY);
+}
+
+function openMasterDbGdriveFolder() {
+  const saved = (localStorage.getItem(P15_GDRIVE_URL_KEY) || "").trim();
+  if (saved) {
+    window.open(saved, "_blank", "noopener,noreferrer");
+  } else {
+    window.open("https://drive.google.com", "_blank", "noopener,noreferrer");
+    alert("💡 尚未設定專屬 Google Drive 資料夾網址，已為您開啟 Google Drive 首頁。\n您可於「💾 大資料庫同步」視窗貼上專屬資料夾連結，下次即可一鍵直達！");
+  }
+}
+
 function openMasterDbSyncModal() {
   const statusEl = document.getElementById("masterDbBindStatus");
   if (statusEl) {
@@ -12478,13 +12887,15 @@ function openMasterDbSyncModal() {
       statusEl.innerText = `✅ 已綁定：${window.__P15_MASTER_FILE_HANDLE__.name}（異動時自動直寫）`;
     }
   }
+  const gdInput = document.getElementById("masterDbGdriveUrlInput");
+  if (gdInput) gdInput.value = localStorage.getItem(P15_GDRIVE_URL_KEY) || "";
   openModal("masterDbSyncModal");
 }
 
 async function bindMasterDbFileHandle() {
   const statusEl = document.getElementById("masterDbBindStatus");
   if (typeof window.showSaveFilePicker !== "function") {
-    alert("⚠️ 目前瀏覽器不支援 File System Access API（建議使用 Chrome / Edge 桌面版），請改用「一鍵匯出完整大資料庫」。");
+    alert("⚠️ 目前瀏覽器不支援 File System Access API（建議使用 Chrome / Edge 桌面版），請改用「立即匯出 P15_Master_DB.json」。");
     return;
   }
   try {
@@ -12493,7 +12904,8 @@ async function bindMasterDbFileHandle() {
       types: [{ description: "P15 Master Database JSON", accept: { "application/json": [".json"] } }]
     });
     window.__P15_MASTER_FILE_HANDLE__ = handle;
-    await autoSyncMasterDbFile();
+    const ok = await autoSyncMasterDbFile();
+    if (ok) resetMasterDbDirty(true);
     if (statusEl) statusEl.innerText = `✅ 已綁定並同步：${handle.name}`;
   } catch (err) {
     if (err.name !== "AbortError") {
@@ -12504,29 +12916,41 @@ async function bindMasterDbFileHandle() {
 
 async function autoSyncMasterDbFile() {
   const handle = window.__P15_MASTER_FILE_HANDLE__;
-  if (!handle || !window.DB) return;
+  if (!handle || !window.DB) return false;
   try {
     const payload = Object.assign({ cmeHrcForward: [] }, window.DB);
     const writable = await handle.createWritable();
     await writable.write(JSON.stringify(payload, null, 2));
     await writable.close();
+    return true;
   } catch (err) {
     console.warn("P15_Master_DB.json 自動直寫略過:", err);
+    return false;
   }
 }
 
-function exportMasterDatabaseJson() {
+function triggerMasterDbDownload(filename) {
   const payload = Object.assign({ cmeHrcForward: [] }, window.DB || {});
   const jsonStr = JSON.stringify(payload, null, 2);
   const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `P15_Master_DB_${new Date().toISOString().slice(0, 10).replace(/-/g, "")}.json`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+function exportMasterDatabaseFixed() {
+  triggerMasterDbDownload("P15_Master_DB.json");
+  resetMasterDbDirty(false);
+}
+
+function exportMasterDatabaseJson() {
+  triggerMasterDbDownload(`P15_Master_DB_${new Date().toISOString().slice(0, 10).replace(/-/g, "")}.json`);
+  resetMasterDbDirty(false);
 }
 
 function handleMasterDbRestoreDrop(e) {
@@ -12558,9 +12982,15 @@ async function processMasterDbRestoreFile(file) {
 }
 
 window.mergeMasterDatabase = mergeMasterDatabase;
+window.markMasterDbDirty = markMasterDbDirty;
+window.resetMasterDbDirty = resetMasterDbDirty;
+window.dismissMasterDbToast = dismissMasterDbToast;
+window.saveMasterDbGdriveUrl = saveMasterDbGdriveUrl;
+window.openMasterDbGdriveFolder = openMasterDbGdriveFolder;
 window.openMasterDbSyncModal = openMasterDbSyncModal;
 window.bindMasterDbFileHandle = bindMasterDbFileHandle;
 window.autoSyncMasterDbFile = autoSyncMasterDbFile;
+window.exportMasterDatabaseFixed = exportMasterDatabaseFixed;
 window.exportMasterDatabaseJson = exportMasterDatabaseJson;
 window.handleMasterDbRestoreDrop = handleMasterDbRestoreDrop;
 window.handleMasterDbRestoreSelect = handleMasterDbRestoreSelect;
@@ -12683,6 +13113,76 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+function getCmeFuturesSummary() {
+  const hist = Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
+  const latestBySym = {};
+  hist.forEach(h => {
+    if (!latestBySym[h.symbol] || h.date >= latestBySym[h.symbol].date) latestBySym[h.symbol] = h;
+  });
+  const usCrc = Number(latestBySym["MB-STE-0185"]?.valueMt || latestBySym["MB-STE-0185"]?.priceMt || 1764);
+  const usHrc = Number(latestBySym["MB-STE-0184"]?.valueMt || latestBySym["MB-STE-0184"]?.priceMt || 1050);
+  const usSpread = Math.max(0, usCrc - usHrc);
+
+  const list = Array.isArray(window.DB?.cmeHrcForward) ? window.DB.cmeHrcForward : [];
+  const latest = list[0];
+  if (!latest || !(Number(latest.priceMt) > 0)) {
+    return { hasData: false, usCrc, usHrc, usSpread };
+  }
+  const cmeMt = Math.round(Number(latest.priceMt));
+  const diffMt = Math.round(cmeMt - usHrc);
+  const impliedCrcMt = Math.round(cmeMt + usSpread);
+  return { hasData: true, rawVal: latest.rawVal, unit: latest.unit, cmeMt, diffMt, usCrc, usHrc, usSpread, impliedCrcMt };
+}
+
+function openCmeFuturesModal() {
+  const list = Array.isArray(window.DB?.cmeHrcForward) ? window.DB.cmeHrcForward : [];
+  const latest = list[0];
+  const inp = document.getElementById("cme-hrc-input");
+  const unitSel = document.getElementById("cme-hrc-unit");
+  if (inp) inp.value = latest?.rawVal ? String(latest.rawVal) : "";
+  if (unitSel) unitSel.value = latest?.unit || "st";
+  openModal("cmeFuturesModal");
+}
+
+function saveCmeFuturesForward() {
+  const rawVal = parseFloat(document.getElementById("cme-hrc-input")?.value || "");
+  const unit = document.getElementById("cme-hrc-unit")?.value || "st";
+  if (!Number.isFinite(rawVal) || rawVal <= 0) {
+    alert("請輸入有效的 CME HRC 期貨價格數字。");
+    return;
+  }
+  const priceMt = unit === "st" ? Math.round(rawVal * 1.102311) : Math.round(rawVal);
+  if (!window.DB) window.DB = {};
+  window.DB.cmeHrcForward = [{
+    updatedAt: new Date().toISOString().slice(0, 10),
+    rawVal,
+    unit,
+    priceMt
+  }];
+  saveDraftToLocal();
+  closeModal("cmeFuturesModal");
+  renderExecutiveDashboard();
+  if (typeof updateA1CmeFuturesHint === "function") updateA1CmeFuturesHint();
+}
+
+function updateA1CmeFuturesHint(cfrInput) {
+  const el = document.getElementById("a1CmePsychologyText");
+  if (!el) return;
+  const info = getCmeFuturesSummary();
+  if (!info.hasData) {
+    el.innerText = "尚未輸入北美 CME HRC 5–6 月期貨報價（可於 S-0 美國現貨旁點擊 ✏️ 快速輸入）。";
+    return;
+  }
+  const ourCfr = Number.isFinite(cfrInput) ? cfrInput : (parseFloat(String(document.getElementById("total-cfr")?.innerText || "").replace(/[^0-9.]/g, "")) || 870);
+  const gap = Math.round(info.impliedCrcMt - ourCfr);
+  const mood = info.diffMt < 0 ? `期貨呈逆價差 -$${Math.abs(info.diffMt)}/MT（美客採購偏保守觀望）` : `期貨呈正價差 +$${info.diffMt}/MT（美客補庫意願強）`;
+  el.innerHTML = `5–6 月隱含美廠冷軋價約 <b>$${info.impliedCrcMt.toLocaleString()}/MT</b>（${mood}），較我方目前 A-1 CFR 試算價 <b>$${ourCfr.toFixed(0)}/MT</b> ${gap >= 0 ? `仍有 <b class="text-emerald-700">+$${gap.toLocaleString()}/MT 價差空間</b>` : `高出 <b class="text-rose-700">$${Math.abs(gap).toLocaleString()}/MT</b>，建議留意美盤回檔風險`}。`;
+}
+
+window.getCmeFuturesSummary = getCmeFuturesSummary;
+window.openCmeFuturesModal = openCmeFuturesModal;
+window.saveCmeFuturesForward = saveCmeFuturesForward;
+window.updateA1CmeFuturesHint = updateA1CmeFuturesHint;
 window.escapeHtml = escapeHtml;
 window.numVal = numVal;
 window.renderAllViews = renderAllViews;
