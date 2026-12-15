@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.49-A (Security Hardened)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.49-B (Security Hardened)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -28,7 +28,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.49-A (Security Hardened) 高階戰情指揮中心＋Net-Back套利＋免費情報庫</p>
+        <p class="text-xs text-slate-500">V6.49-B (Security Hardened) 高階戰情指揮中心＋360° 客戶抽屜＋聚合地圖＋B-1↔C-1雙向連動</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -57,7 +57,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.49-A (Security Hardened)</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.49-B (Security Hardened)</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -178,8 +178,20 @@
           </div>
         </div>
 
+        <!-- 🚦 S-0 頂部紅綠燈行動預警列 (V6.49-B) -->
+        <div id="s0TrafficAlertBar" class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2" id="s0TrafficAlertPills"></div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="s0LiveFxBadge" class="text-[11px] font-mono text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">匯率快取載入中...</span>
+            <button type="button" onclick="fetchLiveExchangeRates(true)" class="px-2.5 py-1 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg text-[11px] shadow-sm">🔄 刷新匯率並連動 A-4</button>
+          </div>
+        </div>
+
         <!-- 第一區：四大即時戰情紅綠燈卡片 -->
         <div id="s0KpiCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- 第一之二區：B-3 自動餵送雷達（交期溫度計／AISI／ETS）＋ AI 情報提煉牆 ＋ B-2 本季快照 (V6.49-B) -->
+        <div id="s0CockpitIntelligenceRow" class="grid grid-cols-1 lg:grid-cols-12 gap-4"></div>
 
         <!-- 第二區：全球五大市場「Net-Back 淨回推 FOB」橫向套利羅盤 -->
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
@@ -1005,72 +1017,169 @@
         </div>
       </section>
 
-      <!-- B-1 客戶概況與數位名片聯絡人庫 -->
+      <!-- B-1 客戶概況、SWOT 與 C54 貿易救濟追蹤 -->
       <section id="view-customers" class="hidden space-y-4">
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3.5">
-          <div class="flex flex-wrap justify-between items-center gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-base font-bold text-slate-900">B-1 | 客戶概況、聯絡人名冊與數位名片庫</h2>
-              <span id="customerCount" class="text-xs font-bold text-blue-900"></span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <!-- 檢視切換：依公司 vs 全部名片牆 -->
-              <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs">
-                <button type="button" id="b1-vmode-COMPANY" onclick="setB1ViewMode('COMPANY')" class="px-3 py-1.5 font-bold bg-blue-900 text-white">🏢 依公司檢視</button>
-                <button type="button" id="b1-vmode-CARDS" onclick="setB1ViewMode('CARDS')" class="px-3 py-1.5 font-semibold bg-white text-slate-700 hover:bg-slate-100">📇 全部名片牆</button>
+        <!-- B-1 頂部固定子頁籤分流 -->
+        <div class="bg-white px-4 py-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+            <button type="button" id="b1-subtab-CUST" onclick="setB1SubTab('CUST')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-blue-900 text-white shadow-sm transition">👥 客戶動態與名片</button>
+            <button type="button" id="b1-subtab-SWOT" onclick="setB1SubTab('SWOT')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🎯 市場選點與 SWOT</button>
+            <button type="button" id="b1-subtab-C54" onclick="setB1SubTab('C54')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition inline-flex items-center gap-1.5">
+              <span>🚨 C54 每週貿易救濟</span>
+              <span id="b1C54NewBadge" class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black leading-none">NEW</span>
+            </button>
+            <button type="button" id="b1-subtab-ARCHIVE" onclick="setB1SubTab('ARCHIVE')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">📚 歷史政策歸檔</button>
+          </div>
+          <div class="text-[11px] text-slate-500 font-semibold" id="b1SubTabHint">3 行客戶摘要卡片牆 ＋ 右側 360° 客戶戰情抽屜</div>
+        </div>
+
+        <!-- 子頁籤 1：👥 客戶動態與名片 -->
+        <div id="b1CustPanel" class="space-y-4">
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3.5">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-bold text-slate-900">B-1 | 客戶動態摘要牆與數位名片庫</h2>
+                <span id="customerCount" class="text-xs font-bold text-blue-900"></span>
               </div>
-              <button type="button" onclick="openBusinessCardModal()" class="px-3.5 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">📇 AI 批量掃描 / 新增名片</button>
-              <button type="button" onclick="exportContactsCsv()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">↓ 匯出通訊錄</button>
-              <button type="button" onclick="resetB1Filters()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">重設</button>
-              <button onclick="openModal('importReportModal')" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm">📥 匯入情報包</button>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs">
+                  <button type="button" id="b1-vmode-COMPANY" onclick="setB1ViewMode('COMPANY')" class="px-3 py-1.5 font-bold bg-blue-900 text-white">🏢 依公司檢視</button>
+                  <button type="button" id="b1-vmode-CARDS" onclick="setB1ViewMode('CARDS')" class="px-3 py-1.5 font-semibold bg-white text-slate-700 hover:bg-slate-100">📇 全部名片牆</button>
+                </div>
+                <button type="button" onclick="openBusinessCardModal()" class="px-3.5 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm">📇 三步名片歸戶精靈</button>
+                <button type="button" onclick="exportContactsCsv()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">↓ 匯出通訊錄</button>
+                <button type="button" onclick="resetB1Filters()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">重設</button>
+                <button onclick="openModal('importReportModal')" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm">📥 匯入情報包</button>
+              </div>
+            </div>
+
+            <!-- 快篩膠囊（A 級主力 / 逾 60 天未聯絡 / 近期有動態） -->
+            <div id="b1QuickFilterPills" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+
+            <!-- 國別快速膠囊列（依所選區域動態統計各國客戶數） -->
+            <div id="b1CountryPills" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- 國別下拉 ＋ 即時搜尋 ＋ 決策角色 ＋ 排序 -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+              <div class="md:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">國別篩選</label>
+                <select id="b1CountrySelect" onchange="setB1CountryFilter(this.value)" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold"></select>
+              </div>
+              <div class="md:col-span-4">
+                <label class="block font-bold text-slate-700 mb-1">客戶名稱 / 聯絡人姓名 / 職稱 / Email 快搜</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="b1CustomerSearchInput" type="text" oninput="renderCustomers()" placeholder="🔎 搜公司、人名（Grant、Kevin）、職稱、Email..." class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <button type="button" onclick="document.getElementById('b1CustomerSearchInput').value=''; renderCustomers();" class="px-2.5 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-600 rounded-lg font-semibold shrink-0">清除</button>
+                </div>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">聯絡人角色</label>
+                <select id="b1RoleFilter" onchange="renderCustomers()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+                  <option value="ALL">全部角色窗口</option>
+                  <option value="EXEC">👑 採購決策 (CEO/VP)</option>
+                  <option value="PROC">💰 採購議價 (Buyer)</option>
+                  <option value="TECH">🔧 技術品管 (QA/Tech)</option>
+                  <option value="LOGI">📦 船務跟單 (Logistics)</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">互動類型</label>
+                <select id="interactionModeFilter" onchange="renderCustomers()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+                  <option value="ALL">全部互動類型</option>
+                  <option value="✈️ 出差拜訪">✈️ 出差拜訪</option>
+                  <option value="🏢 客戶來訪">🏢 客戶來訪</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">排序方式</label>
+                <select id="b1SortSelect" onchange="renderCustomers()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+                  <option value="DATE_DESC">最近訪談新→舊</option>
+                  <option value="NAME_ASC">名稱 A→Z</option>
+                  <option value="CONTACTS_DESC">聯絡人數多→少</option>
+                </select>
+              </div>
             </div>
           </div>
+          <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
 
-          <!-- 國別快速膠囊列（依所選區域動態統計各國客戶數） -->
-          <div id="b1CountryPills" class="flex flex-wrap gap-1.5"></div>
-
-          <!-- 國別下拉 ＋ 個別客戶/聯絡人名/職稱/Email即時搜尋 ＋ 決策角色 ＋ 排序 -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
-            <div class="md:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">國別篩選</label>
-              <select id="b1CountrySelect" onchange="setB1CountryFilter(this.value)" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold"></select>
-            </div>
-            <div class="md:col-span-4">
-              <label class="block font-bold text-slate-700 mb-1">客戶名稱 / 聯絡人姓名 / 職稱 / Email 快搜</label>
-              <div class="flex items-center gap-1.5">
-                <input id="b1CustomerSearchInput" type="text" oninput="renderCustomers()" placeholder="🔎 搜公司、人名（Grant、Kevin）、職稱、Email..." class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                <button type="button" onclick="document.getElementById('b1CustomerSearchInput').value=''; renderCustomers();" class="px-2.5 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-600 rounded-lg font-semibold shrink-0">清除</button>
+        <!-- 子頁籤 2：🎯 市場選點與 SWOT（國別燈號摘要牆） -->
+        <div id="b1SwotPanel" class="hidden space-y-4">
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">🎯 市場選點與 SWOT 國別燈號摘要牆</h3>
+                <p class="text-xs text-slate-500 mt-0.5">置頂顯示歐盟、英國、美國、巴西等 P15 主力遠洋市場；點擊任一國家卡片即可於右側展開完整 SWOT 分析、主力規格與歷史政策沿革。</p>
               </div>
+              <button type="button" onclick="copyC1SwotSummary()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">📋 複製 SWOT 摘要</button>
             </div>
-            <div class="md:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">聯絡人角色</label>
-              <select id="b1RoleFilter" onchange="renderCustomers()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold">
-                <option value="ALL">全部角色窗口</option>
-                <option value="EXEC">👑 決策拍板 (CEO/VP)</option>
-                <option value="PROC">💰 採購議價 (Buyer)</option>
-                <option value="TECH">🔬 技術品保 (QA/Tech)</option>
-                <option value="LOGI">🚢 物流報關 (Logistics)</option>
-              </select>
-            </div>
-            <div class="md:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">互動類型</label>
-              <select id="interactionModeFilter" onchange="renderCustomers()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold">
-                <option value="ALL">全部互動類型</option>
-                <option value="✈️ 出差拜訪">✈️ 出差拜訪</option>
-                <option value="🏢 客戶來訪">🏢 客戶來訪</option>
-              </select>
-            </div>
-            <div class="md:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">排序方式</label>
-              <select id="b1SortSelect" onchange="renderCustomers()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold">
-                <option value="DATE_DESC">最近訪談新→舊</option>
-                <option value="NAME_ASC">名稱 A→Z</option>
-                <option value="CONTACTS_DESC">聯絡人數多→少</option>
-              </select>
-            </div>
+            <div id="b1SwotSummaryWall" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
           </div>
         </div>
-        <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- 子頁籤 3：🚨 C54 每週貿易救濟（三行快讀卡片） -->
+        <div id="b1C54Panel" class="hidden space-y-4">
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">🚨 C54 每週貿易救濟戰情（三行快讀卡片）</h3>
+                <p class="text-xs text-slate-500 mt-0.5">標記為「🔴 立即影響報價」的案件會自動同步推送至 S-0 決策駕駛艙頂部紅綠燈預警列。</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <button type="button" id="b1C54P15FilterBtn" onclick="toggleB1C54P15Filter()" class="px-3 py-1.5 rounded-lg font-bold bg-blue-900 text-white shadow-sm">⭐ 只看 P15 泛冷軋＆遠洋（開啟）</button>
+                <input id="b1C54SearchInput" type="text" oninput="renderB1C54Cards()" placeholder="🔎 搜國別 / 產品 / 稅率..." class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white w-48" />
+                <button type="button" onclick="switchView('policy')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold">📂 前往 C-1 同步 Excel</button>
+              </div>
+            </div>
+            <div id="b1C54CardsContainer" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- 子頁籤 4：📚 歷史政策歸檔（逾 14 天自動歸入） -->
+        <div id="b1ArchivePanel" class="hidden space-y-4">
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">📚 歷史政策歸檔（逾 14 天自動歸入）</h3>
+                <p class="text-xs text-slate-500 mt-0.5">保留所有超過 14 天之歷史 C54 貿易救濟與各國關稅異動紀錄，隨時可查閱追溯。</p>
+              </div>
+              <input id="b1ArchiveSearchInput" type="text" oninput="renderB1ArchiveCards()" placeholder="🔎 搜尋歷史歸檔案件..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white w-56" />
+            </div>
+            <div id="b1ArchiveCardsContainer" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- 右側滑出：360° 客戶戰情抽屜 -->
+        <div id="b1CustomerDrawerBackdrop" onclick="closeB1CustomerDrawer()" class="fixed inset-0 bg-slate-900/40 z-40 hidden"></div>
+        <aside id="b1CustomerDrawer" class="fixed top-0 right-0 h-full w-full max-w-2xl bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-200 flex flex-col border-l border-slate-200">
+          <div class="px-5 py-4 bg-slate-900 text-white flex items-start justify-between gap-3">
+            <div>
+              <div id="b1DrawerBadge" class="text-[11px] font-bold text-blue-300"></div>
+              <h3 id="b1DrawerTitle" class="text-lg font-extrabold"></h3>
+              <div id="b1DrawerSub" class="text-xs text-slate-300 mt-0.5"></div>
+            </div>
+            <button type="button" onclick="closeB1CustomerDrawer()" class="text-slate-300 hover:text-white text-2xl leading-none px-1">&times;</button>
+          </div>
+          <div class="px-5 py-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap gap-1.5 text-xs">
+            <button type="button" id="b1-dtab-TIMELINE" onclick="setB1DrawerTab('TIMELINE')" class="px-3 py-1.5 rounded-lg font-bold bg-blue-900 text-white">⚡ 動態與歷史時間軸</button>
+            <button type="button" id="b1-dtab-CONTACTS" onclick="setB1DrawerTab('CONTACTS')" class="px-3 py-1.5 rounded-lg font-bold bg-white text-slate-700 hover:bg-slate-200">📇 綁定名片與決策圖</button>
+            <button type="button" id="b1-dtab-ORDERS" onclick="setB1DrawerTab('ORDERS')" class="px-3 py-1.5 rounded-lg font-bold bg-white text-slate-700 hover:bg-slate-200">📦 接單偏好與跨模組捷徑</button>
+          </div>
+          <div id="b1DrawerBody" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs"></div>
+        </aside>
+
+        <!-- 右側滑出：市場選點與 SWOT 詳情抽屜 -->
+        <div id="b1SwotDrawerBackdrop" onclick="closeB1SwotDrawer()" class="fixed inset-0 bg-slate-900/40 z-40 hidden"></div>
+        <aside id="b1SwotDrawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-200 flex flex-col border-l border-slate-200">
+          <div class="px-5 py-4 bg-blue-950 text-white flex items-start justify-between gap-3">
+            <div>
+              <div id="b1SwotDrawerBadge" class="text-[11px] font-bold text-amber-300">市場選點與 SWOT 深度分析</div>
+              <h3 id="b1SwotDrawerTitle" class="text-lg font-extrabold"></h3>
+            </div>
+            <button type="button" onclick="closeB1SwotDrawer()" class="text-slate-300 hover:text-white text-2xl leading-none px-1">&times;</button>
+          </div>
+          <div id="b1SwotDrawerBody" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs"></div>
+        </aside>
       </section>
 
       <!-- B-2 遠國接單（預設最新季 ＋ 最新交期靠左 ＋ 上下雙向地區連動 ＋ 佔比圓餅圖與長條圖） -->
@@ -1470,130 +1579,126 @@
         <div id="b4OpportunityGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- B-5 全球客戶、競爭鋼廠產能與物流戰情地圖 -->
-      <section id="view-map" class="hidden space-y-4">
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
-          <div class="flex flex-wrap justify-between items-start gap-3">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-base font-bold text-slate-900">B-5 | 全球客戶、競爭鋼廠產能與物流輻射戰情地圖</h2>
-                <span id="b5LayerSummaryBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900 border border-blue-200"></span>
-              </div>
-              <p class="text-xs text-slate-500 mt-0.5">同圖疊加「客戶據點、主要競爭鋼廠（區分高爐/電爐產能）與卸貨港口」，支援 200/500 km 運輸圈測距與出差路線串聯。</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <button type="button" onclick="openAddMillModal()" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-600 text-white rounded-lg font-bold shadow-sm">🏭 AI 查詢 / 新增鋼廠</button>
-              <button onclick="focusMapRegion('ALL')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">🌐 全球</button>
-              <button onclick="focusMapRegion('NA')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">🇺🇸 北美</button>
-              <button onclick="focusMapRegion('EU')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">🇪🇺 歐/英</button>
-              <button onclick="focusMapRegion('ASIA')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">🇰🇷🇯🇵 日韓</button>
-              <button onclick="focusMapRegion('SEA')" class="px-2.5 py-1.5 bg-purple-100 hover:bg-purple-200 text-purple-950 rounded-lg font-bold">🇻🇳🇮🇳 東南亞/印度</button>
-              <button onclick="focusMapRegion('SA')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">🇧🇷 中南美</button>
-            </div>
+      <!-- B-5 全球客戶、競爭鋼廠產能與物流戰情地圖（全幅聚合 ＋ 右側情報抽屜） -->
+      <section id="view-map" class="hidden space-y-3">
+        <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-slate-900">B-5 | 全球互動戰情地圖（聚合點位 ＋ 三段情報抽屜）</h2>
+            <span id="b5LayerSummaryBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900 border border-blue-200"></span>
           </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" onclick="openAddMillModal()" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-600 text-white rounded-lg font-bold shadow-sm">🏭 AI 查詢 / 新增鋼廠</button>
+            <button type="button" onclick="clearMapRadiusRings()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold">⭕ 清除運輸圈</button>
+            <button type="button" id="b5-route-toggle-btn" onclick="toggleTripRoutePanel()" class="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-lg font-bold">✈️ 出差路線 (<span id="b5RouteCount">0</span>)</button>
+          </div>
+        </div>
 
-          <!-- 單一國別精準篩選＋自動飛躍列 -->
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-blue-50/60 px-3 py-2 rounded-xl border border-blue-200/80 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-extrabold text-blue-950">🌍 單一國別篩選與飛躍：</span>
-              <select id="b5CountryFilterSelect" onchange="setB5CountryFilter(this.value)" class="border border-blue-300 rounded-lg px-2.5 py-1 bg-white font-bold text-blue-950">
-                <option value="ALL">🌐 全部國家（不限國別）</option>
-                <option value="US">🇺🇸 美國 (USA)</option>
-                <option value="CA">🇨🇦 加拿大 (Canada)</option>
-                <option value="MX">🇲🇽 墨西哥 (Mexico)</option>
-                <option value="BR">🇧🇷 巴西 (Brazil)</option>
-                <option value="DE">🇩🇪 德國 (Germany)</option>
-                <option value="BE">🇧🇪 比利時 (Belgium)</option>
-                <option value="NL">🇳🇱 荷蘭 (Netherlands)</option>
-                <option value="IT">🇮🇹 義大利 (Italy)</option>
-                <option value="UK">🇬🇧 英國 (UK)</option>
-                <option value="KR">🇰🇷 韓國 (South Korea)</option>
-                <option value="JP">🇯🇵 日本 (Japan)</option>
-                <option value="VN">🇻🇳 越南 (Vietnam)</option>
-                <option value="IN">🇮🇳 印度 (India)</option>
-                <option value="ID">🇮🇩 印尼 (Indonesia)</option>
-                <option value="MY">🇲🇾 馬來西亞 (Malaysia)</option>
-                <option value="CN">🇨🇳 中國大陸 (China)</option>
-                <option value="ME">🇸🇦 中東 / 沙烏地 / 阿聯</option>
-              </select>
-              <label class="inline-flex items-center gap-1 text-slate-700 font-semibold cursor-pointer">
-                <input id="b5FilterAllLayersByCountry" type="checkbox" checked onchange="renderMapMarkers()" class="rounded text-blue-900" />
-                <span>同步過濾鋼廠與港口圖層</span>
-              </label>
-            </div>
+        <!-- 出差路線串聯器面板 -->
+        <div id="b5TripRoutePanel" class="hidden p-3 rounded-xl bg-amber-50/80 border border-amber-300 space-y-2 text-xs">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div class="font-extrabold text-amber-950">✈️ 出差拜訪路線串聯器</div>
             <div class="flex items-center gap-1.5">
-              <span id="b5CountryActiveBadge" class="text-[11px] font-bold text-blue-900"></span>
-              <button type="button" onclick="resetB5CountryFilter()" class="px-2 py-0.5 bg-white border border-blue-200 hover:bg-blue-100 text-blue-900 rounded font-semibold">重設國別</button>
+              <button type="button" onclick="copyTripRouteSummary()" class="px-2.5 py-1 bg-amber-800 hover:bg-amber-700 text-white rounded-lg font-bold">📋 複製路線與聯絡人</button>
+              <button type="button" onclick="clearTripRoute()" class="px-2.5 py-1 bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 rounded-lg font-semibold">清空路線</button>
+            </div>
+          </div>
+          <div id="b5TripRouteStopsList" class="text-slate-700"></div>
+        </div>
+
+        <!-- 全幅地圖容器 ＋ 頂部極簡浮動搜尋／篩選列 ＋ 左上角區域快飛膠囊 ＋ 右側滑出抽屜 -->
+        <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100" style="min-height: 580px;">
+          <!-- 左上角：區域快飛膠囊 ＋ 單選情境圖層切換 -->
+          <div class="absolute top-3 left-14 z-[400] flex flex-col gap-1.5 max-w-[calc(100%-5rem)] pointer-events-auto">
+            <div class="flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur px-2.5 py-1.5 rounded-xl shadow-md border border-slate-200 text-[11px]">
+              <button type="button" onclick="focusMapRegion('ALL')" class="px-2.5 py-1 rounded-lg font-bold bg-blue-900 text-white hover:bg-blue-800">🌍 全球</button>
+              <button type="button" onclick="focusMapRegion('EU')" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">🇪🇺 歐洲</button>
+              <button type="button" onclick="focusMapRegion('NA')" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">🇺🇸 北美</button>
+              <button type="button" onclick="focusMapRegion('SA')" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">🇧🇷 中南美與其他遠洋</button>
+              <span class="mx-1 text-slate-300">|</span>
+              <input id="b5SidebarSearch" type="text" oninput="renderMapMarkers()" placeholder="🔎 快搜客戶 / 鋼廠 / 港口..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-[11px] bg-white w-44" />
+              <select id="b5CountryFilterSelect" onchange="setB5CountryFilter(this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-white font-semibold">
+                <option value="ALL">🌐 全部國家</option>
+                <option value="US">🇺🇸 美國</option>
+                <option value="CA">🇨🇦 加拿大</option>
+                <option value="MX">🇲🇽 墨西哥</option>
+                <option value="BR">🇧🇷 巴西</option>
+                <option value="DE">🇩🇪 德國</option>
+                <option value="BE">🇧🇪 比利時</option>
+                <option value="NL">🇳🇱 荷蘭</option>
+                <option value="IT">🇮🇹 義大利</option>
+                <option value="UK">🇬🇧 英國</option>
+                <option value="KR">🇰🇷 韓國</option>
+                <option value="JP">🇯🇵 日本</option>
+                <option value="VN">🇻🇳 越南</option>
+                <option value="IN">🇮🇳 印度</option>
+              </select>
+            </div>
+            <!-- 單選情境圖層切換 -->
+            <div class="inline-flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur px-2.5 py-1 rounded-xl shadow-md border border-slate-200 text-[11px] w-fit">
+              <span class="font-bold text-slate-600 mr-1">情境圖層：</span>
+              <button type="button" id="b5-mode-CUST" onclick="setB5ScenarioMode('CUST')" class="px-2.5 py-0.5 rounded-lg font-bold bg-blue-900 text-white">🔵 客戶分佈</button>
+              <button type="button" id="b5-mode-HEAT" onclick="setB5ScenarioMode('HEAT')" class="px-2.5 py-0.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🔥 接單噸數熱度</button>
+              <button type="button" id="b5-mode-BARRIER" onclick="setB5ScenarioMode('BARRIER')" class="px-2.5 py-0.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">⚠️ 關稅配額警示</button>
+              <button type="button" id="b5-mode-PORT" onclick="setB5ScenarioMode('PORT')" class="px-2.5 py-0.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">⚓ 港口航程</button>
+              <label class="inline-flex items-center gap-1 ml-2 text-slate-600 cursor-pointer">
+                <input id="layer-mills" type="checkbox" checked onchange="renderMapMarkers()" class="rounded" />
+                <span>含競爭鋼廠</span>
+              </label>
+              <input id="layer-customers" type="checkbox" checked class="hidden" />
+              <input id="layer-ports" type="checkbox" checked class="hidden" />
+              <input id="layer-bubble" type="checkbox" class="hidden" />
+              <input id="b5FilterAllLayersByCountry" type="checkbox" checked class="hidden" />
             </div>
           </div>
 
-          <!-- 圖層開關與互動工具列 -->
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-slate-700">圖層疊加：</span>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-blue-200 cursor-pointer font-bold text-blue-950">
-                <input id="layer-customers" type="checkbox" checked onchange="renderMapMarkers()" class="rounded text-blue-900" />
-                <span>🔵 客戶據點</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-rose-200 cursor-pointer font-bold text-rose-900">
-                <input id="layer-mills" type="checkbox" checked onchange="renderMapMarkers()" class="rounded text-rose-700" />
-                <span>🏭 競爭鋼廠（紅=高爐／橘=電爐）</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-emerald-200 cursor-pointer font-bold text-emerald-900">
-                <input id="layer-ports" type="checkbox" checked onchange="renderMapMarkers()" class="rounded text-emerald-700" />
-                <span>⚓ 卸貨港與保稅倉</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-indigo-200 cursor-pointer font-semibold text-indigo-950" title="依 B-2 累積接單噸數放大客戶標記">
-                <input id="layer-bubble" type="checkbox" onchange="renderMapMarkers()" class="rounded text-indigo-700" />
-                <span>📊 接單噸數氣泡</span>
-              </label>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="clearMapRadiusRings()" class="px-2.5 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg font-semibold">⭕ 清除運輸圈</button>
-              <button type="button" id="b5-route-toggle-btn" onclick="toggleTripRoutePanel()" class="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-lg font-bold">✈️ 出差路線串聯 (<span id="b5RouteCount">0</span>)</button>
-            </div>
-          </div>
+          <!-- 全幅地圖 -->
+          <div id="map" style="height: 580px; width: 100%;"></div>
 
-          <!-- 出差路線串聯器面板（有加入站點或手動展開時顯示） -->
-          <div id="b5TripRoutePanel" class="hidden p-3 rounded-xl bg-amber-50/80 border border-amber-300 space-y-2 text-xs">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-              <div class="font-extrabold text-amber-950">✈️ 出差拜訪路線串聯器（點擊地圖任一客戶／鋼廠／港口彈窗內的「➕ 加入出差路線」即可依序連線測距）</div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="copyTripRouteSummary()" class="px-2.5 py-1 bg-amber-800 hover:bg-amber-700 text-white rounded-lg font-bold">📋 複製路線與聯絡人</button>
-                <button type="button" onclick="clearTripRoute()" class="px-2.5 py-1 bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 rounded-lg font-semibold">清空路線</button>
+          <!-- 右側滑出：三段結構化情報抽屜 -->
+          <aside id="b5DetailDrawer" class="absolute top-0 right-0 h-full w-full sm:w-[400px] bg-white shadow-2xl z-[450] transform translate-x-full transition-transform duration-200 flex flex-col border-l border-slate-200">
+            <div class="px-4 py-3 bg-slate-900 text-white flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div id="b5DrawerBadge" class="text-[11px] font-bold text-emerald-300"></div>
+                <h3 id="b5DrawerTitle" class="text-base font-extrabold truncate"></h3>
               </div>
+              <button type="button" onclick="closeB5DetailDrawer()" class="text-slate-300 hover:text-white text-xl leading-none px-1">&times;</button>
             </div>
-            <div id="b5TripRouteStopsList" class="text-slate-700"></div>
-          </div>
-
-          <!-- 地圖 ＋ 右側同步戰情清單 -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div class="lg:col-span-8">
-              <div id="map"></div>
-            </div>
-            <div class="lg:col-span-4 bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col space-y-2.5 h-[500px]">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold text-slate-800">🧭 據點與鋼廠快速定位清單</span>
-                  <select id="b5SidebarTypeFilter" onchange="renderB5SidebarList()" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white font-semibold">
-                    <option value="ALL">全部圖層</option>
-                    <option value="MILL">🏭 僅看競爭鋼廠</option>
-                    <option value="EAF">⚡ 僅看電爐廠 (EAF)</option>
-                    <option value="NEW_EXP">🆕 東南亞/印度/墨 新擴產</option>
-                    <option value="CUST">🔵 僅看客戶據點</option>
-                    <option value="PORT">⚓ 僅看港口/倉庫</option>
-                  </select>
-                </div>
-                <input id="b5SidebarSearch" type="text" oninput="renderB5SidebarList()" placeholder="🔎 搜鋼廠(Nucor/CSI/Tata/POSCO)或客戶..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-              </div>
-              <div id="b5SidebarList" class="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
-            </div>
-          </div>
+            <div id="b5DrawerBody" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs"></div>
+          </aside>
         </div>
       </section>
 
-      <!-- C-1 貿易壁壘、各國 AD/關稅即時查詢 ＋ 雙 Excel 拖曳同步 ＋ 銷售決策 SWOT 戰情引擎 -->
+      <!-- C-1 出差拜訪紀錄、待跟進事項 ＋ 貿易壁壘與 AD/關稅即時查詢 -->
       <section id="view-policy" class="hidden space-y-5">
+        <!-- C-1 出差拜訪時間軸 ＋ 30 秒 AI 隨手筆記快記 ＋ 待跟進事項 (B-1 ↔ C-1 雙向同步) -->
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">C-1 | 出差拜訪紀錄、30 秒 AI 快記與待跟進事項（B-1 雙向同步）</h2>
+              <p class="text-xs text-slate-500 mt-0.5">單一資料源雙向連動 B-1 客戶檔案；逾期未完成之「📌 待跟進事項」自動推送至 S-0 決策駕駛艙紅綠燈預警列。</p>
+            </div>
+            <button type="button" id="c1PendingFollowBtn" onclick="toggleC1OnlyPendingFollowUp()" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100 transition">⏰ 只看未完成待辦</button>
+          </div>
+
+          <!-- 30 秒 AI 隨手筆記快記 -->
+          <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-indigo-950">⚡ 30 秒 AI 隨手筆記快記（貼上通話／會議草稿，自動拆解歸戶並同步 B-1）</span>
+              <span id="c1QuickAiStatus" class="text-[11px] font-bold text-indigo-800"></span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <textarea id="c1QuickAiNoteInput" rows="2" placeholder="例如：今日與美國 Worthington 採購討論 Q1 CS Type A 1.2mm 需求約 2,000 MT，對手報價約 $930/st，下週五前須回覆報價與交期..." class="flex-1 border border-indigo-300 rounded-lg p-2 bg-white text-xs"></textarea>
+              <button type="button" onclick="runC1QuickAiNote()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-lg shadow-sm shrink-0">🤖 AI 拆解歸戶</button>
+            </div>
+          </div>
+
+          <!-- 出差團別與地區快篩膠囊 -->
+          <div id="c1VisitRegionPills" class="flex flex-wrap gap-1.5 text-xs"></div>
+
+          <!-- 3 行折疊摘要卡時間軸 -->
+          <div id="c1VisitTimelineGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
         <!-- 頂部：雙 Excel 拖曳同步區 -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2">
@@ -1809,10 +1914,17 @@
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4 text-xs">
       <div class="flex justify-between items-start border-b pb-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900">📇 數位名片管理：AI 批量拍照辨識建檔 ＆ 手動快速新增</h3>
-          <p class="text-slate-500 mt-0.5">支援一次拖曳或手機選取 1～10 張名片照片，自動透過本機 Gemini API Key 辨識姓名、職稱、電話與 Email 並自動歸戶到對應公司。</p>
+          <h3 class="text-base font-bold text-slate-900">📇 三步引導式名片歸戶精靈：AI 批量辨識 ＆ 自動比對歸戶</h3>
+          <p class="text-slate-500 mt-0.5">支援一次拖曳或手機選取多張名片照片，自動透過 Email 網域與公司關鍵字比對既有客戶並產生預覽歸戶確認表。</p>
         </div>
         <button onclick="closeModal('businessCardModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <!-- 三步引導進度條 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+        <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 font-bold text-indigo-950">① 上傳多張名片照 / 手動新增</div>
+        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 font-bold text-amber-950">② 預覽歸戶確認表（自動配對網域＆公司）</div>
+        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 font-bold text-emerald-950">③ 確認增量寫入 P15 大資料庫</div>
       </div>
 
       <!-- AI 多圖拖曳 / 手機拍照辨識區 -->
@@ -7976,7 +8088,225 @@ function copyC1SwotSummary() {
   navigator.clipboard.writeText(lines.join("\n")).then(() => alert("已複製 SWOT 決策摘要！")).catch(() => alert(lines.join("\n")));
 }
 
+window.C1_VISIT_STATE = {
+  region: "ALL",
+  onlyPending: false
+};
+
+window.setC1VisitRegion = function (r) {
+  window.C1_VISIT_STATE.region = r || "ALL";
+  renderC1VisitTimeline();
+};
+
+window.toggleC1OnlyPendingFollowUp = function () {
+  window.C1_VISIT_STATE.onlyPending = !window.C1_VISIT_STATE.onlyPending;
+  const btn = document.getElementById("c1PendingFollowBtn");
+  if (btn) {
+    btn.className = window.C1_VISIT_STATE.onlyPending
+      ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white shadow-sm transition"
+      : "px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100 transition";
+  }
+  renderC1VisitTimeline();
+};
+
+window.toggleC1FollowUp = function (custIdx, interIdx, fuIdx) {
+  const c = (window.DB?.customers || [])[custIdx];
+  const inter = c && Array.isArray(c.interactions) ? c.interactions[interIdx] : null;
+  const fu = inter && Array.isArray(inter.followUps) ? inter.followUps[fuIdx] : null;
+  if (!fu) return;
+  fu.done = !fu.done;
+  saveDraftToLocal();
+  renderC1VisitTimeline();
+  if (typeof renderS0TrafficAlertBar === "function") renderS0TrafficAlertBar();
+  if (typeof renderCustomers === "function") renderCustomers();
+};
+
+window.renderC1VisitTimeline = function () {
+  const pillsEl = document.getElementById("c1VisitRegionPills");
+  const gridEl = document.getElementById("c1VisitTimelineGrid");
+  if (!gridEl) return;
+
+  const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const entries = [];
+  customers.forEach((c, custIdx) => {
+    (Array.isArray(c.interactions) ? c.interactions : []).forEach((l, interIdx) => {
+      entries.push({ c, custIdx, l, interIdx });
+    });
+  });
+  entries.sort((a, b) => String(b.l.date || "").localeCompare(String(a.l.date || "")));
+
+  const regGroups = [
+    { id: "ALL", label: "🌍 全部" },
+    { id: "NA", label: "🇺🇸 美加" },
+    { id: "EU", label: "🇪🇺 歐英" },
+    { id: "BR", label: "🇧🇷 巴西" },
+    { id: "KR", label: "🇰🇷 韓國" },
+    { id: "QUICK", label: "⚡ 日常通話快訊" }
+  ];
+  const matchReg = (e, rid) => {
+    if (rid === "ALL") return true;
+    const blob = `${e.c.region || ""} ${e.c.country || ""} ${e.l.location || ""} ${e.l.mode || ""}`;
+    if (rid === "NA") return /美|加|NA|US|CA/i.test(blob);
+    if (rid === "EU") return /歐|英|德|義|比|EU|UK/i.test(blob);
+    if (rid === "BR") return /巴|BR|中南美/i.test(blob);
+    if (rid === "KR") return /韓|KR/i.test(blob);
+    if (rid === "QUICK") return /快訊|通話/.test(blob);
+    return true;
+  };
+
+  if (pillsEl) {
+    pillsEl.innerHTML = regGroups.map(g => {
+      const cnt = entries.filter(e => matchReg(e, g.id)).length;
+      const active = window.C1_VISIT_STATE.region === g.id;
+      return `<button type="button" onclick="setC1VisitRegion('${g.id}')" class="px-3 py-1 rounded-full font-bold transition ${active ? "bg-blue-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${g.label} (${cnt})</button>`;
+    }).join("");
+  }
+
+  let filtered = entries.filter(e => matchReg(e, window.C1_VISIT_STATE.region));
+  if (window.C1_VISIT_STATE.onlyPending) {
+    filtered = filtered.filter(e => Array.isArray(e.l.followUps) && e.l.followUps.some(f => !f.done));
+  }
+
+  if (filtered.length === 0) {
+    gridEl.innerHTML = `<div class="col-span-full p-6 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">目前條件下無拜訪或待辦紀錄。</div>`;
+    return;
+  }
+
+  gridEl.innerHTML = filtered.slice(0, 40).map(({ c, custIdx, l, interIdx }) => {
+    const sumText = String(l.summary || "").trim();
+    const lines = sumText.split(/\n|。/).map(s => s.trim()).filter(Boolean);
+    const l1 = l.demandLine || lines[0] || c.annualDemand || "規格與數量追蹤中";
+    const l2 = l.competitorLine || lines[1] || "競爭對手價格與交期持續比對";
+    const fList = Array.isArray(l.followUps) ? l.followUps : [];
+    const l3 = l.nextAction || (fList[0]?.text) || lines[2] || "點擊下方展開完整訪談紀錄";
+
+    return `
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs flex flex-col justify-between">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <button type="button" onclick="switchView('customers'); openCustomerModal(${custIdx});" class="font-black text-blue-950 hover:underline text-left">${escapeHtml(c.name || "未命名客戶")}</button>
+            <span class="text-[11px] font-mono text-slate-500">${escapeHtml(l.date || "")} ${escapeHtml(l.mode || "")}</span>
+          </div>
+          <!-- 3 行結構化精華 -->
+          <div class="space-y-1 bg-white p-2.5 rounded-lg border border-slate-200 text-[11px]">
+            <div class="truncate"><b class="text-blue-900">① 採購與規格：</b>${escapeHtml(l1)}</div>
+            <div class="truncate"><b class="text-amber-900">② 對手與價格：</b>${escapeHtml(l2)}</div>
+            <div class="truncate"><b class="text-emerald-900">③ 下一步待辦：</b>${escapeHtml(l3)}</div>
+          </div>
+          <details class="text-[11px] text-slate-600">
+            <summary class="cursor-pointer font-bold text-slate-700 hover:text-blue-900 select-none">展開完整訪談原文</summary>
+            <div class="mt-1.5 p-2.5 rounded-lg bg-white border border-slate-200 whitespace-pre-line leading-relaxed">${escapeHtml(sumText || "-")}</div>
+          </details>
+        </div>
+        ${fList.length > 0 ? `
+          <div class="pt-2 border-t border-slate-200 space-y-1">
+            <div class="text-[10px] font-extrabold text-rose-900">📌 待跟進事項 (Follow-up)</div>
+            ${fList.map((f, fIdx) => `
+              <label class="flex items-center gap-2 cursor-pointer text-[11px] ${f.done ? "line-through text-slate-400" : "text-slate-800 font-semibold"}">
+                <input type="checkbox" ${f.done ? "checked" : ""} onchange="toggleC1FollowUp(${custIdx}, ${interIdx}, ${fIdx})" class="rounded text-emerald-700" />
+                <span class="flex-1">${escapeHtml(f.text || "")}</span>
+                ${f.dueDate ? `<span class="text-[10px] font-mono text-slate-400">期限 ${escapeHtml(f.dueDate)}</span>` : ""}
+              </label>
+            `).join("")}
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
+};
+
+window.runC1QuickAiNote = async function () {
+  const input = document.getElementById("c1QuickAiNoteInput");
+  const statusEl = document.getElementById("c1QuickAiStatus");
+  const rawText = (input?.value || "").trim();
+  if (!rawText) {
+    alert("⚠️ 請先貼上通話或會議草稿內容！");
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const defaultDue = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  let parsed = null;
+  const apiKey = typeof getLocalGeminiApiKey === "function" ? getLocalGeminiApiKey() : "";
+
+  if (apiKey) {
+    try {
+      if (statusEl) statusEl.innerText = "🤖 AI 解析歸戶中...";
+      const model = typeof resolveAvailableGeminiModel === "function" ? await resolveAvailableGeminiModel(apiKey) : "gemini-2.5-flash";
+      const prompt = `你是中鋼/中貿 P15 冷軋外銷助理，請將以下拜訪/通話隨手筆記拆解為純 JSON 物件（不要 Markdown）：\n{"customerName":"客戶公司名","region":"北美/歐洲/英國/中南美/韓國","country":"國家名","demandLine":"① 採購與規格需求(一行)","competitorLine":"② 對手與價格態度(一行)","nextAction":"③ 下一步待辦(一行)","dueDate":"YYYY-MM-DD","summary":"精簡摘要"}\n筆記內容：\n${rawText}`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1 } })
+      });
+      const jsonRes = await safeReadResponseJson(res, "Gemini 隨手筆記解析");
+      const textOut = jsonRes?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      parsed = typeof safeParseAiJsonWithRecovery === "function" ? safeParseAiJsonWithRecovery(textOut) : JSON.parse(textOut);
+    } catch (e) {
+      console.warn("C-1 AI quick note fallback:", e);
+    }
+  }
+
+  if (!parsed || typeof parsed !== "object") {
+    const firstWord = rawText.split(/[\s,，。:：]+/).find(w => /[A-Za-z]{3,}/.test(w)) || "新通話紀錄客戶";
+    parsed = {
+      customerName: firstWord,
+      region: /歐|德|義|比|荷|EU/i.test(rawText) ? "歐洲" : (/巴|BR|墨/i.test(rawText) ? "中南美" : "北美"),
+      country: /歐|德/i.test(rawText) ? "德國" : (/巴/i.test(rawText) ? "巴西" : "美國"),
+      demandLine: rawText.slice(0, 60),
+      competitorLine: "待進一步確認對手報價",
+      nextAction: "追蹤客戶回覆並提供報價",
+      dueDate: defaultDue,
+      summary: rawText
+    };
+  }
+
+  if (!Array.isArray(window.DB.customers)) window.DB.customers = [];
+  const cname = String(parsed.customerName || "").trim();
+  let target = window.DB.customers.find(c => {
+    const n = String(c.name || "").toLowerCase();
+    return n && cname && (n.includes(cname.toLowerCase()) || cname.toLowerCase().includes(n.split("(")[0].trim()));
+  });
+  if (!target) {
+    target = {
+      id: `CUST-C1-${Date.now()}`,
+      region: parsed.region || "北美",
+      country: parsed.country || "美國",
+      name: cname || "AI 快記客戶",
+      type: "快訊建檔客戶",
+      address: parsed.country || "",
+      visitDate: today,
+      annualDemand: parsed.demandLine || "",
+      latestSummary: parsed.summary || rawText,
+      contacts: [],
+      interactions: []
+    };
+    window.DB.customers.unshift(target);
+  }
+  if (!Array.isArray(target.interactions)) target.interactions = [];
+  target.interactions.unshift({
+    date: today,
+    mode: "⚡ 30秒 AI 快記",
+    location: parsed.country || target.country || "",
+    demandLine: parsed.demandLine || "",
+    competitorLine: parsed.competitorLine || "",
+    nextAction: parsed.nextAction || "",
+    summary: parsed.summary || rawText,
+    followUps: parsed.nextAction ? [{ text: parsed.nextAction, dueDate: parsed.dueDate || defaultDue, done: false }] : []
+  });
+  target.visitDate = today;
+  target.latestSummary = parsed.summary || rawText;
+
+  saveDraftToLocal();
+  if (input) input.value = "";
+  if (statusEl) statusEl.innerText = `✅ 已歸戶至「${target.name}」並同步 B-1！`;
+  renderC1VisitTimeline();
+  if (typeof renderCustomers === "function") renderCustomers();
+  if (typeof renderS0TrafficAlertBar === "function") renderS0TrafficAlertBar();
+};
+
 function renderTradeBarriers() {
+  if (typeof renderC1VisitTimeline === "function") renderC1VisitTimeline();
   const container = document.getElementById("policyContainer");
   if (!container) return;
 
@@ -8146,6 +8476,8 @@ window.resolveAvailableGeminiModel = resolveAvailableGeminiModel;
 window.copySbbPromptForAi = copySbbPromptForAi;
 window.runAiParseSbbEmail = runAiParseSbbEmail;
 window.commitSbbJsonPaste = commitSbbJsonPaste;
+window.C1_MARKET_PROFILES = C1_MARKET_PROFILES;
+window.getC1WeeklyCases = getC1WeeklyCases;
 
 document.addEventListener("DOMContentLoaded", () => {
   syncLocalGeminiKeyInput();
@@ -9374,13 +9706,261 @@ function renderExecutiveDashboard() {
     `).join("");
   }
 
+  renderS0TrafficAlertBar();
+  renderS0CockpitIntelligenceRow();
   renderS0NetBackCompass();
   renderS0MonitorPanel();
   renderS0FxSimulator();
   renderS0RawMaterialsMonitor();
   renderS0WeeklyMeetingArchive();
   renderS0FreeIntelHub();
+  if (typeof fetchLiveExchangeRates === "function") fetchLiveExchangeRates(false);
 }
+
+// ==================== 共用聯動層 & S-0 30秒決策駕駛艙 (V6.49-B) ====================
+const P15_FX_CACHE_KEY = "p15_fx_cache_v1";
+
+function getCachedFxRates() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(P15_FX_CACHE_KEY) || "null");
+    if (raw && raw.eurUsd && raw.usdTwd) return raw;
+  } catch (e) {}
+  return { usdTwd: 32.45, eurUsd: 1.06, gbpUsd: 1.26, updatedAt: "離線預設", volPct: 2.3 };
+}
+
+function updateS0FxBadgeDisplay() {
+  const fx = getCachedFxRates();
+  const el = document.getElementById("s0LiveFxBadge");
+  if (el) {
+    el.innerText = `💱 USD/TWD ${fx.usdTwd}｜EUR/USD ${fx.eurUsd}｜GBP/USD ${fx.gbpUsd} (${fx.updatedAt})`;
+  }
+}
+
+async function fetchLiveExchangeRates(userTriggered = false) {
+  updateS0FxBadgeDisplay();
+  const cached = getCachedFxRates();
+  if (!userTriggered && cached.fetchedTs && (Date.now() - cached.fetchedTs) < 3600 * 1000) {
+    return cached;
+  }
+  try {
+    let data = null;
+    try {
+      const res = await fetch("https://open.er-api.com/v6/latest/USD");
+      if (res.ok) data = await res.json();
+    } catch (e1) {}
+    if (!data || !data.rates) {
+      try {
+        const res2 = await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP");
+        if (res2.ok) data = await res2.json();
+      } catch (e2) {}
+    }
+    if (data && data.rates) {
+      const usdTwd = Number((data.rates.TWD || cached.usdTwd).toFixed(2));
+      const eurUsd = data.rates.EUR ? Number((1 / data.rates.EUR).toFixed(4)) : cached.eurUsd;
+      const gbpUsd = data.rates.GBP ? Number((1 / data.rates.GBP).toFixed(4)) : cached.gbpUsd;
+      const volPct = cached.eurUsd ? Number((Math.abs((eurUsd - cached.eurUsd) / cached.eurUsd) * 100).toFixed(2)) : 0;
+      const next = {
+        usdTwd,
+        eurUsd,
+        gbpUsd,
+        volPct: Math.max(volPct, cached.volPct || 0),
+        updatedAt: new Date().toISOString().slice(0, 10),
+        fetchedTs: Date.now()
+      };
+      localStorage.setItem(P15_FX_CACHE_KEY, JSON.stringify(next));
+      updateS0FxBadgeDisplay();
+      if (userTriggered) {
+        const ddpFx = document.getElementById("ddp-fx");
+        const nbFx = document.getElementById("nb-eur-usd");
+        if (ddpFx) ddpFx.value = String(eurUsd);
+        if (nbFx) nbFx.value = String(eurUsd);
+        if (typeof window.calcEUDDP === "function") window.calcEUDDP();
+        if (typeof window.calcEUReverse === "function") window.calcEUReverse();
+        renderS0NetBackCompass();
+      }
+      return next;
+    }
+  } catch (err) {
+    console.warn("匯率 API 離線備援沿用快取:", err);
+  }
+  return cached;
+}
+
+function getAllFollowUps() {
+  const dbFollow = Array.isArray(window.DB?.followUps) ? window.DB.followUps : [];
+  const custFollow = [];
+  (Array.isArray(window.DB?.customers) ? window.DB.customers : []).forEach(c => {
+    (Array.isArray(c.interactions) ? c.interactions : []).forEach((log, idx) => {
+      if (Array.isArray(log.followUps)) {
+        log.followUps.forEach((f, fIdx) => {
+          custFollow.push(Object.assign({}, f, { customer: c.name, custId: c.id, logIdx: idx, fIdx }));
+        });
+      }
+    });
+  });
+  return [...dbFollow, ...custFollow];
+}
+
+function getB1CustomerDaysSinceVisit(c) {
+  const dStr = c?.visitDate || (Array.isArray(c?.interactions) && c.interactions[0]?.date) || "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return 999;
+  const ms = Date.parse(`${dStr}T00:00:00`);
+  if (!Number.isFinite(ms)) return 999;
+  return Math.max(0, Math.round((Date.now() - ms) / 86400000));
+}
+
+function renderS0TrafficAlertBar() {
+  const container = document.getElementById("s0TrafficAlertPills");
+  if (!container) return;
+  const pills = [];
+
+  // 1. 歐盟配額消耗 > 80%
+  const euRow = window.DB?.quotas?.[0]?.rows?.[0];
+  const quotaNum = parseFloat(String(euRow?.quota || "109035").replace(/[^0-9.]/g, "")) || 109035;
+  const usedNum = parseFloat(String(euRow?.used || "104358").replace(/[^0-9.]/g, "")) || 104358;
+  const euPct = quotaNum > 0 ? Math.round((usedNum / quotaNum) * 100) : 95;
+  if (euPct > 80) {
+    pills.push(`<button type="button" onclick="switchView('orders')" class="px-2.5 py-1 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 font-extrabold">🔴 歐盟配額已用 ${euPct}% (&gt;80%)</button>`);
+  }
+
+  // 2. 匯率波動 > 2%
+  const fx = getCachedFxRates();
+  if ((fx.volPct || 0) > 2) {
+    pills.push(`<button type="button" onclick="document.getElementById('s0FxSimulatorBody')?.scrollIntoView({behavior:'smooth'})" class="px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold">🟡 匯率近30日波動 ${fx.volPct}% (&gt;2%)</button>`);
+  }
+
+  // 3. B-1 逾 60 天未聯絡主力客戶
+  const custs = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const staleCount = custs.filter(c => getB1CustomerDaysSinceVisit(c) > 60).length;
+  if (staleCount > 0) {
+    pills.push(`<button type="button" onclick="window.B1_STATE.quickFilter='STALE60'; switchView('customers');" class="px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold">🟡 ${staleCount} 家客戶逾60天未聯絡</button>`);
+  }
+
+  // 4. B-1 C54 立即影響報價
+  const c54Cases = Array.isArray(window.DB?.c54Cases) ? window.DB.c54Cases : [];
+  const urgentC54 = c54Cases.filter(x => String(x.urgency || "").includes("立即") || /20\.7%|232|50%|反傾銷|防衛/.test(String(x.summary || x.title || x.status || ""))).slice(0, 3);
+  if (urgentC54.length > 0) {
+    pills.push(`<button type="button" onclick="window.B1_STATE.subTab='C54'; switchView('customers');" class="px-2.5 py-1 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 font-extrabold">🔴 C54 立即影響報價 (${urgentC54.length} 案)</button>`);
+  }
+
+  // 5. C-1 逾期未完成 Follow-up
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const overdueFollows = getAllFollowUps().filter(f => !f.done && f.dueDate && f.dueDate < todayIso);
+  if (overdueFollows.length > 0) {
+    pills.push(`<button type="button" onclick="window.C1_STATE.onlyPendingFollowUp=true; switchView('policy');" class="px-2.5 py-1 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 font-extrabold">🔴 ${overdueFollows.length} 項 C-1 待跟進已逾期</button>`);
+  }
+
+  if (pills.length === 0) {
+    pills.push(`<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold">🟢 全平臺營運與交期正常</span>`);
+  }
+  container.innerHTML = `<span class="font-extrabold text-slate-700 mr-1">🚦 行動預警：</span>` + pills.join("");
+}
+
+function renderS0CockpitIntelligenceRow() {
+  const box = document.getElementById("s0CockpitIntelligenceRow");
+  if (!box) return;
+
+  // 從 B-3 最新摘要與價格自動提煉指標
+  const sums = typeof window.getAllMarketSummaries === "function" ? window.getAllMarketSummaries() : (window.DB?.marketSummaries || []);
+  const latestSum = sums[0] || {};
+  const sumBlob = JSON.stringify(latestSum);
+  const aisiMatch = sumBlob.match(/(?:AISI|utilization|產能利用率)[^\d]{0,18}(\d{2}(?:\.\d+)?%)/i);
+  const etsMatch = sumBlob.match(/(?:EU\s*ETS|ETS|碳價)[^\d]{0,18}([€$]?\s?\d{2,3}(?:\.\d+)?)/i);
+  const aisiText = aisiMatch ? aisiMatch[1] : "待匯入 SBB";
+  const etsText = etsMatch ? etsMatch[1] : "待匯入 SBB";
+
+  const hist = typeof window.getAllPriceHistory === "function" ? window.getAllPriceHistory() : (window.DB?.priceHistory || []);
+  const latestBySym = {};
+  hist.forEach(h => { if (!latestBySym[h.symbol] || h.date >= latestBySym[h.symbol].date) latestBySym[h.symbol] = h; });
+  const usCr = Number(latestBySym["MB-STE-0185"]?.valueMt || latestBySym["MB-STE-0185"]?.priceMt || 1764);
+  const usHr = Number(latestBySym["MB-STE-0184"]?.valueMt || latestBySym["MB-STE-0184"]?.priceMt || 1050);
+  const euCr = Number(latestBySym["MB-STE-0026"]?.valueMt || latestBySym["MB-STE-0026"]?.priceMt || 915);
+  const euHr = Number(latestBySym["MB-STE-0028"]?.valueMt || latestBySym["MB-STE-0028"]?.priceMt || 670);
+
+  const iro = parseFloat(document.getElementById("rm-iron-ore")?.value || "104") || 104;
+  const coa = parseFloat(document.getElementById("rm-coking-coal")?.value || "205") || 205;
+  const rmBasket = Math.round(1.6 * iro + 0.7 * coa);
+
+  const windText = latestSum.steelDynamics?.[0] || "美國本土交期延長支撐冷軋高位，歐洲市場觀望歐盟配額銜接。";
+  const barrierText = latestSum.macroPolicy?.[0] || "歐盟 Cat.2 配額與 CBAM 申報為主要邊境壁壘，台灣美國無冷軋 AD。";
+  const ammoText = latestSum.negotiationAmmo || "Current US & EU flat-rolled lead times remain extended with firm mill offers; early booking is recommended.";
+
+  // B-2 本季接單進度快照
+  const crSum = window.DB?.orderSummary?.CR || {};
+  const q1 = crSum.q1_2027 || { planned: 75700, confirmed: 68450, rate: "90.42%" };
+  const esSum = window.DB?.orderSummary?.ES || {};
+  const esConf = Number(esSum.q4_2026?.confirmed || 7070);
+  const crConf = Number(q1.confirmed || 68450);
+  const highValPct = (crConf + esConf) > 0 ? ((esConf / (crConf + esConf)) * 100).toFixed(1) : "9.4";
+
+  box.innerHTML = `
+    <div class="lg:col-span-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+        <span class="font-extrabold text-slate-900">🌡️ B-3 自動餵送雷達＆美歐鋼廠交期溫度計</span>
+        <button type="button" onclick="switchView('market')" class="text-[11px] font-bold text-blue-800 hover:underline">前往 B-3 &rarr;</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[10px] text-slate-500 font-bold">🇺🇸 美廠交期 (Nucor/SDI 基準)</div>
+          <div class="text-base font-black text-rose-800 mt-0.5">6–8 週 <span class="text-[10px] font-bold bg-rose-100 px-1.5 py-0.5 rounded">偏緊</span></div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[10px] text-slate-500 font-bold">🇪🇺 歐廠交期 (北歐/德廠)</div>
+          <div class="text-base font-black text-amber-800 mt-0.5">8–10 週 <span class="text-[10px] font-bold bg-amber-100 px-1.5 py-0.5 rounded">適中</span></div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-blue-50/60 border border-blue-200">
+          <div class="text-[10px] text-blue-800 font-bold">🏭 AISI 產能 ／ EU ETS</div>
+          <div class="font-mono font-black text-blue-950 mt-0.5">${escapeHtml(aisiText)} | ${escapeHtml(etsText)}</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200">
+          <div class="text-[10px] text-stone-700 font-bold">⛏️ 原料籃 (1.6鐵+0.7煤)</div>
+          <div class="font-mono font-black text-stone-900 mt-0.5">$${rmBasket}/MT <span class="text-[10px] font-normal text-slate-500">(CR-HR US +$${Math.round(usCr - usHr)} / EU +€${Math.round(euCr - euHr)})</span></div>
+        </div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+        <div>
+          <div class="font-extrabold text-emerald-950">📦 B-2 本季接單進度快照</div>
+          <div class="text-[11px] text-emerald-900">CR 累計 <b>${crConf.toLocaleString()} MT</b> (${escapeHtml(q1.rate || "-")})｜高附加價值 (ES/SPP) 佔比約 <b>${highValPct}%</b></div>
+        </div>
+        <button type="button" onclick="switchView('orders')" class="px-2.5 py-1 bg-emerald-700 text-white rounded-lg font-bold shrink-0">B-2 &rarr;</button>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+        <span class="font-extrabold text-slate-900">🤖 AI 情報自動提煉牆（同步 B-3 最新快報：${escapeHtml(latestSum.date || "基準版")}）</span>
+        <button type="button" onclick="switchView('market')" class="px-2.5 py-1 bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold rounded-lg">拖曳新 PDF 更新</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1">
+          <div class="font-extrabold text-blue-950">📈 價格風向球</div>
+          <p class="text-[11px] text-slate-700 leading-relaxed line-clamp-4">${escapeHtml(windText)}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1">
+          <div class="font-extrabold text-rose-950">🛡️ 對手與壁壘雷達</div>
+          <p class="text-[11px] text-slate-700 leading-relaxed line-clamp-4">${escapeHtml(barrierText)}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5 flex flex-col justify-between">
+          <div>
+            <div class="font-extrabold text-indigo-950">💬 今日英文談判彈藥</div>
+            <p class="text-[11px] italic text-slate-700 leading-relaxed line-clamp-3 mt-1">${escapeHtml(ammoText)}</p>
+          </div>
+          <button type="button" onclick="copyS0Ammo()" class="w-full py-1 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-lg text-[11px]">📋 一鍵複製彈藥</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function copyS0Ammo() {
+  const sums = typeof window.getAllMarketSummaries === "function" ? window.getAllMarketSummaries() : (window.DB?.marketSummaries || []);
+  const txt = (sums[0]?.negotiationAmmo || "").trim() || "Current US & EU flat-rolled lead times remain extended with firm mill offers; early booking is recommended.";
+  navigator.clipboard.writeText(txt).then(() => alert("✅ 已複製今日英文談判彈藥！")).catch(() => alert(txt));
+}
+window.copyS0Ammo = copyS0Ammo;
+window.fetchLiveExchangeRates = fetchLiveExchangeRates;
+window.renderS0TrafficAlertBar = renderS0TrafficAlertBar;
+window.renderS0CockpitIntelligenceRow = renderS0CockpitIntelligenceRow;
 
 function copyExecutiveWeeklyBrief() {
   const crSum = window.DB?.orderSummary?.CR || {};
@@ -9743,7 +10323,55 @@ function renderDeepAnalysisBlock(deep, index) {
 
 window.B1_STATE = {
   countryFilter: "ALL",
-  viewMode: "COMPANY" // "COMPANY" or "CARDS"
+  viewMode: "COMPANY", // "COMPANY" or "CARDS"
+  subTab: "CUST", // "CUST" | "SWOT" | "C54" | "ARCHIVE"
+  quickFilter: "ALL", // "ALL" | "A_GRADE" | "OVER_60" | "RECENT"
+  c54OnlyP15: true,
+  drawerIdx: -1,
+  drawerTab: "TIMELINE"
+};
+
+window.setB1SubTab = function (tab) {
+  window.B1_STATE.subTab = tab || "CUST";
+  ["CUST", "SWOT", "C54", "ARCHIVE"].forEach(k => {
+    const btn = document.getElementById(`b1-subtab-${k}`);
+    const panel = document.getElementById(`b1${k.charAt(0) + k.slice(1).toLowerCase()}Panel`);
+    const active = k === window.B1_STATE.subTab;
+    if (btn) {
+      btn.className = active
+        ? "px-3.5 py-2 rounded-lg text-xs font-extrabold bg-blue-900 text-white shadow-sm transition inline-flex items-center gap-1.5"
+        : "px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition inline-flex items-center gap-1.5";
+    }
+    if (panel) panel.classList.toggle("hidden", !active);
+  });
+  const hintMap = {
+    CUST: "3 行客戶摘要卡片牆 ＋ 右側 360° 客戶戰情抽屜",
+    SWOT: "國別燈號摘要牆（置頂歐盟/英國/美國/巴西）＋ 右側 SWOT 詳情抽屜",
+    C54: "三行快讀卡片 ＋ P15 核心濾鏡（🔴 立即影響自動同步 S-0）",
+    ARCHIVE: "逾 14 天歷史貿易救濟與政策自動歸檔"
+  };
+  const hintEl = document.getElementById("b1SubTabHint");
+  if (hintEl) hintEl.innerText = hintMap[window.B1_STATE.subTab] || "";
+  if (window.B1_STATE.subTab === "SWOT") renderB1SwotWall();
+  if (window.B1_STATE.subTab === "C54") renderB1C54Cards();
+  if (window.B1_STATE.subTab === "ARCHIVE") renderB1ArchiveCards();
+};
+
+window.setB1QuickFilter = function (qf) {
+  window.B1_STATE.quickFilter = qf || "ALL";
+  renderCustomers();
+};
+
+window.toggleB1C54P15Filter = function () {
+  window.B1_STATE.c54OnlyP15 = !window.B1_STATE.c54OnlyP15;
+  const btn = document.getElementById("b1C54P15FilterBtn");
+  if (btn) {
+    btn.className = window.B1_STATE.c54OnlyP15
+      ? "px-3 py-1.5 rounded-lg font-bold bg-blue-900 text-white shadow-sm"
+      : "px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+    btn.innerText = window.B1_STATE.c54OnlyP15 ? "⭐ 只看 P15 泛冷軋＆遠洋（開啟）" : "🌐 顯示全部 C54 鋼品";
+  }
+  renderB1C54Cards();
 };
 
 const B1_ROLE_META = {
@@ -9894,7 +10522,33 @@ function renderCustomers() {
   const localSearch = (document.getElementById("b1CustomerSearchInput")?.value || "").trim().toLowerCase();
   const sortMode = document.getElementById("b1SortSelect")?.value || "DATE_DESC";
   const viewMode = window.B1_STATE.viewMode || "COMPANY";
+  const quickFilter = window.B1_STATE.quickFilter || "ALL";
   const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+
+  // 更新 C54 NEW 數字徽章
+  const c54NewBadge = document.getElementById("b1C54NewBadge");
+  if (c54NewBadge && typeof getC1WeeklyCases === "function") {
+    const cases = getC1WeeklyCases();
+    const urgCnt = cases.filter(x => x.isNew || x.cscAd === "Y" || /公告|實施|初判|終判/.test(String(x.status || ""))).length;
+    c54NewBadge.innerText = urgCnt > 0 ? `${urgCnt}` : "0";
+  }
+
+  // 渲染快篩膠囊
+  const qfEl = document.getElementById("b1QuickFilterPills");
+  if (qfEl) {
+    const isAGrade = c => /A級|主力|重點|CS|HSLA|HC340|SPP|SI|ES/i.test(`${c.type || ""} ${c.annualDemand || ""}`) || getSortedContacts(c).length >= 2;
+    const isOver60 = c => typeof getB1CustomerDaysSinceVisit === "function" && getB1CustomerDaysSinceVisit(c) > 60;
+    const isRecent = c => typeof getB1CustomerDaysSinceVisit === "function" && getB1CustomerDaysSinceVisit(c) <= 30;
+    const pills = [
+      { id: "ALL", label: `🌐 全部客戶 (${customers.length})` },
+      { id: "A_GRADE", label: `⭐ A 級主力 (${customers.filter(isAGrade).length})` },
+      { id: "OVER_60", label: `⏰ 逾 60 天未聯絡 (${customers.filter(isOver60).length})` },
+      { id: "RECENT", label: `🔥 近期有動態 (${customers.filter(isRecent).length})` }
+    ];
+    qfEl.innerHTML = `<span class="font-bold text-slate-500 mr-1">快篩：</span>` + pills.map(p =>
+      `<button type="button" onclick="setB1QuickFilter('${p.id}')" class="px-2.5 py-1 rounded-full font-bold transition ${quickFilter === p.id ? "bg-indigo-700 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${p.label}</button>`
+    ).join("");
+  }
 
   const regionCustomers = customers.filter(c => {
     const region = window.CURRENT_REGION || "ALL";
@@ -9944,6 +10598,13 @@ function renderCustomers() {
   let filtered = regionCustomers.filter(c => {
     if (!matchesGlobalFilter(c, `${c.region || ""} ${c.country || ""}`)) return false;
     if (activeCountry !== "ALL" && normalizeB1CountryLabel(c.country) !== activeCountry) return false;
+    if (quickFilter === "A_GRADE") {
+      if (!(/A級|主力|重點|CS|HSLA|HC340|SPP|SI|ES/i.test(`${c.type || ""} ${c.annualDemand || ""}`) || getSortedContacts(c).length >= 2)) return false;
+    } else if (quickFilter === "OVER_60") {
+      if (!(typeof getB1CustomerDaysSinceVisit === "function" && getB1CustomerDaysSinceVisit(c) > 60)) return false;
+    } else if (quickFilter === "RECENT") {
+      if (!(typeof getB1CustomerDaysSinceVisit === "function" && getB1CustomerDaysSinceVisit(c) <= 30)) return false;
+    }
     if (modeFilter !== "ALL") {
       const logs = JSON.stringify(c.interactions || []);
       if (!logs.includes(modeFilter)) return false;
@@ -10023,7 +10684,7 @@ function renderCustomers() {
     return;
   }
 
-  // 模式 A：🏢 依公司檢視（含公司內部聯絡人預覽膠囊）
+  // 模式 A：🏢 依公司檢視（簡潔 3 行客戶摘要卡片牆）
   if (countEl) countEl.innerText = `（共顯示 ${filtered.length} / ${customers.length} 家客戶｜累計 ${totalContactsCount} 張名片）`;
 
   if (filtered.length === 0) {
@@ -10034,50 +10695,35 @@ function renderCustomers() {
   grid.innerHTML = filtered.map(c => {
     const logs = Array.isArray(c.interactions) ? c.interactions : [];
     const latest = logs.length > 0 ? logs[0] : null;
-    const hasDeep = logs.some(l => l && l.deepAnalysis);
     const contacts = getSortedContacts(c);
     const realIndex = customers.indexOf(c);
-    const typeBadge = c.type ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(c.type)}</span>` : "";
-    const deepBadge = hasDeep ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">🔍 深入分析</span>` : "";
-    const contactCountBadge = contacts.length > 0
-      ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 font-bold">📇 ${contacts.length} 位聯絡人</span>`
-      : "";
-
-    const contactsPreviewHtml = contacts.length > 0
-      ? `<div class="flex flex-wrap gap-1 pt-2">
-          ${contacts.slice(0, 3).map(ct => {
-            const isMatch = localSearch && `${ct.name} ${ct.title} ${ct.email}`.toLowerCase().includes(localSearch);
-            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] border ${isMatch ? "bg-amber-100 border-amber-400 text-amber-950 font-bold" : "bg-slate-50 border-slate-200 text-slate-700"}">
-              <span>👤 ${escapeHtml(ct.name)}</span>
-              ${ct.title ? `<span class="text-[10px] text-slate-400">(${escapeHtml(ct.title.split("(")[0].trim())})</span>` : ""}
-            </span>`;
-          }).join("")}
-          ${contacts.length > 3 ? `<span class="text-[10px] text-slate-400 self-center">+${contacts.length - 3}</span>` : ""}
-        </div>`
-      : "";
+    const daysSince = typeof getB1CustomerDaysSinceVisit === "function" ? getB1CustomerDaysSinceVisit(c) : 0;
+    const isAGrade = /A級|主力|重點|CS|HSLA|HC340|SPP|SI|ES/i.test(`${c.type || ""} ${c.annualDemand || ""}`) || contacts.length >= 2;
+    const gradeTag = isAGrade ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-extrabold shrink-0">⭐ 主力</span>` : "";
+    const specLine = (c.annualDemand || c.type || "").trim();
+    const summaryText = (c.latestSummary || (latest && latest.summary) || "尚無近期動態摘要，點擊展開 360° 戰情抽屜").trim();
+    const dateStr = (c.visitDate || (latest && latest.date) || "未紀錄").trim();
+    const overdueTag = daysSince > 60 && daysSince < 9000 ? `<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">逾${daysSince}天</span>` : "";
 
     return `
-      <div onclick="openCustomerModal(${realIndex})" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between space-y-3">
-        <div>
-          <div class="flex justify-between items-center gap-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</span>
-              ${typeBadge}
-              ${contactCountBadge}
-              ${deepBadge}
-            </div>
-            <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(c.visitDate || "")}</span>
+      <div onclick="openCustomerModal(${realIndex})" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-blue-600 hover:shadow-md cursor-pointer transition space-y-2">
+        <!-- 第 1 行：公司名稱 ＋ 國別 ＋ 分級/主力標籤 -->
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-sm font-black text-slate-900 truncate">${escapeHtml(c.name || "未命名客戶")}</h3>
+            <div class="text-[11px] font-semibold text-blue-900 truncate">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}${specLine ? " ｜ " + escapeHtml(specLine.slice(0, 26)) : ""}</div>
           </div>
-          <h3 class="text-base font-bold text-slate-900 mt-2">${escapeHtml(c.name || "未命名客戶")}</h3>
-          <p class="text-[11px] font-semibold text-teal-800 mt-1">${escapeHtml(c.annualDemand || "")}</p>
-          <p class="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">${escapeHtml(c.latestSummary || "點擊檢視精簡摘要與深入分析")}</p>
-          ${contactsPreviewHtml}
+          ${gradeTag}
         </div>
-        <div class="pt-2.5 border-t border-slate-100 text-[11px] text-slate-600">
-          ${latest
-            ? `<div class="font-semibold text-blue-900">${escapeHtml(latest.date || "")} ${escapeHtml(latest.mode || "")}（${escapeHtml(latest.location || "")}）</div><div class="truncate text-slate-500 mt-0.5">${escapeHtml(latest.summary || "")}</div>`
-            : `<span class="text-slate-400">重點追蹤客戶（尚無近期訪談紀錄）</span>`
-          }
+        <!-- 第 2 行：最新動態一句話摘要 -->
+        <p class="text-xs text-slate-600 line-clamp-2 leading-snug min-h-[2.25rem]">${escapeHtml(summaryText)}</p>
+        <!-- 第 3 行：最近聯絡日期 ＋ 綁定名片張數 -->
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span class="flex items-center gap-1.5 font-semibold">
+            <span>🗓️ ${escapeHtml(dateStr)}</span>
+            ${overdueTag}
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-950 border border-amber-200 font-bold">📇 ${contacts.length} 張名片</span>
         </div>
       </div>
     `;
@@ -10085,103 +10731,379 @@ function renderCustomers() {
 }
 
 function openCustomerModal(idx) {
+  openB1CustomerDrawer(idx);
+}
+
+window.openB1CustomerDrawer = function (idx) {
   const c = (window.DB?.customers || [])[idx];
   if (!c) return;
-  document.getElementById("modalBadge").innerText = `${c.region || ""} • ${c.country || ""} ${c.type ? "｜" + c.type : ""}`;
-  document.getElementById("modalTitle").innerText = c.name || "";
-  document.getElementById("modalSub").innerText = `${c.address || ""} ${c.visitDate ? "｜最近更新：" + c.visitDate : ""}`;
+  window.B1_STATE.drawerIdx = idx;
+  if (!window.B1_STATE.drawerTab) window.B1_STATE.drawerTab = "TIMELINE";
+  document.getElementById("b1DrawerBadge").innerText = `${c.region || ""} • ${c.country || ""}${c.type ? " ｜ " + c.type : ""}`;
+  document.getElementById("b1DrawerTitle").innerText = c.name || "";
+  document.getElementById("b1DrawerSub").innerText = `${c.address || c.country || ""} ${c.visitDate ? "｜最近更新：" + c.visitDate : ""}`;
+  document.getElementById("b1CustomerDrawerBackdrop")?.classList.remove("hidden");
+  document.getElementById("b1CustomerDrawer")?.classList.remove("translate-x-full");
+  setB1DrawerTab(window.B1_STATE.drawerTab);
+};
 
-  const contacts = getSortedContacts(c);
-  const contactsHtml = `
-    <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-2.5">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <div class="text-xs font-extrabold text-amber-950">📇 公司聯絡人名冊與數位名片（共 ${contacts.length} 位）</div>
-        <div class="flex items-center gap-1.5">
-          ${contacts.some(x => x.email) ? `<button type="button" onclick="copyCompanyEmails(${idx})" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 text-[11px] font-bold">📋 複製全部 Email</button>` : ""}
-          <button type="button" onclick="closeModal('customerModal'); openBusinessCardModal('${escapeHtml(c.id || "")}');" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-[11px] font-bold">➕ 掃描 / 新增此公司名片</button>
+window.closeB1CustomerDrawer = function () {
+  document.getElementById("b1CustomerDrawerBackdrop")?.classList.add("hidden");
+  document.getElementById("b1CustomerDrawer")?.classList.add("translate-x-full");
+};
+
+window.setB1DrawerTab = function (tab) {
+  window.B1_STATE.drawerTab = tab || "TIMELINE";
+  ["TIMELINE", "CONTACTS", "ORDERS"].forEach(k => {
+    const btn = document.getElementById(`b1-dtab-${k}`);
+    if (btn) {
+      btn.className = k === window.B1_STATE.drawerTab
+        ? "px-3 py-1.5 rounded-lg font-bold bg-blue-900 text-white"
+        : "px-3 py-1.5 rounded-lg font-bold bg-white text-slate-700 hover:bg-slate-200";
+    }
+  });
+  renderB1DrawerBody();
+};
+
+window.renderB1DrawerBody = function () {
+  const idx = window.B1_STATE.drawerIdx;
+  const c = (window.DB?.customers || [])[idx];
+  const body = document.getElementById("b1DrawerBody");
+  if (!c || !body) return;
+  const tab = window.B1_STATE.drawerTab || "TIMELINE";
+
+  if (tab === "TIMELINE") {
+    const logs = (Array.isArray(c.interactions) ? c.interactions : []).slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const openFollowUps = [];
+    logs.forEach((l, lIdx) => {
+      (Array.isArray(l.followUps) ? l.followUps : []).forEach((f, fIdx) => {
+        if (!f.done) openFollowUps.push({ text: f.text, due: f.dueDate || "", lIdx, fIdx });
+      });
+    });
+    const recentLogs = logs.slice(0, 2);
+    const olderLogs = logs.slice(2);
+    const renderLogCard = (l, lIdx) => `
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+        <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-blue-950">
+          <span>${escapeHtml(l.date || "")} ${escapeHtml(l.mode || "")} ${l.location ? "＠ " + escapeHtml(l.location) : ""}</span>
+          ${l.notebookUrl ? (String(l.notebookUrl).startsWith("http") ? `<a href="${escapeHtml(l.notebookUrl)}" target="_blank" class="text-[11px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded hover:bg-indigo-200">📓 NotebookLM</a>` : `<span class="text-[11px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded">🔒 ${escapeHtml(l.notebookUrl)}</span>`) : ""}
+        </div>
+        ${l.participants ? `<div class="text-[11px] text-slate-500">與會人員：${escapeHtml(l.participants)}</div>` : ""}
+        <div class="text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(l.summary || "")}</div>
+        ${renderDeepAnalysisBlock(l.deepAnalysis, lIdx)}
+      </div>
+    `;
+    body.innerHTML = `
+      <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1.5">
+        <div class="font-extrabold text-blue-950">⚡ 最新戰情鎖定</div>
+        <div class="text-slate-800">${escapeHtml(c.latestSummary || "-")}</div>
+        <div class="text-[11px] text-teal-900 font-semibold">規模需求：${escapeHtml(c.annualDemand || "-")}</div>
+        ${openFollowUps.length > 0 ? `<div class="pt-1.5 border-t border-blue-200 text-[11px] text-rose-800 font-bold">📌 未完成待辦 (${openFollowUps.length})：${openFollowUps.map(x => escapeHtml(x.text)).join("；")}</div>` : ""}
+      </div>
+      <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+        <div class="font-extrabold text-emerald-950">＋ 記一筆快訊（同步寫入 C-1 時間軸與大資料庫）</div>
+        <textarea id="b1QuickNoteInput" rows="2" placeholder="輸入本次通話／Mail／會議摘要（可含待跟進事項）..." class="w-full border border-emerald-300 rounded-lg p-2 bg-white text-xs"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="b1QuickFollowInput" type="text" placeholder="📌 順便新增待辦（選填）" class="flex-1 min-w-[160px] border border-emerald-300 rounded-lg px-2.5 py-1.5 bg-white text-xs" />
+          <input id="b1QuickFollowDue" type="date" class="border border-emerald-300 rounded-lg px-2 py-1.5 bg-white text-xs" />
+          <button type="button" onclick="addB1QuickNote(${idx})" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg">💾 寫入快訊</button>
         </div>
       </div>
-      ${contacts.length > 0 ? `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          ${contacts.map(ct => {
-            const rawIdx = (c.contacts || []).indexOf(ct);
-            const rCode = ct.role || inferContactRole(ct.title);
-            const rMeta = B1_ROLE_META[rCode] || B1_ROLE_META.PROC;
-            return `
-              <div class="p-3 rounded-lg bg-white border border-slate-200 space-y-1 text-xs">
-                <div class="flex justify-between items-start gap-1">
-                  <div>
-                    <span class="font-black text-slate-900 text-sm">${escapeHtml(ct.name || "-")}</span>
-                    <span class="ml-1.5 px-1.5 py-0.2 rounded border text-[10px] font-bold ${rMeta.cls}">${rMeta.label}</span>
-                  </div>
-                  <button type="button" onclick="deleteCompanyContact(${idx}, ${rawIdx})" class="text-slate-400 hover:text-rose-600 text-xs font-bold" title="刪除此名片">&times;</button>
+      <div class="space-y-2">
+        <div class="font-extrabold text-slate-800">🗓️ 拜訪與互動時間軸（共 ${logs.length} 筆）</div>
+        ${recentLogs.length > 0 ? recentLogs.map((l, i) => renderLogCard(l, i)).join("") : `<p class="text-slate-400">尚無互動紀錄。</p>`}
+        ${olderLogs.length > 0 ? `<details class="mt-2"><summary class="cursor-pointer font-bold text-slate-600 hover:text-blue-900 select-none">📂 展開較早歷史紀錄（${olderLogs.length} 筆）</summary><div class="space-y-2 mt-2">${olderLogs.map((l, i) => renderLogCard(l, i + 2)).join("")}</div></details>` : ""}
+      </div>
+    `;
+    return;
+  }
+
+  if (tab === "CONTACTS") {
+    const contacts = getSortedContacts(c);
+    const roleOptions = [
+      { v: "EXEC", t: "👑 採購決策" },
+      { v: "PROC", t: "💰 採購議價" },
+      { v: "TECH", t: "🔬 技術品管" },
+      { v: "LOGI", t: "📦 船務跟單" },
+      { v: "PRIMARY", t: "⭐ 主要窗口" }
+    ];
+    body.innerHTML = `
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div class="font-extrabold text-slate-900">📇 綁定名片與決策角色（共 ${contacts.length} 位）</div>
+        <div class="flex items-center gap-1.5">
+          ${contacts.some(x => x.email) ? `<button type="button" onclick="copyCompanyEmails(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">📋 複製全部 Email</button>` : ""}
+          <button type="button" onclick="closeB1CustomerDrawer(); openBusinessCardModal('${escapeHtml(c.id || "")}');" class="px-3 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold">➕ 掃描 / 綁定名片</button>
+        </div>
+      </div>
+      <div onclick="closeB1CustomerDrawer(); openBusinessCardModal('${escapeHtml(c.id || "")}');" class="p-3 rounded-xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 hover:bg-indigo-100/60 text-center cursor-pointer transition font-bold text-indigo-900">
+        📸 點擊此格直接開啟「${escapeHtml(c.name || "")}」單張名片掃描／綁定精靈
+      </div>
+      <div class="space-y-2">
+        ${contacts.length > 0 ? contacts.map(ct => {
+          const rawIdx = (c.contacts || []).indexOf(ct);
+          const rCode = ct.role || inferContactRole(ct.title);
+          const isArch = Boolean(ct.archived);
+          return `
+            <div class="p-3 rounded-xl border ${isArch ? "bg-slate-100 border-slate-200 opacity-70" : "bg-white border-slate-200"} space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-black text-sm text-slate-900">${escapeHtml(ct.name || "-")}</span>
+                  ${isArch ? `<span class="px-1.5 py-0.5 rounded bg-slate-300 text-slate-700 text-[10px] font-bold">已異動封存</span>` : ""}
                 </div>
-                <div class="text-slate-600 font-semibold">${escapeHtml(ct.title || "-")}</div>
-                ${ct.email ? `<div class="flex items-center justify-between bg-slate-50 px-2 py-0.5 rounded border border-slate-100 text-[11px]"><span class="font-mono truncate">✉️ ${escapeHtml(ct.email)}</span><button type="button" onclick="copySingleEmail('${escapeHtml(ct.email)}', event)" class="text-blue-800 font-bold hover:underline ml-1 shrink-0">複製</button></div>` : ""}
-                ${ct.phone ? `<div class="text-[11px] text-slate-600">📞 ${escapeHtml(ct.phone)}</div>` : ""}
-                ${ct.note ? `<div class="text-[11px] text-slate-400">📝 ${escapeHtml(ct.note)}</div>` : ""}
+                <div class="flex items-center gap-1.5">
+                  <select onchange="updateContactRole(${idx}, ${rawIdx}, this.value)" class="border border-slate-300 rounded px-1.5 py-0.5 text-[11px] font-bold bg-slate-50">
+                    ${roleOptions.map(ro => `<option value="${ro.v}" ${rCode === ro.v ? "selected" : ""}>${ro.t}</option>`).join("")}
+                  </select>
+                  <button type="button" onclick="toggleContactArchive(${idx}, ${rawIdx})" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-slate-100 text-[10px] font-bold">${isArch ? "還原" : "封存"}</button>
+                  <button type="button" onclick="deleteCompanyContact(${idx}, ${rawIdx})" class="text-slate-400 hover:text-rose-600 font-bold text-sm px-1">&times;</button>
+                </div>
               </div>
-            `;
-          }).join("")}
-        </div>
-      ` : `<p class="text-xs text-slate-500">尚無數位名片建檔，點擊右上角「➕ 掃描 / 新增此公司名片」即可拍照辨識或手動建立。</p>`}
-    </div>
-  `;
+              <div class="text-slate-600 font-semibold">${escapeHtml(ct.title || "-")}</div>
+              ${ct.email ? `<div class="flex items-center justify-between bg-slate-50 px-2 py-1 rounded border border-slate-100 font-mono text-[11px]"><span>✉️ ${escapeHtml(ct.email)}</span><button type="button" onclick="copySingleEmail('${escapeHtml(ct.email)}', event)" class="text-blue-800 font-bold hover:underline">複製</button></div>` : ""}
+              ${ct.phone ? `<div class="text-[11px] text-slate-600">📞 ${escapeHtml(ct.phone)}</div>` : ""}
+            </div>
+          `;
+        }).join("") : `<p class="text-slate-400">尚未建檔任何名片聯絡人。</p>`}
+      </div>
+    `;
+    return;
+  }
 
-  const ordersHtml = Array.isArray(c.orders) && c.orders.length > 0
-    ? `<div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+  // ORDERS tab
+  const cNameLow = (c.name || "").toLowerCase().split("(")[0].trim();
+  const matchOrder = r => {
+    const oc = String(r.customer || "").toLowerCase().trim();
+    return oc && cNameLow && (oc.includes(cNameLow) || cNameLow.includes(oc));
+  };
+  const crMatched = (window.DB?.crOrders || []).filter(matchOrder);
+  const esMatched = (window.DB?.esOrders || []).filter(matchOrder);
+  const egMatched = (window.DB?.egOrders || []).filter(matchOrder);
+  const sumOrders = arr => arr.reduce((s, r) => s + numVal(r.q1_2027) + numVal(r.q4_2026) + numVal(r.q3_2026) + numVal(r.q2_2026) + numVal(r.q1_2026), 0);
+  const crMt = sumOrders(crMatched);
+  const esMt = sumOrders(esMatched);
+  const egMt = sumOrders(egMatched);
+  const grades = Array.from(new Set([...crMatched, ...esMatched, ...egMatched].map(r => r.grade || r.spec || r.product).filter(Boolean))).slice(0, 8);
+  const isEu = /歐|德|比|義|荷|法|英|EU|UK/i.test(`${c.region || ""} ${c.country || ""}`);
+
+  body.innerHTML = `
+    <div class="grid grid-cols-3 gap-2">
+      <div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><div class="text-[11px] text-slate-600 font-bold">CR 冷軋累計</div><div class="text-base font-black text-blue-950 font-mono">${crMt.toLocaleString()} MT</div></div>
+      <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-[11px] text-slate-600 font-bold">ES 電磁累計</div><div class="text-base font-black text-indigo-950 font-mono">${esMt.toLocaleString()} MT</div></div>
+      <div class="p-3 rounded-xl bg-teal-50 border border-teal-200"><div class="text-[11px] text-slate-600 font-bold">EG 鍍鋅累計</div><div class="text-base font-black text-teal-950 font-mono">${egMt.toLocaleString()} MT</div></div>
+    </div>
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+      <div class="font-extrabold text-slate-900">🏭 主力鋼種與規格偏好</div>
+      <div class="text-slate-700">${grades.length > 0 ? grades.map(g => `<span class="inline-block mr-1.5 mb-1 px-2 py-0.5 rounded bg-white border border-slate-300 font-bold">${escapeHtml(g)}</span>`).join("") : escapeHtml(c.annualDemand || "暫無 B-2 明細偏好紀錄")}</div>
+    </div>
+    ${Array.isArray(c.orders) && c.orders.length > 0 ? `
+      <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
         <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b">
-              <th class="py-2 px-3">採購品項</th>
-              <th class="py-2 px-3 text-right">2024 (MT)</th>
-              <th class="py-2 px-3 text-right">2025 (MT)</th>
-              <th class="py-2 px-3 text-right font-bold text-blue-900">2026 (MT)</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-200">
-            ${c.orders.map(o => `
-              <tr>
-                <td class="py-2 px-3 font-semibold">${escapeHtml(o.product || "-")}</td>
-                <td class="py-2 px-3 text-right font-mono">${Number(o.y2024 || 0).toLocaleString()}</td>
-                <td class="py-2 px-3 text-right font-mono">${Number(o.y2025 || 0).toLocaleString()}</td>
-                <td class="py-2 px-3 text-right font-mono font-bold text-blue-900">${Number(o.y2026 || 0).toLocaleString()}</td>
-              </tr>
-            `).join("")}
-          </tbody>
+          <thead><tr class="bg-slate-100 text-slate-700 border-b"><th class="py-2 px-3">採購品項</th><th class="py-2 px-3 text-right">2024</th><th class="py-2 px-3 text-right">2025</th><th class="py-2 px-3 text-right font-bold text-blue-900">2026</th></tr></thead>
+          <tbody class="divide-y divide-slate-200">${c.orders.map(o => `<tr><td class="py-2 px-3 font-semibold">${escapeHtml(o.product || "-")}</td><td class="py-2 px-3 text-right font-mono">${Number(o.y2024 || 0).toLocaleString()}</td><td class="py-2 px-3 text-right font-mono">${Number(o.y2025 || 0).toLocaleString()}</td><td class="py-2 px-3 text-right font-mono font-bold text-blue-900">${Number(o.y2026 || 0).toLocaleString()}</td></tr>`).join("")}</tbody>
         </table>
-      </div>`
-    : "";
-
-  const logs = Array.isArray(c.interactions) ? c.interactions : [];
-  const logsHtml = logs.length > 0
-    ? logs.map((l, lIdx) => `
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-          <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-bold text-blue-950">
-            <span>${escapeHtml(l.date || "")} ${escapeHtml(l.mode || "")} ${l.location ? "＠ " + escapeHtml(l.location) : ""}</span>
-            ${l.notebookUrl ? (String(l.notebookUrl).startsWith("http") ? `<a href="${escapeHtml(l.notebookUrl)}" target="_blank" class="text-[11px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded hover:bg-indigo-200">📓 開啟 NotebookLM 筆記</a>` : `<span class="text-[11px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded">🔒 ${escapeHtml(l.notebookUrl)}</span>`) : ""}
-          </div>
-          ${l.participants ? `<div class="text-[11px] text-slate-500">與會人員：${escapeHtml(l.participants)}</div>` : ""}
-          <div class="text-xs text-slate-800 leading-relaxed whitespace-pre-line"><span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 mr-1.5">精簡摘要</span>${escapeHtml(l.summary || "")}</div>
-          ${renderDeepAnalysisBlock(l.deepAnalysis, lIdx)}
-        </div>
-      `).join("")
-    : `<p class="text-xs text-slate-400">尚無詳細互動紀錄。</p>`;
-
-  document.getElementById("modalBody").innerHTML = `
-    <div class="space-y-2 text-xs bg-blue-50/70 p-4 rounded-xl border border-blue-100">
-      <div><span class="font-bold text-slate-700">規模與需求概況：</span><span class="text-teal-900 font-semibold">${escapeHtml(c.annualDemand || "-")}</span></div>
-      <div><span class="font-bold text-slate-700">最新戰情摘要：</span><span class="text-slate-800">${escapeHtml(c.latestSummary || "-")}</span></div>
-    </div>
-    ${contactsHtml}
-    ${ordersHtml}
-    <div class="space-y-2">
-      <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">互動與拜訪時間軸（支援摘要＋深入分析展開）</h4>
-      ${logsHtml}
+      </div>
+    ` : ""}
+    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+      <div class="font-extrabold text-amber-950">🚀 跨模組一鍵戰情捷徑</div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="closeB1CustomerDrawer(); switchView('${isEu ? "calc-eu" : "calc-us"}')" class="px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold">→ 開啟 ${isEu ? "A-2 歐洲" : "A-1 北美"} 報價試算</button>
+        <button type="button" onclick="closeB1CustomerDrawer(); switchView('map')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold">→ 查看 B-5 全球地圖</button>
+        <button type="button" onclick="closeB1CustomerDrawer(); switchView('policy')" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold">→ 開啟 C-1 拜訪報告</button>
+      </div>
     </div>
   `;
-  openModal("customerModal");
-}
+};
+
+window.addB1QuickNote = function (idx) {
+  const c = (window.DB?.customers || [])[idx];
+  if (!c) return;
+  const noteText = (document.getElementById("b1QuickNoteInput")?.value || "").trim();
+  const followText = (document.getElementById("b1QuickFollowInput")?.value || "").trim();
+  const followDue = document.getElementById("b1QuickFollowDue")?.value || "";
+  if (!noteText && !followText) {
+    alert("⚠️ 請輸入快訊摘要或待跟進事項！");
+    return;
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  if (!Array.isArray(c.interactions)) c.interactions = [];
+  const entry = {
+    date: today,
+    mode: "⚡ 日常通話快訊",
+    location: c.country || "",
+    summary: noteText || `新增待辦：${followText}`,
+    followUps: followText ? [{ text: followText, dueDate: followDue || today, done: false }] : []
+  };
+  c.interactions.unshift(entry);
+  c.visitDate = today;
+  if (noteText) c.latestSummary = noteText;
+  saveDraftToLocal();
+  renderB1DrawerBody();
+  renderCustomers();
+  if (typeof renderC1VisitTimeline === "function") renderC1VisitTimeline();
+  if (typeof renderS0TrafficAlertBar === "function") renderS0TrafficAlertBar();
+};
+
+window.updateContactRole = function (custIdx, rawIdx, newRole) {
+  const c = (window.DB?.customers || [])[custIdx];
+  if (!c || !Array.isArray(c.contacts) || !c.contacts[rawIdx]) return;
+  c.contacts[rawIdx].role = newRole;
+  saveDraftToLocal();
+  renderB1DrawerBody();
+  renderCustomers();
+};
+
+window.toggleContactArchive = function (custIdx, rawIdx) {
+  const c = (window.DB?.customers || [])[custIdx];
+  if (!c || !Array.isArray(c.contacts) || !c.contacts[rawIdx]) return;
+  c.contacts[rawIdx].archived = !c.contacts[rawIdx].archived;
+  saveDraftToLocal();
+  renderB1DrawerBody();
+};
+
+window.renderB1SwotWall = function () {
+  const wall = document.getElementById("b1SwotSummaryWall");
+  if (!wall || typeof C1_MARKET_PROFILES === "undefined") return;
+  const pinnedOrder = ["🇪🇺 歐盟", "🇬🇧 英國", "🇺🇸 美國", "🇧🇷 巴西"];
+  const entries = Object.entries(C1_MARKET_PROFILES).sort((a, b) => {
+    const ia = pinnedOrder.findIndex(p => a[0].includes(p.replace(/^[^\u4e00-\u9fa5]+/, "").trim()));
+    const ib = pinnedOrder.findIndex(p => b[0].includes(p.replace(/^[^\u4e00-\u9fa5]+/, "").trim()));
+    if (ia >= 0 && ib >= 0) return ia - ib;
+    if (ia >= 0) return -1;
+    if (ib >= 0) return 1;
+    return 0;
+  });
+  wall.innerHTML = entries.map(([mName, prof]) => {
+    const light = prof.priority === "HIGH" ? "🟢 主攻" : (prof.priority === "MEDIUM" ? "🟡 警戒" : "🔴 迴避/利基");
+    const cls = prof.priority === "HIGH" ? "border-emerald-300 bg-emerald-50/40" : (prof.priority === "MEDIUM" ? "border-amber-300 bg-amber-50/40" : "border-rose-200 bg-rose-50/30");
+    return `
+      <div onclick="openB1SwotDrawer('${escapeHtml(mName)}')" class="p-3.5 rounded-xl border ${cls} hover:shadow-md cursor-pointer transition space-y-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-sm font-black text-slate-900">${escapeHtml(mName)}</span>
+          <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-white border border-slate-200">${light}</span>
+        </div>
+        <div class="text-[11px] text-slate-700 font-semibold line-clamp-2">${escapeHtml(prof.baseTariff || "-")}</div>
+        <div class="text-[10px] text-blue-900 font-bold">點擊展開 SWOT 抽屜 &rarr;</div>
+      </div>
+    `;
+  }).join("");
+};
+
+window.openB1SwotDrawer = function (mName) {
+  const prof = C1_MARKET_PROFILES?.[mName];
+  if (!prof) return;
+  document.getElementById("b1SwotDrawerTitle").innerText = mName;
+  const body = document.getElementById("b1SwotDrawerBody");
+  const cleanKey = mName.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
+  const crOrders = Array.isArray(window.DB?.crOrders) ? window.DB.crOrders : [];
+  const matchedCr = crOrders.filter(r => `${r.region} ${r.subRegion}`.includes(cleanKey));
+  const q1Mt = matchedCr.reduce((s, r) => s + numVal(r.q1_2027), 0);
+  const relC54 = (typeof getC1WeeklyCases === "function" ? getC1WeeklyCases() : []).filter(x => String(x.country || "").includes(cleanKey)).slice(0, 5);
+  if (body) {
+    body.innerHTML = `
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+        <div class="font-bold text-slate-800">現行關稅與配額：${escapeHtml(prof.baseTariff || "-")}</div>
+        ${q1Mt > 0 ? `<div class="text-blue-900 font-bold">B-2 27Q1 冷軋接單：${q1Mt.toLocaleString()} MT</div>` : ""}
+      </div>
+      <div class="grid grid-cols-1 gap-2.5">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="font-extrabold text-emerald-900">S 優勢</div><p class="mt-1 text-slate-700">${escapeHtml(prof.twAdvantage || "-")}</p></div>
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><div class="font-extrabold text-rose-900">W 劣勢</div><p class="mt-1 text-slate-700">${escapeHtml(prof.weakness || "-")}</p></div>
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><div class="font-extrabold text-blue-950">O 機會</div><p class="mt-1 text-slate-700">${escapeHtml(prof.opportunity || "-")}</p></div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="font-extrabold text-amber-950">T 威脅</div><p class="mt-1 text-slate-700">${escapeHtml(prof.threat || "-")}</p></div>
+      </div>
+      ${relC54.length > 0 ? `<div class="space-y-1.5"><div class="font-extrabold text-slate-800">📜 相關政策沿革（近 5 筆）</div>${relC54.map(x => `<div class="p-2.5 rounded-lg bg-white border border-slate-200"><b>${escapeHtml(x.product || "")}｜${escapeHtml(x.measureType || "")}</b>：${escapeHtml(x.summary || x.note || "")}</div>`).join("")}</div>` : ""}
+    `;
+  }
+  document.getElementById("b1SwotDrawerBackdrop")?.classList.remove("hidden");
+  document.getElementById("b1SwotDrawer")?.classList.remove("translate-x-full");
+};
+
+window.closeB1SwotDrawer = function () {
+  document.getElementById("b1SwotDrawerBackdrop")?.classList.add("hidden");
+  document.getElementById("b1SwotDrawer")?.classList.add("translate-x-full");
+};
+
+window.isC54Archived = function (c) {
+  if (c.archived) return true;
+  const dStr = String(c.date || c.updateDate || window.DB?.c54WeeklyDate || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return false;
+  const ref = new Date(String(window.DB?.c54WeeklyDate || new Date().toISOString().slice(0, 10)).slice(0, 10));
+  const diff = (ref.getTime() - new Date(dStr).getTime()) / 86400000;
+  return diff > 14;
+};
+
+window.renderB1C54Cards = function () {
+  const box = document.getElementById("b1C54CardsContainer");
+  if (!box || typeof getC1WeeklyCases !== "function") return;
+  const onlyP15 = Boolean(window.B1_STATE.c54OnlyP15);
+  const kw = (document.getElementById("b1C54SearchInput")?.value || "").trim().toLowerCase();
+  const activeCases = getC1WeeklyCases().filter(c => !isC54Archived(c)).filter(c => {
+    if (onlyP15) {
+      const blob = `${c.product || ""} ${c.country || ""} ${c.summary || ""}`;
+      if (!/CR|冷軋|ES|電磁|GI|EG|鍍|全鋼|泛冷|歐|美|英|巴|墨|加|印|越/i.test(blob)) return false;
+    }
+    if (kw && !JSON.stringify(c).toLowerCase().includes(kw)) return false;
+    return true;
+  });
+
+  const isUrgent = c => c.cscAd === "Y" || /公告|實施|初判|終判/.test(String(c.status || ""));
+  const isChanged = c => Boolean(c.isNew) || isUrgent(c);
+  const topCases = activeCases.filter(isChanged);
+  const oldCases = activeCases.filter(c => !isChanged(c));
+
+  const renderCard = c => {
+    const urgBadge = isUrgent(c)
+      ? `<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black">🔴 立即影響報價</span>`
+      : (c.opportunity === "Y"
+        ? `<span class="px-2 py-0.5 rounded bg-amber-500 text-white text-[10px] font-black">🟡 需預警客戶</span>`
+        : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">⚪ 存查</span>`);
+    const isEu = /歐|英|EU|UK/i.test(String(c.country || ""));
+    const targetCalc = isEu ? "calc-ddp" : "calc-us";
+    const summaryOne = (c.summary || c.note || `${c.country || ""} ${c.measureType || ""}：${c.status || ""}`).trim();
+    return `
+      <div class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">${urgBadge}<span class="font-black text-slate-900">${escapeHtml(c.country || "")} ｜ ${escapeHtml(c.product || "")}</span><span class="text-[11px] font-semibold text-indigo-800">${escapeHtml(c.measureType || "")}</span></div>
+          <span class="text-[11px] text-slate-500 font-semibold">${escapeHtml(c.status || "")}</span>
+        </div>
+        <div class="text-slate-700 font-semibold leading-snug">${escapeHtml(summaryOne)}</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <details class="text-[11px] text-slate-500"><summary class="cursor-pointer font-bold text-slate-700">展開原文細節</summary><div class="mt-1 text-slate-600">${escapeHtml(c.note || c.rawText || JSON.stringify(c))}</div></details>
+          <button type="button" onclick="switchView('${targetCalc}')" class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold">→ 跳轉 ${isEu ? "A-4 EU DDP" : "A-1 北美"} 試算</button>
+        </div>
+      </div>
+    `;
+  };
+
+  box.innerHTML = `
+    <div class="space-y-2.5">
+      <div class="text-xs font-extrabold text-rose-900">🆕 本週新增／進度變更（${topCases.length} 筆）</div>
+      ${topCases.length > 0 ? topCases.slice(0, 8).map(renderCard).join("") : `<div class="p-4 rounded-xl bg-slate-50 border border-dashed text-xs text-slate-500 text-center">本週無新增異動案件。</div>`}
+    </div>
+    ${oldCases.length > 0 ? `
+      <details class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+        <summary class="cursor-pointer text-xs font-bold text-slate-700 select-none">📁 展開無異動之持續追蹤舊案（${oldCases.length} 筆）</summary>
+        <div class="space-y-2 mt-2.5">${oldCases.map(renderCard).join("")}</div>
+      </details>
+    ` : ""}
+  `;
+};
+
+window.renderB1ArchiveCards = function () {
+  const box = document.getElementById("b1ArchiveCardsContainer");
+  if (!box || typeof getC1WeeklyCases !== "function") return;
+  const kw = (document.getElementById("b1ArchiveSearchInput")?.value || "").trim().toLowerCase();
+  const archived = getC1WeeklyCases().filter(c => isC54Archived(c)).filter(c => !kw || JSON.stringify(c).toLowerCase().includes(kw));
+  if (archived.length === 0) {
+    box.innerHTML = `<div class="p-6 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">目前尚無逾 14 天之歸檔政策案件（最新匯入案件均保留於 🚨 C54 每週貿易救濟）。</div>`;
+    return;
+  }
+  box.innerHTML = archived.map(c => `
+    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex flex-wrap justify-between gap-2">
+      <div><b>${escapeHtml(c.country || "")} ｜ ${escapeHtml(c.product || "")}</b>（${escapeHtml(c.measureType || "")}）— ${escapeHtml(c.summary || c.status || "")}</div>
+      <span class="text-slate-400 font-mono">${escapeHtml(c.date || c.updateDate || "")}</span>
+    </div>
+  `).join("");
+};
 
 // ==================== AI 批量名片辨識與歸戶引擎 ====================
 window.__PENDING_BIZ_CARDS__ = [];
@@ -12085,6 +13007,105 @@ function getCustomerOrderVolumeMap() {
   return map;
 }
 
+window.__B5_SCENARIO_MODE__ = "CUST"; // CUST | HEAT | BARRIER | PORT
+window.__B5_DRAWER_ITEM__ = null;
+
+window.setB5ScenarioMode = function (mode) {
+  window.__B5_SCENARIO_MODE__ = mode || "CUST";
+  ["CUST", "HEAT", "BARRIER", "PORT"].forEach(k => {
+    const btn = document.getElementById(`b5-mode-${k}`);
+    if (btn) {
+      btn.className = k === window.__B5_SCENARIO_MODE__
+        ? "px-2.5 py-0.5 rounded-lg font-bold bg-blue-900 text-white"
+        : "px-2.5 py-0.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+    }
+  });
+  const custChk = document.getElementById("layer-customers");
+  const portChk = document.getElementById("layer-ports");
+  const bubChk = document.getElementById("layer-bubble");
+  if (custChk) custChk.checked = mode !== "PORT";
+  if (portChk) portChk.checked = mode === "PORT" || mode === "BARRIER";
+  if (bubChk) bubChk.checked = mode === "HEAT";
+  renderMapMarkers();
+};
+
+window.closeB5DetailDrawer = function () {
+  document.getElementById("b5DetailDrawer")?.classList.add("translate-x-full");
+};
+
+window.openB5DetailDrawer = function (item, subTab) {
+  if (!item) return;
+  window.__B5_DRAWER_ITEM__ = item;
+  const tab = subTab || "CONTACTS";
+  document.getElementById("b5DrawerBadge").innerText = item.badge || "";
+  document.getElementById("b5DrawerTitle").innerText = item.title || "";
+  const body = document.getElementById("b5DrawerBody");
+  if (!body) return;
+
+  const isEu = /歐|德|比|義|荷|法|英|EU|UK/i.test(`${item.country || ""} ${item.region || ""}`);
+  const tariffStr = isEu
+    ? "🟢 歐盟配額內 0%（台灣 CRC 豁免 AD）／ CBAM 需申報"
+    : (/美|US/i.test(String(item.country || ""))
+      ? "🟡 美國 232 關稅 25%（豁免配額須留意）／無 CRC 反傾銷"
+      : (/巴|BR/i.test(String(item.country || "")) ? "🟡 巴西進口稅 12%–25%（配額動態追蹤）" : "🟢 一般外銷關稅"));
+
+  let tabHtml = "";
+  if (tab === "CONTACTS") {
+    const cts = Array.isArray(item.contacts) ? item.contacts : [];
+    tabHtml = cts.length > 0
+      ? cts.map(ct => `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><b>${escapeHtml(ct.name || "-")}</b> <span class="text-slate-500">(${escapeHtml(ct.title || "-")})</span>${ct.email ? `<div class="font-mono text-[11px] text-blue-900 mt-0.5">${escapeHtml(ct.email)}</div>` : ""}</div>`).join("")
+      : `<div class="text-slate-400">尚無綁定聯絡人資料（可於 B-1 名片精靈建檔）。</div>`;
+  } else if (tab === "ORDERS") {
+    tabHtml = item.matchedMt > 0
+      ? `<div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200 font-bold text-blue-950">B-2 累計接單：${item.matchedMt.toLocaleString()} MT</div><div class="mt-1 text-slate-600">${escapeHtml(item.annualDemand || item.capacity || "-")}</div>`
+      : `<div class="text-slate-500">${escapeHtml(item.annualDemand || item.capacity || "暫無 B-2 接單明細")}</div>`;
+  } else {
+    tabHtml = `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-slate-700 leading-relaxed">${escapeHtml(item.note || item.freightNote || item.address || "無額外港口／壁壘備註")}</div>`;
+  }
+
+  body.innerHTML = `
+    <!-- 上段：市場燈號與現行關稅/配額摘要 -->
+    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+      <div class="font-extrabold text-slate-800">🚦 市場燈號與現行關稅／配額</div>
+      <div class="text-slate-700 font-semibold">${tariffStr}</div>
+    </div>
+    <!-- 中段：累計噸數與主力鋼種方格 -->
+    <div class="grid grid-cols-2 gap-2">
+      <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
+        <div class="text-[10px] text-slate-500 font-bold">累計接單 / 產能</div>
+        <div class="text-sm font-black text-blue-950 font-mono">${item.matchedMt > 0 ? item.matchedMt.toLocaleString() + " MT" : escapeHtml(item.capacity || "-")}</div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
+        <div class="text-[10px] text-slate-500 font-bold">主力鋼種 / 類型</div>
+        <div class="text-xs font-bold text-indigo-950 truncate">${escapeHtml(item.products || item.sub || "-")}</div>
+      </div>
+    </div>
+    <!-- 下段：三子頁籤 -->
+    <div class="space-y-2">
+      <div class="flex gap-1 border-b border-slate-200 pb-1.5">
+        <button type="button" onclick="openB5DetailDrawer(window.__B5_DRAWER_ITEM__, 'CONTACTS')" class="px-2.5 py-1 rounded-lg font-bold ${tab === "CONTACTS" ? "bg-blue-900 text-white" : "bg-slate-100 text-slate-700"}">基本聯絡人</button>
+        <button type="button" onclick="openB5DetailDrawer(window.__B5_DRAWER_ITEM__, 'ORDERS')" class="px-2.5 py-1 rounded-lg font-bold ${tab === "ORDERS" ? "bg-blue-900 text-white" : "bg-slate-100 text-slate-700"}">歷史接單報價</button>
+        <button type="button" onclick="openB5DetailDrawer(window.__B5_DRAWER_ITEM__, 'PORT')" class="px-2.5 py-1 rounded-lg font-bold ${tab === "PORT" ? "bg-blue-900 text-white" : "bg-slate-100 text-slate-700"}">壁壘港口備註</button>
+      </div>
+      <div class="space-y-1.5">${tabHtml}</div>
+    </div>
+    <!-- 操作與跨模組捷徑 -->
+    <div class="pt-2 border-t border-slate-200 space-y-2">
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" onclick="drawMapRadiusRings(${item.lat}, ${item.lng}, '${escapeHtml((item.title || "").replace(/'/g, ""))}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg font-bold">⭕ 200/500km</button>
+        <button type="button" onclick="addTripRouteStop('${escapeHtml(item.kindLabel || "據點")}', '${escapeHtml((item.title || "").replace(/'/g, ""))}', ${item.lat}, ${item.lng})" class="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-950 rounded-lg font-bold">➕ 出差路線</button>
+      </div>
+      <div class="font-extrabold text-slate-700">🚀 跨模組一鍵捷徑</div>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" onclick="switchView('${isEu ? "calc-ddp" : "calc-us"}')" class="px-2.5 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg font-bold">→ 帶入 ${isEu ? "A-2/A-4 歐洲" : "A-1 北美"}試算</button>
+        <button type="button" onclick="switchView('orders')" class="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold">→ 展開 B-2 接單</button>
+        <button type="button" onclick="switchView('policy')" class="px-2.5 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg font-bold">→ 開啟 C-1 拜訪紀錄</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("b5DetailDrawer")?.classList.remove("translate-x-full");
+};
+
 function initMap() {
   const mapEl = document.getElementById("map");
   if (!mapEl || typeof L === "undefined") return;
@@ -12094,6 +13115,8 @@ function initMap() {
     mapMarkersLayer = L.layerGroup().addTo(leafletMap);
     mapRadiusLayer = L.layerGroup().addTo(leafletMap);
     mapRouteLayer = L.layerGroup().addTo(leafletMap);
+    leafletMap.on("zoomend", () => renderMapMarkers());
+    leafletMap.on("click", () => closeB5DetailDrawer());
   } else if (!leafletMap._b5TileLayer) {
     applyB5TileLayer(leafletMap, 0);
   }
@@ -12105,22 +13128,26 @@ function renderMapMarkers() {
   mapMarkersLayer.clearLayers();
   window.__B5_MARKER_REGISTRY__.clear();
 
+  const scenario = window.__B5_SCENARIO_MODE__ || "CUST";
   const showCust = document.getElementById("layer-customers")?.checked !== false;
   const showMills = document.getElementById("layer-mills")?.checked !== false;
   const showPorts = document.getElementById("layer-ports")?.checked !== false;
-  const bubbleMode = Boolean(document.getElementById("layer-bubble")?.checked);
+  const bubbleMode = Boolean(document.getElementById("layer-bubble")?.checked) || scenario === "HEAT";
+  const kw = (document.getElementById("b5SidebarSearch")?.value || "").trim().toLowerCase();
 
   const customers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
   const mills = getB5SteelMills();
   const ports = getB5PortsWarehouses();
   const volMap = getCustomerOrderVolumeMap();
   const seenCoords = {};
+  const zoom = leafletMap.getZoom ? leafletMap.getZoom() : 2;
+  const useCluster = zoom < 5;
 
   const jitterCoord = (lat, lng) => {
     const key = `${lat.toFixed(2)}_${lng.toFixed(2)}`;
     const count = seenCoords[key] || 0;
     seenCoords[key] = count + 1;
-    if (count > 0) {
+    if (count > 0 && !useCluster) {
       const angle = count * 1.15;
       lat += Math.sin(angle) * 0.055 * count;
       lng += Math.cos(angle) * 0.055 * count;
@@ -12131,19 +13158,14 @@ function renderMapMarkers() {
   let custRendered = 0;
   let millRendered = 0;
   let portRendered = 0;
-
-  // 1. 渲染客戶據點
+  const points = [];
   const b5CountryCode = window.__B5_COUNTRY_CODE__ || "ALL";
   const b5FilterAllByCountry = document.getElementById("b5FilterAllLayersByCountry")?.checked !== false;
-  const b5CountryBadge = document.getElementById("b5CountryActiveBadge");
-  if (b5CountryBadge) {
-    const cMeta = B5_COUNTRY_META[b5CountryCode] || B5_COUNTRY_META.ALL;
-    b5CountryBadge.innerText = b5CountryCode === "ALL" ? "目前：全球視角" : `目前聚焦：${cMeta.label}`;
-  }
 
   if (showCust) {
     customers.forEach((c, cIdx) => {
       if (b5CountryCode !== "ALL" && !matchesB5Country(b5CountryCode, `${c.country || ""} ${c.address || ""} ${c.name || ""}`)) return;
+      if (kw && !`${c.name || ""} ${c.country || ""} ${c.address || ""}`.toLowerCase().includes(kw)) return;
       let lat = parseFloat(c.lat);
       let lng = parseFloat(c.lng);
       if (isNaN(lat) || isNaN(lng)) return;
@@ -12152,40 +13174,36 @@ function renderMapMarkers() {
       const cLow = (c.name || "").toLowerCase();
       let matchedMt = 0;
       volMap.forEach((mt, k) => { if (cLow.includes(k) || k.includes(cLow.split("(")[0].trim())) matchedMt += mt; });
-
       const sz = bubbleMode ? Math.min(46, Math.max(24, 22 + Math.round(matchedMt / 3500))) : 26;
-      const icon = createColoredDivIcon("#1d4ed8", "🏢", sz);
-      const marker = L.marker([lat, lng], { icon });
+      const pinColor = scenario === "BARRIER" ? "#d97706" : "#1d4ed8";
       const contacts = typeof getSortedContacts === "function" ? getSortedContacts(c) : [];
-      const ctSummary = contacts.length > 0
-        ? `<div style="margin-top:4px;padding:4px 6px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:11px;color:#78350f;"><b>📇 聯絡人 (${contacts.length})：</b>${escapeHtml(contacts.slice(0, 2).map(x => `${x.name} (${x.title || ""})`).join("、"))}</div>`
-        : "";
-
-      marker.bindPopup(`
-        <div style="min-width:230px;max-width:290px;">
-          <div style="font-size:10px;color:#1e3a8a;font-weight:bold;">🔵 客戶據點｜${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}</div>
-          <div style="font-size:13px;font-weight:900;color:#0f172a;margin:2px 0;">${escapeHtml(c.name || "")}</div>
-          <div style="font-size:11px;color:#475569;">${escapeHtml(c.address || "")}</div>
-          ${matchedMt > 0 ? `<div style="font-size:11px;color:#1d4ed8;font-weight:bold;margin-top:3px;">📦 B-2 累計接單：${matchedMt.toLocaleString()} MT</div>` : ""}
-          <div style="font-size:11px;color:#0f766e;margin-top:3px;">${escapeHtml(c.annualDemand || "")}</div>
-          ${ctSummary}
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;">
-            <button type="button" onclick="openCustomerModal(${cIdx})" style="padding:3px 7px;background:#1e3a8a;color:#fff;border:none;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">詳情</button>
-            <button type="button" onclick="drawMapRadiusRings(${lat}, ${lng}, '${escapeHtml((c.name || "").replace(/'/g, ""))}')" style="padding:3px 7px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">⭕ 200/500km</button>
-            <button type="button" onclick="addTripRouteStop('客戶', '${escapeHtml((c.name || "").replace(/'/g, ""))}', ${lat}, ${lng})" style="padding:3px 7px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">➕ 出差路線</button>
-          </div>
-        </div>
-      `);
-      marker.addTo(mapMarkersLayer);
-      window.__B5_MARKER_REGISTRY__.set(`CUST_${cIdx}`, { marker, lat, lng, kind: "CUST", title: c.name, sub: `${c.country || ""}｜${c.type || "客戶"}`, isEaf: false });
+      const tooltipText = `${c.name || ""} (${c.country || ""})${matchedMt > 0 ? "｜" + matchedMt.toLocaleString() + " MT" : ""}`;
+      points.push({
+        regKey: `CUST_${cIdx}`,
+        lat, lng, sz, color: pinColor, emoji: "🏢",
+        kind: "CUST", title: c.name, sub: `${c.country || ""}｜${c.type || "客戶"}`,
+        tooltip: tooltipText,
+        drawerItem: {
+          badge: `🔵 客戶據點｜${c.region || ""} • ${c.country || ""}`,
+          title: c.name || "",
+          country: c.country || "",
+          region: c.region || "",
+          lat, lng, kindLabel: "客戶",
+          matchedMt,
+          annualDemand: c.annualDemand || "",
+          sub: c.type || "外銷客戶",
+          address: c.address || "",
+          contacts
+        }
+      });
       custRendered++;
     });
   }
 
-  // 2. 渲染全球主要競爭鋼廠
   if (showMills) {
     mills.forEach((m, mIdx) => {
       if (b5CountryCode !== "ALL" && b5FilterAllByCountry && !matchesB5Country(b5CountryCode, `${m.country || ""} ${m.name || ""} ${m.group || ""}`)) return;
+      if (kw && !`${m.name || ""} ${m.group || ""} ${m.country || ""}`.toLowerCase().includes(kw)) return;
       let lat = parseFloat(m.lat);
       let lng = parseFloat(m.lng);
       if (isNaN(lat) || isNaN(lng)) return;
@@ -12193,58 +13211,97 @@ function renderMapMarkers() {
 
       const procStr = String(m.process || "");
       const isEaf = procStr.toUpperCase().includes("EAF") || procStr.includes("電爐");
-      const pinColor = isEaf ? "#ea580c" : "#be123c"; // 橘色=電爐, 深紅=一貫高爐/單軋
-      const icon = createColoredDivIcon(pinColor, "🏭", 28);
-      const marker = L.marker([lat, lng], { icon });
-
-      marker.bindPopup(`
-        <div style="min-width:240px;max-width:300px;">
-          <div style="font-size:10px;color:${pinColor};font-weight:bold;">🏭 競爭鋼廠｜${escapeHtml(m.group || "")} (${escapeHtml(m.country || "")})</div>
-          <div style="font-size:13px;font-weight:900;color:#0f172a;margin:2px 0;">${escapeHtml(m.name || "")}</div>
-          <div style="display:inline-block;padding:1px 6px;border-radius:4px;background:${isEaf ? "#ffedd5" : "#ffe4e6"};color:${pinColor};font-size:10px;font-weight:bold;margin-bottom:4px;">製程：${escapeHtml(procStr || "鋼廠")}</div>
-          <div style="font-size:11px;color:#1e293b;"><b>產能規模：</b>${escapeHtml(m.capacity || "-")}</div>
-          ${m.products ? `<div style="font-size:11px;color:#334155;"><b>主力品項：</b>${escapeHtml(m.products)}</div>` : ""}
-          ${m.note ? `<div style="margin-top:4px;padding:4px 6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:5px;font-size:11px;color:#475569;">${escapeHtml(m.note)}</div>` : ""}
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;">
-            <button type="button" onclick="drawMapRadiusRings(${lat}, ${lng}, '${escapeHtml((m.name || "").replace(/'/g, ""))}')" style="padding:3px 7px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">⭕ 200/500km 輻射圈</button>
-            <button type="button" onclick="addTripRouteStop('鋼廠', '${escapeHtml((m.name || "").replace(/'/g, ""))}', ${lat}, ${lng})" style="padding:3px 7px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">➕ 出差路線</button>
-          </div>
-        </div>
-      `);
-      marker.addTo(mapMarkersLayer);
-      const isNewExp = Boolean(m.isNewExpansion);
-      window.__B5_MARKER_REGISTRY__.set(`MILL_${mIdx}`, { marker, lat, lng, kind: "MILL", title: m.name, sub: `${m.group || ""}｜${procStr}`, isEaf, isNewExp });
+      const pinColor = isEaf ? "#ea580c" : "#be123c";
+      const tooltipText = `🏭 ${m.name || ""} (${m.capacity || procStr})`;
+      points.push({
+        regKey: `MILL_${mIdx}`,
+        lat, lng, sz: 28, color: pinColor, emoji: "🏭",
+        kind: "MILL", title: m.name, sub: `${m.group || ""}｜${procStr}`, isEaf, isNewExp: Boolean(m.isNewExpansion),
+        tooltip: tooltipText,
+        drawerItem: {
+          badge: `🏭 競爭鋼廠｜${m.group || ""} (${m.country || ""})`,
+          title: m.name || "",
+          country: m.country || "",
+          lat, lng, kindLabel: "鋼廠",
+          matchedMt: 0,
+          capacity: m.capacity || "-",
+          products: m.products || procStr,
+          note: m.note || ""
+        }
+      });
       millRendered++;
     });
   }
 
-  // 3. 渲染關鍵卸貨港與保稅倉
   if (showPorts) {
     ports.forEach((p, pIdx) => {
       if (b5CountryCode !== "ALL" && b5FilterAllByCountry && !matchesB5Country(b5CountryCode, `${p.country || ""} ${p.name || ""} ${p.freightNote || ""}`)) return;
+      if (kw && !`${p.name || ""} ${p.country || ""}`.toLowerCase().includes(kw)) return;
       let lat = parseFloat(p.lat);
       let lng = parseFloat(p.lng);
       if (isNaN(lat) || isNaN(lng)) return;
       [lat, lng] = jitterCoord(lat, lng);
 
-      const icon = createColoredDivIcon("#047857", "⚓", 27);
-      const marker = L.marker([lat, lng], { icon });
-      marker.bindPopup(`
-        <div style="min-width:230px;max-width:290px;">
-          <div style="font-size:10px;color:#047857;font-weight:bold;">⚓ ${escapeHtml(p.type || "卸貨港/保稅倉")}｜${escapeHtml(p.country || "")}</div>
-          <div style="font-size:13px;font-weight:900;color:#0f172a;margin:2px 0;">${escapeHtml(p.name || "")}</div>
-          <div style="font-size:11px;color:#334155;line-height:1.4;margin-top:3px;">${escapeHtml(p.freightNote || "")}</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;">
-            <button type="button" onclick="drawMapRadiusRings(${lat}, ${lng}, '${escapeHtml((p.name || "").replace(/'/g, ""))}')" style="padding:3px 7px;background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">⭕ 200/500km 卡車/鐵路圈</button>
-            <button type="button" onclick="addTripRouteStop('港口', '${escapeHtml((p.name || "").replace(/'/g, ""))}', ${lat}, ${lng})" style="padding:3px 7px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;">➕ 出差路線</button>
-          </div>
-        </div>
-      `);
-      marker.addTo(mapMarkersLayer);
-      window.__B5_MARKER_REGISTRY__.set(`PORT_${pIdx}`, { marker, lat, lng, kind: "PORT", title: p.name, sub: `${p.country || ""}｜${p.type || ""}`, isEaf: false });
+      points.push({
+        regKey: `PORT_${pIdx}`,
+        lat, lng, sz: 26, color: "#047857", emoji: "⚓",
+        kind: "PORT", title: p.name, sub: `${p.country || ""}｜${p.type || ""}`,
+        tooltip: `⚓ ${p.name || ""} (${p.country || ""})`,
+        drawerItem: {
+          badge: `⚓ ${p.type || "卸貨港/保稅倉"}｜${p.country || ""}`,
+          title: p.name || "",
+          country: p.country || "",
+          lat, lng, kindLabel: "港口",
+          matchedMt: 0,
+          sub: p.type || "港口/倉庫",
+          freightNote: p.freightNote || ""
+        }
+      });
       portRendered++;
     });
   }
+
+  // 原生視窗網格聚合演算（縮遠時顯示數字氣泡，懸停才顯示標籤，不堆疊文字）
+  const cellDeg = zoom <= 2 ? 16 : (zoom === 3 ? 9 : 4.5);
+  const buckets = new Map();
+  points.forEach(pt => {
+    const key = useCluster ? `${Math.round(pt.lat / cellDeg)}_${Math.round(pt.lng / cellDeg)}` : pt.regKey;
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(pt);
+  });
+
+  buckets.forEach(bucket => {
+    if (useCluster && bucket.length > 1) {
+      const avgLat = bucket.reduce((s, p) => s + p.lat, 0) / bucket.length;
+      const avgLng = bucket.reduce((s, p) => s + p.lng, 0) / bucket.length;
+      const clusterIcon = L.divIcon({
+        className: "b5-cluster-pin",
+        html: `<div style="width:36px;height:36px;border-radius:9999px;background:#0f3d68;color:#fff;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;">${bucket.length}</div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+      });
+      const cm = L.marker([avgLat, avgLng], { icon: clusterIcon });
+      cm.bindTooltip(`區域聚合 ${bucket.length} 個據點（點擊放大展開）`, { direction: "top" });
+      cm.on("click", (e) => {
+        L.DomEvent.stopPropagation(e);
+        leafletMap.setView([avgLat, avgLng], Math.min(8, zoom + 3));
+      });
+      cm.addTo(mapMarkersLayer);
+      return;
+    }
+
+    bucket.forEach(pt => {
+      const icon = createColoredDivIcon(pt.color, pt.emoji, pt.sz);
+      const marker = L.marker([pt.lat, pt.lng], { icon });
+      marker.bindTooltip(escapeHtml(pt.tooltip), { direction: "top", opacity: 0.95 });
+      marker.on("click", (e) => {
+        L.DomEvent.stopPropagation(e);
+        openB5DetailDrawer(pt.drawerItem);
+      });
+      marker.addTo(mapMarkersLayer);
+      window.__B5_MARKER_REGISTRY__.set(pt.regKey, { marker, lat: pt.lat, lng: pt.lng, kind: pt.kind, title: pt.title, sub: pt.sub, isEaf: pt.isEaf, isNewExp: pt.isNewExp });
+    });
+  });
 
   const badge = document.getElementById("b5LayerSummaryBadge");
   if (badge) {
