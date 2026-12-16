@@ -1,0 +1,15 @@
+backup_v6.42/
+backup_v6.43/
+backup_v6.44/
+backup_v6.45/
+archive_old_js/
+backup_v6.46/
+backup_v6.47/
+backup_v6.48/
+backup_v6.49a/
+backup_v6.49b/
+backup_*/
+*.bak
+*Master_DB*.json
+.env
+.DS_Store
