@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.49-C (Security Hardened)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.49-D (Security Hardened)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -35,7 +35,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.49-C (Security Hardened) 智慧詢單解析＋萬能情報投遞＋360° 客戶抽屜＋多裝置觸控</p>
+        <p class="text-xs text-slate-500">V6.49-D (Security Hardened) AI結構化萬能情報投遞＋智慧詢單＋360°客戶抽屜</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -64,7 +64,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.49-C (Security Hardened)</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.49-D (Security Hardened)</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -2194,25 +2194,47 @@
     </div>
   </div>
 
-  <!-- ⚡ 萬能情報投遞箱 (Omni-Intelligence Router, V6.49-C) -->
+  <!-- ⚡ 萬能情報投遞箱 (Omni-Intelligence Router, V6.49-D AI 結構化欄位拆解) -->
   <div id="omniRouterModal" class="fixed inset-0 bg-slate-900/55 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
       <div class="flex justify-between items-start border-b pb-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900">⚡ 萬能情報投遞箱（Omni-Intelligence Router）</h3>
-          <p class="text-slate-500 mt-0.5">貼上任何客戶對話、市場快報、關稅異動或拜訪筆記，自動分類預覽並一鍵多點分流寫入 B-1 / B-3 / C-1 / C-2。</p>
+          <h3 class="text-base font-bold text-slate-900">⚡ 萬能情報投遞箱（AI 結構化欄位拆解與多點精準寫入）</h3>
+          <p class="text-slate-500 mt-0.5">貼上任何客戶對話、市場快報、關稅異動或螢幕截圖（支援 Ctrl+V 貼圖），AI 自動拆解為 B-1 / B-3 / C-1 / C-2 專屬結構化欄位供確認微調。</p>
         </div>
         <button type="button" onclick="closeModal('omniRouterModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
       </div>
-      <textarea id="omniRouterInput" rows="5" placeholder="貼上任意情報內容（可混合客戶動態、市場行情、貿易壁壘與待辦事項）..." class="w-full border border-indigo-300 rounded-xl p-3 bg-slate-50 text-xs"></textarea>
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-slate-700">貼上任意情報文本或按 Ctrl+V 貼上截圖：</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="document.getElementById('omniRouterImgInput').click()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold">📷 上傳截圖</button>
+            <input id="omniRouterImgInput" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleOmniRouterImgSelect(event)" class="hidden" />
+          </div>
+        </div>
+        <div id="omniRouterImgPreview" class="hidden p-2 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <img id="omniRouterImgThumb" src="" alt="截圖預覽" class="h-10 w-14 object-cover rounded border border-amber-300 bg-white shrink-0" />
+            <span id="omniRouterImgName" class="font-bold text-amber-950 truncate">已載入截圖</span>
+          </div>
+          <button type="button" onclick="clearOmniRouterImg()" class="px-2 py-0.5 rounded bg-white border border-amber-300 text-amber-950 font-bold shrink-0">移除</button>
+        </div>
+        <textarea id="omniRouterInput" rows="4" placeholder="例如：今天拜訪德國客戶 EMW 採購經理 Hans Weber (hans@emw-steel.de)，討論 DC04 需求 500 MT。另外北歐 CRC EXW 漲至 €935/MT，歐盟防衛配額剩餘額度緊縮。會後須在 12/20 前寄出正式報價並確認交期..." class="w-full border border-indigo-300 rounded-xl p-3 bg-slate-50 text-xs"></textarea>
+      </div>
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onclick="runOmniRouterClassify()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-xl shadow-sm">🤖 智慧分類並預覽分流目標</button>
+        <button type="button" id="omniRouterAnalyzeBtn" onclick="runOmniRouterClassify()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-xl shadow-sm">⚡ AI 分析與分流預覽</button>
         <span id="omniRouterStatus" class="font-bold text-indigo-900"></span>
       </div>
-      <div id="omniRouterPreviewBox" class="hidden space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200"></div>
+      <div id="omniRouterProgressWrap" class="hidden p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
+        <div id="omniRouterProgressText" class="font-bold text-indigo-950 text-[11px]">🤖 正在呼叫 AI 結構化拆解中...</div>
+        <div class="w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden">
+          <div id="omniRouterProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 30%;"></div>
+        </div>
+      </div>
+      <div id="omniRouterPreviewBox" class="hidden space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200"></div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button type="button" onclick="closeModal('omniRouterModal')" class="px-3 py-1.5 border rounded-lg">關閉</button>
-        <button type="button" id="omniRouterCommitBtn" onclick="commitOmniRouterRoutes()" class="hidden px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg shadow-sm">✅ 一鍵寫入全部選定模組</button>
+        <button type="button" id="omniRouterCommitBtn" onclick="commitOmniRouterRoutes()" class="hidden px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg shadow-sm">✅ 確認寫入已勾選模組</button>
       </div>
     </div>
   </div>
@@ -4558,11 +4580,9 @@ function parseBatchWidthToMm(raw, thickMm) {
   const hasInchMark = s.includes('"') || s.includes("IN");
   const num = parseFloat(s.replace(/[^0-9.]/g, ""));
   if (!num || isNaN(num)) return { mm: 0, note: "" };
-  // (d) 修正分條／捲材標示中 1" 或極小數字被誤判為寬度 25.4mm
   if (hasInchMark && num < 15) {
     return { mm: 0, note: "疑為分條/捲數標示，非有效寬度" };
   }
-  // (c) 冷軋厚度 0.3~3.5mm 且寬度為 0.5~2.0 公尺小數時自動轉毫米
   if (!hasInchMark && num >= 0.5 && num <= 2.0 && (!thickMm || (thickMm >= 0.3 && thickMm <= 3.5))) {
     const mm = num * 1000;
     return { mm, note: `${num}m→${mm.toFixed(1)}mm` };
@@ -5098,25 +5118,20 @@ function overrideA3AutoMarket(targetMarket) {
 
 function normalizeSmartRfqInput(rawText) {
   let txt = String(rawText || "");
-  // (b) 剝除數字中的千分位逗號 (如 1,608 -> 1608, 12,000 -> 12000)
   txt = txt.replace(/\b(\d{1,3}),(\d{3})(?!\d)/g, "$1$2");
-  // (a) 將歐式小數逗號 (如 2,00 / 0,80 / 1,236) 轉為標準小數點
   txt = txt.replace(/(\d),(\d{1,3})\b/g, "$1.$2");
-  // 剝除儲存格黏連單位後綴 mm / mt 以便空白分隔
   txt = txt.replace(/(\d)(mm|mt|st)\b/gi, "$1 $2");
   return txt;
 }
 
 function detectA3MarketSignal(rawText, parsedArray) {
   const blob = `${rawText || ""} ${JSON.stringify(parsedArray || [])}`.toLowerCase();
-  // (1) 目的地港口 / 國家（最高優先）
   if (/(spain|tarragona|sagunto|portugal|setubal|antwerp|rotterdam|hamburg|genoa|bilbao|valencia|barcelona|leixoes|bremerhaven|europe|\beu\b|\buk\b|germany|italy|belgium|netherlands|france|poland|西班牙|葡萄牙|德國|義大利|比利時|荷蘭|歐洲|英國)/i.test(blob)) {
     return { market: "EU", reason: "目的地港口／歐洲國家" };
   }
   if (/(houston|los angeles|long beach|savannah|charleston|new orleans|chicago|detroit|\busa\b|\bu\.s\.|united states|canada|toronto|montreal|vancouver|mexico|monterrey|美國|加拿大|北美)/i.test(blob)) {
     return { market: "NA", reason: "目的地港口／北美國家" };
   }
-  // (2) 客戶名稱比對 B-1 客戶庫所在區域
   const custs = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
   for (const c of custs) {
     const shortName = String(c.name || "").split("(")[0].trim().toLowerCase();
@@ -5126,11 +5141,9 @@ function detectA3MarketSignal(rawText, parsedArray) {
       if (/美|加|NA/i.test(reg)) return { market: "NA", reason: `B-1 客戶「${c.name}」區域` };
     }
   }
-  // (3) 尺寸與重量單位
   if (/(\binch|\bgauge\b|\b\d{2}ga?\b|\blbs?\b|\bst\b|\bcwt\b|\d\.\d{3,4}")/i.test(blob)) {
     return { market: "NA", reason: "英制尺寸／短噸單位" };
   }
-  // (4) 鋼種標準
   if (/(en\s*10130|en\s*10268|\bdc0[1-7]\b|\bhc\d{3}la\b)/i.test(blob)) {
     return { market: "EU", reason: "歐規 EN/DC/HC 鋼種" };
   }
@@ -5177,7 +5190,6 @@ function clearSmartRfqImage() {
   if (thumb) thumb.src = "";
 }
 
-// 監聽 A-3 詢單框 Ctrl+V 貼上圖片
 document.addEventListener("DOMContentLoaded", () => {
   const ta = document.getElementById("a3-smart-rfq-text");
   if (ta) {
@@ -5285,7 +5297,6 @@ function clearSmartRfqPanel() {
 }
 
 async function runSmartRfqAiParse() {
-  // 強制清空舊表格 DOM 與暫存陣列
   forceClearA3CalcView("🔄 重新解析並計算中...");
   window.__A3_SMART_RFQ_META__ = null;
 
@@ -5310,7 +5321,6 @@ async function runSmartRfqAiParse() {
     return;
   }
 
-  // 前置正規化清洗管線
   const cleanedText = normalizeSmartRfqInput(rawText);
   const selectedMarket = document.getElementById("a3-smart-rfq-market")?.value || "AUTO";
   const preSignal = selectedMarket === "AUTO"
@@ -5321,7 +5331,6 @@ async function runSmartRfqAiParse() {
   const wasTruncated = cleanedText.length > A3_SMART_RFQ_MAX_CHARS;
   const safeInput = wasTruncated ? cleanedText.slice(0, A3_SMART_RFQ_MAX_CHARS) : cleanedText;
 
-  // 進度條與讀秒器
   const progWrap = document.getElementById("a3-smart-rfq-progress-wrap");
   const progStage = document.getElementById("a3-smart-rfq-progress-stage");
   const progBar = document.getElementById("a3-smart-rfq-progress-bar");
@@ -5411,7 +5420,6 @@ async function runSmartRfqAiParse() {
     if (progBar) progBar.style.width = "85%";
     if (progStage) progStage.innerText = "⚙️ 步驟 3/3：四層訊號自動路由與 115/4Q 試算中...";
 
-    // 四層優先序自動判定最終市場 (若為 AUTO)
     let finalReason = preSignal.reason;
     if (selectedMarket === "AUTO") {
       const postSignal = detectA3MarketSignal(cleanedText, parsedArray);
@@ -6895,7 +6903,6 @@ function renderB3Top4KpiCards() {
   const hist = getAllPriceHistory();
   const maxDate = hist.reduce((m, h) => (h.date && h.date > m ? h.date : m), "");
   const latestBySym = {};
-  // 鎖定 Max(assessmentDate) 同一筆報價；若該日無該指標才退回該指標最新日
   hist.forEach(h => {
     if (!latestBySym[h.symbol] || h.date > latestBySym[h.symbol].date) latestBySym[h.symbol] = h;
   });
@@ -6909,7 +6916,6 @@ function renderB3Top4KpiCards() {
     }
     return null;
   };
-
   const fx = (typeof window.numOrDefault === "function" ? window.numOrDefault("ddp-fx", 1.06) : 1.06) || 1.06;
   const usCrcObj = pickSym(["MB-STE-0185", "STRR100"]);
   const euCrcObj = pickSym(["MB-STE-0026", "STRRE00"]);
@@ -7264,8 +7270,8 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
     const rawLines = pageColsText.split("\n").map(l => l.trim()).filter(l => {
       if (l.length < 16) return false;
       if (isWatermarkNoise(l)) return false;
-      if (/\.{4,}|…{2,}/.test(l)) return false; // 剔除目錄虛線
-      if (/^(?:MB-[A-Z]{3}-\d{4}|STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}|Page \d+ of \d+|\d{1,2} [A-Za-z]+ 20\d{2})$/i.test(l)) return false; // 剔除價格代碼雜訊與頁碼
+      if (/\.{4,}|…{2,}/.test(l)) return false;
+      if (/^(?:MB-[A-Z]{3}-\d{4}|STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}|Page \d+ of \d+|\d{1,2} [A-Za-z]+ 20\d{2})$/i.test(l)) return false;
       if (l.startsWith("This material is provided") || l.startsWith("Fastmarkets Global") || l.startsWith("Steel prices & news")) return false;
       return true;
     });
@@ -10328,7 +10334,6 @@ window.renderS0ProactiveRoutineBar = function () {
     return Math.floor((new Date(today).getTime() - new Date(dStr).getTime()) / 86400000);
   };
 
-  // 1. 24h 日報提醒
   const latestMkt = typeof getLatestMarketAssessmentDate === "function" ? getLatestMarketAssessmentDate() : (window.DB?.marketUpdatedAt || "");
   const mktDays = daysDiff(String(latestMkt).slice(0, 10));
   items.push(mktDays >= 1
@@ -10336,7 +10341,6 @@ window.renderS0ProactiveRoutineBar = function () {
     : `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold">✅ 24h 日報已更新 (${escapeHtml(latestMkt)})</span>`
   );
 
-  // 2. 7 天 NotebookLM 同步水位線
   const nbDate = localStorage.getItem(P15_NOTEBOOKLM_SYNC_KEY) || window.DB?.lastNotebookLmSyncDate || "";
   const nbDays = daysDiff(nbDate);
   items.push(nbDays >= 7
@@ -10344,11 +10348,9 @@ window.renderS0ProactiveRoutineBar = function () {
     : `<span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-900 font-semibold">📓 NotebookLM 同步：${escapeHtml(nbDate)}</span>`
   );
 
-  // 3. 3 天追單 / 60 天客戶關懷
   const pendingFu = typeof getAllFollowUps === "function" ? getAllFollowUps().filter(f => !f.done).length : 0;
   items.push(`<button type="button" onclick="switchView('c2-visits')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold">📌 待追單 / 關懷：${pendingFu} 項</button>`);
 
-  // 4. 未匯出 P15_Master_DB.json 備份提醒
   const dirty = typeof getMasterDbDirtyCount === "function" ? getMasterDbDirtyCount() : 0;
   if (dirty > 0) {
     items.push(`<button type="button" onclick="exportMasterDatabaseFixed()" class="px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-extrabold shadow-sm">💾 尚有 ${dirty} 筆異動未匯出 P15_Master_DB.json</button>`);
@@ -10357,109 +10359,449 @@ window.renderS0ProactiveRoutineBar = function () {
   bar.innerHTML = `<div class="flex flex-wrap items-center gap-2"><span class="font-extrabold text-indigo-950">⏰ 例行節奏引擎：</span>${items.join("")}</div>`;
 };
 
+// ==================== ⚡ 萬能情報投遞箱 AI 結構化拆解引擎 (V6.49-D) ====================
+window.__OMNI_ROUTER_IMAGE__ = null;
 window.__OMNI_ROUTER_DRAFT__ = null;
 
 window.openOmniRouterModal = function () {
   const box = document.getElementById("omniRouterPreviewBox");
   const btn = document.getElementById("omniRouterCommitBtn");
   const st = document.getElementById("omniRouterStatus");
+  const prog = document.getElementById("omniRouterProgressWrap");
   if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
   if (btn) btn.classList.add("hidden");
+  if (prog) prog.classList.add("hidden");
   if (st) st.innerText = "";
   openModal("omniRouterModal");
 };
 
+window.handleOmniRouterImgSelect = function (event) {
+  const file = event.target?.files?.[0];
+  if (file) loadOmniRouterImageFile(file);
+  if (event.target) event.target.value = "";
+};
+
+function loadOmniRouterImageFile(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const dataUrl = String(e.target?.result || "");
+    const parts = dataUrl.split(",");
+    if (parts.length < 2) return;
+    window.__OMNI_ROUTER_IMAGE__ = { mimeType: file.type || "image/png", base64: parts[1], name: file.name || "剪貼簿截圖.png" };
+    const prev = document.getElementById("omniRouterImgPreview");
+    const thumb = document.getElementById("omniRouterImgThumb");
+    const nameEl = document.getElementById("omniRouterImgName");
+    if (thumb) thumb.src = dataUrl;
+    if (nameEl) nameEl.innerText = `📷 已載入截圖：${window.__OMNI_ROUTER_IMAGE__.name}`;
+    if (prev) prev.classList.remove("hidden");
+  };
+  reader.readAsDataURL(file);
+}
+
+window.clearOmniRouterImg = function () {
+  window.__OMNI_ROUTER_IMAGE__ = null;
+  const prev = document.getElementById("omniRouterImgPreview");
+  const thumb = document.getElementById("omniRouterImgThumb");
+  if (prev) prev.classList.add("hidden");
+  if (thumb) thumb.src = "";
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  const ta = document.getElementById("omniRouterInput");
+  if (ta) {
+    ta.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.items || [];
+      for (const it of items) {
+        if (it.type && it.type.startsWith("image/")) {
+          const f = it.getAsFile();
+          if (f) { e.preventDefault(); loadOmniRouterImageFile(f); break; }
+        }
+      }
+    });
+  }
+});
+
+function buildOmniFallbackStructuredJson(raw) {
+  const today = new Date().toISOString().slice(0, 10);
+  const dueDefault = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  const emailM = raw.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+  const phoneM = raw.match(/(?:\+?\d{1,3}[-.\s]?)?\(?\d{2,4}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}/);
+  const priceM = raw.match(/([€$])\s?(\d{3,4}(?:,\d{3})?(?:\.\d+)?)\s*(?:\/?\s*(MT|mt|ST|st))?/i);
+  const dbCustMatch = (Array.isArray(window.DB?.customers) ? window.DB.customers : []).find(c => {
+    const shortN = String(c.name || "").split("(")[0].trim();
+    return shortN.length >= 2 && new RegExp(`\\b${shortN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(raw);
+  });
+  const compM = dbCustMatch
+    ? [dbCustMatch.name, dbCustMatch.name]
+    : (raw.match(/(?:德國客戶|美國客戶|英國客戶|客戶|拜訪|公司)\s*[:：]?\s*([A-Z][A-Za-z0-9&.\-]{1,28})/) || raw.match(/\b([A-Z][A-Za-z0-9&.\-]{2,20}(?:\s+(?:GmbH|Inc|Corp|LLC|Steel|Metals|Co))?)\b/));
+  const contactM = raw.match(/(?:採購經理|採購|經理|窗口|聯絡人|Mr\.|Ms\.)\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/);
+  const gradesM = raw.match(/\b(DC0[1-7]|HC\d{3}LA|SPCC|SPP|CS\s*Type\s*[AB]|DS|DDS|EDDS|HSLAS(?:\s*Gr\.\s*\d+)?)\b/gi);
+  const countryGuess = /德國|Germany|EMW/i.test(raw) ? "德國" : (/歐|EU|北歐|Antwerp/i.test(raw) ? "歐盟" : (/美國|USA|US|Houston/i.test(raw) ? "美國" : (/英國|UK/i.test(raw) ? "英國" : "其他")));
+
+  const hasB1 = Boolean(emailM || compM || contactM || /客戶|名片|需求|採購/.test(raw));
+  const hasB3 = Boolean(priceM || /Fastmarkets|Platts|SBB|EXW|FOB|CFR|CRC|HRC|漲|跌|報價|行情/i.test(raw));
+  const hasC1 = Boolean(/配額|Quota|反傾銷|AD|CVD|CBAM|232|關稅|防衛|壁壘|C54/i.test(raw));
+  const hasC2 = Boolean(/拜訪|通話|會議|待辦|須於|須在|前寄|跟進|回覆|確認交期|報價|follow/i.test(raw));
+
+  const todoParts = raw.split(/[。；;\n]/).filter(s => /(?:須於|須在|前寄|回覆|確認交期|跟進|追蹤|並於)/.test(s) && !/拜訪.*需求/.test(s)).slice(0, 4);
+  const actionTodos = (todoParts.length > 0 ? todoParts : (hasC2 ? ["追蹤客戶報價與交期回覆"] : [])).map(t => {
+    const dm = t.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})/);
+    const dueStr = dm ? `${dm[1]}-${dm[2].padStart(2, "0")}-${dm[3].padStart(2, "0")}` : dueDefault;
+    return {
+      task: t.trim().slice(0, 80),
+      owner: "P15",
+      dueDate: dueStr,
+      priority: /急|立刻|死線|前/.test(t) ? "high" : "medium"
+    };
+  });
+
+  return {
+    b1_customer: {
+      relevant: hasB1,
+      companyName: compM ? compM[1].trim() : "",
+      country: countryGuess,
+      city: "",
+      contactName: contactM ? contactM[1].trim() : "",
+      contactTitle: /經理|Manager/i.test(raw) ? "採購經理" : (/採購|Buyer/i.test(raw) ? "採購窗口" : ""),
+      email: emailM ? emailM[0] : "",
+      phone: phoneM ? phoneM[0] : "",
+      steelGrades: gradesM ? Array.from(new Set(gradesM)).join(", ") : "",
+      tier: /A級|主力|EMW|Worthington/i.test(raw) ? "A級主力" : "一般追蹤",
+      keyNote: raw.slice(0, 90)
+    },
+    b3_market: {
+      relevant: hasB3,
+      assessmentDate: today,
+      region: /歐|EU|€/.test(raw) ? "歐洲" : (/美|US|\$/.test(raw) ? "北美" : "全球"),
+      product: /HRC|熱軋/i.test(raw) ? "HR" : (/HDG|GI|鍍鋅/i.test(raw) ? "HDG/GL" : "CR"),
+      priceValue: priceM ? Number(priceM[2].replace(/,/g, "")) : 0,
+      currencyUnit: priceM ? `${priceM[1] === "€" ? "EUR" : "USD"}/${(priceM[3] || "MT").toUpperCase()}` : "USD/MT",
+      trendDirection: /漲|吃緊|上調|bullish/i.test(raw) ? "bullish" : (/跌|走弱|bearish/i.test(raw) ? "bearish" : "neutral"),
+      headlineSummary: raw.split(/[。\n]/).find(s => /EXW|FOB|CFR|漲|跌|€|\$|行情/i.test(s))?.trim() || raw.slice(0, 100),
+      negotiationAmmoEn: priceM ? `Regional benchmark has moved to ${priceM[1]}${priceM[2]}/${(priceM[3] || "MT").toUpperCase()}, supporting firm offer levels.` : ""
+    },
+    c1_barrier: {
+      relevant: hasC1,
+      countryOrRegion: countryGuess,
+      barrierType: /配額|Quota|防衛/i.test(raw) ? "Quota" : (/CBAM|碳/i.test(raw) ? "CBAM" : (/AD|CVD|反傾銷/i.test(raw) ? "AD/CVD" : "Tariff")),
+      tariffOrQuotaDetail: raw.split(/[。\n]/).find(s => /配額|關稅|AD|CBAM|232|防衛/i.test(s))?.trim() || raw.slice(0, 100),
+      deadlineDate: "",
+      urgency: /緊縮|立即|公告|初判|終判/i.test(raw) ? "high" : "medium",
+      swotAction: "請確認目標市場配額餘額與關稅試算邊際"
+    },
+    c2_visit_todo: {
+      relevant: hasC2,
+      interactionDate: today,
+      companyName: compM ? compM[1].trim() : "萬能情報客戶",
+      attendees: contactM ? contactM[1].trim() : "",
+      concise3LineSummary: raw.slice(0, 160),
+      actionTodos
+    }
+  };
+}
+
 window.runOmniRouterClassify = async function () {
   const raw = (document.getElementById("omniRouterInput")?.value || "").trim();
+  const imgObj = window.__OMNI_ROUTER_IMAGE__;
   const st = document.getElementById("omniRouterStatus");
   const box = document.getElementById("omniRouterPreviewBox");
   const btn = document.getElementById("omniRouterCommitBtn");
-  if (!raw) { alert("⚠️ 請先貼上情報內容！"); return; }
+  const prog = document.getElementById("omniRouterProgressWrap");
+  const progText = document.getElementById("omniRouterProgressText");
+  const progBar = document.getElementById("omniRouterProgressBar");
+  const analyzeBtn = document.getElementById("omniRouterAnalyzeBtn");
 
-  const routes = {
-    b1: { enabled: /客戶|採購|名片|需求|MT|拜訪|通話|Worthington|EMW|GmbH/i.test(raw), customer: "新情報客戶", summary: raw.slice(0, 120) },
-    b3: { enabled: /Fastmarkets|Platts|SBB|HRC|CRC|EXW|FOB|CFR|\$\d+|€\d+|鋼廠交期|AISI|ETS/i.test(raw), summary: raw.slice(0, 140) },
-    c1: { enabled: /反傾銷|關稅|AD|CVD|232|CBAM|配額|防衛|C54/i.test(raw), country: /歐|EU/i.test(raw) ? "歐盟" : (/美|US/i.test(raw) ? "美國" : "其他"), summary: raw.slice(0, 120) },
-    c2: { enabled: /待辦|回覆|報價|拜訪|跟進|下週|期限|追蹤/i.test(raw), nextAction: "追蹤客戶與報價回覆", summary: raw }
-  };
+  if (!raw && !imgObj) { alert("⚠️ 請先貼上情報文本或上傳/貼上截圖！"); return; }
 
+  if (analyzeBtn) analyzeBtn.disabled = true;
+  if (prog) prog.classList.remove("hidden");
+  if (progBar) progBar.style.width = "35%";
+  if (progText) progText.innerText = "🤖 步驟 1/2：正在分析情報語意並拆解為 4 大模組結構化欄位...";
+  if (st) st.innerText = "";
+
+  let structured = null;
   const apiKey = typeof getLocalGeminiApiKey === "function" ? getLocalGeminiApiKey() : "";
+
   if (apiKey) {
     try {
-      if (st) st.innerText = "🤖 AI 智慧多點分類中...";
       const { preferred } = await window.resolveAvailableGeminiModel(apiKey);
-      const prompt = `請將以下鋼鐵外銷情報拆解為純 JSON（無 Markdown）：\n{"customerName":"客戶公司名(若無填空字串)","marketSummary":"B-3行情重點(若無填空字串)","tariffAlert":"C-1貿易壁壘/稅率重點(若無填空字串)","tariffCountry":"涉案國別","visitSummary":"C-2拜訪/通話摘要","followUp":"待辦事項(若無填空字串)"}\n原文：\n${raw.slice(0, 4000)}`;
+      if (progBar) progBar.style.width = "70%";
+      if (progText) progText.innerText = `🤖 步驟 2/2：呼叫 ${preferred} 萃取嚴格 JSON 結構中...`;
+      const today = new Date().toISOString().slice(0, 10);
+      const schemaPrompt = `你是中貿國際 P15 冷軋外銷戰情 AI 助理。請將以下情報文本（或附圖）依內容語意拆解為嚴格 JSON 物件（不要 Markdown 標記），無關的模組請設 "relevant": false：
+{
+  "b1_customer": { "relevant": true, "companyName": "", "country": "", "city": "", "contactName": "", "contactTitle": "", "email": "", "phone": "", "steelGrades": "", "tier": "A級主力或一般", "keyNote": "" },
+  "b3_market": { "relevant": false, "assessmentDate": "${today}", "region": "歐洲/北美/英國/韓國/中南美", "product": "CR/HR/HDG", "priceValue": 0, "currencyUnit": "EUR/MT或USD/MT", "trendDirection": "bullish|bearish|neutral", "headlineSummary": "", "negotiationAmmoEn": "1-2句商務英文談判彈藥" },
+  "c1_barrier": { "relevant": false, "countryOrRegion": "", "barrierType": "Quota|AD/CVD|CBAM|Tariff", "tariffOrQuotaDetail": "", "deadlineDate": "YYYY-MM-DD或空字串", "urgency": "high|medium|low", "swotAction": "" },
+  "c2_visit_todo": { "relevant": false, "interactionDate": "${today}", "companyName": "", "attendees": "", "concise3LineSummary": "3行精簡精華摘要", "actionTodos": [{ "task": "具體待辦任務", "owner": "P15", "dueDate": "YYYY-MM-DD", "priority": "high|medium|low" }] }
+}
+原文：\n${raw.slice(0, 6000) || "(請直接解析附圖)"}`;
+      const parts = [{ text: schemaPrompt }];
+      if (imgObj && imgObj.base64) parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferred)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1 } })
+        body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1 } })
       });
-      const data = await safeReadResponseJson(res, "Omni Router");
+      const data = await safeReadResponseJson(res, "Omni Router AI");
       const out = safeParseAiJsonWithRecovery(data?.candidates?.[0]?.content?.parts?.[0]?.text || "");
-      if (out && typeof out === "object") {
-        if (out.customerName) { routes.b1.enabled = true; routes.b1.customer = out.customerName; }
-        if (out.marketSummary) { routes.b3.enabled = true; routes.b3.summary = out.marketSummary; }
-        if (out.tariffAlert) { routes.c1.enabled = true; routes.c1.summary = out.tariffAlert; routes.c1.country = out.tariffCountry || routes.c1.country; }
-        if (out.visitSummary || out.followUp) { routes.c2.enabled = true; routes.c2.summary = out.visitSummary || raw; routes.c2.nextAction = out.followUp || routes.c2.nextAction; }
+      if (out && typeof out === "object" && (out.b1_customer || out.b3_market || out.c1_barrier || out.c2_visit_todo)) {
+        structured = out;
       }
-    } catch (e) { console.warn("Omni Router AI fallback:", e); }
+    } catch (e) {
+      console.warn("Omni Router Gemini fallback to enhanced local extractor:", e);
+    }
   }
 
-  window.__OMNI_ROUTER_DRAFT__ = routes;
-  if (box) {
-    box.classList.remove("hidden");
-    box.innerHTML = `
-      <div class="font-extrabold text-slate-800">📋 預覽分流寫入目標（可勾選調整）：</div>
-      <label class="flex items-start gap-2 p-2 rounded-lg bg-white border"><input id="omni-chk-b1" type="checkbox" ${routes.b1.enabled ? "checked" : ""} class="mt-0.5" /><div><b>B-1 客戶動態</b>（對象：${escapeHtml(routes.b1.customer)}）：${escapeHtml(routes.b1.summary)}</div></label>
-      <label class="flex items-start gap-2 p-2 rounded-lg bg-white border"><input id="omni-chk-b3" type="checkbox" ${routes.b3.enabled ? "checked" : ""} class="mt-0.5" /><div><b>B-3 市調情報</b>：${escapeHtml(routes.b3.summary)}</div></label>
-      <label class="flex items-start gap-2 p-2 rounded-lg bg-white border"><input id="omni-chk-c1" type="checkbox" ${routes.c1.enabled ? "checked" : ""} class="mt-0.5" /><div><b>C-1 C54 貿易救濟</b>（${escapeHtml(routes.c1.country)}）：${escapeHtml(routes.c1.summary)}</div></label>
-      <label class="flex items-start gap-2 p-2 rounded-lg bg-white border"><input id="omni-chk-c2" type="checkbox" ${routes.c2.enabled ? "checked" : ""} class="mt-0.5" /><div><b>C-2 拜訪與待辦</b>：${escapeHtml(routes.c2.nextAction)}</div></label>
-    `;
+  if (!structured) {
+    structured = buildOmniFallbackStructuredJson(raw);
   }
+
+  window.__OMNI_ROUTER_DRAFT__ = structured;
+  renderOmniRouterPreviewCards(structured);
+
+  if (progBar) progBar.style.width = "100%";
+  if (progText) progText.innerText = "✅ 結構化欄位拆解完成！請確認或直接修改下方欄位後寫入。";
+  if (box) box.classList.remove("hidden");
   if (btn) btn.classList.remove("hidden");
-  if (st) st.innerText = "✅ 分流預覽完成，請確認後點擊一鍵寫入";
+  if (st) st.innerText = apiKey ? "✅ AI 結構化解析完成" : "✅ 離線欄位抽取完成（未設 Key 備援）";
+  if (analyzeBtn) analyzeBtn.disabled = false;
+  setTimeout(() => { if (prog) prog.classList.add("hidden"); }, 2200);
 };
+
+function renderOmniRouterPreviewCards(d) {
+  const box = document.getElementById("omniRouterPreviewBox");
+  if (!box || !d) return;
+  const b1 = d.b1_customer || {};
+  const b3 = d.b3_market || {};
+  const c1 = d.c1_barrier || {};
+  const c2 = d.c2_visit_todo || {};
+  const todos = Array.isArray(c2.actionTodos) ? c2.actionTodos : [];
+
+  box.innerHTML = `
+    <div class="font-extrabold text-slate-800 flex items-center justify-between">
+      <span>📋 結構化欄位標籤預覽卡片（預設勾選相關模組，可直接修改欄位文字）</span>
+    </div>
+
+    <!-- B-1 預覽卡 -->
+    <div class="p-3 rounded-xl bg-white border ${b1.relevant ? "border-blue-300" : "border-slate-200 opacity-75"} space-y-2">
+      <label class="flex items-center gap-2 font-extrabold text-blue-950 cursor-pointer">
+        <input id="omni-chk-b1" type="checkbox" ${b1.relevant ? "checked" : ""} class="rounded text-blue-900" />
+        <span>👥 B-1 客戶與名片</span>
+        <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 text-[10px]">${b1.relevant ? "相關" : "未偵測/選填"}</span>
+      </label>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+        <label class="block"><span class="text-slate-500 font-bold">[公司]</span><input id="omni-b1-company" type="text" value="${escapeHtml(b1.companyName || "")}" class="w-full border rounded px-2 py-1 mt-0.5 font-bold" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[國家]</span><input id="omni-b1-country" type="text" value="${escapeHtml(b1.country || "")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[需求鋼種]</span><input id="omni-b1-grades" type="text" value="${escapeHtml(b1.steelGrades || "")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[聯絡人]</span><input id="omni-b1-contact" type="text" value="${escapeHtml(b1.contactName || "")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[職稱]</span><input id="omni-b1-title" type="text" value="${escapeHtml(b1.contactTitle || "")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[Email]</span><input id="omni-b1-email" type="text" value="${escapeHtml(b1.email || "")}" class="w-full border rounded px-2 py-1 mt-0.5 font-mono" /></label>
+      </div>
+    </div>
+
+    <!-- B-3 預覽卡 -->
+    <div class="p-3 rounded-xl bg-white border ${b3.relevant ? "border-emerald-300" : "border-slate-200 opacity-75"} space-y-2">
+      <label class="flex items-center gap-2 font-extrabold text-emerald-950 cursor-pointer">
+        <input id="omni-chk-b3" type="checkbox" ${b3.relevant ? "checked" : ""} class="rounded text-emerald-700" />
+        <span>📈 B-3 市場行情與價格情報</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px]">${b3.trendDirection === "bullish" ? "🔴 看漲" : (b3.trendDirection === "bearish" ? "🟢 偏弱" : "⚪ 盤整")}</span>
+      </label>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+        <label class="block"><span class="text-slate-500 font-bold">[區域]</span><input id="omni-b3-region" type="text" value="${escapeHtml(b3.region || "")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[鋼種]</span><input id="omni-b3-prod" type="text" value="${escapeHtml(b3.product || "CR")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[價格]</span><input id="omni-b3-price" type="number" value="${Number(b3.priceValue || 0)}" class="w-full border rounded px-2 py-1 mt-0.5 font-mono font-bold" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[幣別單位]</span><input id="omni-b3-unit" type="text" value="${escapeHtml(b3.currencyUnit || "USD/MT")}" class="w-full border rounded px-2 py-1 mt-0.5 font-mono" /></label>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+        <label class="block"><span class="text-slate-500 font-bold">[行情摘要]</span><input id="omni-b3-headline" type="text" value="${escapeHtml(b3.headlineSummary || "")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[英文談判彈藥]</span><input id="omni-b3-ammo" type="text" value="${escapeHtml(b3.negotiationAmmoEn || "")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+      </div>
+    </div>
+
+    <!-- C-1 預覽卡 -->
+    <div class="p-3 rounded-xl bg-white border ${c1.relevant ? "border-rose-300" : "border-slate-200 opacity-75"} space-y-2">
+      <label class="flex items-center gap-2 font-extrabold text-rose-950 cursor-pointer">
+        <input id="omni-chk-c1" type="checkbox" ${c1.relevant ? "checked" : ""} class="rounded text-rose-700" />
+        <span>🚨 C-1 貿易壁壘與法規動態</span>
+        <span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 text-[10px]">${escapeHtml(c1.urgency || "medium")}</span>
+      </label>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+        <label class="block"><span class="text-slate-500 font-bold">[國家]</span><input id="omni-c1-country" type="text" value="${escapeHtml(c1.countryOrRegion || "")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[壁壘類型]</span><input id="omni-c1-type" type="text" value="${escapeHtml(c1.barrierType || "Quota")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[死線]</span><input id="omni-c1-deadline" type="text" value="${escapeHtml(c1.deadlineDate || "")}" placeholder="YYYY-MM-DD" class="w-full border rounded px-2 py-1 mt-0.5 font-mono" /></label>
+        <label class="block"><span class="text-slate-500 font-bold">[急迫度]</span><input id="omni-c1-urgency" type="text" value="${escapeHtml(c1.urgency || "medium")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+      </div>
+      <label class="block text-[11px]"><span class="text-slate-500 font-bold">[壁壘細節]</span><input id="omni-c1-detail" type="text" value="${escapeHtml(c1.tariffOrQuotaDetail || "")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
+    </div>
+
+    <!-- C-2 預覽卡 -->
+    <div class="p-3 rounded-xl bg-white border ${c2.relevant ? "border-amber-300" : "border-slate-200 opacity-75"} space-y-2">
+      <label class="flex items-center gap-2 font-extrabold text-amber-950 cursor-pointer">
+        <input id="omni-chk-c2" type="checkbox" ${c2.relevant ? "checked" : ""} class="rounded text-amber-700" />
+        <span>🗒️ C-2 客戶互動與可勾選待辦</span>
+        <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 text-[10px]">拆解出 ${todos.length} 筆獨立待辦事項</span>
+      </label>
+      <label class="block text-[11px]"><span class="text-slate-500 font-bold">[3行精簡摘要]</span><textarea id="omni-c2-summary" rows="2" class="w-full border rounded px-2 py-1 mt-0.5">${escapeHtml(c2.concise3LineSummary || "")}</textarea></label>
+      <div class="space-y-1 text-[11px]">
+        <div class="text-slate-500 font-bold">[拆解出的獨立待辦事項 (${todos.length} 筆)]</div>
+        ${todos.map((t, i) => `
+          <div class="flex flex-wrap gap-1.5 items-center">
+            <input id="omni-c2-todo-task-${i}" type="text" value="${escapeHtml(t.task || "")}" class="flex-1 border rounded px-2 py-1 font-semibold" />
+            <input id="omni-c2-todo-due-${i}" type="text" value="${escapeHtml(t.dueDate || "")}" class="w-28 border rounded px-2 py-1 font-mono" />
+          </div>
+        `).join("") || `<div class="text-slate-400">無獨立待辦</div>`}
+      </div>
+    </div>
+  `;
+}
 
 window.commitOmniRouterRoutes = function () {
   const d = window.__OMNI_ROUTER_DRAFT__;
   if (!d) return;
   const today = new Date().toISOString().slice(0, 10);
-  let written = 0;
+  const writtenLabels = [];
 
-  if (document.getElementById("omni-chk-b1")?.checked || document.getElementById("omni-chk-c2")?.checked) {
+  const chkB1 = document.getElementById("omni-chk-b1")?.checked;
+  const chkB3 = document.getElementById("omni-chk-b3")?.checked;
+  const chkC1 = document.getElementById("omni-chk-c1")?.checked;
+  const chkC2 = document.getElementById("omni-chk-c2")?.checked;
+
+  if (chkB1) {
     if (!Array.isArray(window.DB.customers)) window.DB.customers = [];
-    const cname = d.b1.customer || "萬能情報客戶";
-    let target = window.DB.customers.find(c => String(c.name || "").toLowerCase().includes(cname.toLowerCase()));
+    const compName = (document.getElementById("omni-b1-company")?.value || "萬能情報客戶").trim();
+    const country = (document.getElementById("omni-b1-country")?.value || "其他").trim();
+    const grades = (document.getElementById("omni-b1-grades")?.value || "").trim();
+    const cName = (document.getElementById("omni-b1-contact")?.value || "").trim();
+    const cTitle = (document.getElementById("omni-b1-title")?.value || "").trim();
+    const cEmail = (document.getElementById("omni-b1-email")?.value || "").trim();
+    const region = /歐|德|義|比|荷|EU/i.test(country) ? "歐洲" : (/美|加|NA/i.test(country) ? "北美" : (/英|UK/i.test(country) ? "英國" : "其他"));
+
+    let target = window.DB.customers.find(c => {
+      const n = String(c.name || "").toLowerCase();
+      return n && compName && (n.includes(compName.toLowerCase()) || compName.toLowerCase().includes(n.split("(")[0].trim()));
+    });
     if (!target) {
-      target = { id: `CUST-OMNI-${Date.now()}`, region: "北美", country: "美國", name: cname, type: "情報建檔", visitDate: today, latestSummary: d.b1.summary, contacts: [], interactions: [] };
+      target = {
+        id: `CUST-OMNI-${Date.now()}`,
+        region, country, name: compName,
+        type: d.b1_customer?.tier || "情報建檔",
+        visitDate: today,
+        annualDemand: grades || d.b1_customer?.keyNote || "",
+        latestSummary: d.b1_customer?.keyNote || grades || "萬能情報投遞建檔",
+        contacts: [],
+        interactions: []
+      };
+      window.DB.customers.unshift(target);
+    } else {
+      target.visitDate = today;
+      if (d.b1_customer?.keyNote) target.latestSummary = d.b1_customer.keyNote;
+      if (grades && !String(target.annualDemand || "").includes(grades)) {
+        target.annualDemand = target.annualDemand ? `${target.annualDemand}｜${grades}` : grades;
+      }
+    }
+    if (cName) {
+      if (!Array.isArray(target.contacts)) target.contacts = [];
+      const exists = target.contacts.some(x => (cEmail && x.email === cEmail) || String(x.name || "").toLowerCase() === cName.toLowerCase());
+      if (!exists) {
+        target.contacts.push({ name: cName, title: cTitle, email: cEmail, phone: d.b1_customer?.phone || "", role: typeof inferContactRole === "function" ? inferContactRole(cTitle) : "PROC" });
+      }
+    }
+    writtenLabels.push("B-1");
+  }
+
+  if (chkB3) {
+    const reg = (document.getElementById("omni-b3-region")?.value || "歐洲").trim();
+    const prod = (document.getElementById("omni-b3-prod")?.value || "CR").trim();
+    const pVal = parseFloat(document.getElementById("omni-b3-price")?.value || "0") || 0;
+    const unit = (document.getElementById("omni-b3-unit")?.value || "USD/MT").trim();
+    const headline = (document.getElementById("omni-b3-headline")?.value || "").trim();
+    const ammo = (document.getElementById("omni-b3-ammo")?.value || "").trim();
+    const bDate = d.b3_market?.assessmentDate || today;
+
+    if (pVal > 0) {
+      const sym = `OMNI-${reg}-${prod}`;
+      const priceDisplay = `${unit.startsWith("EUR") ? "€" : "$"}${pVal.toLocaleString()}/${unit.split("/")[1] || "MT"}`;
+      if (typeof mergePriceHistory === "function") {
+        mergePriceHistory([{ date: bDate, symbol: sym, label: `${reg} ${prod} 情報速報 (${sym})`, region: reg, country: reg, product: prod, rawPrice: priceDisplay, valueMt: pVal, change: headline.slice(0, 40), assessmentDate: bDate, source: "OMNI" }]);
+      }
+    }
+    if (typeof upsertMarketSummaryObject === "function") {
+      upsertMarketSummaryObject({
+        date: bDate, assessmentDate: bDate,
+        source: "萬能情報投遞箱 (AI 結構化)",
+        steelDynamics: headline ? [headline] : [],
+        negotiationAmmo: ammo || ""
+      });
+    }
+    writtenLabels.push("B-3");
+  }
+
+  if (chkC1) {
+    if (!Array.isArray(window.DB.c54Cases)) window.DB.c54Cases = [];
+    const ctry = (document.getElementById("omni-c1-country")?.value || "歐盟").trim();
+    const bType = (document.getElementById("omni-c1-type")?.value || "Quota").trim();
+    const detail = (document.getElementById("omni-c1-detail")?.value || "").trim();
+    const urg = (document.getElementById("omni-c1-urgency")?.value || "medium").toLowerCase();
+    const deadline = (document.getElementById("omni-c1-deadline")?.value || "").trim();
+    window.DB.c54Cases.unshift({
+      country: ctry,
+      product: "CR",
+      measureType: bType,
+      status: urg === "high" ? "已公告" : "追蹤中",
+      cscAd: urg === "high" ? "Y" : "N",
+      summary: `${detail}${deadline ? " (死線: " + deadline + ")" : ""}`,
+      isNew: true,
+      date: today
+    });
+    writtenLabels.push("C-1");
+  }
+
+  let todoCount = 0;
+  if (chkC2) {
+    if (!Array.isArray(window.DB.customers)) window.DB.customers = [];
+    const c2Comp = (d.c2_visit_todo?.companyName || document.getElementById("omni-b1-company")?.value || "萬能情報客戶").trim();
+    const summary = (document.getElementById("omni-c2-summary")?.value || "").trim();
+    const origTodos = Array.isArray(d.c2_visit_todo?.actionTodos) ? d.c2_visit_todo.actionTodos : [];
+    const followUps = origTodos.map((t, i) => {
+      const taskTxt = (document.getElementById(`omni-c2-todo-task-${i}`)?.value || t.task || "").trim();
+      const dueTxt = (document.getElementById(`omni-c2-todo-due-${i}`)?.value || t.dueDate || today).trim();
+      return taskTxt ? { text: taskTxt, dueDate: dueTxt, done: false } : null;
+    }).filter(Boolean);
+    todoCount = followUps.length;
+
+    let target = window.DB.customers.find(c => {
+      const n = String(c.name || "").toLowerCase();
+      return n && c2Comp && (n.includes(c2Comp.toLowerCase()) || c2Comp.toLowerCase().includes(n.split("(")[0].trim()));
+    });
+    if (!target) {
+      target = { id: `CUST-C2-${Date.now()}`, region: "其他", country: "其他", name: c2Comp, type: "情報建檔", visitDate: today, latestSummary: summary, contacts: [], interactions: [] };
       window.DB.customers.unshift(target);
     }
     if (!Array.isArray(target.interactions)) target.interactions = [];
     target.interactions.unshift({
-      date: today,
-      mode: "⚡ 萬能情報投遞",
+      date: d.c2_visit_todo?.interactionDate || today,
+      mode: "⚡ 萬能情報 AI 拆解",
       location: target.country || "",
-      summary: d.c2.summary || d.b1.summary,
-      followUps: document.getElementById("omni-chk-c2")?.checked ? [{ text: d.c2.nextAction, dueDate: today, done: false }] : []
+      participants: d.c2_visit_todo?.attendees || "",
+      summary,
+      followUps
     });
     target.visitDate = today;
-    target.latestSummary = d.b1.summary;
-    written++;
+    if (summary) target.latestSummary = summary;
+    writtenLabels.push(`C-2（含 ${todoCount} 筆待辦）`);
   }
-  if (document.getElementById("omni-chk-b3")?.checked && typeof upsertMarketSummaryObject === "function") {
-    upsertMarketSummaryObject({ date: today, assessmentDate: today, source: "萬能情報投遞箱", steelDynamics: [d.b3.summary] });
-    written++;
-  }
-  if (document.getElementById("omni-chk-c1")?.checked) {
-    if (!Array.isArray(window.DB.c54Cases)) window.DB.c54Cases = [];
-    window.DB.c54Cases.unshift({ country: d.c1.country, product: "CR", measureType: "情報警示", status: "已公告", summary: d.c1.summary, isNew: true, date: today });
-    written++;
+
+  if (writtenLabels.length === 0) {
+    alert("⚠️ 請至少勾選一個寫入模組！");
+    return;
   }
 
   saveDraftToLocal();
   closeModal("omniRouterModal");
   if (typeof renderAllViews === "function") renderAllViews();
-  alert(`✅ 已完成多點分流寫入（共更新 ${written} 個模組並寫入大資料庫）！`);
+  alert(`✅ 已成功寫入：${writtenLabels.join(" / ")}！`);
 };
 
 function renderS0CockpitIntelligenceRow() {
