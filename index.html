@@ -1590,8 +1590,8 @@
             </div>
           </details>
 
-          <div class="overflow-x-auto">
-            <table class="w-full table-fixed text-left border-collapse text-sm">
+          <div class="w-full overflow-x-auto" style="width:100%;">
+            <table class="w-full table-fixed text-left border-collapse text-sm" style="width:100%; table-layout:fixed;">
               <thead>
                 <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
                   <th style="width:12%;" class="py-2.5 px-3">優先市場 / 國家</th>
@@ -6095,7 +6095,8 @@ async function generateSummaryViaLocalGemini(compactNewsText, reportDate, fileNa
 
   const srcBadge = sourceTag === "SBB" ? "[SBB]" : "[FM]";
   const prompt = [
-    `請擔任中貿國際 P15（遠洋冷軋 CR、熱軋 HR、鍍鋅 HDG/GL、電磁鋼 ES）外銷分析師，從以下已淨化之 ${sourceTag === "SBB" ? "Platts SBB" : "Fastmarkets"} 新聞純文字，過濾長條鋼／鋼筋／線材雜訊，只萃取與扁平材相關之重點、AISI 美國產能利用率、EU ETS 歐盟碳價、鋼廠交期與貿易壁壘新聞。`,
+    `請擔任中貿國際 P15（遠洋冷軋 CR、熱軋 HR、鍍鋅 HDG/GL、電磁鋼 ES）外銷分析師，從以下已淨化之 ${sourceTag === "SBB" ? "Platts SBB" : "Fastmarkets"} 新聞純文字，過濾長條鋼／鋼筋／線材雜訊與純報價指數代碼列表標題（如 STRRE00、STHRE00、SB01152、SB01260、MB-STE-xxxx），只萃取與扁平材相關之實質新聞重點、AISI 美國產能利用率、EU ETS 歐盟碳價、鋼廠交期與貿易壁壘新聞。`,
+    `重要規則：所有四象限內容必須「完整翻譯並提煉為台灣繁體中文」（每條 1～2 句完整敘述，保留價格、稅率、噸數、船期與國家等關鍵數字），嚴禁直接輸出未翻譯英文原句或英文截斷碎片，也嚴禁將純報價代碼標題塞進 2. 鋼鐵與產業動態。`,
     `請嚴格回傳合法 JSON（不要包含多餘說明），欄位如下：`,
     `{"date":"${reportDate}","assessmentDate":"${reportDate}","source":"${fileName} (Gemini 摘要)","sourceTag":"${sourceTag}","macroPolicy":["${srcBadge} 🆕 ..."],"steelDynamics":["${srcBadge} 🆕 ..."],"competitorMoves":["${srcBadge} 🆕 ..."],"taiwanAsia":["${srcBadge} 🆕 ..."],"quadrantSentiments":{"macro":"policy|bull|bear|neutral","steel":"bull|bear|policy|neutral","comp":"bull|bear|policy|neutral","tw":"bull|bear|policy|neutral"},"p15Action":"...","negotiationAmmo":"1-2句可直接貼進英文報價信或催單信的商務英文市場理由"}`,
     ``,
@@ -7143,28 +7144,34 @@ function renderMarketSummaries() {
 
   const chosen = summaries.find(s => s.date === selectEl.value) || summaries[0];
   const defaultSrcTag = /sbb|platts/i.test(String(chosen.source || "")) ? "SBB" : "FM";
+  const isPureIndexCodeLine = (raw) => {
+    const t = String(raw || "").replace(/^\[?(?:FM|SBB|雙源|觀點分歧|OMNI)[^\]]*\]?\s*/i, "").replace(/\[P\.\d+\]\s*/gi, "").trim();
+    if (!t) return true;
+    const hasIndexCode = /\b(?:STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}|SB\d{5}|MB-[A-Z]{3}-\d{4})\b/i.test(t);
+    if (!hasIndexCode) return false;
+    const withoutCodesAndNums = t
+      .replace(/\b(?:STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}|SB\d{5}|MB-[A-Z]{3}-\d{4})\b/gi, "")
+      .replace(/[0-9$€£¥%.,/+\-–—()\[\]\s]/g, "")
+      .replace(/(?:mt|st|cwt|usd|eur|exw|fob|cif|cfr|weekly|daily|assessment|price|index|change)/gi, "");
+    return withoutCodesAndNums.length < 18;
+  };
   const sanitizeB3BulletZh = (line) => {
-    let txt = String(line || "").replace(/\[P\.\d+\]\s*/gi, "").trim();
-    // 若為純英文碎片且含特定鋼市關鍵字，轉為繁中摘要句
-    if (/^[A-Za-z0-9\s.,;:'"()$€£¥%\/\-–—]+$/.test(txt) && txt.length > 25) {
-      const low = txt.toLowerCase();
-      const hints = [];
-      if (low.includes("antidumping") || low.includes("anti-dumping") || low.includes("duty")) hints.push("反傾銷／關稅調查動態");
-      if (low.includes("cbam") || low.includes("safeguard") || low.includes("quota")) hints.push("歐盟配額／CBAM 邊境規範");
-      if (low.includes("northern europe") || low.includes("eu")) hints.push("歐洲扁平材市場");
-      if (low.includes("midwest") || low.includes("us ") || low.includes("u.s.")) hints.push("美國本土行情");
-      if (low.includes("taiwan") || low.includes("vietnam") || low.includes("asia")) hints.push("亞洲出口與競爭動向");
-      const priceMatch = txt.match(/([€$]\s?\d{3,4}(?:[.,–-]\d{2,4})?)/);
-      const tagStr = hints.length ? hints.join("・") : "國際鋼市重點";
-      txt = `[${defaultSrcTag}] 【${tagStr}】${priceMatch ? `報價水準 ${priceMatch[1]}，` : ""}${txt.slice(0, 90)}…（已自動提煉重點）`;
-    } else if (!/^\[?(?:FM|SBB|雙源|觀點分歧|OMNI)/i.test(txt)) {
+    let txt = String(line || "")
+      .replace(/\[P\.\d+\]\s*/gi, "")
+      .replace(/[（(]\s*已自動提煉重點\s*[)）]/g, "")
+      .trim();
+    txt = txt.replace(/^[,，;；.。:：\-–—\s]+/, "").trim();
+    if (!/^\[?(?:FM|SBB|雙源|觀點分歧|OMNI)/i.test(txt)) {
       txt = `[${defaultSrcTag}] ${txt}`;
+    } else {
+      txt = txt.replace(/^(\[?(?:FM|SBB|雙源|觀點分歧|OMNI)[^\]]*\]?)\s*[,，;；.。:：\-–—]+/i, "$1 ");
     }
     return txt;
   };
   const renderBullets = (arr) => {
-    if (!Array.isArray(arr) || arr.length === 0) return `<p class="text-slate-400">無重點紀錄</p>`;
-    return `<ul class="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">${arr.map((line, i) => {
+    const cleanedArr = Array.isArray(arr) ? arr.filter(line => !isPureIndexCodeLine(line)) : [];
+    if (cleanedArr.length === 0) return `<p class="text-slate-400">無重點紀錄</p>`;
+    return `<ul class="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">${cleanedArr.map((line, i) => {
       const formatted = formatB3SourceBadges(sanitizeB3BulletZh(line));
       if (i === 0) {
         const hasNew = String(line).includes("🆕");
@@ -7174,12 +7181,20 @@ function renderMarketSummaries() {
     }).join("")}</ul>`;
   };
 
-  const isAutoDraft = String(chosen.source || "").includes("自動萃取");
-  const autoNotice = isAutoDraft
-    ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 flex flex-wrap items-center justify-between gap-2">
-        <span>💡 <b>目前為離線分欄快篩版：</b>設定本機 Gemini API Key 後，拖曳 PDF 即可全自動產出中文四大摘要、多空燈號與英文談判彈藥。</span>
+  const hasApiKey = Boolean(getLocalGeminiApiKey());
+  const apiStatusState = window.__B3_GEMINI_STATUS__ || (hasApiKey ? "ready" : "unset");
+  const geminiStatusBadge = apiStatusState === "error"
+    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-900 border border-rose-300">🔴 Gemini API：異常</span>`
+    : (hasApiKey
+      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">🟢 Gemini API：已連線</span>`
+      : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">🟡 Gemini API：未設定</span>`);
+  const isOfflineParsed = Boolean(chosen.isOfflineFallback) || String(chosen.source || "").includes("自動萃取");
+  const autoNotice = isOfflineParsed
+    ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex flex-wrap items-center justify-between gap-2">
+        <span>⚠️ <b>離線規則解析（尚未經 AI 翻譯提煉）</b>：目前僅依規則分欄呈現原文重點，設定並連線 Gemini API Key 後拖曳 PDF 即可自動翻譯提煉為完整台灣繁體中文摘要。</span>
+        ${geminiStatusBadge}
        </div>`
-    : "";
+    : `<div class="flex flex-wrap items-center justify-end gap-2">${geminiStatusBadge}</div>`;
 
   const sent = chosen.quadrantSentiments || {};
   const ammoText = (chosen.negotiationAmmo || "").trim() || (chosen.p15Action ? "Current regional flat-rolled mill lead times remain extended with firm domestic offers; early booking is recommended to secure Q1/Q2 allocation." : "");
@@ -7446,7 +7461,8 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
       if (l.length < 16) return false;
       if (isWatermarkNoise(l)) return false;
       if (/\.{4,}|…{2,}/.test(l)) return false;
-      if (/^(?:MB-[A-Z]{3}-\d{4}|STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}|Page \d+ of \d+|\d{1,2} [A-Za-z]+ 20\d{2})$/i.test(l)) return false;
+      if (/^(?:MB-[A-Z]{3}-\d{4}|STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}|SB\d{5}|Page \d+ of \d+|\d{1,2} [A-Za-z]+ 20\d{2})$/i.test(l)) return false;
+      if (/\b(?:STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}|SB\d{5}|MB-[A-Z]{3}-\d{4})\b/i.test(l) && l.replace(/\b(?:STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}|SB\d{5}|MB-[A-Z]{3}-\d{4})\b/gi, "").replace(/[0-9$€£¥%.,/+\-–—()\[\]\s]/g, "").length < 22) return false;
       if (l.startsWith("This material is provided") || l.startsWith("Fastmarkets Global") || l.startsWith("Steel prices & news")) return false;
       return true;
     });
@@ -7472,9 +7488,13 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
 
   const srcPrefix = /sbb|platts/i.test(String(fileName || "")) ? "[SBB]" : "[FM]";
   const toZhDigest = (p, categoryLabel) => {
-    const clean = p.replace(/\[P\.\d+\]\s*/gi, "").trim();
+    const clean = p
+      .replace(/\[P\.\d+\]\s*/gi, "")
+      .replace(/[（(]\s*已自動提煉重點\s*[)）]/g, "")
+      .replace(/^[,，;；.。:：\-–—\s]+/, "")
+      .trim();
     const pm = clean.match(/([€$]\s?\d{3,4}(?:[.,–-]\d{2,4})?)/);
-    return `${srcPrefix} 【${categoryLabel}】${pm ? `關鍵報價 ${pm[1]}，` : ""}${clean.slice(0, 88)}…`;
+    return `${srcPrefix} 【${categoryLabel}】${pm ? `關鍵報價 ${pm[1]}｜` : ""}${clean}`;
   };
 
   const macro = [], steel = [], comp = [], tw = [];
@@ -7500,12 +7520,13 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
   const autoObj = {
     date: reportDate,
     source: `${fileName} (自動萃取)`,
+    isOfflineFallback: true,
     cleanNewsText: compactNewsText,
     macroPolicy: macro.length ? macro : ["本期無新增重大關稅裁決"],
     steelDynamics: steel.length ? steel : ["詳見下方扁平材報價明細表"],
     competitorMoves: comp.length ? comp : ["本期無新增主要競廠調盤公告"],
     taiwanAsia: tw.length ? tw : ["亞洲區域行情持穩盤整"],
-    p15Action: "已設定本機 Gemini API Key 者將自動產出中文摘要；未設定者可點「📋 複製精簡新聞給 AI（省 85% Token）」貼回。"
+    p15Action: "目前為離線規則解析；設定並連線本機 Gemini API Key 後拖曳 PDF，將自動翻譯提煉為完整繁體中文摘要。"
   };
 
   extraMarketSummaries = [autoObj, ...extraMarketSummaries.filter(s => s.date !== reportDate)];
@@ -7729,26 +7750,57 @@ function renderMarketPrices() {
   if (cntBadge) cntBadge.innerText = `（共 ${filtered.length} 筆${window.B3_STATE.unifyUsd ? "｜已折算 USD/MT" : ""}）`;
 
   const fx = (typeof window.numOrDefault === "function" ? window.numOrDefault("ddp-fx", 1.06) : 1.06) || 1.06;
-  const formatPriceCol = (item) => {
-    const raw = String(item.price || "-");
-    if (!window.B3_STATE.unifyUsd) return escapeHtml(raw);
-    const eurMatch = raw.match(/€\s*([0-9,]+(?:\.[0-9]+)?)/);
-    if (eurMatch) {
-      const valEur = parseFloat(eurMatch[1].replace(/,/g, ""));
-      const usdVal = Math.round(valEur * fx);
-      return `<span class="text-blue-900">$${usdVal.toLocaleString()}/MT</span> <span class="text-[10px] text-slate-400">(原 ${escapeHtml(raw)})</span>`;
-    }
-    return escapeHtml(raw);
+  const detectPriceUnitSuffix = (item) => {
+    const raw = String(item?.price || "");
+    const curr = raw.includes("€") ? "€" : (raw.includes("$") ? "$" : "");
+    if (/\/\s*cwt\b/i.test(raw)) return { curr, unit: "/cwt" };
+    if (/\/\s*st\b/i.test(raw)) return { curr, unit: "/ST" };
+    if (/\/\s*mt\b/i.test(raw)) return { curr, unit: "/MT" };
+    if (curr === "€") return { curr: "€", unit: "/MT" };
+    if (curr === "$") return { curr: "$", unit: "/MT" };
+    return { curr: "", unit: "/MT" };
   };
-  const formatChangeNote = (noteStr) => {
-    const s = String(noteStr || "");
-    if (/漲跌\s*0\b|\(0\.00%\)|持平/.test(s)) {
+  const splitPriceMainAndSub = (rawStr) => {
+    const raw = String(rawStr || "-").trim();
+    const parenIdx = raw.search(/[（(]/);
+    if (parenIdx > 0) {
+      return {
+        main: raw.slice(0, parenIdx).trim(),
+        sub: raw.slice(parenIdx).trim()
+      };
+    }
+    return { main: raw, sub: "" };
+  };
+  const formatPriceCol = (item) => {
+    const raw = String(item.price || "-").trim();
+    if (window.B3_STATE.unifyUsd) {
+      const eurMatch = raw.match(/€\s*([0-9,]+(?:\.[0-9]+)?)/);
+      if (eurMatch) {
+        const valEur = parseFloat(eurMatch[1].replace(/,/g, ""));
+        const usdVal = Math.round(valEur * fx);
+        return `<div class="font-mono font-extrabold text-blue-900">$${usdVal.toLocaleString()}/MT</div><div class="text-[11px] font-normal text-slate-500 mt-0.5 leading-snug">(原 ${escapeHtml(raw)})</div>`;
+      }
+    }
+    const { main, sub } = splitPriceMainAndSub(raw);
+    return `<div class="font-mono font-extrabold text-emerald-800 leading-snug">${escapeHtml(main)}</div>${sub ? `<div class="text-[11px] font-normal text-slate-500 mt-0.5 leading-snug">${escapeHtml(sub)}</div>` : ""}`;
+  };
+  const formatChangeNote = (noteStr, item) => {
+    let s = String(noteStr || "");
+    const { curr, unit } = detectPriceUnitSuffix(item);
+    s = s.replace(/漲跌\s*([+-]?\d+(?:\.\d+)?)(?!\s*(?:\/|cwt|st|mt|%|€|\$))/gi, (m, numStr) => {
+      const n = parseFloat(numStr);
+      if (Number.isNaN(n) || n === 0) return `漲跌 0${unit}`;
+      const sign = n > 0 ? "+" : "-";
+      const absStr = numStr.replace(/^[+-]/, "");
+      return `漲跌 ${sign}${curr}${absStr}${unit}`;
+    });
+    if (/漲跌\s*0(?:\/|\b|\s)|\(0\.00%\)|持平/.test(s)) {
       return `<span class="text-slate-400">${escapeHtml(s)}</span>`;
     }
     if (/漲跌\s*-|-\d+\.\d+%/.test(s)) {
       return `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">${escapeHtml(s)}</span>`;
     }
-    if (/漲跌\s*[1-9]|\+\d+\.\d+%/.test(s)) {
+    if (/漲跌\s*[+1-9]|\+\d+\.\d+%/.test(s)) {
       return `<span class="inline-block px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 font-semibold">${escapeHtml(s)}</span>`;
     }
     return escapeHtml(s);
@@ -7765,16 +7817,16 @@ function renderMarketPrices() {
     }
     rowsHtml.push(`
       <tr onclick="toggleB3RowHistory(${idx}, '${escapeHtml(String(item.mill || "")).replace(/'/g, "\\'")}')" class="hover:bg-blue-50/40 cursor-pointer transition">
-        <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">
+        <td class="py-2.5 px-3 font-bold text-slate-800 align-middle" style="white-space:normal; word-break:break-word;">
           ${getB3MarketPriorityBadge(item)}
           <span class="text-slate-700">${escapeHtml(item.country || item.region || "-")}</span>
         </td>
-        <td class="py-2.5 px-4 font-semibold text-blue-900">
+        <td class="py-2.5 px-3 font-semibold text-blue-900 align-middle" style="white-space:normal; word-break:break-word;">
           <span>${escapeHtml(item.mill || "-")}</span> <span class="text-[10px] text-indigo-500 font-normal ml-1">▸走勢</span>
         </td>
-        <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(item.product || "-")}</span></td>
-        <td class="py-2.5 px-4 text-right font-mono font-extrabold text-emerald-800 whitespace-nowrap">${formatPriceCol(item)}</td>
-        <td class="py-2.5 px-4 text-xs font-mono leading-relaxed">${formatChangeNote(item.note)}</td>
+        <td class="py-2.5 px-2 align-middle whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(item.product || "-")}</span></td>
+        <td class="py-2.5 px-3 text-right align-top" style="white-space: normal; word-break: break-word; overflow-wrap: anywhere; padding-right: 12px; vertical-align: top;">${formatPriceCol(item)}</td>
+        <td class="py-2.5 px-3 text-xs font-mono leading-relaxed align-top" style="white-space: normal; word-break: break-word; overflow-wrap: anywhere;">${formatChangeNote(item.note, item)}</td>
       </tr>
       <tr id="b3-hist-row-${idx}" class="hidden bg-indigo-50/50"><td colspan="5" class="p-3 border-b border-indigo-100"></td></tr>
     `);
@@ -7837,12 +7889,12 @@ function parsePlattsSbbPage1Snapshot(page1Text, reportDate) {
   lines.forEach(line => {
     const up = line.toUpperCase();
     const matchedCode = sbbCatalog.find(c => up.includes(c.code)) ||
-      (/\b(STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3})\b/.test(up) ? {
-        code: up.match(/\b(STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3})\b/)[1],
+      (/\b(STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}|SB\d{5})\b/.test(up) ? {
+        code: up.match(/\b(STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}|SB\d{5})\b/)[1],
         region: up.includes("US") || up.includes("/ST") ? "北美" : "歐洲",
         country: up.includes("US") || up.includes("/ST") ? "美國" : "北歐",
         product: up.includes("HR") ? "HR" : "CR",
-        label: `Platts SBB Flat Steel (${up.match(/\b(STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3})\b/)[1]})`
+        label: `Platts SBB Flat Steel (${up.match(/\b(STRR[A-Z0-9]{3}|STHR[A-Z0-9]{3}|SB\d{5})\b/)[1]})`
       } : null);
 
     if (!matchedCode) return;
@@ -7997,11 +8049,13 @@ async function handleFastmarketsPdfUpload(event) {
       try {
         const aiObj = await generateSummaryViaLocalGemini(compactNewsText, reportDate, file.name, sourceTag);
         if (aiObj) {
+          window.__B3_GEMINI_STATUS__ = "connected";
           upsertMarketSummaryObject({
             date: aiObj.assessmentDate || aiObj.date || reportDate,
             assessmentDate: aiObj.assessmentDate || aiObj.date || reportDate,
             source: aiObj.source || `${file.name} (${sourceTag} Gemini 摘要)`,
             sourceTag,
+            isOfflineFallback: false,
             cleanNewsText: compactNewsText,
             macroPolicy: Array.isArray(aiObj.macroPolicy) ? aiObj.macroPolicy : [],
             steelDynamics: Array.isArray(aiObj.steelDynamics) ? aiObj.steelDynamics : [],
@@ -8014,7 +8068,8 @@ async function handleFastmarketsPdfUpload(event) {
           aiSummaryGenerated = true;
         }
       } catch (aiErr) {
-        console.warn("本機 Gemini 摘要呼叫略過（保留離線快篩摘要）:", aiErr);
+        window.__B3_GEMINI_STATUS__ = "error";
+        console.warn("本機 Gemini 摘要呼叫略過（保留離線規則解析）:", aiErr);
       }
     }
 
