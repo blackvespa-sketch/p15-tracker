@@ -1680,15 +1680,15 @@
         <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100" style="min-height: 580px;">
           <!-- 左上角：區域快飛膠囊 ＋ 單選情境圖層切換 -->
           <div class="absolute top-3 left-14 z-[400] flex flex-col gap-1.5 max-w-[calc(100%-5rem)] pointer-events-auto">
-            <div class="flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur px-2.5 py-1.5 rounded-xl shadow-md border border-slate-200 text-[11px]">
+            <div class="relative z-[600] flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur px-2.5 py-1.5 rounded-xl shadow-md border border-slate-200 text-[11px]">
               <button type="button" onclick="focusMapRegion('ALL')" class="px-2.5 py-1 rounded-lg font-bold bg-blue-900 text-white hover:bg-blue-800">🌍 全球</button>
               <button type="button" onclick="focusMapRegion('EU')" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">🇪🇺 歐洲</button>
               <button type="button" onclick="focusMapRegion('NA')" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">🇺🇸 北美</button>
               <button type="button" onclick="focusMapRegion('SA')" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">🇧🇷 中南美與其他遠洋</button>
               <span class="mx-1 text-slate-300">|</span>
-              <div class="relative inline-block">
+              <div class="relative inline-block z-[700]">
                 <input id="b5SidebarSearch" type="text" oninput="onB5SearchInput(this.value)" onkeydown="onB5SearchKeydown(event)" placeholder="🔎 快搜客戶 / 鋼廠 / 港口..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-[11px] bg-white w-44" />
-                <div id="b5AutocompleteDropdown" class="hidden absolute left-0 top-full mt-1 w-64 bg-white border border-slate-300 rounded-xl shadow-xl z-[500] max-h-56 overflow-y-auto text-[11px]"></div>
+                <div id="b5AutocompleteDropdown" class="hidden absolute left-0 top-full mt-1 w-64 bg-white border border-slate-300 rounded-xl shadow-xl z-[1100] max-h-56 overflow-y-auto text-[11px]"></div>
               </div>
               <select id="b5CountryFilterSelect" onchange="setB5CountryFilter(this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-white font-semibold">
                 <option value="ALL">🌐 全部國家</option>
@@ -1708,7 +1708,7 @@
               </select>
             </div>
             <!-- 單選情境圖層切換 -->
-            <div class="inline-flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur px-2.5 py-1 rounded-xl shadow-md border border-slate-200 text-[11px] w-fit">
+            <div class="relative z-[10] inline-flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur px-2.5 py-1 rounded-xl shadow-md border border-slate-200 text-[11px] w-fit">
               <span class="font-bold text-slate-600 mr-1">情境圖層：</span>
               <button type="button" id="b5-mode-CUST" onclick="setB5ScenarioMode('CUST')" class="px-2.5 py-0.5 rounded-lg font-bold bg-blue-900 text-white">🔵 客戶分佈</button>
               <button type="button" id="b5-mode-HEAT" onclick="setB5ScenarioMode('HEAT')" class="px-2.5 py-0.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">🔥 接單噸數熱度</button>
@@ -13760,13 +13760,16 @@ function renderB2AnalyticsDashboard() {
     });
     chipsBox.innerHTML = visibleChips.map(item => {
       const isSel = selCusts.includes(item.customer);
+      const isZeroPeriod = item.total === 0;
       const badgeText = item.total > 0 ? `${item.total.toLocaleString()} MT` : "0";
+      const zeroTitle = isZeroPeriod ? "本期無接單，顯示基礎檔國別" : "";
       return `
-        <button type="button" onclick="toggleB2CustomerChip('${escapeHtml(item.customer).replace(/'/g, "\\'")}')"
+        <button type="button" onclick="toggleB2CustomerChip('${escapeHtml(item.customer).replace(/'/g, "\\'")}')" title="${zeroTitle}"
           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition ${isSel ? "bg-blue-900 text-white border-blue-900 shadow-sm" : "bg-white text-slate-700 border-slate-200 hover:border-blue-400 hover:bg-blue-50"}">
           <span class="text-[10px] ${isSel ? "text-blue-200" : "text-slate-400"}">${escapeHtml(item.subRegion || item.region || "")}</span>
           <span>${escapeHtml(item.customer)}</span>
           <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono ${isSel ? "bg-blue-700 text-amber-200" : (item.total > 0 ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-400")}">${badgeText}</span>
+          ${isZeroPeriod ? `<span class="text-[10px] font-normal ${isSel ? "text-blue-200" : "text-slate-400"}">· 本期無接單，顯示基礎檔國別</span>` : ""}
         </button>
       `;
     }).join("") || `<span class="text-xs text-slate-400 p-2">無符合條件的客戶</span>`;
