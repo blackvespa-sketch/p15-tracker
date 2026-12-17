@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "6.50",
+  "updatedAt": "2026-12-17T21:15:00+08:00",
+  "date": "2026-12-17",
+  "fx": {
+    "eurUsd": 1.0754,
+    "usdTwd": 33.08,
+    "gbpUsd": 1.286,
+    "usdCad": 1.385,
+    "vol30dPct": 1.4,
+    "source": "baseline_sync",
+    "updatedAt": "2026-12-17 07:30",
+    "status": "ok"
+  },
+  "cmeHrc": {
+    "priceUsdSt": 920.0,
+    "priceUsdMt": 1014,
+    "contract": "HR=F_front_month",
+    "source": "CME HRC Baseline",
+    "updatedAt": "2026-12-17 07:30",
+    "status": "ok"
+  },
+  "rawMaterials": {
+    "ironOreUsdMt": 104.5,
+    "cokingCoalUsdMt": 205.0,
+    "wtiCrudeUsd": 70.2,
+    "basketIndexUsdMt": 311,
+    "updatedAt": "2026-12-17 07:30"
+  },
+  "euTaricCat2": {
+    "category": "Category 2 (Cold Rolled Flat Products)",
+    "origin": "TW",
+    "remainingText": "4,198 MT (淨空間)",
+    "critical": true,
+    "source": "EU TARIC",
+    "updatedAt": "2026-12-17 07:30",
+    "status": "ok"
+  },
+  "rssBriefs": [
+    {
+      "title": "Global CRC & HRC markets monitor EU safeguard Category 2 quota & US mill lead times",
+      "link": "https://www.trade.gov/steel",
+      "pubDate": "2026-12-17"
+    }
+  ]
+}

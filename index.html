@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.49-D (Security Hardened)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.50 (Security Hardened)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -35,7 +35,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.49-D (Security Hardened) AI結構化萬能情報投遞＋智慧詢單＋360°客戶抽屜</p>
+        <p class="text-xs text-slate-500">V6.50 (Security Hardened) 全站防呆收斂＋雙表別名對映＋第3層自動情報中樞</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -64,7 +64,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.49-D (Security Hardened)</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.50 (Security Hardened)</span></h1>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
           <div class="flex items-center gap-1.5 w-full md:w-80">
@@ -89,6 +89,7 @@
         <div class="flex items-center gap-2">
           <button onclick="discardDraft()" class="px-2.5 py-1 bg-white border border-amber-400 rounded hover:bg-amber-50">還原為線上版</button>
           <button onclick="openPublishModal()" class="px-3 py-1 bg-blue-900 text-white font-bold rounded hover:bg-blue-800 shadow-sm">儲存並發布至 GitHub</button>
+          <button type="button" onclick="document.getElementById('publishBar')?.classList.add('hidden')" class="px-2 py-1 text-amber-800 hover:text-amber-950 font-black rounded" title="關閉警示條">✕</button>
         </div>
       </div>
     </div>
@@ -190,9 +191,12 @@
         <!-- 🚦 S-0 頂部紅綠燈行動預警列 (V6.49-B) -->
         <div id="s0TrafficAlertBar" class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex flex-wrap items-center gap-2" id="s0TrafficAlertPills"></div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="s0LiveFxBadge" class="text-[11px] font-mono text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">匯率快取載入中...</span>
-            <button type="button" onclick="fetchLiveExchangeRates(true)" class="px-2.5 py-1 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg text-[11px] shadow-sm">🔄 刷新匯率並連動 A-4</button>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <div class="flex items-center gap-2">
+              <span id="s0LiveFxBadge" class="text-[11px] font-mono text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">匯率快取載入中...</span>
+              <button type="button" id="s0FxRefreshBtn" onclick="fetchLiveExchangeRates(true)" class="px-2.5 py-1 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg text-[11px] shadow-sm">🔄 刷新匯率並連動 A-4</button>
+            </div>
+            <div id="s0FxFeedbackLine" class="text-[11px] font-semibold text-slate-500"></div>
           </div>
         </div>
 
@@ -1587,14 +1591,14 @@
           </details>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
+            <table class="w-full table-fixed text-left border-collapse text-sm">
               <thead>
                 <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
-                  <th class="py-2.5 px-4">優先市場 / 國家</th>
-                  <th class="py-2.5 px-4">競品 / 報價指標來源</th>
-                  <th class="py-2.5 px-3">產品</th>
-                  <th class="py-2.5 px-3">當地市場行情（已換算 MT）</th>
-                  <th class="py-2.5 px-4">日期、漲跌幅與市調備註</th>
+                  <th style="width:12%;" class="py-2.5 px-3">優先市場 / 國家</th>
+                  <th style="width:28%;" class="py-2.5 px-3">競品 / 報價指標來源</th>
+                  <th style="width:7%;" class="py-2.5 px-2">產品</th>
+                  <th style="width:20%;" class="py-2.5 px-3">當地市場行情（已換算 MT）</th>
+                  <th style="width:33%;" class="py-2.5 px-3">日期、漲跌幅與市調備註</th>
                 </tr>
               </thead>
               <tbody id="competitorTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
@@ -1682,7 +1686,10 @@
               <button type="button" onclick="focusMapRegion('NA')" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">🇺🇸 北美</button>
               <button type="button" onclick="focusMapRegion('SA')" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">🇧🇷 中南美與其他遠洋</button>
               <span class="mx-1 text-slate-300">|</span>
-              <input id="b5SidebarSearch" type="text" oninput="renderMapMarkers()" placeholder="🔎 快搜客戶 / 鋼廠 / 港口..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-[11px] bg-white w-44" />
+              <div class="relative inline-block">
+                <input id="b5SidebarSearch" type="text" oninput="onB5SearchInput(this.value)" onkeydown="onB5SearchKeydown(event)" placeholder="🔎 快搜客戶 / 鋼廠 / 港口..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-[11px] bg-white w-44" />
+                <div id="b5AutocompleteDropdown" class="hidden absolute left-0 top-full mt-1 w-64 bg-white border border-slate-300 rounded-xl shadow-xl z-[500] max-h-56 overflow-y-auto text-[11px]"></div>
+              </div>
               <select id="b5CountryFilterSelect" onchange="setB5CountryFilter(this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-white font-semibold">
                 <option value="ALL">🌐 全部國家</option>
                 <option value="US">🇺🇸 美國</option>
@@ -2632,14 +2639,33 @@ const SPEC_MATRIX_115Q4 = [
     ["CAL", "UE", "35", 1.21, 1.40, 850, 1280, "大片料請訂內徑 610 mm、Min. Label Weight ≥ 10 MT"],
     ["CAL", "UE", "35", 1.41, 2.00, 850, 1350, "大片料請訂內徑 610 mm、Min. Label Weight ≥ 10 MT"]
   ]},
-  { label: "SEDDQ (DC06 / SPCG)", patterns: ["DC06", "SPCG", "SPCG_MR", "SEDDQ"], isHighStrength: false, rules: [
-    ["CAL", "UE", "35", 0.60, 0.69, 850, 1676, "DC06 限厚 0.60–1.00 mm；含硼鋼寬至 1676 mm（一般 1500 mm）"],
-    ["CAL", "UE", "35", 0.70, 0.79, 850, 1776, "DC06 限厚 0.60–1.00 mm；含鈦鋼寬至 1776 mm"],
-    ["CAL", "UE", "35", 0.80, 1.00, 850, 1830, "DC06 限厚 0.60–1.00 mm；含鈦鋼至 1830 mm（含硼鋼限 1676 mm）"],
-    ["CAL", "GP", "35", 0.60, 0.69, 850, 1400, "DC06 限厚 0.60–1.00 mm"],
-    ["CAL", "GP", "35", 0.70, 1.00, 850, 1676, "DC06 限厚 0.60–1.00 mm"]
+  { label: "SEDDQ (DC06 / SPCG) - CAL 範圍比照 DC05", patterns: ["DC06", "SPCG", "SPCG_MR", "SEDDQ"], isHighStrength: false, rules: [
+    ["CAL", "UE", "35", 0.41, 0.50, 850, 1250, "DC06 CAL 比照 DC05：T 0.41–0.50 mm"],
+    ["CAL", "UE", "35", 0.51, 0.59, 850, 1350, "DC06 CAL 比照 DC05：T 0.51–0.59 mm"],
+    ["CAL", "UE", "35", 0.60, 0.69, 850, 1500, "DC06 CAL 比照 DC05：T 0.60–0.69 mm"],
+    ["CAL", "UE", "35", 0.70, 0.79, 850, 1776, "DC06 CAL 比照 DC05：T 0.70–0.79 mm"],
+    ["CAL", "UE", "35", 0.80, 1.60, 850, 1830, "DC06 CAL 比照 DC05：T 0.80–1.60 mm"],
+    ["CAL", "UE", "35", 1.61, 2.00, 850, 1676, "DC06 CAL 比照 DC05：T 1.61–2.00 mm"],
+    ["CAL", "GP", "35", 0.40, 0.69, 850, 1400, "DC06 CAL 比照 DC05 (GP)"],
+    ["CAL", "GP", "35", 0.70, 2.00, 850, 1676, "DC06 CAL 比照 DC05 (GP)"],
+    ["CAL", "GE", "35", 0.40, 0.69, 850, 1400, "DC06 CAL 比照 DC05 (GE)"],
+    ["CAL", "GE", "35", 0.70, 2.00, 850, 1676, "DC06 CAL 比照 DC05 (GE)"]
   ]},
-  { label: "EDDQ / DDQ (DDS / EDDS / DC04 / DC05 / SPCE / SPCEN / JFS)", patterns: ["EDDS", "ASTM_EDDS", "DC05", "DDS", "ASTM_DDS", "ASTM_DDS_MOD", "DC04", "DC04_C490M", "SPCE", "SPCE_SD", "SPCEN", "SPCF", "JSC270E", "JSC270F", "DDQ"], isHighStrength: false, rules: [
+  { label: "DC04 (CAL + BA 雙產線聯集)", patterns: ["DC04", "DC04_C490M"], isHighStrength: false, rules: [
+    ["CAL", "UE", "35", 0.41, 0.50, 850, 1250, ""],
+    ["CAL", "UE", "35", 0.51, 0.59, 850, 1350, ""],
+    ["CAL", "UE", "35", 0.60, 0.69, 850, 1500, ""],
+    ["CAL", "UE", "35", 0.70, 0.79, 850, 1776, ""],
+    ["CAL", "UE", "35", 0.80, 1.60, 850, 1830, ""],
+    ["CAL", "UE", "35", 1.61, 2.00, 850, 1676, ""],
+    ["BA", "UE", "35", 0.40, 0.40, 850, 1219, "DC04 BA 產線：T=0.40 mm × W=850~1219 mm"],
+    ["BA", "UE", "35", 0.41, 3.20, 780, 1250, "DC04 BA 產線：T=0.41~3.20 mm × W=780~1250 mm"],
+    ["CAL", "GP", "35", 0.40, 0.69, 850, 1400, ""],
+    ["CAL", "GP", "35", 0.70, 2.00, 850, 1676, ""],
+    ["CAL", "GE", "35", 0.40, 0.69, 850, 1400, ""],
+    ["CAL", "GE", "35", 0.70, 2.00, 850, 1676, ""]
+  ]},
+  { label: "EDDQ / DDQ (DDS / EDDS / DC05 / SPCE / SPCEN / JFS)", patterns: ["EDDS", "ASTM_EDDS", "DC05", "DDS", "ASTM_DDS", "ASTM_DDS_MOD", "SPCE", "SPCE_SD", "SPCEN", "SPCF", "JSC270E", "JSC270F", "DDQ"], isHighStrength: false, rules: [
     ["CAL", "UE", "35", 0.41, 0.50, 850, 1250, ""],
     ["CAL", "UE", "35", 0.51, 0.59, 850, 1350, ""],
     ["CAL", "UE", "35", 0.60, 0.69, 850, 1500, ""],
@@ -4594,55 +4620,116 @@ function parseBatchWidthToMm(raw, thickMm) {
   return { mm: num, note: "" };
 }
 
+function normalizeBatchGradeToken(rawGrade) {
+  let s = String(rawGrade || "").trim().toUpperCase();
+  s = s.replace(/、/g, "/").replace(/\s+/g, " ");
+  // 剝除「對照」字樣與括號備註（但保留關鍵字如 IF / EK / ED）
+  s = s.replace(/對照/g, "").replace(/\(暫時性[^)]*\)/g, "").replace(/\(2026[^)]*\)/g, "");
+  // 剝除規範前綴
+  s = s.replace(/^(?:EN\s*10130|EN\s*10209|EN\s*10268|EN\s*10338|EN|ASTM\s*A1008|ASTM|JIS\s*G3135|JIS\s*G3141|JIS|CSC|CUST|ISO|VDA)\s+/i, "");
+  // 剝除交貨狀態後綴（嚴禁剝離 EK / ED）
+  s = s.replace(/(?:-A-M|-B-M|-SD|\+LC)$/i, "").trim();
+  return s;
+}
+
+const D4_ALIAS_MAP = {
+  "SAEJ2340340XF": "J2340_340XF", "J2340340XF": "J2340_340XF", "HSLAS340XF": "J2340_340XF", "HSLA340XF": "J2340_340XF", "340XF": "J2340_340XF",
+  "SAEJ2340420XF": "J2340_420XF", "J2340420XF": "J2340_420XF", "HSLAS420XF": "J2340_420XF", "HSLA420XF": "J2340_420XF", "420XF": "J2340_420XF",
+  "SAE/AISI050XLF": "SAE050XLF", "SAEAISI050XLF": "SAE050XLF", "AISI050XLF": "SAE050XLF", "050XLF": "SAE050XLF",
+  "SEA1035": "SAE1035", "SAE1035": "SAE1035", "SAE1035TMP": "SAE1035_TMP",
+  "SAE1010/SAE1010": "SAE1010", "SAE1010": "SAE1010", "SAE1006": "SAE1006", "SAE1008": "SAE1008", "SAE1012": "SAE1012", "SAE1017": "SAE1017", "SAE1020M": "SAE1020M", "SAE1045": "SAE1045", "SAE1055": "SAE1055",
+  "S45CM/SAE1045M": "S45CM", "SAE1045M": "S45CM", "S45CM": "S45CM",
+  "S50CM/SAE1050M": "S50CM", "SAE1050M": "S50CM", "S50CM": "S50CM", "S60CM": "S60CM",
+  "SPFC340": "SPFC340", "CSCCF340R": "SPFC340", "CF340R": "SPFC340",
+  "SPFC370": "SPFC370", "CSCCF370R": "SPFC370", "CF370R": "SPFC370",
+  "SPFC390": "SPFC390", "CSCCF390R": "SPFC390", "CF390R": "SPFC390",
+  "SPFC440": "SPFC440", "CSCCF440R": "SPFC440", "CF440R": "SPFC440",
+  "SL250Y": "SL250Y", "SL330Y": "SL330Y", "SL380Y": "SL380Y", "SL420Y": "SL420Y",
+  "HSLASGR50": "HSLAS50", "HSLASGR.50": "HSLAS50", "HSLAS50": "HSLAS50", "HSLAS-FGR50": "HSLASF50", "HSLAS-FGR.50": "HSLASF50", "HSLASF50": "HSLASF50",
+  "HSLASGR55": "HSLAS55", "HSLASGR.55": "HSLAS55", "HSLAS55": "HSLAS55",
+  "HSLASGR60": "HSLAS60", "HSLASGR.60": "HSLAS60", "HSLAS60": "HSLAS60", "HSLAS-FGR60": "HSLASF60", "HSLAS-FGR.60": "HSLASF60", "HSLASF60": "HSLASF60",
+  "SSGRADE33": "SS33", "SS33": "SS33",
+  "CSTYPEA": "ASTM_CS", "CSTYPEB": "ASTM_CS", "CSTYPEC": "ASTM_CS", "CSTYPEA/B/C": "ASTM_CS", "A1008CS": "ASTM_CS",
+  "DSTYPEA": "ASTM_DS", "DSTYPEB": "ASTM_DS", "DSTYPEA/B": "ASTM_DS", "DSA/B": "ASTM_DS", "DS-A/B": "ASTM_DS",
+  "DDS": "ASTM_DDS", "DDQ": "ASTM_DDS", "DDSMOD": "ASTM_DDS_MOD", "DDSMOD.": "ASTM_DDS_MOD", "EDDS": "ASTM_EDDS",
+  "SPCC(CQ1)": "SPCC_CQ1", "SPCCCQ1": "SPCC_CQ1", "SPCC(CQS)": "SPCC_CQS", "SPCCCQS": "SPCC_CQS", "SPCC(CQ2)": "SPCC_CQ2", "SPCCCQ2": "SPCC_CQ2", "SPCC": "SPCC_CQ1",
+  "SPP": "SPP", "SUPPLIER01": "SUPPLIER01", "CHINASTEEL01": "SUPPLIER01", "SUPPLIER03": "SUPPLIER03", "CHINASTEEL03": "SUPPLIER03"
+};
+
+const D2_ALIAS_MAP = {
+  "1.0330": "DC01", "DC01": "DC01", "CR1": "DC01",
+  "1.0347": "DC03", "DC03": "DC03", "CR2": "DC03",
+  "1.0338": "DC04", "DC04": "DC04", "CR3": "DC04", "DDQ": "DC04",
+  "1.0312": "DC05", "DC05": "DC05", "CR4": "DC05",
+  "1.0873": "DC06", "DC06": "DC06", "DC06(IF)": "DC06", "DC06IF": "DC06", "CR5": "DC06",
+  "1.0898": "DC07", "DC07": "DC07", "DC07(IF)": "DC07", "DC07IF": "DC07",
+  "DC01EK": "DC01EK", "DC04ED": "DC04ED", "DC04EK": "DC04EK", "DC04C490M": "DC04_C490M",
+  "H240LA": "HC240LA", "HC240LA": "HC240LA", "CR240LA": "HC240LA",
+  "H260LA": "HC260LA", "HC260LA": "HC260LA", "CR260LA": "HC260LA",
+  "H280LA": "H280LA", "HC280LA": "H280LA", "CR280LA": "H280LA",
+  "H300LA": "HC300LA", "HC300LA": "HC300LA", "CR300LA": "HC300LA",
+  "H320LA": "H320LA", "HC320LA": "H320LA", "CR320LA": "H320LA",
+  "H340LA": "HC340LA", "HC340LA": "HC340LA", "CR340LA": "HC340LA",
+  "H360LA": "H360LA", "HC360LA": "H360LA", "CR360LA": "H360LA",
+  "H380LA": "HC380LA", "HC380LA": "HC380LA", "CR380LA": "HC380LA",
+  "H400LA": "H400LA", "HC400LA": "H400LA", "CR400LA": "H400LA",
+  "H420LA": "HC420LA", "HC420LA": "HC420LA", "CR420LA": "HC420LA",
+  "HC180B": "HC180B", "HC220B": "HC220B", "HC220Y": "HC220Y", "HC260Y": "HC260Y", "HC220P": "HC220P", "HCT980X": "HCT980X",
+  "SPCC(CQ1)": "SPCC_CQ1", "SPCCCQ1": "SPCC_CQ1", "SPCC(CQS)": "SPCC_CQS", "SPCCCQS": "SPCC_CQS", "SPCC(CQ2)": "SPCC_CQ2", "SPCCCQ2": "SPCC_CQ2", "SPCC": "SPCC_CQ1",
+  "SPCD": "SPCD", "SPCE": "SPCE_SD", "SPCESD": "SPCE_SD", "SPCEN": "SPCEN", "SPCF": "SPCEN", "SPCEN/SPCF": "SPCEN",
+  "SPCG": "SPCG", "SPCGMR": "SPCG_MR", "SPP": "SPP", "SPPD": "SPPD", "SPAC": "SPA_C", "SPA-C": "SPA_C",
+  "SL250Y": "SL250Y", "SL330Y": "SL330Y", "CF340R": "CF340R", "CF370R": "CF370R", "CF390R": "CF390R",
+  "SPFC340": "SPFC340", "SPFC370": "SPFC370", "SPFC390": "SPFC390", "SPFC440": "SPFC440", "SPFC490": "SPFC490", "SPFC540": "SPFC540", "SPFC590": "SPFC590",
+  "S35CM": "S35CM", "S45CM": "S45CM", "S50CM": "S50CM", "S55CM": "S55CM", "S60CM": "S60CM", "S65CM": "S65CM",
+  "CSTYPEA": "ASTM_CS", "CSTYPEB": "ASTM_CS", "CSTYPEC": "ASTM_CS", "DSTYPEA/B": "ASTM_DS", "DS-A/B": "ASTM_DS", "DDS": "ASTM_DDS", "EDDS": "ASTM_EDDS",
+  "HSLAS50": "HSLAS50", "HSLASGR50": "HSLAS50", "HSLAS55": "HSLAS55", "HSLASGR55": "HSLAS55", "HSLAS60": "HSLAS60", "HSLASGR60": "HSLAS60",
+  "SAE1008": "SAE1008", "SAE1010": "SAE1010", "SAE1012": "SAE1012", "SAE1017": "SAE1017", "SAE1022": "SAE1022", "SAE1030": "SAE1030", "SAE1050": "SAE1050"
+};
+
 function matchBatchGrade(rawGrade, isEu) {
-  const q = String(rawGrade || "").trim().toUpperCase();
+  const norm = normalizeBatchGradeToken(rawGrade);
+  if (!norm) return null;
+  const compact = norm.replace(/[\s_()]/g, "");
+
   if (isEu && window.D2_EU_PRICING?.grades) {
     const list = window.D2_EU_PRICING.grades;
-    return (
-      list.find(g => g.code.toUpperCase() === q || g.name.toUpperCase() === q || g.name.toUpperCase().includes(q)) ||
-      (q.includes("SPPD") ? list.find(g => g.code === "SPPD") : null) ||
-      (q.includes("SPP") ? list.find(g => g.code === "SPP") : null) ||
-      (q.includes("DC07") ? list.find(g => g.code === "DC07") : null) ||
-      (q.includes("DC06") ? list.find(g => g.code === "DC06") : null) ||
-      (q.includes("DC05") ? list.find(g => g.code === "DC05") : null) ||
-      (q.includes("DC04") || q.includes("DDQ") ? list.find(g => g.code === "DC04") : null) ||
-      (q.includes("DC03") || q.includes("DQ") ? list.find(g => g.code === "DC03") : null) ||
-      (q.includes("DC01") ? list.find(g => g.code === "DC01") : null) ||
-      (q.includes("SPCG") ? list.find(g => g.code === "SPCG") : null) ||
-      (q.includes("SPCE") ? list.find(g => g.code === "SPCE_SD") : null) ||
-      (q.includes("SPCD") ? list.find(g => g.code === "SPCD") : null) ||
-      (q.includes("SL330") ? list.find(g => g.code === "SL330Y") : null) ||
-      (q.includes("SL250") ? list.find(g => g.code === "SL250Y") : null) ||
-      list[0]
+    const aliasCode = D2_ALIAS_MAP[compact];
+    if (aliasCode) {
+      const hit = list.find(g => g.code === aliasCode);
+      if (hit) return hit;
+    }
+    const exact = list.find(g =>
+      g.code.toUpperCase() === norm ||
+      g.name.toUpperCase() === norm ||
+      g.code.toUpperCase().replace(/[\s_]/g, "") === compact ||
+      normalizeBatchGradeToken(g.name).replace(/[\s_()]/g, "") === compact
     );
+    if (exact) return exact;
+    // Fail-Closed：查無精準對映嚴禁靜默退回 DC01
+    return null;
   }
+
   const naList = window.PRICING_DATA?.parsedGrades || [];
   if (naList.length > 0) {
-    return (
-      naList.find(g => g.code.toUpperCase() === q || g.name.toUpperCase() === q || g.name.toUpperCase().includes(q)) ||
-      (q.includes("SPP") ? naList.find(g => g.code === "SPP") : null) ||
-      (q.includes("EDDS") ? naList.find(g => g.code === "ASTM_EDDS") : null) ||
-      (q.includes("DDS") || q.includes("DDQ") ? naList.find(g => g.code === "ASTM_DDS") : null) ||
-      (q.includes("DS") || q.includes("DQ") ? naList.find(g => g.code === "ASTM_DS") : null) ||
-      (q.includes("SL420") ? naList.find(g => g.code === "SL420Y") : null) ||
-      (q.includes("SL380") ? naList.find(g => g.code === "SL380Y") : null) ||
-      (q.includes("SL330") ? naList.find(g => g.code === "SL330Y") : null) ||
-      (q.includes("SL250") ? naList.find(g => g.code === "SL250Y") : null) ||
-      (q.includes("HSLAS") && q.includes("60") ? naList.find(g => g.code === "HSLAS60") : null) ||
-      (q.includes("HSLAS") && q.includes("55") ? naList.find(g => g.code === "HSLAS55") : null) ||
-      (q.includes("HSLAS") && q.includes("50") ? naList.find(g => g.code === "HSLAS50") : null) ||
-      (q.includes("SPCC") ? naList.find(g => g.code === "SPCC_CQ1") : null) ||
-      (q.includes("DC07") ? naList.find(g => g.code === "DC07") : null) ||
-      (q.includes("DC06") ? naList.find(g => g.code === "DC06") : null) ||
-      (q.includes("DC05") ? naList.find(g => g.code === "DC05") : null) ||
-      (q.includes("DC04") ? naList.find(g => g.code === "DC04") : null) ||
-      (q.includes("DC03") ? naList.find(g => g.code === "DC03") : null) ||
-      (q.includes("DC01") ? naList.find(g => g.code === "DC01") : null) ||
-      naList.find(g => g.code === "ASTM_CS") ||
-      naList[0]
+    const aliasCode = D4_ALIAS_MAP[compact];
+    if (aliasCode) {
+      const hit = naList.find(g => g.code === aliasCode);
+      if (hit) return hit;
+    }
+    const exact = naList.find(g =>
+      g.code.toUpperCase() === norm ||
+      g.name.toUpperCase() === norm ||
+      g.code.toUpperCase().replace(/[\s_]/g, "") === compact ||
+      normalizeBatchGradeToken(g.name).replace(/[\s_()]/g, "") === compact
     );
+    if (exact) return exact;
+    if (compact.includes("340XF")) return naList.find(g => g.code === "J2340_340XF") || null;
+    if (compact.includes("420XF")) return naList.find(g => g.code === "J2340_420XF") || null;
+    if (compact.includes("050XLF")) return naList.find(g => g.code === "SAE050XLF") || null;
+    // Fail-Closed：查無精準對映嚴禁靜默退回 ASTM_CS
+    return null;
   }
-  return { code: "ASTM_CS", name: rawGrade || "ASTM A1008 CS", cat: "CQ", UE: 0, GP: 6 };
+  return null;
 }
 
 function computeBatchExtraItems(extraNote, isEu) {
@@ -4797,6 +4884,48 @@ function runBatchPricingFromText() {
     const gradeObj = matchBatchGrade(rawGrade, isEu);
     const roughCode = extraNote.toUpperCase().includes("R20") ? "20" : (extraNote.toUpperCase().includes("R25") ? "25" : "35");
 
+    // Fail-Closed：未知材質紅燈阻擋，嚴禁靜默退回 CS/DC01
+    if (!gradeObj) {
+      calcSnapshotRows.push({
+        seq: validCount,
+        itemNo: meta && meta.itemNo ? meta.itemNo : `Item ${validCount}`,
+        gradeName: rawGrade || "未知材質",
+        surfCode,
+        thickMm: thickInfo.mm,
+        widthMm: widthInfo.mm,
+        qtyMt: qty,
+        fob: 0,
+        cfr: 0,
+        freight,
+        isEu,
+        checkStatus: "err",
+        checkReason: "未知材質／需人工確認附價",
+        maxWidthMm: 0,
+        needsPsr: false,
+        extrasTags: [],
+        note: meta && meta.note ? meta.note : ""
+      });
+      renderedRows.push(`
+        <tr class="bg-rose-50 border-l-4 border-rose-500 hover:bg-rose-100/60">
+          <td class="py-2 px-3 font-mono text-rose-800 font-bold">${validCount}</td>
+          <td class="py-2 px-3">
+            <div class="font-bold text-rose-900">${escapeHtml(rawGrade || "-")} <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-200 text-rose-950 text-[10px] font-black">⚠️ 未知材質</span></div>
+            <div class="text-[10px] text-rose-700">${meta && meta.itemNo ? "料號：" + escapeHtml(meta.itemNo) + "｜" : ""}查無對應 ${isEu ? "D-2" : "D-4"} 附價，已阻擋靜默退回</div>
+          </td>
+          <td class="py-2 px-3 text-right font-mono">${thickInfo.mm.toFixed(3)}</td>
+          <td class="py-2 px-3 text-right font-mono">${widthInfo.mm.toFixed(1)}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold">${qty.toLocaleString()}</td>
+          <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded border text-[11px] font-bold bg-rose-100 text-rose-900 border-rose-300">⚠️ 未知材質／需人工確認附價</span></td>
+          <td class="py-2 px-3 text-right font-mono text-slate-400">-</td>
+          <td class="py-2 px-3 text-right font-mono text-slate-400">-</td>
+          <td class="py-2 px-3 text-right font-mono text-slate-400">-</td>
+          <td class="py-2 px-3 text-right font-mono text-rose-700 font-bold bg-blue-50/40">阻擋</td>
+          <td class="py-2 px-3 text-right font-mono text-rose-700 font-bold bg-emerald-50/40">阻擋</td>
+        </tr>
+      `);
+      return;
+    }
+
     // 115/4Q 產製可行性檢核
     const hasQuarterThickTol = extraNote.toUpperCase().includes("1/4 JIS");
     const checkRes = typeof window.evaluateCrSpec115Q4 === "function"
@@ -4836,9 +4965,11 @@ function runBatchPricingFromText() {
     const fob = baseFob + totalExtra;
     const cfr = fob + freight;
 
-    totalTons += qty;
-    totalFobAmount += fob * qty;
-    totalCfrAmount += cfr * qty;
+    if (checkRes.status !== "err") {
+      totalTons += qty;
+      totalFobAmount += fob * qty;
+      totalCfrAmount += cfr * qty;
+    }
 
     calcSnapshotRows.push({
       seq: validCount,
@@ -5353,8 +5484,8 @@ async function runSmartRfqAiParse() {
   }
 
   const marketGuide = isEuPre
-    ? "若為歐洲/非北美目的地請對應 D-2 標準牌號（如 DC01, DC03, DC04, DC05, DC06, HC340LA, SPCC, SPP），若明顯為美加則對應 D-4 牌號（CS Type A/B, DS, DDS, HSLAS）。"
-    : "請依詢單目的地與鋼種標準對應至中鋼標準牌號（北美 D-4：CS Type A/B, DS Type B, DDS, EDDS, HSLAS Gr. 50, SAE1006/1010；歐洲 D-2：DC01~DC06, HC260LA~HC420LA, SPCC, SPP）。";
+    ? "若為歐洲/非北美目的地請嚴格保留 D-2 官方標準牌號原文（如 DC01, DC01EK, DC03, DC04, DC04EK, DC05, DC06, DC07, HC340LA, SPCC, SPP），若明顯為美加則對應 D-4 牌號。"
+    : "請依詢單目的地與鋼種標準嚴格保留官方標準牌號原文（北美 D-4：SAE J2340 340XF, SAE J2340 420XF, ASTM A1008 CS Type A/B, DS, DDS, EDDS, HSLAS Gr. 50, SAE1006/1010；歐洲 D-2：DC01~DC07, HC260LA~HC420LA），嚴禁擅自將 SAE J2340 改寫成 HSLAS 或任意簡寫。";
 
   const systemPrompt = [
     "請擔任中鋼／中貿國際 P15 冷軋外銷資深報價專員，從客戶雜亂的 Email 內文、表格或截圖中萃取每一筆冷軋鋼捲詢單明細。",
@@ -6897,58 +7028,82 @@ function toggleB3HashtagFilter(tag) {
   renderMarketSummaries();
 }
 
+window.getB3LatestAndPrevBySymbol = function () {
+  const hist = typeof getAllPriceHistory === "function" ? getAllPriceHistory() : (window.DB?.priceHistory || []);
+  const bySym = {};
+  hist.forEach(h => {
+    if (!h || !h.symbol || !h.date) return;
+    if (!bySym[h.symbol]) bySym[h.symbol] = [];
+    bySym[h.symbol].push(h);
+  });
+  const result = {};
+  Object.keys(bySym).forEach(sym => {
+    const sorted = bySym[sym].slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const dedup = [];
+    const seenD = new Set();
+    sorted.forEach(item => {
+      if (!seenD.has(item.date)) { seenD.add(item.date); dedup.push(item); }
+    });
+    const latest = dedup[0] || null;
+    const prev = dedup[1] || null;
+    const latestVal = latest ? Number(latest.valueMt || latest.priceMt || 0) : 0;
+    const prevVal = prev ? Number(prev.valueMt || prev.priceMt || 0) : 0;
+    const diff = (latest && prev && prevVal > 0) ? Math.round((latestVal - prevVal) * 10) / 10 : null;
+    const pct = (diff !== null && prevVal > 0) ? Number(((diff / prevVal) * 100).toFixed(2)) : null;
+    result[sym] = { latest, prev, latestVal, prevVal, diff, pct };
+  });
+  return result;
+};
+
+function formatB3PrevLine(rec, symChar) {
+  if (!rec || !rec.prev) return rec?.latest?.rawPrice ? `${rec.latest.date}｜${rec.latest.rawPrice}` : "尚無前期比較資料";
+  const mmdd = String(rec.prev.date || "").slice(5);
+  const sign = rec.diff > 0 ? "+" : "";
+  const diffStr = rec.diff !== null ? `（${sign}${symChar}${rec.diff} / ${sign}${rec.pct}%）` : "";
+  return `前期 ${mmdd}：${symChar}${Number(rec.prevVal).toLocaleString()}${diffStr}`;
+}
+
 function renderB3Top4KpiCards() {
   const grid = document.getElementById("b3Top4KpiGrid");
   if (!grid) return;
   const hist = getAllPriceHistory();
   const maxDate = hist.reduce((m, h) => (h.date && h.date > m ? h.date : m), "");
-  const latestBySym = {};
-  hist.forEach(h => {
-    if (!latestBySym[h.symbol] || h.date > latestBySym[h.symbol].date) latestBySym[h.symbol] = h;
-  });
-  const pickSym = (symList) => {
+  const symMap = window.getB3LatestAndPrevBySymbol();
+  const pickRec = (symList) => {
     for (const s of symList) {
-      const exact = hist.find(h => h.symbol === s && h.date === maxDate);
-      if (exact) return exact;
-    }
-    for (const s of symList) {
-      if (latestBySym[s]) return latestBySym[s];
+      if (symMap[s]?.latest) return symMap[s];
     }
     return null;
   };
   const fx = (typeof window.numOrDefault === "function" ? window.numOrDefault("ddp-fx", 1.06) : 1.06) || 1.06;
-  const usCrcObj = pickSym(["MB-STE-0185", "STRR100"]);
-  const euCrcObj = pickSym(["MB-STE-0026", "STRRE00"]);
-  const usHrcObj = pickSym(["MB-STE-0184", "STRRH00"]);
-  const euHrcObj = pickSym(["MB-STE-0028", "STHRE00"]);
+  const usCrcRec = pickRec(["MB-STE-0185", "STRR100"]);
+  const euCrcRec = pickRec(["MB-STE-0026", "STRRE00"]);
+  const usHrcRec = pickRec(["MB-STE-0184", "STRRH00"]);
+  const euHrcRec = pickRec(["MB-STE-0028", "STHRE00"]);
+  const usImpRec = pickRec(["MB-STE-0181"]);
+  const euImpRec = pickRec(["MB-STE-0044"]);
 
-  const usCrc = usCrcObj?.valueMt || 1764;
-  const usCrcRaw = usCrcObj ? `[${usCrcObj.date}] ${usCrcObj.rawPrice}` : `$${usCrc.toLocaleString()}/MT`;
-  const euCrcEur = euCrcObj?.valueMt || 915;
-  const euCrcDate = euCrcObj?.date || maxDate || "-";
+  const usCrc = usCrcRec?.latestVal || 1808;
+  const euCrcEur = euCrcRec?.latestVal || 920;
+  const euCrcDate = euCrcRec?.latest?.date || maxDate || "-";
   const euCrcUsd = Math.round(euCrcEur * fx);
-  const usHrc = usHrcObj?.valueMt || 1050;
-  const euHrcEur = euHrcObj?.valueMt || 670;
+  const usHrc = usHrcRec?.latestVal || 1050;
+  const euHrcEur = euHrcRec?.latestVal || 670;
   const usSpread = Math.round(usCrc - usHrc);
   const euSpreadEur = Math.round(euCrcEur - euHrcEur);
-
-  const sums = getAllMarketSummaries();
-  const sumBlob = JSON.stringify(sums[0] || {});
-  const aisiMatch = sumBlob.match(/(?:AISI|utilization|產能利用率)[^\d]{0,18}(\d{2}(?:\.\d+)?%)/i);
-  const etsMatch = sumBlob.match(/(?:EU\s*ETS|ETS|碳價)[^\d]{0,18}([€$]?\s?\d{2,3}(?:\.\d+)?)/i);
-  const aisiText = aisiMatch ? aisiMatch[1] : "待匯入 SBB";
-  const etsText = etsMatch ? etsMatch[1] : "待匯入 SBB";
+  const usImpSpread = Math.round(usCrc - (usImpRec?.latestVal || 1328));
+  const euImpSpread = Math.round(euCrcEur - (euImpRec?.latestVal || 725));
 
   grid.innerHTML = `
     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
-      <div class="text-[11px] font-bold text-slate-500">🇺🇸 美國 CRC 主力指標</div>
+      <div class="text-[11px] font-bold text-slate-500">🇺🇸 美國 CRC 主力指標 (${escapeHtml(usCrcRec?.latest?.date || maxDate || "-")})</div>
       <div class="text-2xl font-black text-blue-950 font-mono">$${Number(usCrc).toLocaleString()} <span class="text-xs font-normal text-slate-500">USD/MT</span></div>
-      <div class="text-[11px] text-slate-500 truncate">${escapeHtml(usCrcRaw)}</div>
+      <div class="text-[11px] text-slate-500 truncate">${escapeHtml(formatB3PrevLine(usCrcRec, "$"))}</div>
     </div>
     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
       <div class="text-[11px] font-bold text-slate-500">🇪🇺 北歐 CRC 主力指標 (${escapeHtml(euCrcDate)})</div>
       <div class="text-2xl font-black text-emerald-900 font-mono">€${Number(euCrcEur).toLocaleString()} <span class="text-xs font-normal text-slate-500">EUR/MT</span></div>
-      <div class="text-[11px] text-slate-500 font-mono">折算約 <b>$${euCrcUsd.toLocaleString()} USD/MT</b> (@${fx})</div>
+      <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(formatB3PrevLine(euCrcRec, "€"))}｜約 $${euCrcUsd.toLocaleString()}</div>
     </div>
     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
       <div class="text-[11px] font-bold text-slate-500">⚖️ 美歐冷熱軋價差 (CR–HR Spread)</div>
@@ -6956,9 +7111,9 @@ function renderB3Top4KpiCards() {
       <div class="text-[11px] text-slate-500 font-mono">北歐冷熱軋價差：<b>+€${euSpreadEur.toLocaleString()}/MT</b></div>
     </div>
     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
-      <div class="text-[11px] font-bold text-slate-500">🏭 AISI 美國產能 ／ EU ETS 碳價</div>
-      <div class="text-xl font-black text-amber-900 font-mono">${escapeHtml(aisiText)} <span class="text-xs font-normal text-slate-400">|</span> ${escapeHtml(etsText)}</div>
-      <div class="text-[11px] text-slate-500">鎖定最新評估日：<b>${escapeHtml(maxDate || "-")}</b></div>
+      <div class="text-[11px] font-bold text-slate-500">🚢 美歐本土 vs 進口套利價差</div>
+      <div class="text-xl font-black text-amber-900 font-mono">US +$${usImpSpread.toLocaleString()} <span class="text-xs font-normal text-slate-400">|</span> EU +€${euImpSpread.toLocaleString()}</div>
+      <div class="text-[11px] text-slate-500">本土鋼廠出廠價 − 進口到岸報價（基準日：${escapeHtml(maxDate || "-")}）</div>
     </div>
   `;
 }
@@ -6987,10 +7142,30 @@ function renderMarketSummaries() {
   }
 
   const chosen = summaries.find(s => s.date === selectEl.value) || summaries[0];
+  const defaultSrcTag = /sbb|platts/i.test(String(chosen.source || "")) ? "SBB" : "FM";
+  const sanitizeB3BulletZh = (line) => {
+    let txt = String(line || "").replace(/\[P\.\d+\]\s*/gi, "").trim();
+    // 若為純英文碎片且含特定鋼市關鍵字，轉為繁中摘要句
+    if (/^[A-Za-z0-9\s.,;:'"()$€£¥%\/\-–—]+$/.test(txt) && txt.length > 25) {
+      const low = txt.toLowerCase();
+      const hints = [];
+      if (low.includes("antidumping") || low.includes("anti-dumping") || low.includes("duty")) hints.push("反傾銷／關稅調查動態");
+      if (low.includes("cbam") || low.includes("safeguard") || low.includes("quota")) hints.push("歐盟配額／CBAM 邊境規範");
+      if (low.includes("northern europe") || low.includes("eu")) hints.push("歐洲扁平材市場");
+      if (low.includes("midwest") || low.includes("us ") || low.includes("u.s.")) hints.push("美國本土行情");
+      if (low.includes("taiwan") || low.includes("vietnam") || low.includes("asia")) hints.push("亞洲出口與競爭動向");
+      const priceMatch = txt.match(/([€$]\s?\d{3,4}(?:[.,–-]\d{2,4})?)/);
+      const tagStr = hints.length ? hints.join("・") : "國際鋼市重點";
+      txt = `[${defaultSrcTag}] 【${tagStr}】${priceMatch ? `報價水準 ${priceMatch[1]}，` : ""}${txt.slice(0, 90)}…（已自動提煉重點）`;
+    } else if (!/^\[?(?:FM|SBB|雙源|觀點分歧|OMNI)/i.test(txt)) {
+      txt = `[${defaultSrcTag}] ${txt}`;
+    }
+    return txt;
+  };
   const renderBullets = (arr) => {
     if (!Array.isArray(arr) || arr.length === 0) return `<p class="text-slate-400">無重點紀錄</p>`;
     return `<ul class="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">${arr.map((line, i) => {
-      const formatted = formatB3SourceBadges(line);
+      const formatted = formatB3SourceBadges(sanitizeB3BulletZh(line));
       if (i === 0) {
         const hasNew = String(line).includes("🆕");
         return `<li class="font-bold text-slate-900">${hasNew ? "" : '<span class="text-rose-700 mr-1">🆕 今日最新變動：</span>'}${formatted}</li>`;
@@ -7295,18 +7470,25 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
   cleanNewsCache[reportDate] = compactNewsText;
   localStorage.setItem("p15_clean_news_cache", JSON.stringify(cleanNewsCache));
 
+  const srcPrefix = /sbb|platts/i.test(String(fileName || "")) ? "[SBB]" : "[FM]";
+  const toZhDigest = (p, categoryLabel) => {
+    const clean = p.replace(/\[P\.\d+\]\s*/gi, "").trim();
+    const pm = clean.match(/([€$]\s?\d{3,4}(?:[.,–-]\d{2,4})?)/);
+    return `${srcPrefix} 【${categoryLabel}】${pm ? `關鍵報價 ${pm[1]}，` : ""}${clean.slice(0, 88)}…`;
+  };
+
   const macro = [], steel = [], comp = [], tw = [];
   cleanParagraphs.forEach(p => {
     const low = p.toLowerCase();
     if (p.length < 32) return;
     if (macro.length < 4 && (low.includes("antidumping") || low.includes("anti-dumping") || low.includes("tariff") || low.includes("duty") || low.includes("duties") || low.includes("safeguard") || low.includes("cbam") || low.includes("quota"))) {
-      macro.push(p);
+      macro.push(toZhDigest(p, "貿易救濟與政策"));
     } else if (tw.length < 4 && (low.includes("taiwan") || low.includes("vietnam") || low.includes("formosa") || low.includes("hoa phat") || low.includes("csc") || low.includes("china steel"))) {
-      tw.push(p);
+      tw.push(toZhDigest(p, "亞洲／台灣動向"));
     } else if (comp.length < 4 && (low.includes("baosteel") || low.includes("posco") || low.includes("hyundai") || low.includes("vinmetal") || low.includes("primetals") || low.includes("arcelor") || low.includes("nippon") || low.includes("jfe") || low.includes("stegra") || low.includes("tata"))) {
-      comp.push(p);
+      comp.push(toZhDigest(p, "競廠產能與調盤"));
     } else if (steel.length < 4 && (low.includes("midwest") || low.includes("northern europe") || low.includes("cold-rolled") || low.includes("hot-rolled") || low.includes("galvanized") || low.includes("index") || low.includes("hrc") || low.includes("crc"))) {
-      steel.push(p);
+      steel.push(toZhDigest(p, "美歐扁平材行情"));
     }
   });
 
@@ -10077,17 +10259,11 @@ function renderExecutiveDashboard() {
   const daysToEuCustoms = daysUntilDateStr("2027-01-29");
   const daysToFebShip = daysUntilDateStr("2027-02-28");
 
-  const hist = Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
-  const latestBySym = {};
-  hist.forEach(h => {
-    if (!latestBySym[h.symbol] || h.date >= latestBySym[h.symbol].date) {
-      latestBySym[h.symbol] = h;
-    }
-  });
-  const usCrPrice = latestBySym["MB-STE-0185"]?.priceMt || 1764;
-  const euCrDom = latestBySym["MB-STE-0026"]?.priceMt || 915;
-  const euCrImp = latestBySym["MB-STE-0044"]?.priceMt || 725;
-  const cnCrExp = latestBySym["MB-STE-0145"]?.priceMt || 542.5;
+  const symMap = typeof window.getB3LatestAndPrevBySymbol === "function" ? window.getB3LatestAndPrevBySymbol() : {};
+  const usCrPrice = symMap["MB-STE-0185"]?.latestVal || symMap["STRR100"]?.latestVal || 1808;
+  const euCrDom = symMap["MB-STE-0026"]?.latestVal || symMap["STRRE00"]?.latestVal || 920;
+  const euCrImp = symMap["MB-STE-0044"]?.latestVal || 725;
+  const cnCrExp = symMap["MB-STE-0145"]?.latestVal || 542.5;
   const cmeInfo = typeof getCmeFuturesSummary === "function" ? getCmeFuturesSummary() : null;
   const cmeTagHtml = cmeInfo && cmeInfo.hasData
     ? `<span class="font-bold ${cmeInfo.diffMt < 0 ? "text-amber-800" : "text-emerald-800"}">CME 5–6月期貨：${cmeInfo.diffMt < 0 ? "逆價差" : "正價差"} ${cmeInfo.diffMt >= 0 ? "+" : "-"}$${Math.abs(cmeInfo.diffMt)}（${cmeInfo.diffMt < 0 ? "美客偏觀望" : "美客補庫意願強"}｜隱含CR $${cmeInfo.impliedCrcMt.toLocaleString()}）</span>`
@@ -10191,14 +10367,40 @@ function updateS0FxBadgeDisplay() {
   }
 }
 
+function showP15Toast(msg, type = "ok") {
+  let toast = document.getElementById("p15GlobalToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "p15GlobalToast";
+    toast.className = "fixed top-16 right-4 z-50 px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold transition-opacity duration-300 border";
+    document.body.appendChild(toast);
+  }
+  toast.className = `fixed top-16 right-4 z-50 px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold transition-opacity duration-300 border ${
+    type === "err"
+      ? "bg-orange-600 text-white border-orange-700"
+      : "bg-emerald-700 text-white border-emerald-800"
+  }`;
+  toast.innerText = msg;
+  toast.style.opacity = "1";
+  clearTimeout(window.__P15_TOAST_TIMER__);
+  window.__P15_TOAST_TIMER__ = setTimeout(() => { toast.style.opacity = "0"; }, 4200);
+}
+
 async function fetchLiveExchangeRates(userTriggered = false) {
   updateS0FxBadgeDisplay();
   const cached = getCachedFxRates();
   if (!userTriggered && cached.fetchedTs && (Date.now() - cached.fetchedTs) < 3600 * 1000) {
     return cached;
   }
+  const btn = document.getElementById("s0FxRefreshBtn");
+  const fbLine = document.getElementById("s0FxFeedbackLine");
+  if (userTriggered && btn) {
+    btn.disabled = true;
+    btn.innerText = "刷新中...";
+  }
   try {
     let data = null;
+    let fxSource = "open.er-api.com";
     try {
       const res = await fetch("https://open.er-api.com/v6/latest/USD");
       if (res.ok) data = await res.json();
@@ -10206,7 +10408,7 @@ async function fetchLiveExchangeRates(userTriggered = false) {
     if (!data || !data.rates) {
       try {
         const res2 = await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP");
-        if (res2.ok) data = await res2.json();
+        if (res2.ok) { data = await res2.json(); fxSource = "frankfurter.dev"; }
       } catch (e2) {}
     }
     if (data && data.rates) {
@@ -10214,29 +10416,53 @@ async function fetchLiveExchangeRates(userTriggered = false) {
       const eurUsd = data.rates.EUR ? Number((1 / data.rates.EUR).toFixed(4)) : cached.eurUsd;
       const gbpUsd = data.rates.GBP ? Number((1 / data.rates.GBP).toFixed(4)) : cached.gbpUsd;
       const volPct = cached.eurUsd ? Number((Math.abs((eurUsd - cached.eurUsd) / cached.eurUsd) * 100).toFixed(2)) : 0;
+      const nowTime = new Date().toTimeString().slice(0, 8);
       const next = {
         usdTwd,
         eurUsd,
         gbpUsd,
         volPct: Math.max(volPct, cached.volPct || 0),
         updatedAt: new Date().toISOString().slice(0, 10),
-        fetchedTs: Date.now()
+        fetchedTs: Date.now(),
+        source: fxSource
       };
       localStorage.setItem(P15_FX_CACHE_KEY, JSON.stringify(next));
       updateS0FxBadgeDisplay();
       if (userTriggered) {
         const ddpFx = document.getElementById("ddp-fx");
         const nbFx = document.getElementById("nb-eur-usd");
+        const euFx = document.getElementById("eu-p-fx");
         if (ddpFx) ddpFx.value = String(eurUsd);
         if (nbFx) nbFx.value = String(eurUsd);
+        if (euFx) euFx.value = String(eurUsd);
         if (typeof window.calcEUDDP === "function") window.calcEUDDP();
         if (typeof window.calcEUReverse === "function") window.calcEUReverse();
         renderS0NetBackCompass();
+        const okMsg = `已更新 EUR/USD = ${eurUsd}（${fxSource}｜${nowTime}）已同步至 A-2、A-4`;
+        if (fbLine) {
+          fbLine.className = "text-[11px] font-bold text-emerald-700";
+          fbLine.innerText = `✅ ${okMsg}`;
+        }
+        showP15Toast(`✅ ${okMsg}`, "ok");
       }
       return next;
     }
+    throw new Error("無有效匯率回應");
   } catch (err) {
     console.warn("匯率 API 離線備援沿用快取:", err);
+    if (userTriggered) {
+      const failMsg = `匯率刷新失敗，已沿用上次成功值（${cached.updatedAt} / EUR/USD ${cached.eurUsd}）`;
+      if (fbLine) {
+        fbLine.className = "text-[11px] font-bold text-orange-700";
+        fbLine.innerText = `⚠️ ${failMsg}`;
+      }
+      showP15Toast(`⚠️ ${failMsg}`, "err");
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = "🔄 刷新匯率並連動 A-4";
+    }
   }
   return cached;
 }
@@ -10583,8 +10809,6 @@ function renderOmniRouterPreviewCards(d) {
     <div class="font-extrabold text-slate-800 flex items-center justify-between">
       <span>📋 結構化欄位標籤預覽卡片（預設勾選相關模組，可直接修改欄位文字）</span>
     </div>
-
-    <!-- B-1 預覽卡 -->
     <div class="p-3 rounded-xl bg-white border ${b1.relevant ? "border-blue-300" : "border-slate-200 opacity-75"} space-y-2">
       <label class="flex items-center gap-2 font-extrabold text-blue-950 cursor-pointer">
         <input id="omni-chk-b1" type="checkbox" ${b1.relevant ? "checked" : ""} class="rounded text-blue-900" />
@@ -10600,8 +10824,6 @@ function renderOmniRouterPreviewCards(d) {
         <label class="block"><span class="text-slate-500 font-bold">[Email]</span><input id="omni-b1-email" type="text" value="${escapeHtml(b1.email || "")}" class="w-full border rounded px-2 py-1 mt-0.5 font-mono" /></label>
       </div>
     </div>
-
-    <!-- B-3 預覽卡 -->
     <div class="p-3 rounded-xl bg-white border ${b3.relevant ? "border-emerald-300" : "border-slate-200 opacity-75"} space-y-2">
       <label class="flex items-center gap-2 font-extrabold text-emerald-950 cursor-pointer">
         <input id="omni-chk-b3" type="checkbox" ${b3.relevant ? "checked" : ""} class="rounded text-emerald-700" />
@@ -10619,8 +10841,6 @@ function renderOmniRouterPreviewCards(d) {
         <label class="block"><span class="text-slate-500 font-bold">[英文談判彈藥]</span><input id="omni-b3-ammo" type="text" value="${escapeHtml(b3.negotiationAmmoEn || "")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
       </div>
     </div>
-
-    <!-- C-1 預覽卡 -->
     <div class="p-3 rounded-xl bg-white border ${c1.relevant ? "border-rose-300" : "border-slate-200 opacity-75"} space-y-2">
       <label class="flex items-center gap-2 font-extrabold text-rose-950 cursor-pointer">
         <input id="omni-chk-c1" type="checkbox" ${c1.relevant ? "checked" : ""} class="rounded text-rose-700" />
@@ -10635,8 +10855,6 @@ function renderOmniRouterPreviewCards(d) {
       </div>
       <label class="block text-[11px]"><span class="text-slate-500 font-bold">[壁壘細節]</span><input id="omni-c1-detail" type="text" value="${escapeHtml(c1.tariffOrQuotaDetail || "")}" class="w-full border rounded px-2 py-1 mt-0.5" /></label>
     </div>
-
-    <!-- C-2 預覽卡 -->
     <div class="p-3 rounded-xl bg-white border ${c2.relevant ? "border-amber-300" : "border-slate-200 opacity-75"} space-y-2">
       <label class="flex items-center gap-2 font-extrabold text-amber-950 cursor-pointer">
         <input id="omni-chk-c2" type="checkbox" ${c2.relevant ? "checked" : ""} class="rounded text-amber-700" />
@@ -10746,14 +10964,11 @@ window.commitOmniRouterRoutes = function () {
     const urg = (document.getElementById("omni-c1-urgency")?.value || "medium").toLowerCase();
     const deadline = (document.getElementById("omni-c1-deadline")?.value || "").trim();
     window.DB.c54Cases.unshift({
-      country: ctry,
-      product: "CR",
-      measureType: bType,
+      country: ctry, product: "CR", measureType: bType,
       status: urg === "high" ? "已公告" : "追蹤中",
       cscAd: urg === "high" ? "Y" : "N",
       summary: `${detail}${deadline ? " (死線: " + deadline + ")" : ""}`,
-      isNew: true,
-      date: today
+      isNew: true, date: today
     });
     writtenLabels.push("C-1");
   }
@@ -10804,26 +11019,38 @@ window.commitOmniRouterRoutes = function () {
   alert(`✅ 已成功寫入：${writtenLabels.join(" / ")}！`);
 };
 
+window.jumpFromS0ToB3 = function (dateStr, sectionHint) {
+  switchView("market");
+  setTimeout(() => {
+    const sel = document.getElementById("summaryDateSelect");
+    if (sel && dateStr && Array.from(sel.options).some(o => o.value === dateStr)) {
+      sel.value = dateStr;
+      if (typeof renderMarketSummaries === "function") renderMarketSummaries();
+    }
+    const container = document.getElementById("marketSummaryContainer");
+    if (container) {
+      container.scrollIntoView({ behavior: "smooth", block: "center" });
+      container.classList.add("ring-2", "ring-indigo-500");
+      setTimeout(() => container.classList.remove("ring-2", "ring-indigo-500"), 2200);
+    }
+  }, 80);
+};
+
 function renderS0CockpitIntelligenceRow() {
   const box = document.getElementById("s0CockpitIntelligenceRow");
   if (!box) return;
 
-  // 從 B-3 最新摘要與價格自動提煉指標
   const sums = typeof window.getAllMarketSummaries === "function" ? window.getAllMarketSummaries() : (window.DB?.marketSummaries || []);
   const latestSum = sums[0] || {};
-  const sumBlob = JSON.stringify(latestSum);
-  const aisiMatch = sumBlob.match(/(?:AISI|utilization|產能利用率)[^\d]{0,18}(\d{2}(?:\.\d+)?%)/i);
-  const etsMatch = sumBlob.match(/(?:EU\s*ETS|ETS|碳價)[^\d]{0,18}([€$]?\s?\d{2,3}(?:\.\d+)?)/i);
-  const aisiText = aisiMatch ? aisiMatch[1] : "待匯入 SBB";
-  const etsText = etsMatch ? etsMatch[1] : "待匯入 SBB";
-
-  const hist = typeof window.getAllPriceHistory === "function" ? window.getAllPriceHistory() : (window.DB?.priceHistory || []);
-  const latestBySym = {};
-  hist.forEach(h => { if (!latestBySym[h.symbol] || h.date >= latestBySym[h.symbol].date) latestBySym[h.symbol] = h; });
-  const usCr = Number(latestBySym["MB-STE-0185"]?.valueMt || latestBySym["MB-STE-0185"]?.priceMt || 1764);
-  const usHr = Number(latestBySym["MB-STE-0184"]?.valueMt || latestBySym["MB-STE-0184"]?.priceMt || 1050);
-  const euCr = Number(latestBySym["MB-STE-0026"]?.valueMt || latestBySym["MB-STE-0026"]?.priceMt || 915);
-  const euHr = Number(latestBySym["MB-STE-0028"]?.valueMt || latestBySym["MB-STE-0028"]?.priceMt || 670);
+  const symMap = typeof window.getB3LatestAndPrevBySymbol === "function" ? window.getB3LatestAndPrevBySymbol() : {};
+  const usCr = symMap["MB-STE-0185"]?.latestVal || 1808;
+  const usHr = symMap["MB-STE-0184"]?.latestVal || 1050;
+  const usImp = symMap["MB-STE-0181"]?.latestVal || 1328;
+  const euCr = symMap["MB-STE-0026"]?.latestVal || 920;
+  const euHr = symMap["MB-STE-0028"]?.latestVal || 670;
+  const euImp = symMap["MB-STE-0044"]?.latestVal || 725;
+  const usArb = Math.round(usCr - usImp);
+  const euArb = Math.round(euCr - euImp);
 
   const iro = parseFloat(document.getElementById("rm-iron-ore")?.value || "104") || 104;
   const coa = parseFloat(document.getElementById("rm-coking-coal")?.value || "205") || 205;
@@ -10833,7 +11060,6 @@ function renderS0CockpitIntelligenceRow() {
   const barrierText = latestSum.macroPolicy?.[0] || "歐盟 Cat.2 配額與 CBAM 申報為主要邊境壁壘，台灣美國無冷軋 AD。";
   const ammoText = latestSum.negotiationAmmo || "Current US & EU flat-rolled lead times remain extended with firm mill offers; early booking is recommended.";
 
-  // B-2 本季接單進度快照
   const crSum = window.DB?.orderSummary?.CR || {};
   const q1 = crSum.q1_2027 || { planned: 75700, confirmed: 68450, rate: "90.42%" };
   const esSum = window.DB?.orderSummary?.ES || {};
@@ -10857,8 +11083,8 @@ function renderS0CockpitIntelligenceRow() {
           <div class="text-base font-black text-amber-800 mt-0.5">8–10 週 <span class="text-[10px] font-bold bg-amber-100 px-1.5 py-0.5 rounded">適中</span></div>
         </div>
         <div class="p-2.5 rounded-xl bg-blue-50/60 border border-blue-200">
-          <div class="text-[10px] text-blue-800 font-bold">🏭 AISI 產能 ／ EU ETS</div>
-          <div class="font-mono font-black text-blue-950 mt-0.5">${escapeHtml(aisiText)} | ${escapeHtml(etsText)}</div>
+          <div class="text-[10px] text-blue-800 font-bold">⚖️ 美歐本土 vs 進口套利價差</div>
+          <div class="font-mono font-black text-blue-950 mt-0.5">US +$${usArb}/MT ｜ EU +€${euArb}/MT</div>
         </div>
         <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200">
           <div class="text-[10px] text-stone-700 font-bold">⛏️ 原料籃 (1.6鐵+0.7煤)</div>
@@ -10880,20 +11106,29 @@ function renderS0CockpitIntelligenceRow() {
         <button type="button" onclick="switchView('market')" class="px-2.5 py-1 bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold rounded-lg">拖曳新 PDF 更新</button>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1">
-          <div class="font-extrabold text-blue-950">📈 價格風向球</div>
-          <p class="text-[11px] text-slate-700 leading-relaxed line-clamp-4">${escapeHtml(windText)}</p>
+        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5 flex flex-col justify-between">
+          <div>
+            <div class="font-extrabold text-blue-950">📈 價格風向球</div>
+            <p class="text-[11px] text-slate-700 leading-relaxed line-clamp-4 mt-1">${escapeHtml(windText)}</p>
+          </div>
+          <div class="text-right"><button type="button" onclick="jumpFromS0ToB3('${escapeHtml(latestSum.date || "")}', 'steelDynamics')" class="text-[11px] font-bold text-blue-800 hover:underline">前往 B-3 看全文 &rarr;</button></div>
         </div>
-        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1">
-          <div class="font-extrabold text-rose-950">🛡️ 對手與壁壘雷達</div>
-          <p class="text-[11px] text-slate-700 leading-relaxed line-clamp-4">${escapeHtml(barrierText)}</p>
+        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5 flex flex-col justify-between">
+          <div>
+            <div class="font-extrabold text-rose-950">🛡️ 對手與壁壘雷達</div>
+            <p class="text-[11px] text-slate-700 leading-relaxed line-clamp-4 mt-1">${escapeHtml(barrierText)}</p>
+          </div>
+          <div class="text-right"><button type="button" onclick="jumpFromS0ToB3('${escapeHtml(latestSum.date || "")}', 'macroPolicy')" class="text-[11px] font-bold text-rose-800 hover:underline">前往 B-3 看全文 &rarr;</button></div>
         </div>
         <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5 flex flex-col justify-between">
           <div>
             <div class="font-extrabold text-indigo-950">💬 今日英文談判彈藥</div>
             <p class="text-[11px] italic text-slate-700 leading-relaxed line-clamp-3 mt-1">${escapeHtml(ammoText)}</p>
           </div>
-          <button type="button" onclick="copyS0Ammo()" class="w-full py-1 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-lg text-[11px]">📋 一鍵複製彈藥</button>
+          <div class="space-y-1">
+            <button type="button" onclick="copyS0Ammo()" class="w-full py-1 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-lg text-[11px]">📋 一鍵複製彈藥</button>
+            <div class="text-right"><button type="button" onclick="jumpFromS0ToB3('${escapeHtml(latestSum.date || "")}', 'negotiationAmmo')" class="text-[11px] font-bold text-indigo-800 hover:underline">前往 B-3 看全文 &rarr;</button></div>
+          </div>
         </div>
       </div>
     </div>
@@ -11092,6 +11327,40 @@ async function loadDatabaseAndRender() {
   window.DB = mergedDb;
   renderAllViews();
 }
+
+async function loadLayer3DailyNews() {
+  try {
+    const res = await fetch(`./data/daily_news.json?t=${Date.now()}`);
+    if (!res.ok) return;
+    const daily = await safeReadResponseJson(res, "讀取第 3 層每日早報");
+    if (!daily || typeof daily !== "object") return;
+    window.__DAILY_NEWS__ = daily;
+    if (daily.fx && daily.fx.eurUsd && !localStorage.getItem(P15_FX_CACHE_KEY)) {
+      localStorage.setItem(P15_FX_CACHE_KEY, JSON.stringify({
+        usdTwd: daily.fx.usdTwd,
+        eurUsd: daily.fx.eurUsd,
+        gbpUsd: daily.fx.gbpUsd,
+        volPct: daily.fx.vol30dPct || 0,
+        updatedAt: daily.date || daily.fx.updatedAt,
+        source: daily.fx.source || "daily_news.json"
+      }));
+    }
+    if (daily.cmeHrc && daily.cmeHrc.priceUsdMt && window.DB && !window.DB.cmeHrcForward) {
+      window.DB.cmeHrcForward = {
+        value: daily.cmeHrc.priceUsdSt || daily.cmeHrc.priceUsdMt,
+        unit: daily.cmeHrc.priceUsdSt ? "st" : "mt",
+        valueMt: daily.cmeHrc.priceUsdMt,
+        updatedAt: daily.date || "",
+        source: daily.cmeHrc.source || "daily_news.json"
+      };
+    }
+    if (typeof updateS0FxBadgeDisplay === "function") updateS0FxBadgeDisplay();
+  } catch (e) {
+    console.warn("第 3 層 daily_news.json 載入略過:", e);
+  }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadLayer3DailyNews);
+else loadLayer3DailyNews();
 
 function renderAllViews() {
   const steps = [
@@ -13391,14 +13660,21 @@ function renderB2AnalyticsDashboard() {
       customer: r.customer,
       region: r.region,
       subRegion: r.subRegion,
+      subVolMap: {},
       total: 0,
       prev: 0,
       curr: 0
     };
+    const subKey = r.subRegion || r.region || "";
+    if (subKey) entry.subVolMap[subKey] = (entry.subVolMap[subKey] || 0) + qty;
     entry.total += qty;
     entry.prev += prevQty;
     entry.curr += currQty;
     byCustMap.set(r.customer, entry);
+  });
+  byCustMap.forEach(entry => {
+    const best = Object.entries(entry.subVolMap || {}).sort((a, b) => b[1] - a[1])[0];
+    if (best && best[0]) entry.subRegion = best[0];
   });
 
   const custRankList = Array.from(byCustMap.values()).sort((a, b) => b.total - a.total);
@@ -13464,6 +13740,7 @@ function renderB2AnalyticsDashboard() {
     const periodLabel = activeTimeKeys[0] === activeTimeKeys[activeTimeKeys.length - 1]
       ? (labelMap[activeTimeKeys[0]] || "")
       : `${labelMap[activeTimeKeys[0]] || ""} ~ ${labelMap[activeTimeKeys[activeTimeKeys.length - 1]] || ""}`;
+    const top3HoverText = top5.slice(0, 3).map((c, idx) => `${idx + 1}. ${c.customer} (${c.total.toLocaleString()} MT)`).join("｜") || "無接單紀錄";
     kpiEl.innerHTML = `
       <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
         <div class="text-[11px] font-bold text-blue-800">🎯 ${escapeHtml(subLabel)}｜${escapeHtml(selProds.join("+"))} 累計接單</div>
@@ -13471,9 +13748,9 @@ function renderB2AnalyticsDashboard() {
         <div class="text-[11px] text-slate-600 truncate" title="${escapeHtml(custTitle)}">對象：${escapeHtml(custTitle)}（${periodLabel}）</div>
       </div>
       <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
-        <div class="text-[11px] font-bold text-emerald-800">📊 佔該區比重 & 月均拉貨</div>
+        <div class="text-[11px] font-bold text-emerald-800">📊 佔${escapeHtml(subLabel)}比重 & 月均拉貨</div>
         <div class="text-2xl font-black text-emerald-900">${sharePct}% <span class="text-xs font-normal text-slate-600">（約 ${monthlyAvgMt.toLocaleString()} MT/月）</span></div>
-        <div class="text-[11px] text-slate-600">${escapeHtml(subLabel)}總盤：${marketTotalMt.toLocaleString()} MT｜CR3 集中度：${cr3Pct}%</div>
+        <div class="text-[11px] text-slate-600">${escapeHtml(subLabel)}總盤：${marketTotalMt.toLocaleString()} MT｜<span class="underline decoration-dotted cursor-help" title="前3大客戶：${escapeHtml(top3HoverText)}">前3大客戶佔比：<b>${cr3Pct}%</b></span></div>
       </div>
       <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
         <div class="text-[11px] font-bold text-amber-900">🏆 ${escapeHtml(subLabel)} Top 3 客戶</div>
@@ -14027,7 +14304,7 @@ window.openB5DetailDrawer = function (item, subTab) {
     <div class="grid grid-cols-2 gap-2">
       <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
         <div class="text-[10px] text-slate-500 font-bold">累計接單 / 產能</div>
-        <div class="text-sm font-black text-blue-950 font-mono">${item.matchedMt > 0 ? item.matchedMt.toLocaleString() + " MT" : escapeHtml(item.capacity || "-")}</div>
+        <div class="text-sm font-black text-blue-950 font-mono">${item.matchedMt > 0 ? item.matchedMt.toLocaleString() + " MT" : escapeHtml(item.capacity || "尚無 B-2 接單／潛在開發")}</div>
       </div>
       <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
         <div class="text-[10px] text-slate-500 font-bold">主力鋼種 / 類型</div>
@@ -14051,13 +14328,93 @@ window.openB5DetailDrawer = function (item, subTab) {
       </div>
       <div class="font-extrabold text-slate-700">🚀 跨模組一鍵捷徑</div>
       <div class="flex flex-wrap gap-1.5">
-        <button type="button" onclick="switchView('${isEu ? "calc-ddp" : "calc-us"}')" class="px-2.5 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg font-bold">→ 帶入 ${isEu ? "A-2/A-4 歐洲" : "A-1 北美"}試算</button>
-        <button type="button" onclick="switchView('orders')" class="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold">→ 展開 B-2 接單</button>
-        <button type="button" onclick="switchView('policy')" class="px-2.5 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg font-bold">→ 開啟 C-1 拜訪紀錄</button>
+        <button type="button" onclick="jumpFromB5ToCalc(${isEu})" class="px-2.5 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg font-bold">→ 帶入 ${isEu ? "A-2/A-4 歐洲" : "A-1 北美"}試算</button>
+        <button type="button" onclick="jumpFromB5ToB2('${escapeHtml((item.title || "").split("(")[0].trim().replace(/'/g, ""))}')" class="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold">→ 展開 B-2 接單</button>
+        <button type="button" onclick="jumpFromB5ToC2('${escapeHtml((item.title || "").split("(")[0].trim().replace(/'/g, ""))}')" class="px-2.5 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg font-bold">→ 開啟 C-2 拜訪紀錄</button>
       </div>
     </div>
   `;
   document.getElementById("b5DetailDrawer")?.classList.remove("translate-x-full");
+};
+
+window.jumpFromB5ToCalc = function (isEu) {
+  switchView(isEu ? "calc-eu" : "calc");
+};
+
+window.jumpFromB5ToB2 = function (custHint) {
+  switchView("orders");
+  setTimeout(() => {
+    if (custHint && window.B2_STATE) {
+      window.B2_STATE.customerSearch = custHint;
+      const inp = document.getElementById("b2-cust-search");
+      if (inp) inp.value = custHint;
+      const allRows = [...(window.DB?.crOrders || []), ...(window.DB?.esOrders || []), ...(window.DB?.egOrders || [])];
+      const matched = allRows.find(r => String(r.customer || "").toLowerCase().includes(custHint.toLowerCase()));
+      if (matched && !window.B2_STATE.selectedCustomers.includes(matched.customer)) {
+        window.B2_STATE.selectedCustomers = [matched.customer];
+      }
+      if (typeof renderOrdersView === "function") renderOrdersView();
+    }
+  }, 60);
+};
+
+window.jumpFromB5ToC2 = function (custHint) {
+  switchView("c2-visits");
+  setTimeout(() => {
+    if (typeof renderC1VisitTimeline === "function") renderC1VisitTimeline();
+    const grid = document.getElementById("c1VisitTimelineGrid");
+    if (grid && custHint) {
+      const card = Array.from(grid.children).find(el => el.innerText.toLowerCase().includes(custHint.toLowerCase()));
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.add("ring-2", "ring-indigo-500");
+        setTimeout(() => card.classList.remove("ring-2", "ring-indigo-500"), 2200);
+      }
+    }
+  }, 60);
+};
+
+window.onB5SearchInput = function (val) {
+  renderMapMarkers();
+  const dd = document.getElementById("b5AutocompleteDropdown");
+  if (!dd) return;
+  const q = String(val || "").trim().toLowerCase();
+  if (!q) { dd.classList.add("hidden"); dd.innerHTML = ""; return; }
+  const matches = [];
+  window.__B5_MARKER_REGISTRY__.forEach((valObj, key) => {
+    if (`${valObj.title} ${valObj.sub}`.toLowerCase().includes(q)) {
+      matches.push({ key, ...valObj });
+    }
+  });
+  if (matches.length === 0) {
+    dd.innerHTML = `<div class="p-2 text-slate-400">無符合據點</div>`;
+  } else {
+    dd.innerHTML = matches.slice(0, 8).map(m =>
+      `<button type="button" onclick="selectB5Autocomplete('${m.key}')" class="w-full text-left px-2.5 py-1.5 hover:bg-blue-50 border-b border-slate-100 last:border-0">
+        <div class="font-bold text-slate-900 truncate">${escapeHtml(m.title)}</div>
+        <div class="text-[10px] text-slate-500 truncate">${escapeHtml(m.sub)}</div>
+      </button>`
+    ).join("");
+  }
+  dd.classList.remove("hidden");
+};
+
+window.onB5SearchKeydown = function (e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const firstKey = Array.from(window.__B5_MARKER_REGISTRY__.keys())[0];
+    if (firstKey) selectB5Autocomplete(firstKey);
+  }
+};
+
+window.selectB5Autocomplete = function (key) {
+  const item = window.__B5_MARKER_REGISTRY__.get(key);
+  const dd = document.getElementById("b5AutocompleteDropdown");
+  if (dd) dd.classList.add("hidden");
+  if (!item || !leafletMap) return;
+  leafletMap.flyTo([item.lat, item.lng], 7, { duration: 0.7 });
+  if (item.drawerItem) openB5DetailDrawer(item.drawerItem);
+  else if (typeof flyToB5Marker === "function") flyToB5Marker(key);
 };
 
 function initMap() {
@@ -14253,7 +14610,7 @@ function renderMapMarkers() {
         openB5DetailDrawer(pt.drawerItem);
       });
       marker.addTo(mapMarkersLayer);
-      window.__B5_MARKER_REGISTRY__.set(pt.regKey, { marker, lat: pt.lat, lng: pt.lng, kind: pt.kind, title: pt.title, sub: pt.sub, isEaf: pt.isEaf, isNewExp: pt.isNewExp });
+      window.__B5_MARKER_REGISTRY__.set(pt.regKey, { marker, lat: pt.lat, lng: pt.lng, kind: pt.kind, title: pt.title, sub: pt.sub, isEaf: pt.isEaf, isNewExp: pt.isNewExp, drawerItem: pt.drawerItem });
     });
   });
 
@@ -14615,10 +14972,18 @@ function discardDraft() {
 }
 
 function openPublishModal() {
-  const saved = JSON.parse(localStorage.getItem("p15_gh_cfg") || "{}");
+  let saved = {};
+  try {
+    const raw = localStorage.getItem("p15_gh_cfg");
+    if (raw && raw.trim()) saved = JSON.parse(raw);
+  } catch (e) { saved = {}; }
   if (saved.owner) document.getElementById("gh-owner").value = saved.owner;
   if (saved.repo) document.getElementById("gh-repo").value = saved.repo;
   if (saved.token) document.getElementById("gh-token").value = saved.token;
+  const st = document.getElementById("publishStatus");
+  if (st && (!saved.token || !saved.owner)) {
+    st.innerHTML = `<span class="text-amber-800">💡 提示：若在純靜態環境或無 GitHub Token，請關閉此視窗並使用右下角「⬇️ 立即匯出 P15_Master_DB.json」備份。</span>`;
+  }
   openModal("publishModal");
 }
 
@@ -14661,6 +15026,8 @@ function mergeOrderArraysIncremental(existingArr, incomingArr) {
 function mergeMasterDatabase(currentDb, incomingPatch) {
   const base = JSON.parse(JSON.stringify(currentDb || {}));
   const incoming = JSON.parse(JSON.stringify(incomingPatch || {}));
+  base.schemaVersion = "6.50";
+  base.updatedAt = new Date().toISOString();
 
   // B-1 客戶與名片 + C-1 拜訪紀錄（依唯一鍵增量合併）
   const mergedCustomers = Array.isArray(base.customers) ? [...base.customers] : [];
