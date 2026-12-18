@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.51 (Security Hardened)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.51 (Phase B)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -35,7 +35,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.51 (Security Hardened) 三端破快取同步＋S-0早報中樞＋Spotlight搜尋</p>
+        <p class="text-xs text-slate-500">V6.51 (Phase B) 三端破快取同步＋S-0早報中樞＋Spotlight搜尋</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -64,7 +64,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div class="min-w-0">
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.51 (Security Hardened)</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.51 (Phase B)</span></h1>
           <div id="headerSyncStatusBadge" class="text-[11px] text-blue-100/90 mt-1 flex flex-wrap items-center gap-1.5">☁️ 雲端：讀取中... ｜ 💻 本機：同步中...</div>
         </div>
         <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
@@ -204,6 +204,12 @@
         <!-- ⏰ S-0 主動式例行節奏與任務提醒引擎 (V6.49-C) -->
         <div id="s0ProactiveRoutineBar" class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
 
+        <!-- 🗓️ S-0 Daily Routine 三段節奏卡 ＋ ⏳ 關鍵死線倒數 (V6.51 Phase B) -->
+        <div id="s0DailyRoutineAndDeadlines" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div id="s0DailyRoutineCards" class="lg:col-span-7 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs"></div>
+          <div id="s0DeadlinesPanel" class="lg:col-span-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs"></div>
+        </div>
+
         <!-- 第一區：四大即時戰情紅綠燈卡片 -->
         <div id="s0KpiCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
@@ -219,9 +225,9 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-blue-900 text-white">跨市場資源配置羅盤</span>
-                <h3 class="text-sm font-bold text-slate-900">🧭 全球五大主力市場「Net-Back 淨回推高雄 FOB」即時套利比較表</h3>
+                <h3 class="text-sm font-bold text-slate-900">🧭 遠洋全區「Net-Back 淨回推高雄 FOB」套利溫度計與比較表</h3>
               </div>
-              <p class="text-xs text-slate-500 mt-1">將各國最新流通市價扣除「買方折讓、海運費、232/AD/TRQ 關稅、CBAM 與港雜內陸費」，一秒算出<b>高雄出廠最高淨回推 FOB (USD/MT)</b> 並自動排名（點擊黃框數字可直接微調即時重算）。</p>
+              <p class="text-xs text-slate-500 mt-1">涵蓋<b>歐、英、美、巴西、中東、非洲、印度</b>七大遠洋主力區，扣除「買方折讓、海運費、232/AD/TRQ 關稅、CBAM 與港雜內陸費」，一秒算出<b>高雄出廠最高淨回推 FOB (USD/MT)</b> 並以視覺溫度計排序。</p>
               <div class="text-[11px] text-indigo-900 font-semibold mt-1">📌 來源與公式：Fastmarkets/SBB 最新評估價（基準日依 B-3 最新日）｜Net-Back FOB ＝ 當地市價×匯率 − 折讓 − 海運 − 關稅/AD − CBAM/港雜</div>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -233,6 +239,9 @@
               <button type="button" onclick="resetS0NetBackDefaults()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">重設參數</button>
             </div>
           </div>
+
+          <!-- 🌡️ 遠洋 Net-Back 套利視覺排行色條 (V6.51 Phase B) -->
+          <div id="s0NetBackThermometer" class="space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs"></div>
 
           <div class="w-full overflow-x-auto rounded-xl border border-slate-200">
             <table class="min-w-[720px] w-full text-left border-collapse text-xs">
@@ -547,6 +556,41 @@
                 <summary class="cursor-pointer px-3 py-2 font-bold text-slate-700 hover:bg-slate-100 rounded-xl select-none">▸ 美國 5–6 月期貨心理價參考</summary>
                 <div id="a1CmePsychologyText" class="px-3 pb-2.5 pt-1 text-[11px] text-slate-600 leading-relaxed">尚未輸入北美 CME HRC 5–6 月期貨報價（可於 S-0 美國現貨旁點擊 ✏️ 快速輸入）。</div>
               </details>
+              <details id="a1-landed-cost-details" class="border-2 border-indigo-200 rounded-xl bg-indigo-50/40 text-xs">
+                <summary class="cursor-pointer px-3 py-2.5 font-extrabold text-indigo-950 hover:bg-indigo-100/60 rounded-xl select-none flex items-center justify-between">
+                  <span>🏭 客戶落地總成本 Landed Cost Parity 反推器（232 / AD / 內陸 / 在途利息）</span>
+                  <span id="a1LandedSummaryBadge" class="text-[11px] font-mono text-indigo-800">展開試算 ▼</span>
+                </summary>
+                <div class="p-3 pt-2 border-t border-indigo-200/70 space-y-2.5">
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-slate-600">美國 Sec. 232 (%)</span>
+                      <input id="a1-lc-232" type="number" value="50" step="1" oninput="calcA1LandedCost()" class="w-full mt-0.5 px-2 py-1 border border-slate-300 rounded-lg text-right font-bold bg-white" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-slate-600">反傾銷稅 AD/CVD (%)</span>
+                      <input id="a1-lc-ad" type="number" value="0" step="0.5" oninput="calcA1LandedCost()" class="w-full mt-0.5 px-2 py-1 border border-slate-300 rounded-lg text-right font-bold bg-white" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-slate-600">港口內陸拖運 (USD)</span>
+                      <input id="a1-lc-inland" type="number" value="65" step="5" oninput="calcA1LandedCost()" class="w-full mt-0.5 px-2 py-1 border border-slate-300 rounded-lg text-right font-bold bg-white" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-slate-600">在途天數 (60-90天)</span>
+                      <input id="a1-lc-days" type="number" value="75" step="5" oninput="calcA1LandedCost()" class="w-full mt-0.5 px-2 py-1 border border-slate-300 rounded-lg text-right font-bold bg-white" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-slate-600">資金年利率 (% p.a.)</span>
+                      <input id="a1-lc-rate" type="number" value="6.5" step="0.25" oninput="calcA1LandedCost()" class="w-full mt-0.5 px-2 py-1 border border-slate-300 rounded-lg text-right font-bold bg-white" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-blue-900">客戶目標廠交價 (USD)</span>
+                      <input id="a1-lc-target" type="number" value="1580" step="10" oninput="calcA1LandedCost()" class="w-full mt-0.5 px-2 py-1 border-2 border-blue-400 rounded-lg text-right font-extrabold bg-white text-blue-950" />
+                    </label>
+                  </div>
+                  <div id="a1LandedCostResult" class="bg-white rounded-xl p-3 border border-indigo-200 space-y-1.5 text-[11px]"></div>
+                </div>
+              </details>
             </div>
           </div>
         </div>
@@ -697,6 +741,41 @@
               <button onclick="copyEuQuoteSummary()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
                 📋 複製歐洲試算與產製檢核摘要（貼入信件）
               </button>
+              <details id="a2-landed-cost-details" class="border-2 border-indigo-200 rounded-xl bg-indigo-50/40 text-xs">
+                <summary class="cursor-pointer px-3 py-2.5 font-extrabold text-indigo-950 hover:bg-indigo-100/60 rounded-xl select-none flex items-center justify-between">
+                  <span>🏭 客戶落地總成本 Landed Cost Parity 反推器（關稅 / AD / 內陸 / 在途利息）</span>
+                  <span id="a2LandedSummaryBadge" class="text-[11px] font-mono text-indigo-800">展開試算 ▼</span>
+                </summary>
+                <div class="p-3 pt-2 border-t border-indigo-200/70 space-y-2.5">
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-slate-600">232 / 配額關稅 (%)</span>
+                      <input id="a2-lc-232" type="number" value="0" step="1" oninput="calcA2LandedCost()" class="w-full mt-0.5 px-2 py-1 border border-slate-300 rounded-lg text-right font-bold bg-white" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-slate-600">反傾銷稅 AD/CVD (%)</span>
+                      <input id="a2-lc-ad" type="number" value="20.7" step="0.1" oninput="calcA2LandedCost()" class="w-full mt-0.5 px-2 py-1 border border-slate-300 rounded-lg text-right font-bold bg-white" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-slate-600">港口內陸拖運 (USD)</span>
+                      <input id="a2-lc-inland" type="number" value="75" step="5" oninput="calcA2LandedCost()" class="w-full mt-0.5 px-2 py-1 border border-slate-300 rounded-lg text-right font-bold bg-white" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-slate-600">在途天數 (60-90天)</span>
+                      <input id="a2-lc-days" type="number" value="75" step="5" oninput="calcA2LandedCost()" class="w-full mt-0.5 px-2 py-1 border border-slate-300 rounded-lg text-right font-bold bg-white" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-slate-600">資金年利率 (% p.a.)</span>
+                      <input id="a2-lc-rate" type="number" value="6.5" step="0.25" oninput="calcA2LandedCost()" class="w-full mt-0.5 px-2 py-1 border border-slate-300 rounded-lg text-right font-bold bg-white" />
+                    </label>
+                    <label class="block">
+                      <span class="text-[10px] font-bold text-blue-900">客戶目標廠交價 (USD)</span>
+                      <input id="a2-lc-target" type="number" value="950" step="10" oninput="calcA2LandedCost()" class="w-full mt-0.5 px-2 py-1 border-2 border-blue-400 rounded-lg text-right font-extrabold bg-white text-blue-950" />
+                    </label>
+                  </div>
+                  <div id="a2LandedCostResult" class="bg-white rounded-xl p-3 border border-indigo-200 space-y-1.5 text-[11px]"></div>
+                </div>
+              </details>
             </div>
           </div>
         </div>
@@ -865,6 +944,75 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- A-4 歐盟 CBAM 碳費競爭力對比計算機 (2026–2028) -->
+        <div class="bg-white p-5 rounded-xl shadow-sm border-2 border-emerald-300 space-y-4">
+          <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-700 text-white">EU CBAM 2026–2028 階梯比較</span>
+                <h3 class="text-base font-bold text-slate-900">🌿 歐盟 CBAM 碳費競爭力對比計算機（中鋼實測 vs 中／越／印預設值）</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">量化買家採購中鋼每公噸淨省之歐元碳費；所有未確認官方最新係數與 EU ETS 碳價皆可手動編輯。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button type="button" onclick="applyA4CbamToSandpit()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg shadow-sm transition">↳ 套用中鋼預估 CBAM 至上方沙盤</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div class="space-y-1">
+              <div class="flex justify-between items-center"><label class="font-bold text-slate-700">試算年份 (階梯期)</label><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">⚠️ 預設參考值</span></div>
+              <select id="cbam-year" onchange="onCbamYearChange()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white text-slate-900">
+                <option value="2026">2026 年（起徵首年）</option>
+                <option value="2027">2027 年（憑證開賣）</option>
+                <option value="2028">2028 年（階梯加速）</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between items-center"><label class="font-bold text-slate-700">CBAM 繳納比例 (%)</label><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">⚠️ 預設參考值</span></div>
+              <input id="cbam-phase-pct" type="number" value="2.5" step="0.5" oninput="calcA4CbamCompare()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-right font-bold bg-white" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between items-center"><label class="font-bold text-slate-700">預設值加價比例 (%)</label><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">⚠️ 預設參考值</span></div>
+              <input id="cbam-markup-pct" type="number" value="10" step="1" oninput="calcA4CbamCompare()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-right font-bold bg-white" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between items-center"><label class="font-bold text-slate-700">EU ETS 碳價 (€/tCO2)</label><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">⚠️ 預設參考值</span></div>
+              <input id="cbam-ets-eur" type="number" value="75" step="1" oninput="calcA4CbamCompare()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-right font-bold bg-white text-indigo-900" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="flex justify-between items-center gap-1"><label class="font-bold text-slate-700">EU 基準扣除係數</label><span class="text-[10px] text-amber-800 font-bold">⚠️ 預設參考值</span></div>
+              <input id="cbam-benchmark" type="number" value="1.37" step="0.01" oninput="calcA4CbamCompare()" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-right font-mono font-bold bg-white" />
+              <div class="text-[10px] text-slate-500">tCO2e / MT 鋼材</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-400 space-y-1">
+              <div class="flex justify-between items-center gap-1"><label class="font-extrabold text-emerald-950">🇹🇼 中鋼實測碳排</label><span class="text-[10px] text-amber-800 font-bold">⚠️ 預設參考值</span></div>
+              <input id="cbam-emit-csc" type="number" value="1.85" step="0.01" oninput="calcA4CbamCompare()" class="w-full border border-emerald-400 rounded-lg px-2 py-1 text-right font-mono font-extrabold bg-white text-emerald-900" />
+              <div class="text-[10px] text-emerald-800">實測值免加價</div>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1">
+              <div class="flex justify-between items-center gap-1"><label class="font-bold text-rose-900">🇨🇳 中國預設碳排</label><span class="text-[10px] text-amber-800 font-bold">⚠️ 預設參考值</span></div>
+              <input id="cbam-emit-cn" type="number" value="2.35" step="0.01" oninput="calcA4CbamCompare()" class="w-full border border-rose-300 rounded-lg px-2 py-1 text-right font-mono font-bold bg-white" />
+              <div class="text-[10px] text-rose-700">套用預設值加價</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+              <div class="flex justify-between items-center gap-1"><label class="font-bold text-amber-900">🇻🇳 越南預設碳排</label><span class="text-[10px] text-amber-800 font-bold">⚠️ 預設參考值</span></div>
+              <input id="cbam-emit-vn" type="number" value="2.25" step="0.01" oninput="calcA4CbamCompare()" class="w-full border border-amber-300 rounded-lg px-2 py-1 text-right font-mono font-bold bg-white" />
+              <div class="text-[10px] text-amber-800">套用預設值加價</div>
+            </div>
+            <div class="p-3 rounded-xl bg-orange-50/70 border border-orange-200 space-y-1">
+              <div class="flex justify-between items-center gap-1"><label class="font-bold text-orange-900">🇮🇳 印度預設碳排</label><span class="text-[10px] text-amber-800 font-bold">⚠️ 預設參考值</span></div>
+              <input id="cbam-emit-in" type="number" value="2.65" step="0.01" oninput="calcA4CbamCompare()" class="w-full border border-orange-300 rounded-lg px-2 py-1 text-right font-mono font-bold bg-white" />
+              <div class="text-[10px] text-orange-800">套用預設值加價</div>
+            </div>
+          </div>
+
+          <div id="a4CbamCompareResult" class="space-y-3 text-xs"></div>
         </div>
       </section>
 
@@ -1041,11 +1189,13 @@
               <p id="batchSummaryBar" class="text-xs text-blue-900 font-semibold mt-1">請於上方貼上詢單或開啟進階選項匯入明細</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="runA3PreOrderAudit()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-lg text-xs shadow-sm transition">🛡️ 入單前防呆體檢</button>
               <button type="button" onclick="openEnglishQuotePreviewModal()" class="px-3.5 py-2 bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-300 rounded-lg text-xs font-bold shadow-sm transition">👁️ 預覽英文報價信</button>
               <button type="button" onclick="copyBatchEnglishQuoteDraft()" class="px-3.5 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm transition">✉️ 複製英文報價草稿</button>
               <button type="button" onclick="exportBatchCsv()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm transition">↓ 匯出試算明細 (CSV)</button>
             </div>
           </div>
+          <div id="a3PreOrderAuditPanel" class="hidden border-b border-slate-200 bg-slate-50/80 p-4"></div>
           <div class="overflow-x-auto flex-1">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -3112,7 +3262,65 @@ function recalculatePrice(autoLookup) {
   if (a1St) a1St.innerText = a1Cap.slice(0, 60);
   if (a1Pr) a1Pr.innerText = `FOB $${fob.toFixed(0)} ｜ CFR $${cfr.toFixed(0)}`;
   if (typeof window.updateA1CmeFuturesHint === "function") window.updateA1CmeFuturesHint(cfr);
+  if (typeof window.calcA1LandedCost === "function") window.calcA1LandedCost();
 }
+
+function calcA1LandedCost() {
+  const resBox = document.getElementById("a1LandedCostResult");
+  const badge = document.getElementById("a1LandedSummaryBadge");
+  if (!resBox) return;
+  const base = parseFloat(document.getElementById("p-base")?.value) || 0;
+  const size = parseFloat(document.getElementById("p-size")?.value) || 0;
+  const grade = parseFloat(document.getElementById("p-grade")?.value) || 0;
+  const qtyDisc = parseFloat(document.getElementById("p-qty-disc")?.value) || 0;
+  const proc = parseFloat(document.getElementById("p-proc")?.value) || 0;
+  const freight = parseFloat(document.getElementById("p-freight")?.value) || 0;
+  const fob = base + size + grade + qtyDisc + proc;
+  const cif = fob + freight;
+
+  const pct232 = parseFloat(document.getElementById("a1-lc-232")?.value) || 0;
+  const pctAd = parseFloat(document.getElementById("a1-lc-ad")?.value) || 0;
+  const inland = parseFloat(document.getElementById("a1-lc-inland")?.value) || 0;
+  const days = Math.max(0, parseFloat(document.getElementById("a1-lc-days")?.value) || 0);
+  const rate = Math.max(0, parseFloat(document.getElementById("a1-lc-rate")?.value) || 0);
+  const targetDelivered = parseFloat(document.getElementById("a1-lc-target")?.value) || 0;
+
+  // 美國 232 依 FOB 計徵；AD/CVD 依 CIF (或海關完稅價) 計徵；在途資金利息依 CIF 計算
+  const duty232 = fob * (pct232 / 100);
+  const dutyAd = cif * (pctAd / 100);
+  const finFactor = (rate / 100) * (days / 365);
+  const finCost = cif * finFactor;
+  const landedCost = cif + duty232 + dutyAd + inland + finCost;
+
+  // 反推高雄 FOB 心理天花板價:
+  // targetDelivered = FOB*(1 + pct232/100 + pctAd/100 + finFactor) + freight*(1 + pctAd/100 + finFactor) + inland
+  const fobMult = 1 + (pct232 / 100) + (pctAd / 100) + finFactor;
+  const freightMult = 1 + (pctAd / 100) + finFactor;
+  const ceilingFob = fobMult > 0 ? Math.max(0, (targetDelivered - inland - freight * freightMult) / fobMult) : 0;
+  const gap = ceilingFob - fob;
+
+  if (badge) badge.innerText = `落地 $${Math.round(landedCost).toLocaleString()} ｜ 天花板 FOB $${Math.round(ceilingFob).toLocaleString()}`;
+  resBox.innerHTML = `
+    <div class="grid grid-cols-2 gap-2">
+      <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+        <div class="text-[10px] text-slate-500 font-semibold">客戶工廠門口真實落地總成本</div>
+        <div class="text-base font-black text-slate-900">$${landedCost.toFixed(0)} <span class="text-[10px] font-normal text-slate-500">USD/MT</span></div>
+      </div>
+      <div class="p-2 rounded-lg ${gap >= 0 ? "bg-emerald-50 border-emerald-300" : "bg-rose-50 border-rose-300"} border">
+        <div class="text-[10px] ${gap >= 0 ? "text-emerald-800" : "text-rose-800"} font-semibold">高雄 FOB 心理天花板價</div>
+        <div class="text-base font-black ${gap >= 0 ? "text-emerald-900" : "text-rose-900"}">$${ceilingFob.toFixed(0)} <span class="text-[10px] font-bold">(${gap >= 0 ? `空間 +$${gap.toFixed(0)}` : `超出 -$${Math.abs(gap).toFixed(0)}`})</span></div>
+      </div>
+    </div>
+    <div class="text-[10px] text-slate-600 flex flex-wrap gap-x-3 gap-y-0.5 pt-1 border-t border-slate-100">
+      <span>CFR <b>$${cif.toFixed(0)}</b></span>
+      <span>232關稅 <b>+$${duty232.toFixed(1)}</b></span>
+      <span>AD/CVD <b>+$${dutyAd.toFixed(1)}</b></span>
+      <span>內陸拖運 <b>+$${inland.toFixed(0)}</b></span>
+      <span>在途利息(${days}天) <b>+$${finCost.toFixed(1)}</b></span>
+    </div>
+  `;
+}
+window.calcA1LandedCost = calcA1LandedCost;
 
 function resetCalculator() {
   if (document.getElementById("calc-grade")) document.getElementById("calc-grade").selectedIndex = 0;
@@ -4328,7 +4536,61 @@ function recalculateEuPrice(autoLookup) {
   const a2Cap = document.getElementById("euCapabilityAlert")?.innerText?.split("\n")[0] || "115/4Q 檢核完成";
   if (a2St) a2St.innerText = a2Cap.slice(0, 60);
   if (a2Pr) a2Pr.innerText = `FOB $${fob.toFixed(0)} ｜ CFR $${cfr.toFixed(0)}`;
+  if (typeof window.calcA2LandedCost === "function") window.calcA2LandedCost();
 }
+
+function calcA2LandedCost() {
+  const resBox = document.getElementById("a2LandedCostResult");
+  const badge = document.getElementById("a2LandedSummaryBadge");
+  if (!resBox) return;
+  const base = parseFloat(document.getElementById("eu-p-base")?.value) || 0;
+  const size = parseFloat(document.getElementById("eu-p-size")?.value) || 0;
+  const grade = parseFloat(document.getElementById("eu-p-grade")?.value) || 0;
+  const lot = parseFloat(document.getElementById("eu-p-lot")?.value) || 0;
+  const proc = parseFloat(document.getElementById("eu-p-proc")?.value) || 0;
+  const freight = parseFloat(document.getElementById("eu-p-freight")?.value) || 0;
+  const fob = base + size + grade + lot + proc;
+  const cif = fob + freight;
+
+  const pct232 = parseFloat(document.getElementById("a2-lc-232")?.value) || 0;
+  const pctAd = parseFloat(document.getElementById("a2-lc-ad")?.value) || 0;
+  const inland = parseFloat(document.getElementById("a2-lc-inland")?.value) || 0;
+  const days = Math.max(0, parseFloat(document.getElementById("a2-lc-days")?.value) || 0);
+  const rate = Math.max(0, parseFloat(document.getElementById("a2-lc-rate")?.value) || 0);
+  const targetDelivered = parseFloat(document.getElementById("a2-lc-target")?.value) || 0;
+
+  const dutyQuota = cif * (pct232 / 100);
+  const dutyAd = cif * (pctAd / 100);
+  const finFactor = (rate / 100) * (days / 365);
+  const finCost = cif * finFactor;
+  const landedCost = cif + dutyQuota + dutyAd + inland + finCost;
+
+  const mult = 1 + (pct232 / 100) + (pctAd / 100) + finFactor;
+  const ceilingFob = mult > 0 ? Math.max(0, (targetDelivered - inland) / mult - freight) : 0;
+  const gap = ceilingFob - fob;
+
+  if (badge) badge.innerText = `落地 $${Math.round(landedCost).toLocaleString()} ｜ 天花板 FOB $${Math.round(ceilingFob).toLocaleString()}`;
+  resBox.innerHTML = `
+    <div class="grid grid-cols-2 gap-2">
+      <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+        <div class="text-[10px] text-slate-500 font-semibold">客戶工廠門口真實落地總成本</div>
+        <div class="text-base font-black text-slate-900">$${landedCost.toFixed(0)} <span class="text-[10px] font-normal text-slate-500">USD/MT</span></div>
+      </div>
+      <div class="p-2 rounded-lg ${gap >= 0 ? "bg-emerald-50 border-emerald-300" : "bg-rose-50 border-rose-300"} border">
+        <div class="text-[10px] ${gap >= 0 ? "text-emerald-800" : "text-rose-800"} font-semibold">高雄 FOB 心理天花板價</div>
+        <div class="text-base font-black ${gap >= 0 ? "text-emerald-900" : "text-rose-900"}">$${ceilingFob.toFixed(0)} <span class="text-[10px] font-bold">(${gap >= 0 ? `空間 +$${gap.toFixed(0)}` : `超出 -$${Math.abs(gap).toFixed(0)}`})</span></div>
+      </div>
+    </div>
+    <div class="text-[10px] text-slate-600 flex flex-wrap gap-x-3 gap-y-0.5 pt-1 border-t border-slate-100">
+      <span>CFR <b>$${cif.toFixed(0)}</b></span>
+      <span>配額/232 <b>+$${dutyQuota.toFixed(1)}</b></span>
+      <span>AD/CVD <b>+$${dutyAd.toFixed(1)}</b></span>
+      <span>內陸拖運 <b>+$${inland.toFixed(0)}</b></span>
+      <span>在途利息(${days}天) <b>+$${finCost.toFixed(1)}</b></span>
+    </div>
+  `;
+}
+window.calcA2LandedCost = calcA2LandedCost;
 function resetEuCalculator() {
   const gradeEl = document.getElementById("eu-calc-grade");
   const surfEl = document.getElementById("eu-calc-surface");
@@ -4569,14 +4831,134 @@ function calcEUReverse() {
   if (document.getElementById("rev-freight-margin")) document.getElementById("rev-freight-margin").innerText = `- $${(freightUsd + estInsUsd).toFixed(2)}`;
   if (document.getElementById("rev-fob-usd")) document.getElementById("rev-fob-usd").innerText = `$${Math.max(0, targetFobUsd).toFixed(2)}`;
 }
+function onCbamYearChange() {
+  const yr = document.getElementById("cbam-year")?.value || "2026";
+  const presets = {
+    "2026": { phase: 2.5, markup: 10 },
+    "2027": { phase: 5.0, markup: 20 },
+    "2028": { phase: 10.0, markup: 30 }
+  };
+  const p = presets[yr] || presets["2026"];
+  const phEl = document.getElementById("cbam-phase-pct");
+  const mkEl = document.getElementById("cbam-markup-pct");
+  if (phEl) phEl.value = String(p.phase);
+  if (mkEl) mkEl.value = String(p.markup);
+  calcA4CbamCompare();
+}
+
+function calcA4CbamCompare() {
+  const box = document.getElementById("a4CbamCompareResult");
+  if (!box) return;
+  const yr = document.getElementById("cbam-year")?.value || "2026";
+  const phasePct = Math.max(0, numOrDefault("cbam-phase-pct", 2.5)) / 100;
+  const markupPct = Math.max(0, numOrDefault("cbam-markup-pct", 10)) / 100;
+  const etsEur = Math.max(0, numOrDefault("cbam-ets-eur", 75));
+  const benchmark = Math.max(0, numOrDefault("cbam-benchmark", 1.37));
+
+  const origins = [
+    { key: "CSC", label: "🇹🇼 中鋼 CSC（實測值）", emit: Math.max(0, numOrDefault("cbam-emit-csc", 1.85)), isActual: true },
+    { key: "CN", label: "🇨🇳 中國（預設值）", emit: Math.max(0, numOrDefault("cbam-emit-cn", 2.35)), isActual: false },
+    { key: "VN", label: "🇻🇳 越南（預設值）", emit: Math.max(0, numOrDefault("cbam-emit-vn", 2.25)), isActual: false },
+    { key: "IN", label: "🇮🇳 印度（預設值）", emit: Math.max(0, numOrDefault("cbam-emit-in", 2.65)), isActual: false }
+  ];
+
+  const rows = origins.map(o => {
+    const effEmit = o.isActual ? o.emit : o.emit * (1 + markupPct);
+    const excess = Math.max(0, effEmit - benchmark);
+    const chargeable = excess * phasePct;
+    const cbamCost = chargeable * etsEur;
+    return Object.assign({}, o, { effEmit, excess, chargeable, cbamCost });
+  });
+
+  const cscCost = rows[0].cbamCost;
+  window.__A4_LAST_CSC_CBAM_EUR__ = Number(cscCost.toFixed(2));
+
+  const cnSave = rows[1].cbamCost - cscCost;
+  const vnSave = rows[2].cbamCost - cscCost;
+  const inSave = rows[3].cbamCost - cscCost;
+
+  const ladderPresets = [
+    { yr: "2026", phase: 0.025, markup: 0.10 },
+    { yr: "2027", phase: 0.050, markup: 0.20 },
+    { yr: "2028", phase: 0.100, markup: 0.30 }
+  ];
+
+  box.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300">
+        <div class="text-[11px] font-bold text-emerald-900">買家採購中鋼 vs 🇨🇳 中國每噸淨省碳費</div>
+        <div class="text-xl font-black text-emerald-700 mt-0.5">${cnSave >= 0 ? `省 €${cnSave.toFixed(2)}` : `多 €${Math.abs(cnSave).toFixed(2)}`} <span class="text-xs font-normal">/ MT</span></div>
+      </div>
+      <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300">
+        <div class="text-[11px] font-bold text-emerald-900">買家採購中鋼 vs 🇻🇳 越南每噸淨省碳費</div>
+        <div class="text-xl font-black text-emerald-700 mt-0.5">${vnSave >= 0 ? `省 €${vnSave.toFixed(2)}` : `多 €${Math.abs(vnSave).toFixed(2)}`} <span class="text-xs font-normal">/ MT</span></div>
+      </div>
+      <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300">
+        <div class="text-[11px] font-bold text-emerald-900">買家採購中鋼 vs 🇮🇳 印度每噸淨省碳費</div>
+        <div class="text-xl font-black text-emerald-700 mt-0.5">${inSave >= 0 ? `省 €${inSave.toFixed(2)}` : `多 €${Math.abs(inSave).toFixed(2)}`} <span class="text-xs font-normal">/ MT</span></div>
+      </div>
+    </div>
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+      <table class="min-w-[640px] w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+            <th class="py-2 px-3">產地 / 鋼廠</th>
+            <th class="py-2 px-3 text-right">原始碳排 (tCO2/t)</th>
+            <th class="py-2 px-3 text-right">預設值加價後</th>
+            <th class="py-2 px-3 text-right">扣除基準 (${benchmark.toFixed(2)})</th>
+            <th class="py-2 px-3 text-right">${yr} 應繳碳排 (${(phasePct * 100).toFixed(1)}%)</th>
+            <th class="py-2 px-3 text-right bg-emerald-50 font-extrabold">預估 CBAM 碳費</th>
+            <th class="py-2 px-3 text-right">較中鋼價差</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 bg-white">
+          ${rows.map((r, i) => {
+            const diff = r.cbamCost - cscCost;
+            return `
+              <tr class="${i === 0 ? "bg-emerald-50/50 font-bold" : ""}">
+                <td class="py-2 px-3">${escapeHtml(r.label)}</td>
+                <td class="py-2 px-3 text-right font-mono">${r.emit.toFixed(2)}</td>
+                <td class="py-2 px-3 text-right font-mono">${r.effEmit.toFixed(2)} ${r.isActual ? `<span class="text-[10px] text-emerald-700">(免加價)</span>` : `<span class="text-[10px] text-rose-600">(+${(markupPct*100).toFixed(0)}%)</span>`}</td>
+                <td class="py-2 px-3 text-right font-mono">${r.excess.toFixed(2)}</td>
+                <td class="py-2 px-3 text-right font-mono">${r.chargeable.toFixed(3)}</td>
+                <td class="py-2 px-3 text-right font-mono font-extrabold bg-emerald-50/60">€${r.cbamCost.toFixed(2)}</td>
+                <td class="py-2 px-3 text-right font-mono font-bold ${i === 0 ? "text-emerald-700" : (diff > 0 ? "text-rose-700" : "text-emerald-700")}">${i === 0 ? "基準" : (diff >= 0 ? `+€${diff.toFixed(2)}` : `-€${Math.abs(diff).toFixed(2)}`)}</td>
+              </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+      <span>📅 <b>2026–2028 階梯預覽（依目前碳排與 ETS €${etsEur}）</b>：${ladderPresets.map(lp => {
+        const cCost = Math.max(0, rows[0].emit - benchmark) * lp.phase * etsEur;
+        const cnCost = Math.max(0, rows[1].emit * (1 + lp.markup) - benchmark) * lp.phase * etsEur;
+        return `<b>${lp.yr}年</b> 中鋼 €${cCost.toFixed(1)} vs 中國 €${cnCost.toFixed(1)} (省 €${(cnCost - cCost).toFixed(1)})`;
+      }).join(" ｜ ")}</span>
+    </div>
+  `;
+}
+
+function applyA4CbamToSandpit() {
+  const val = Number(window.__A4_LAST_CSC_CBAM_EUR__ || 0);
+  const el = document.getElementById("ddp-cbam");
+  if (el) el.value = String(Math.round(val * 10) / 10);
+  calcEUDDP();
+  calcEUReverse();
+  const st = document.getElementById("a4B3SyncStatus");
+  if (st) st.innerText = `✅ 已將中鋼預估 CBAM €${el?.value}/MT 套用至上方 DDP 沙盤`;
+}
+
+window.onCbamYearChange = onCbamYearChange;
+window.calcA4CbamCompare = calcA4CbamCompare;
+window.applyA4CbamToSandpit = applyA4CbamToSandpit;
 window.setA4QuotaPct = setA4QuotaPct;
 window.applyA4Preset = applyA4Preset;
 window.syncA4FromB3Market = syncA4FromB3Market;
 window.calcEUDDP = calcEUDDP;
 window.applyLocalMillToTarget = applyLocalMillToTarget;
 window.calcEUReverse = calcEUReverse;
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { calcEUDDP(); calcEUReverse(); });
-else { calcEUDDP(); calcEUReverse(); }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { calcEUDDP(); calcEUReverse(); calcA4CbamCompare(); });
+else { calcEUDDP(); calcEUReverse(); calcA4CbamCompare(); }
 })();
 
   </script>
@@ -5043,6 +5425,256 @@ function runBatchPricingFromText() {
     const avgCfr = totalTons > 0 ? Math.round(totalCfrAmount / totalTons) : 0;
     summaryBar.innerHTML = `✅ 共試算 <b>${validCount}</b> 筆（<span class="text-emerald-700">${okSpecCount} 筆可製</span> / <span class="text-rose-700">${validCount - okSpecCount} 筆需確認</span>）｜總噸數：<b>${totalTons.toLocaleString()} MT</b>｜加權均價 FOB <b>$${avgFob}</b> / CFR <b>$${avgCfr}</b>｜預估 CFR 總額：<b>$${Math.round(totalCfrAmount).toLocaleString()}</b>`;
   }
+}
+
+// ==================== 🛡️ A-3 入單前防呆體檢引擎 (V6.51 Phase B) ====================
+window.__A3_AUDIT_IS_EU__ = false;
+
+function runA3PreOrderAudit() {
+  const panel = document.getElementById("a3PreOrderAuditPanel");
+  if (!panel) return;
+  panel.classList.remove("hidden");
+
+  let rows = Array.isArray(window.__A3_LAST_CALC_ROWS__) ? window.__A3_LAST_CALC_ROWS__ : [];
+  const rawInputText = document.getElementById("batch-paste-input")?.value || "";
+  if (rows.length === 0 && rawInputText.trim()) {
+    runBatchPricingFromText();
+    rows = Array.isArray(window.__A3_LAST_CALC_ROWS__) ? window.__A3_LAST_CALC_ROWS__ : [];
+  }
+
+  if (rows.length === 0) {
+    panel.innerHTML = `
+      <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-2">
+        <span>⚠️ 目前 A-3 試算表尚無品項！請先貼上詢單、上傳 Excel 或使用 AI 解析器填入明細後，再執行「🛡️ 入單前防呆體檢」。</span>
+        <button type="button" onclick="document.getElementById('a3PreOrderAuditPanel').classList.add('hidden')" class="px-2.5 py-1 bg-white border border-amber-300 rounded-lg font-bold">關閉</button>
+      </div>`;
+    return;
+  }
+
+  const rfqText = (document.getElementById("a3-smart-rfq-text")?.value || "") + "\n" + rawInputText;
+  const smartMarket = document.getElementById("a3-smart-rfq-market")?.value || "AUTO";
+  const radioMarket = document.querySelector('input[name="batch-region"]:checked')?.value || "NA";
+  const incoterm = document.getElementById("a3-bar-incoterm")?.value || "CFR";
+  const fullBlob = (rfqText + " " + rows.map(r => `${r.gradeName} ${r.note} ${(r.extrasTags || []).join(" ")}`).join(" ")).toUpperCase();
+
+  const isEuOrder = radioMarket === "EU" || smartMarket === "EU" || rows.some(r => r.isEu) ||
+    /\b(EU|EUROPE|ANTWERP|ROTTERDAM|HAMBURG|DUISBURG|GENOA|ITALY|GERMANY|SPAIN|POLAND|BELGIUM|FRANCE|NETHERLANDS|DC01|DC03|DC04|DC05|DC06|DC07|EN\s*10130|EUR)\b/i.test(fullBlob);
+  window.__A3_AUDIT_IS_EU__ = isEuOrder;
+
+  const checks = [];
+
+  // 1. 規範與表面附價
+  const unknownGrades = rows.filter(r => r.checkStatus === "err" && /未知材質/.test(r.checkReason || ""));
+  const geItems = rows.filter(r => r.surfCode === "GE");
+  const gpItems = rows.filter(r => r.surfCode === "GP");
+  const hasRoughnessHint = /\b(R20|R25|R29|R35|ROUGHNESS|RA\s*0\.[468])\b/i.test(fullBlob);
+  const hasSppOrCut = /\b(SPP|CUT\s*EDGE|MILL\s*EDGE|SLIT\s*EDGE)\b/i.test(fullBlob);
+  const missingCutEdgeTag = /\b(CUT\s*EDGE)\b/i.test(fullBlob) && rows.some(r => !(r.extrasTags || []).some(t => /Cut Edge/i.test(t)));
+
+  let c1Light = "green";
+  const c1Notes = [];
+  if (unknownGrades.length > 0) {
+    c1Light = "red";
+    c1Notes.push(`發現 ${unknownGrades.length} 筆未知材質（${unknownGrades.map(r => r.gradeName).join("、")}），請確認 JIS/ASTM/EN/SAE 轉換與對應附價。`);
+  }
+  if (missingCutEdgeTag) {
+    if (c1Light !== "red") c1Light = "yellow";
+    c1Notes.push("詢單原文出現 Cut Edge 字樣，但部分品項未帶入 Cut Edge (+$5/MT) 附價，請複核。");
+  }
+  if (geItems.length > 0 || gpItems.length > 0) {
+    if (c1Light === "green") c1Light = "yellow";
+    c1Notes.push(`含表面品級 ${geItems.length ? `GE (${geItems.length}筆, +$30)` : ""} ${gpItems.length ? `GP (${gpItems.length}筆)` : ""}，請確認外露 GE vs 非外露 UE 報價差異。`);
+  } else {
+    c1Notes.push("全部品項預設 UE（非外露）表面，若客戶需外露 GE 請加計 +$30/MT。");
+  }
+  c1Notes.push(hasRoughnessHint ? "已偵測粗糙度要求（R20/R25/R29/R35），請核對試算附價是否已計入。" : "未見表面粗糙度指定（預設標準 R35）；若有 R20 (+$8) / R25 (+$4) / R29 (+$6) 須補加價。");
+  if (hasSppOrCut) c1Notes.push("偵測到 SPP / Edge 關鍵字，請確認 SPP (+$50/MT) 與 Cut Edge (+$5/MT) 未遺漏。");
+  checks.push({
+    id: 1,
+    title: "1. 規範與表面附價（JIS/ASTM/EN/SAE、GE vs UE、粗糙度、SPP/Cut Edge）",
+    light: c1Light,
+    notes: c1Notes
+  });
+
+  // 2. 尺寸公差與產製能力
+  const errSpecRows = rows.filter(r => r.checkStatus === "err" && !/未知材質/.test(r.checkReason || ""));
+  const psrRows = rows.filter(r => r.needsPsr || r.checkStatus === "warn");
+  const over1505Rows = rows.filter(r => r.widthMm > 1505 || r.maxWidthMm === 1505);
+  const quarterJisMentioned = /1\/4\s*JIS/i.test(fullBlob);
+  const hasIdSpec = /\b(508|610)\s*(MM)?\b|\bID\s*508|ID\s*610|COIL\s*WEIGHT|MAX\s*WT/i.test(fullBlob);
+
+  let c2Light = "green";
+  const c2Notes = [];
+  if (errSpecRows.length > 0 || rows.some(r => r.widthMm > 1505 && r.maxWidthMm === 1505)) {
+    c2Light = "red";
+    c2Notes.push(`有 ${errSpecRows.length} 筆超出 115/4Q 產製能力或超寬 1,505mm 上限（${errSpecRows.map(r => `#${r.seq} ${r.gradeName} ${r.thickMm}×${r.widthMm}mm`).join("；")}），嚴禁直接接單！`);
+  }
+  if (psrRows.length > 0) {
+    if (c2Light === "green") c2Light = "yellow";
+    c2Notes.push(`有 ${psrRows.length} 筆為「等待 PSR / 需洽產製」狀態（${psrRows.map(r => `#${r.seq} ${r.gradeName}`).join("、")}），入單前須取得技術處核准。`);
+  }
+  if (over1505Rows.length > 0 && c2Light === "green") {
+    c2Light = "yellow";
+    c2Notes.push("含寬度 >1,505mm 品項，請雙重確認該鋼種（如 HC/LA CAL UE）寬幅上限與超寬加價。");
+  }
+  c2Notes.push(quarterJisMentioned ? "已偵測 1/4 JIS 厚度公差需求（+$7/MT），請確認公差表與附價一致。" : "未見 1/4 JIS 厚度公差要求（預設標準公差）；若客戶要求嚴格公差須補加 +$7/MT。");
+  c2Notes.push(hasIdSpec ? "詢單有提及內徑/捲重條件，請核對是否符合鋼廠標準（ID 508mm/610mm、單捲限重）。" : "未見內徑（508/610mm）與單捲限重說明，報價信務必註明我方標準捲重與內徑範圍。");
+  checks.push({
+    id: 2,
+    title: "2. 尺寸公差與產製能力（1/4 JIS、單捲限重、內徑 508/610、1,505mm 上限與 PSR）",
+    light: c2Light,
+    notes: c2Notes
+  });
+
+  // 3. 防鏽包裝與用途
+  const hasOilSpec = /\b(OIL|OILED|UNOIL|DRY|HEAVY\s*OIL|RUST|VCI)\b|重油|防鏽/i.test(fullBlob);
+  const hasGalvSubstrate = /\b(GALVANIZ|GI\s*SUBSTRATE|COATING)\b|鍍鋅基材/i.test(fullBlob);
+  const hasPackCode = /\b(5PB16|5PB35|5PB37|5PB68|5PT11)\b|包裝/i.test(fullBlob);
+
+  let c3Light = "yellow";
+  const c3Notes = [];
+  if (hasGalvSubstrate) {
+    c3Notes.push("⚠️ 偵測到鍍鋅基材（Suitable for galvanizing）需求！請務必確認化學成分（Si/P/Mn）、表面清潔度與無油/輕油要求。");
+  } else {
+    c3Notes.push("請確認客戶終端用途（一般衝壓／製管／是否為 Suitable for galvanizing 鍍鋅基材）。");
+  }
+  c3Notes.push(hasOilSpec ? "已偵測塗油/防鏽關鍵字，請確認屬「輕油 / 重油 / 指定防鏽油 / 不塗油 (Dry)」，避免生鏽客訴。" : "未明確指定防鏽油別，建議預設標準外銷防鏽油＋外銷防鏽包裝並於報價信註明。");
+  c3Notes.push(hasPackCode ? "已偵測包裝碼要求，請核對 D-4/D-2 包裝加價（如 5PB16 +$4, 5PB68 +$5）。" : "請確認外銷防鏽包裝方式（如 5PB16/5PT11 防水防鏽紙＋鐵皮護角）與鍍層/塗油規格。");
+  if (hasOilSpec && hasPackCode && !hasGalvSubstrate) c3Light = "green";
+  checks.push({
+    id: 3,
+    title: "3. 防鏽包裝與用途（重油/指定防鏽油、鍍鋅基材、鍍層克重與外銷防鏽包裝）",
+    light: c3Light,
+    notes: c3Notes
+  });
+
+  // 4. 數量公差與費用邊界
+  const zeroQtyRows = rows.filter(r => !r.qtyMt || r.qtyMt <= 0);
+  const smallLotRows = rows.filter(r => r.qtyMt > 0 && r.qtyMt < 15);
+  const totalMt = rows.reduce((s, r) => s + (r.qtyMt || 0), 0);
+
+  let c4Light = zeroQtyRows.length > 0 ? "red" : "yellow";
+  const c4Notes = [];
+  if (zeroQtyRows.length > 0) {
+    c4Notes.push(`有 ${zeroQtyRows.length} 筆數量為 0 或缺失，無法計算小項次加價與量折！`);
+  }
+  if (smallLotRows.length > 0) {
+    c4Notes.push(`有 ${smallLotRows.length} 筆單項低於 15 MT（非中高碳 <15 MT / 中高碳 <10 MT 須加收小項次費 +$10/MT），請確認系統要求最低訂購量差異。`);
+  } else {
+    c4Notes.push(`總試算量 ${totalMt.toLocaleString()} MT，各品項均達單項基本量；仍請核對訂購量 vs 系統要求量差異。`);
+  }
+  c4Notes.push("務必註明數量容許公差 **+/-10%**（單項及總量），以符合鋼捲排產配重。");
+  c4Notes.push(`【費用邊界提醒】目前貿易條件為 **${incoterm}**，請明確列明「我方交貨責任僅至目的港櫃場（CY），**不含目的港 LSD 拆櫃費、滯港費及出口/進口報關雜費（依條件區分）**」。`);
+  checks.push({
+    id: 4,
+    title: "4. 數量公差與費用邊界（訂購量差異、+/-10% 公差、不含 LSD 拆櫃費與報關邊界）",
+    light: c4Light,
+    notes: c4Notes
+  });
+
+  // 5. 交易條件與時程
+  const hasLcText = /\b(L\/C|LC|LETTER\s*OF\s*CREDIT|AT\s*SIGHT|TT|T\/T)\b/i.test(fullBlob);
+  let c5Light = "yellow";
+  const c5Notes = [];
+  c5Notes.push(hasLcText ? "已偵測付款條件字樣，請確認 L/C 開狀期限（簽約後 7–14 天內開立無條件不可撤銷即期信用狀）。" : "未偵測明確付款條件，報價信須載明 L/C 開狀期限與付款方式。");
+  c5Notes.push("船期與排程請依 **N+2 月份排程** 核對產線剩餘空間，避免承諾過短交期。");
+  c5Notes.push(isEuOrder ? "歐盟訂單須加註「歐盟配額 (TRQ) 耗盡或 25% 防衛關稅由買方負擔」免責條款。" : "若目的國有配額/防衛稅（如加拿大 TRQ、巴西），請加註配額死線與關稅歸屬免責條款。");
+  checks.push({
+    id: 5,
+    title: "5. 交易條件與時程（L/C 開狀期限、N+2 排程、配額死線與免責條款）",
+    light: c5Light,
+    notes: c5Notes
+  });
+
+  // 6. 歐洲訂單必檢紅線（防 50% 關稅）
+  const hasMeltPour = /\b(MELT\s*(&|AND)?\s*POUR|M&P|MTC)\b/i.test(fullBlob);
+  if (isEuOrder) {
+    checks.push({
+      id: 6,
+      title: "6. 🇪🇺 歐洲訂單必檢紅線（防 50% 關稅｜2026/10/01 起強制查驗）",
+      light: "red",
+      notes: [
+        "🔴 **強制檢查項目**：目的國偵測為歐盟／歐洲市場！依歐盟最新鋼鐵原產地規定（2026/10/01 起強制查驗），**必須隨貨／事前確認提供「Melt & Pour（熔煉與澆鑄原產地 MTC）證明」**，否則恐遭海關認定不合規並課徵高達 **50% 懲罰性關稅** 或退關。",
+        hasMeltPour
+          ? "✅ 原文已提及 Melt & Pour / MTC，仍請於報價信明確載入「原產地台灣（CSC 熔煉澆鑄）MTC 規範」與「歐盟配額免責備註」。"
+          : "⚠️ 詢單原文尚未見 Melt & Pour / MTC 與配額免責備註，請立即點擊下方「📋 一鍵複製英文澄清條款」貼入報價信！"
+      ]
+    });
+  } else {
+    checks.push({
+      id: 6,
+      title: "6. 🇪🇺 歐洲訂單必檢紅線（防 50% 關稅｜非歐盟訂單自動豁免）",
+      light: "green",
+      notes: ["目前選擇市場為非歐盟（若實際轉售或最終目的港為歐盟，請切換為歐洲市場並強制檢附 Melt & Pour 原產地 MTC 證明與配額免責條款）。"]
+    });
+  }
+
+  const redCount = checks.filter(c => c.light === "red").length;
+  const yellowCount = checks.filter(c => c.light === "yellow").length;
+  const greenCount = checks.filter(c => c.light === "green").length;
+
+  const lightBadge = (l) => l === "red"
+    ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black shrink-0">🔴 紅燈必檢</span>`
+    : (l === "yellow"
+      ? `<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">🟡 黃燈提醒</span>`
+      : `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black shrink-0">🟢 綠燈通過</span>`);
+
+  const cardBorder = (l) => l === "red"
+    ? "border-rose-300 bg-rose-50/70"
+    : (l === "yellow" ? "border-amber-300 bg-amber-50/60" : "border-emerald-200 bg-emerald-50/40");
+
+  panel.innerHTML = `
+    <details open class="bg-white rounded-xl border-2 ${redCount > 0 ? "border-rose-400" : "border-amber-300"} shadow-sm overflow-hidden">
+      <summary class="cursor-pointer px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 text-xs select-none">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-extrabold">🛡️ A-3 入單前防呆體檢報告（共掃描 ${rows.length} 筆品項｜${isEuOrder ? "🇪🇺 歐洲線模式" : "🇺🇸 非歐/美加模式"}）</span>
+          <span class="px-2 py-0.5 rounded bg-rose-600 font-bold">🔴 ${redCount}</span>
+          <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">🟡 ${yellowCount}</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-600 font-bold">🟢 ${greenCount}</span>
+        </div>
+        <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+          <button type="button" onclick="copyA3EnglishClarificationClauses()" class="px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-lg text-[11px] shadow">📋 一鍵複製英文澄清條款</button>
+          <button type="button" onclick="document.getElementById('a3PreOrderAuditPanel').classList.add('hidden')" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-[11px]">收合✕</button>
+        </div>
+      </summary>
+      <div class="p-3.5 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        ${checks.map(c => `
+          <div class="p-3 rounded-xl border ${cardBorder(c.light)} space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-extrabold text-slate-900 leading-snug">${escapeHtml(c.title)}</div>
+              ${lightBadge(c.light)}
+            </div>
+            <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-700 leading-relaxed">
+              ${c.notes.map(n => `<li>${escapeHtml(n).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</li>`).join("")}
+            </ul>
+          </div>
+        `).join("")}
+      </div>
+    </details>
+  `;
+}
+
+function copyA3EnglishClarificationClauses() {
+  const isEu = Boolean(window.__A3_AUDIT_IS_EU__);
+  const clauses = [
+    "=== QUOTATION CLARIFICATIONS & COMMERCIAL TERMS (CSC / CSGT P15) ===",
+    "1. Quantity Tolerance: +/- 10% per item and in total at Seller's option.",
+    "2. Coil Specs & Packing: Standard export seaworthy waterproof packing with standard rust-preventive oil (light oil unless heavy oil / VCI specified). Standard Coil ID: 508mm / 610mm; coil weight subject to mill standard.",
+    "3. Surface & Edge / Tolerance: Base quote assumes standard UE (unexposed) surface, R35 roughness, mill edge, and standard thickness tolerance. GE (+USD 30/MT), R20/R25/R29, Cut Edge (+USD 5/MT), or 1/4 JIS thickness tolerance (+USD 7/MT) will incur applicable extras.",
+    "4. Delivery & Cost Boundary: Seller's responsibility is limited to CY (Container Yard) / port terminal basis per agreed Incoterms; destination LSD (Liner Service / Destuffing charges), demurrage/detention, and import customs clearance/duties are strictly for Buyer's account.",
+    "5. Payment & Mill Schedule: Irrevocable L/C at sight to be opened within 7 banking days upon order confirmation. Production & shipment subject to N+2 mill rolling schedule."
+  ];
+  if (isEu) {
+    clauses.push("6. EU Melt & Pour & Safeguard/TRQ Disclaimer: Mill Test Certificate (MTC) confirming Taiwan origin (Melt & Pour by China Steel Corporation) will be provided in compliance with EU regulations (mandatory inspection from Oct 1, 2026). All EU Safeguard / TRQ out-of-quota duties (25%+), CBAM certificates, and any customs/tariff changes shall be strictly for Buyer's account; Seller bears no liability for quota exhaustion.");
+  } else {
+    clauses.push("6. Trade Remedies & Quota Disclaimer: Any import tariffs, Section 232, AD/CVD, or TRQ out-of-quota surcharges at destination shall be solely for Buyer's account.");
+  }
+  const text = clauses.join("\n");
+  navigator.clipboard.writeText(text).then(() => {
+    alert(`✅ 已複製英文澄清條款（${isEu ? "含歐盟 Melt & Pour MTC 及配額免責條款" : "標準外銷防呆條款"}），可直接貼入報價信！`);
+  }).catch(() => {
+    alert(text);
+  });
 }
 
 function handleBatchDragOver(e) {
@@ -9351,6 +9983,48 @@ window.__S0_NETBACK_ROWS__ = [
     extraUsd: 90,
     extraDesc: "ICMS 抵扣差 8% + 港雜內陸 ~$90",
     quotaNote: "一般港口熱冷軋配額砍 30%；優先鎖定 Manaus 自貿區（免配額）整船專船直航大單。"
+  },
+  {
+    id: "ME",
+    market: "🇦🇪 中東 (Jebel Ali / Dammam)",
+    currency: "USD",
+    localPrice: 775,
+    buyerDiscount: 25,
+    freightUsd: 62,
+    tariffDesc: "GCC 5% 基礎關稅 (無 AD)",
+    tariffType: "PCT_CIF",
+    tariffPct: 5,
+    extraUsd: 35,
+    extraDesc: "港雜與內陸轉運 ~$35",
+    quotaNote: "無配額與反傾銷障礙，適合中厚度與一般商用冷軋走量調節產能，須防中國低價盤。"
+  },
+  {
+    id: "AF",
+    market: "🇿🇦 非洲 (Durban / Lagos)",
+    currency: "USD",
+    localPrice: 820,
+    buyerDiscount: 35,
+    freightUsd: 88,
+    tariffDesc: "10% 進口關稅 (南非/西非均值)",
+    tariffType: "PCT_CIF",
+    tariffPct: 10,
+    extraUsd: 45,
+    extraDesc: "目的港雜費與內陸 ~$45",
+    quotaNote: "非洲基建與鍍鋅基材需求穩健，須注意信用狀保兌銀行與船期長之資金利息。"
+  },
+  {
+    id: "IN",
+    market: "🇮🇳 印度 (Mumbai / Chennai)",
+    currency: "USD",
+    localPrice: 805,
+    buyerDiscount: 30,
+    freightUsd: 55,
+    tariffDesc: "7.5% 基礎關稅 (須具 BIS 認證)",
+    tariffType: "PCT_CIF",
+    tariffPct: 7.5,
+    extraUsd: 40,
+    extraDesc: "BIS 合規與港雜 ~$40",
+    quotaNote: "BIS 強制認證為主要門檻；汽車/精密冷軋規格具備較佳淨回推利差。"
   }
 ];
 
@@ -9470,7 +10144,10 @@ function resetS0NetBackDefaults() {
     CA: { localPrice: 1500, buyerDiscount: 120, freightUsd: 80 },
     EU: { localPrice: 915, buyerDiscount: 40, freightUsd: 80 },
     UK: { localPrice: 885, buyerDiscount: 35, freightUsd: 85 },
-    BR: { localPrice: 940, buyerDiscount: 95, freightUsd: 95 }
+    BR: { localPrice: 940, buyerDiscount: 95, freightUsd: 95 },
+    ME: { localPrice: 775, buyerDiscount: 25, freightUsd: 62 },
+    AF: { localPrice: 820, buyerDiscount: 35, freightUsd: 88 },
+    IN: { localPrice: 805, buyerDiscount: 30, freightUsd: 55 }
   };
   window.__S0_NETBACK_ROWS__.forEach(r => {
     if (defaults[r.id]) Object.assign(r, defaults[r.id]);
@@ -9488,6 +10165,39 @@ function renderS0NetBackCompass() {
     .sort((a, b) => b.netFobUsd - a.netFobUsd);
 
   window.__LAST_S0_NETBACK__ = computed;
+
+  const thermoEl = document.getElementById("s0NetBackThermometer");
+  if (thermoEl && computed.length > 0) {
+    const maxFob = Math.max(...computed.map(x => x.netFobUsd), 1);
+    const minFob = Math.min(...computed.map(x => x.netFobUsd), 0);
+    const span = Math.max(100, maxFob - Math.min(minFob, 450));
+    const baseFloor = Math.min(minFob - 40, 450);
+    thermoEl.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <span class="font-extrabold text-slate-900">🌡️ 遠洋 Net-Back 套利溫度計（扣費後回推高雄 FOB 淨利排行）</span>
+        <span class="text-[11px] text-slate-500">最高 <b class="text-emerald-700">$${computed[0].netFobUsd}</b> vs 最低 <b class="text-rose-700">$${computed[computed.length - 1].netFobUsd}</b>（價差 <b>$${computed[0].netFobUsd - computed[computed.length - 1].netFobUsd}/MT</b>）</span>
+      </div>
+      <div class="space-y-1.5">
+        ${computed.map((r, idx) => {
+          const pct = Math.max(12, Math.min(100, Math.round(((r.netFobUsd - baseFloor) / (maxFob - baseFloor)) * 100)));
+          const barGradient = idx === 0
+            ? "bg-gradient-to-r from-emerald-500 to-emerald-700"
+            : (r.netFobUsd >= 700
+              ? "bg-gradient-to-r from-blue-500 to-blue-800"
+              : (r.netFobUsd >= 620
+                ? "bg-gradient-to-r from-amber-400 to-amber-600"
+                : "bg-gradient-to-r from-rose-400 to-rose-600"));
+          return `
+            <div class="flex items-center gap-2">
+              <div class="w-36 sm:w-48 shrink-0 truncate font-bold text-slate-800 text-[11px]">#${idx + 1} ${escapeHtml(r.market)}</div>
+              <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${barGradient} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+              <div class="w-16 shrink-0 text-right font-mono font-extrabold text-slate-900">$${r.netFobUsd}</div>
+            </div>`;
+        }).join("")}
+      </div>`;
+  }
 
   tbody.innerHTML = computed.map((r, idx) => {
     const rankBadge = idx === 0
@@ -9531,10 +10241,10 @@ function copyS0NetBackTable() {
   const rows = window.__LAST_S0_NETBACK__ || [];
   if (!rows.length) return;
   const lines = [
-    "【中貿國際 P15 | 全球五大主力市場 Net-Back 淨回推高雄 FOB 套利排名】",
+    "【中貿國際 P15 | 遠洋全區 Net-Back 淨回推高雄 FOB 套利排名】",
     ...rows.map((r, i) => `${i + 1}. ${r.market}：最高淨回推 FOB $${r.netFobUsd}/MT（當地市價 ${r.currency === "EUR" ? "€" : "$"}${r.localPrice}、折讓 ${r.buyerDiscount}、海運 $${r.freightUsd}）｜${r.quotaNote}`)
   ];
-  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("✅ 已複製五大市場 Net-Back 套利比較表！")).catch(() => alert(lines.join("\n")));
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("✅ 已複製遠洋全區 Net-Back 套利比較表！")).catch(() => alert(lines.join("\n")));
 }
 
 function renderS0FreeIntelHub() {
@@ -10700,7 +11410,181 @@ window.renderS0ProactiveRoutineBar = function () {
   }
 
   bar.innerHTML = `<div class="flex flex-wrap items-center gap-2"><span class="font-extrabold text-indigo-950">⏰ 例行節奏引擎：</span>${items.join("")}</div>`;
+  if (typeof window.renderS0DailyRoutineCards === "function") window.renderS0DailyRoutineCards();
+  if (typeof window.renderS0DeadlinesPanel === "function") window.renderS0DeadlinesPanel();
 };
+
+// ==================== 🗓️ S-0 Daily Routine 三段節奏卡 ＋ ⏳ 關鍵死線倒數 (V6.51 Phase B) ====================
+function getS0RoutineStorageKey() {
+  return `p15_s0_daily_routine_${new Date().toISOString().slice(0, 10)}`;
+}
+
+window.toggleS0RoutineStep = function (stepId) {
+  const key = getS0RoutineStorageKey();
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) { state = {}; }
+  state[stepId] = !state[stepId];
+  localStorage.setItem(key, JSON.stringify(state));
+  window.renderS0DailyRoutineCards();
+};
+
+window.renderS0DailyRoutineCards = function () {
+  const box = document.getElementById("s0DailyRoutineCards");
+  if (!box) return;
+  const key = getS0RoutineStorageKey();
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) { state = {}; }
+
+  const steps = [
+    {
+      id: "open_0830",
+      time: "08:30 開盤",
+      title: "5 分鐘掃匯率價差與早報",
+      desc: "刷新即時匯率連動 A-4，掃描第 3 層早報與 B-3 鋼市異動。",
+      btnHtml: `<button type="button" onclick="fetchLiveExchangeRates(true)" class="px-2 py-0.5 rounded bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold">🔄 刷匯率</button>`
+    },
+    {
+      id: "mid_day",
+      time: "盤中實戰",
+      title: "A-3 批次報價＋萬能投遞箱",
+      desc: "使用 A-3 AI 拆解與入單防呆體檢；會議/行情隨手丟入投遞箱。",
+      btnHtml: `<button type="button" onclick="switchView('calc-batch')" class="px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold">A-3 試算</button> <button type="button" onclick="openOmniRouterModal()" class="px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold">⚡ 投遞箱</button>`
+    },
+    {
+      id: "close_1700",
+      time: "17:00 收盤",
+      title: "備份 P15_Master_DB.json",
+      desc: "確認大資料庫異動歸零，匯出 Master DB 並發布最新戰情。",
+      btnHtml: `<button type="button" onclick="openMasterDbSyncModal()" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold">💾 同步備份</button>`
+    }
+  ];
+
+  const doneCount = steps.filter(s => Boolean(state[s.id])).length;
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-blue-900 text-white font-extrabold text-[11px]">DAILY ROUTINE</span>
+        <h3 class="text-sm font-bold text-slate-900">⏱️ 業務日常三段節奏卡</h3>
+      </div>
+      <span class="text-[11px] font-bold ${doneCount === 3 ? "text-emerald-700" : "text-slate-500"}">今日進度：${doneCount} / 3</span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      ${steps.map(s => {
+        const checked = Boolean(state[s.id]);
+        return `
+          <div class="p-3 rounded-xl border ${checked ? "bg-emerald-50/70 border-emerald-300" : "bg-slate-50 border-slate-200"} flex flex-col justify-between gap-2 transition">
+            <div class="space-y-1">
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleS0RoutineStep('${s.id}')" class="mt-0.5 rounded border-slate-400 text-emerald-600" />
+                <div>
+                  <div class="text-[10px] font-black ${checked ? "text-emerald-700" : "text-indigo-700"}">${escapeHtml(s.time)}</div>
+                  <div class="font-extrabold text-slate-900 ${checked ? "line-through text-slate-500" : ""}">${escapeHtml(s.title)}</div>
+                </div>
+              </label>
+              <p class="text-[11px] text-slate-600 leading-snug">${escapeHtml(s.desc)}</p>
+            </div>
+            <div class="flex flex-wrap gap-1 pt-1 border-t border-slate-200/70 text-[10px]">${s.btnHtml}</div>
+          </div>`;
+      }).join("")}
+    </div>`;
+};
+
+const P15_MILL_LOCK_KEY = "p15_s0_mill_lock_date_v1";
+
+window.updateS0MillLockDate = function (val) {
+  if (val) localStorage.setItem(P15_MILL_LOCK_KEY, val);
+  window.renderS0DeadlinesPanel();
+};
+
+window.renderS0DeadlinesPanel = function () {
+  const box = document.getElementById("s0DeadlinesPanel");
+  if (!box) return;
+  const now = new Date();
+
+  const millLockDate = localStorage.getItem(P15_MILL_LOCK_KEY) || "2026-12-25";
+  const millDays = typeof daysUntilDateStr === "function" ? daysUntilDateStr(millLockDate) : 0;
+
+  // 下一季歐盟配額切換日 (1/1, 4/1, 7/1, 10/1)
+  const y = now.getFullYear();
+  const qDates = [`${y}-01-01`, `${y}-04-01`, `${y}-07-01`, `${y}-10-01`, `${y + 1}-01-01`];
+  const nextEuReset = qDates.find(d => (daysUntilDateStr(d) ?? -1) >= 0) || `${y + 1}-01-01`;
+  const euResetDays = daysUntilDateStr(nextEuReset);
+
+  // 國際 AISI (下週一) & MSCI (每月 15 日)
+  const dayOfWeek = now.getDay();
+  const daysToMon = dayOfWeek === 1 ? 0 : (8 - dayOfWeek) % 7;
+  const nextMsci = new Date(y, now.getDate() <= 15 ? now.getMonth() : now.getMonth() + 1, 15);
+  const daysToMsci = Math.max(0, Math.ceil((nextMsci.getTime() - now.getTime()) / 86400000));
+
+  // 每日 12:00 鋼鐵公會自由額度申請倒數
+  const noonTarget = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0);
+  let noonLabel = "";
+  if (now.getTime() >= noonTarget.getTime()) {
+    noonTarget.setDate(noonTarget.getDate() + 1);
+    noonLabel = "今日 12:00 已過，距明日";
+  } else {
+    noonLabel = "距今日 12:00 截止";
+  }
+  const diffSec = Math.max(0, Math.floor((noonTarget.getTime() - now.getTime()) / 1000));
+  const hh = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+  const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+
+  const cbamCertDays = daysUntilDateStr("2027-02-01");
+  const cbamReportDays = daysUntilDateStr("2027-09-30");
+
+  const pillCls = (d) => d <= 3 ? "bg-rose-600 text-white" : (d <= 14 ? "bg-amber-400 text-slate-950" : "bg-slate-200 text-slate-800");
+
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-rose-700 text-white font-extrabold text-[11px]">DEADLINES</span>
+        <h3 class="text-sm font-bold text-slate-900">⏳ 關鍵死線倒數</h3>
+      </div>
+      <span class="text-[10px] text-slate-500">公會自由額度：${noonLabel} <b class="font-mono text-rose-700">${hh}:${mm}</b></span>
+    </div>
+    <div class="space-y-1.5 text-[11px]">
+      <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="font-bold text-slate-800 truncate">🏭 廠內盤價與鎖單日</span>
+          <input type="date" value="${escapeHtml(millLockDate)}" onchange="updateS0MillLockDate(this.value)" class="text-[10px] border border-slate-300 rounded px-1 py-0.5 bg-white" />
+        </div>
+        <span class="px-2 py-0.5 rounded-full font-mono font-black shrink-0 ${pillCls(millDays ?? 99)}">D-${Math.max(0, millDays ?? 0)} 天</span>
+      </div>
+      <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
+        <span class="font-bold text-slate-800">📊 國際 AISI (每週一) / MSCI (每月15日)</span>
+        <span class="font-mono font-bold text-indigo-900 shrink-0">AISI D-${daysToMon} ｜ MSCI D-${daysToMsci}</span>
+      </div>
+      <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
+        <span class="font-bold text-slate-800">🇪🇺 歐盟配額切換日 (${nextEuReset})</span>
+        <span class="px-2 py-0.5 rounded-full font-mono font-black shrink-0 ${pillCls(euResetDays ?? 99)}">D-${Math.max(0, euResetDays ?? 0)} 天</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-1">
+          <span class="font-bold text-emerald-950 truncate" title="2027/02/01 CBAM 憑證開賣">🌿 CBAM 憑證開賣</span>
+          <span class="font-mono font-black text-emerald-800 shrink-0">D-${Math.max(0, cbamCertDays ?? 0)}</span>
+        </div>
+        <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-1">
+          <span class="font-bold text-emerald-950 truncate" title="2027/09/30 CBAM 首次年度申報">📑 CBAM 首年申報</span>
+          <span class="font-mono font-black text-emerald-800 shrink-0">D-${Math.max(0, cbamReportDays ?? 0)}</span>
+        </div>
+      </div>
+    </div>`;
+};
+
+if (!window.__S0_DEADLINES_TIMER__) {
+  window.__S0_DEADLINES_TIMER__ = setInterval(() => {
+    if (typeof window.renderS0DeadlinesPanel === "function") window.renderS0DeadlinesPanel();
+  }, 30000);
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    if (typeof window.renderS0DailyRoutineCards === "function") window.renderS0DailyRoutineCards();
+    if (typeof window.renderS0DeadlinesPanel === "function") window.renderS0DeadlinesPanel();
+  });
+} else {
+  if (typeof window.renderS0DailyRoutineCards === "function") window.renderS0DailyRoutineCards();
+  if (typeof window.renderS0DeadlinesPanel === "function") window.renderS0DeadlinesPanel();
+}
 
 // ==================== ⚡ 萬能情報投遞箱 AI 結構化拆解引擎 (V6.49-D) ====================
 window.__OMNI_ROUTER_IMAGE__ = null;
