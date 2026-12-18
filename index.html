@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.50 (Security Hardened)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.51 (Security Hardened)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -35,7 +35,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.50 (Security Hardened) 全站防呆收斂＋雙表別名對映＋第3層自動情報中樞</p>
+        <p class="text-xs text-slate-500">V6.51 (Security Hardened) 三端破快取同步＋S-0早報中樞＋Spotlight搜尋</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -62,14 +62,16 @@
   <div id="appContainer" class="hidden">
     <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div>
+        <div class="min-w-0">
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide">外銷決策與市調戰情平台 <span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded ml-1">V6.50 (Security Hardened)</span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.51 (Security Hardened)</span></h1>
+          <div id="headerSyncStatusBadge" class="text-[11px] text-blue-100/90 mt-1 flex flex-wrap items-center gap-1.5">☁️ 雲端：讀取中... ｜ 💻 本機：同步中...</div>
         </div>
-        <div class="flex items-center gap-2 w-full md:w-auto">
-          <div class="flex items-center gap-1.5 w-full md:w-80">
-            <input id="globalSearch" type="text" placeholder="全站搜尋：客戶、國家、競品、待辦..." class="w-full px-3 py-1.5 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
-            <button onclick="clearSearch()" class="px-2.5 py-1.5 text-xs bg-blue-800 hover:bg-blue-700 rounded-lg whitespace-nowrap">清除</button>
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <div class="relative flex items-center gap-1.5 w-full md:w-80">
+            <input id="globalSearch" type="text" autocomplete="off" placeholder="全站 Spotlight 搜尋：客戶、行情、配額、地圖..." class="w-full px-3 py-1.5 rounded-lg text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <button onclick="clearSearch()" class="px-2.5 py-1.5 text-xs bg-blue-800 hover:bg-blue-700 rounded-lg whitespace-nowrap shrink-0">清除</button>
+            <div id="globalSpotlightDropdown" class="hidden absolute left-0 top-full mt-1.5 w-full md:w-[440px] bg-white text-slate-900 border border-slate-300 rounded-xl shadow-2xl z-[1200] max-h-96 overflow-y-auto text-xs"></div>
           </div>
           <button onclick="openOmniRouterModal()" title="貼上任意情報、會議紀錄或日報，一鍵多點分流寫入各模組" class="px-2.5 py-1.5 text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-lg whitespace-nowrap shadow-sm">⚡ 萬能情報投遞箱</button>
           <button onclick="openMasterDbSyncModal()" title="綁定本機或 Google Drive P15_Master_DB.json 自動直寫與匯出還原" class="relative px-2.5 py-1.5 text-xs bg-indigo-700 hover:bg-indigo-600 text-white font-semibold rounded-lg whitespace-nowrap shadow-sm">💾 大資料庫同步<span id="masterDbDirtyBadge" class="hidden -top-1.5 -right-1.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-orange-600 text-white text-[10px] font-black items-center justify-center shadow">0</span></button>
@@ -83,8 +85,7 @@
     <div id="publishBar" class="hidden bg-amber-100 border-b border-amber-300 text-amber-950 px-4 py-2.5 sticky top-[60px] z-20">
       <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 text-xs">
         <div class="flex items-center gap-2 font-semibold">
-          <span class="inline-block w-2 h-2 rounded-full bg-amber-600 animate-ping"></span>
-          <span>本機草稿已修改，尚未寫回 data/db.json</span>
+          <span>⚠️ 本機草稿已修改，尚未寫回 data/db.json</span>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="discardDraft()" class="px-2.5 py-1 bg-white border border-amber-400 rounded hover:bg-amber-50">還原為線上版</button>
@@ -189,14 +190,14 @@
         </div>
 
         <!-- 🚦 S-0 頂部紅綠燈行動預警列 (V6.49-B) -->
-        <div id="s0TrafficAlertBar" class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex flex-wrap items-center gap-2" id="s0TrafficAlertPills"></div>
-          <div class="flex flex-col items-end gap-1 shrink-0">
-            <div class="flex items-center gap-2">
-              <span id="s0LiveFxBadge" class="text-[11px] font-mono text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">匯率快取載入中...</span>
-              <button type="button" id="s0FxRefreshBtn" onclick="fetchLiveExchangeRates(true)" class="px-2.5 py-1 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg text-[11px] shadow-sm">🔄 刷新匯率並連動 A-4</button>
+        <div id="s0TrafficAlertBar" class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs max-w-full overflow-hidden">
+          <div class="flex flex-wrap items-center gap-2 max-w-full" id="s0TrafficAlertPills"></div>
+          <div class="flex flex-col items-start sm:items-end gap-1 w-full sm:w-auto max-w-full">
+            <div class="flex flex-wrap items-center gap-2 max-w-full">
+              <span id="s0LiveFxBadge" class="text-[11px] font-mono text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 break-words max-w-full">匯率快取載入中...</span>
+              <button type="button" id="s0FxRefreshBtn" onclick="fetchLiveExchangeRates(true)" class="px-2.5 py-1 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg text-[11px] shadow-sm whitespace-nowrap shrink-0">🔄 刷新匯率並連動 A-4</button>
             </div>
-            <div id="s0FxFeedbackLine" class="text-[11px] font-semibold text-slate-500"></div>
+            <div id="s0FxFeedbackLine" class="text-[11px] font-semibold text-slate-500 break-words max-w-full"></div>
           </div>
         </div>
 
@@ -209,8 +210,11 @@
         <!-- 第一之二區：B-3 自動餵送雷達（交期溫度計／AISI／ETS）＋ AI 情報提煉牆 ＋ B-2 本季快照 (V6.49-B) -->
         <div id="s0CockpitIntelligenceRow" class="grid grid-cols-1 lg:grid-cols-12 gap-4"></div>
 
+        <!-- 第 3 層每日早報固定卡片區 (data/daily_news.json) -->
+        <div id="s0Layer3DailyNewsCard" class="bg-white p-4 rounded-2xl shadow-sm border border-indigo-200 space-y-2.5 text-xs"></div>
+
         <!-- 第二區：全球五大市場「Net-Back 淨回推 FOB」橫向套利羅盤 -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4 max-w-full overflow-hidden">
           <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-100 pb-3">
             <div>
               <div class="flex flex-wrap items-center gap-2">
@@ -230,8 +234,8 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto rounded-xl border border-slate-200">
-            <table class="w-full text-left border-collapse text-xs">
+          <div class="w-full overflow-x-auto rounded-xl border border-slate-200">
+            <table class="min-w-[720px] w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
                   <th class="py-2.5 px-3">排名</th>
@@ -332,16 +336,8 @@
           <div id="s0WeeklyMeetingArchive" class="space-y-2.5 text-xs"></div>
         </div>
 
-        <!-- 第三區：⚡ 今日必做 Top 3 行動清單 ＋ 收折式官方查核快速捷徑列 -->
+        <!-- 第三區：收折式官方查核快速捷徑列 -->
         <div class="space-y-4">
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
-              <h3 class="text-sm font-bold text-slate-900">⚡ 今日必做 Top 3 行動清單（自動過濾過期舊訊）</h3>
-              <button type="button" onclick="switchView('tracker')" class="text-xs font-bold text-blue-800 hover:underline">查看全部 B-4 &rarr;</button>
-            </div>
-            <div id="s0TopActionList" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
-          </div>
-
           <details class="bg-white px-5 py-3 rounded-2xl shadow-sm border border-slate-200">
             <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800 select-none">
               <span class="flex flex-wrap items-center gap-2">
@@ -1687,8 +1683,8 @@
               <button type="button" onclick="focusMapRegion('SA')" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">🇧🇷 中南美與其他遠洋</button>
               <span class="mx-1 text-slate-300">|</span>
               <div class="relative inline-block z-[700]">
-                <input id="b5SidebarSearch" type="text" oninput="onB5SearchInput(this.value)" onkeydown="onB5SearchKeydown(event)" placeholder="🔎 快搜客戶 / 鋼廠 / 港口..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-[11px] bg-white w-44" />
-                <div id="b5AutocompleteDropdown" class="hidden absolute left-0 top-full mt-1 w-64 bg-white border border-slate-300 rounded-xl shadow-xl z-[1100] max-h-56 overflow-y-auto text-[11px]"></div>
+                <input id="b5SidebarSearch" type="text" autocomplete="off" onfocus="onB5SearchInput(this.value)" oninput="onB5SearchInput(this.value)" onkeydown="onB5SearchKeydown(event)" placeholder="🔎 快搜客戶 / 鋼廠 / 港口..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-[11px] bg-white w-44" />
+                <div id="b5AutocompleteDropdown" class="hidden absolute left-0 top-full mt-1 w-64 bg-white border border-slate-300 rounded-xl shadow-2xl z-[1200] max-h-56 overflow-y-auto text-[11px]"></div>
               </div>
               <select id="b5CountryFilterSelect" onchange="setB5CountryFilter(this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-white font-semibold">
                 <option value="ALL">🌐 全部國家</option>
@@ -2522,6 +2518,21 @@
     </div>
   </div>
 
+  <!-- 雲端與本機草稿衝突防護視窗 (V6.51) -->
+  <div id="syncConflictModal" class="hidden fixed inset-0 bg-slate-900/75 z-[1300] items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-amber-300 space-y-4 text-xs">
+      <div class="flex items-center gap-2 text-amber-900 font-extrabold text-sm">
+        <span>⚠️ 偵測到雲端資料較新（草稿衝突防護）</span>
+      </div>
+      <p id="syncConflictDesc" class="text-slate-700 leading-relaxed"></p>
+      <div class="grid grid-cols-1 gap-2 pt-1">
+        <button type="button" onclick="resolveSyncConflict('keep_local')" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold border border-slate-300">💻 保留本機草稿（暫不覆蓋）</button>
+        <button type="button" onclick="resolveSyncConflict('use_cloud')" class="w-full py-2 px-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold shadow-sm">☁️ 改用雲端最新版（捨棄本機草稿）</button>
+        <button type="button" onclick="resolveSyncConflict('merge_both')" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold shadow-sm">🔀 手動合併（增量保留雙方最新紀錄）</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 全域錯誤偵測與本機快取救援器 (V6.42) -->
   <div id="globalErrorBanner" class="hidden bg-red-700 text-white px-4 py-2.5 text-xs font-bold sticky top-0 z-50">
     <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
@@ -2916,7 +2927,7 @@ async function initPricingEngine() {
 
   let extData = window.__EMBEDDED_PRICING__;
   try {
-    const res = await fetch(`./data/pricing.json?t=${Date.now()}`);
+    const res = await fetch(`./data/pricing.json?t=${Date.now()}`, { cache: "no-store" });
     if (res.ok) extData = await res.json();
   } catch (e) {}
 
@@ -10303,6 +10314,73 @@ async function commitWeeklyMeetingJsonPaste() {
   }
 }
 
+function getFreshnessDotHtml(dateStr) {
+  const raw = String(dateStr || "").trim();
+  const parsed = raw ? Date.parse(raw.length <= 10 ? `${raw}T12:00:00` : raw) : NaN;
+  if (Number.isNaN(parsed)) {
+    return `<span class="inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0" title="更新時間未標註"></span>`;
+  }
+  const ageHrs = (Date.now() - parsed) / 3600000;
+  if (ageHrs <= 24) return `<span class="inline-block w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="資料新鮮：24 小時內 (${escapeHtml(raw)})"></span>`;
+  if (ageHrs <= 72) return `<span class="inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0" title="資料尚可：2–3 天內 (${escapeHtml(raw)})"></span>`;
+  return `<span class="inline-block w-2 h-2 rounded-full bg-rose-500 shrink-0" title="資料偏舊：超過 3 天 (${escapeHtml(raw)})"></span>`;
+}
+
+function renderS0DailyNewsCard() {
+  const box = document.getElementById("s0Layer3DailyNewsCard");
+  if (!box) return;
+  const daily = window.__DAILY_NEWS__;
+  if (!daily) {
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="font-extrabold text-indigo-950">📰 第 3 層每日早報（data/daily_news.json）</div>
+        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[11px]">⚠️ 尚未載入</span>
+      </div>
+      <div class="text-slate-600">目前尚未讀取到雲端自動早報（<code>data/daily_news.json</code> 可能尚未建立或網路離線），請於 GitHub Actions 執行 <code>daily_steel_intel.yml</code>。</div>
+    `;
+    return;
+  }
+  const dateLabel = daily.date || daily.updatedAt || "-";
+  const freshDot = getFreshnessDotHtml(daily.updatedAt || daily.date);
+  const cme = daily.cmeHrc || {};
+  const ore = daily.ironOre62 || {};
+  const fx = daily.fx || {};
+  const isFallback = /fallback|baseline|預設/i.test(`${cme.source || ""} ${ore.source || ""} ${daily.status || ""}`);
+  const headlines = Array.isArray(daily.headlines) ? daily.headlines.filter(Boolean) : [];
+  const statusReason = headlines.length === 0 || isFallback
+    ? `<div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-[11px]">⚠️ 目前無今日新增自動抓取新聞或正使用基準備援值（原因：尚未觸發今日 GitHub Actions 排程或外部新聞來源暫時無更新）。</div>`
+    : "";
+
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-2">
+      <div class="flex items-center gap-2 font-extrabold text-indigo-950">
+        ${freshDot}
+        <span>📰 第 3 層每日早報中心（data/daily_news.json）</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-[11px]">
+        <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-900 border border-indigo-200 font-mono">基準日：${escapeHtml(dateLabel)}</span>
+        <span class="px-2 py-0.5 rounded ${isFallback ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900"} font-bold">來源：${escapeHtml(daily.source || cme.source || "GitHub Actions")}</span>
+      </div>
+    </div>
+    ${statusReason}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
+      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="font-bold text-slate-600">CME 美熱軋期貨</div>
+        <div class="font-extrabold text-blue-950 text-sm mt-0.5">${cme.priceUsdMt ? `$${Number(cme.priceUsdMt).toLocaleString()}/MT` : "待更新"} <span class="text-[10px] font-normal text-slate-500">${cme.priceUsdSt ? `($${cme.priceUsdSt}/ST)` : ""}</span></div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="font-bold text-slate-600">SGX 鐵礦砂 62%</div>
+        <div class="font-extrabold text-emerald-900 text-sm mt-0.5">${ore.priceUsdMt ? `$${Number(ore.priceUsdMt).toLocaleString()}/MT` : "待更新"}</div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="font-bold text-slate-600">早報匯率基準</div>
+        <div class="font-extrabold text-slate-900 text-sm mt-0.5">EUR/USD ${fx.eurUsd || "-"} ｜ TWD ${fx.usdTwd || "-"}</div>
+      </div>
+    </div>
+    ${headlines.length ? `<ul class="list-disc pl-4 space-y-1 text-slate-700">${headlines.slice(0, 4).map(h => `<li>${escapeHtml(typeof h === "string" ? h : (h.title || h.summary || ""))}</li>`).join("")}</ul>` : ""}
+  `;
+}
+
 function renderExecutiveDashboard() {
   const kpiGrid = document.getElementById("s0KpiCardsGrid");
   if (!kpiGrid) return;
@@ -10329,10 +10407,14 @@ function renderExecutiveDashboard() {
   const urgentQuotes = enrichedTrackers.filter(t => t.oppType === "QUOTE_WINDOW");
   const riskItems = enrichedTrackers.filter(t => t.oppType === "RISK_GUARDRAIL");
 
+  const dotOrder = getFreshnessDotHtml(window.DB?.orderSummary?.updatedAt || window.DB?.lastUpdated);
+  const dotMarket = getFreshnessDotHtml(window.DB?.marketUpdatedAt || window.__DAILY_NEWS__?.date);
+  const dotC54 = getFreshnessDotHtml(window.DB?.c54WeeklyDate || window.DB?.lastUpdated);
+
   kpiGrid.innerHTML = `
     <div onclick="switchView('orders')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-slate-200 hover:border-blue-500 transition space-y-1.5">
       <div class="flex justify-between items-center text-xs font-bold text-blue-900">
-        <span>📦 冷軋 (CR) 接單進度</span>
+        <span class="inline-flex items-center gap-1.5">${dotOrder}<span>📦 冷軋 (CR) 接單進度</span></span>
         <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">Q4 ${escapeHtml(q4.rate || "-")}</span>
       </div>
       <div class="text-2xl font-black text-slate-950">${Number(q1.confirmed || 0).toLocaleString()} <span class="text-xs font-normal text-slate-500">/ ${Number(q1.planned || 0).toLocaleString()} MT (27Q1)</span></div>
@@ -10341,7 +10423,7 @@ function renderExecutiveDashboard() {
 
     <div onclick="switchView('policy')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-rose-200 hover:border-rose-500 transition space-y-1.5">
       <div class="flex justify-between items-center text-xs font-bold text-rose-900">
-        <span>⏳ 歐盟額度與裝船死線</span>
+        <span class="inline-flex items-center gap-1.5">${dotC54}<span>⏳ 歐盟額度與裝船死線</span></span>
         <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900">淨空間 4,198 MT</span>
       </div>
       <div class="text-2xl font-black text-rose-950">${daysToEuCustoms !== null ? `倒數 ${daysToEuCustoms} 天` : "2027/01/29"} <span class="text-xs font-normal text-slate-500">歐盟實績報關截止</span></div>
@@ -10350,7 +10432,7 @@ function renderExecutiveDashboard() {
 
     <div onclick="switchView('market')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 hover:border-emerald-500 transition space-y-1.5">
       <div class="flex justify-between items-center text-xs font-bold text-emerald-900">
-        <span>📈 美歐冷軋市價與套利窗</span>
+        <span class="inline-flex items-center gap-1.5">${dotMarket}<span>📈 美歐冷軋市價與套利窗</span></span>
         <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">美國無 AD</span>
       </div>
       <div class="text-2xl font-black text-emerald-950">$${Number(usCrPrice).toLocaleString()} <span class="text-xs font-normal text-slate-500">USD/MT (美本土 CR)</span></div>
@@ -10363,7 +10445,7 @@ function renderExecutiveDashboard() {
 
     <div onclick="switchView('tracker')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-amber-200 hover:border-amber-500 transition space-y-1.5">
       <div class="flex justify-between items-center text-xs font-bold text-amber-900">
-        <span>🎯 跨市場急件與風控雷達</span>
+        <span class="inline-flex items-center gap-1.5">${dotC54}<span>🎯 跨市場急件與風控雷達</span></span>
         <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-950">共 ${enrichedTrackers.length} 案</span>
       </div>
       <div class="text-2xl font-black text-amber-950">${urgentQuotes.length} <span class="text-xs font-normal text-slate-500">案立即搶單窗口</span></div>
@@ -10371,27 +10453,7 @@ function renderExecutiveDashboard() {
     </div>
   `;
 
-  const topActBox = document.getElementById("s0TopActionList");
-  if (topActBox) {
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const activeItems = enrichedTrackers.filter(t => !t.expired && (!t.dueDate || t.dueDate >= todayStr));
-    const top3 = (activeItems.length > 0 ? activeItems : enrichedTrackers).slice(0, 3);
-    topActBox.innerHTML = top3.map((t, i) => `
-      <div class="p-3 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 transition space-y-1.5 flex flex-col justify-between">
-        <div class="flex items-start gap-2">
-          <input type="checkbox" onclick="event.stopPropagation(); this.closest('.rounded-xl').classList.toggle('opacity-50');" class="mt-0.5 rounded text-emerald-700" title="標記完成" />
-          <div onclick="jumpToCustomerFromB4('${escapeHtml((t.customer || "").replace(/'/g, ""))}')" class="cursor-pointer flex-1 min-w-0">
-            <div class="flex justify-between items-center gap-1">
-              <span class="font-extrabold text-blue-950 truncate">${i + 1}. [${escapeHtml(t.region || "")}] ${escapeHtml(t.customer || "")}</span>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 shrink-0">${escapeHtml(t.estVolume || "")}</span>
-            </div>
-            <div class="text-slate-700 leading-snug line-clamp-2 mt-1">${escapeHtml(t.title || "")}</div>
-          </div>
-        </div>
-      </div>
-    `).join("");
-  }
-
+  renderS0DailyNewsCard();
   renderS0TrafficAlertBar();
   renderS0CockpitIntelligenceRow();
   renderS0NetBackCompass();
@@ -11244,6 +11306,115 @@ async function sha256Hex(text) {
     .join("");
 }
 
+function applyDeepLinkTabFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const tab = (params.get("tab") || "").trim().toLowerCase();
+    if (!tab) return;
+    const map = {
+      "s0": "exec", "exec": "exec",
+      "a1": "calc", "calc": "calc",
+      "a2": "calc-eu", "calc-eu": "calc-eu",
+      "a3": "calc-batch", "calc-batch": "calc-batch",
+      "a4": "calc-ddp", "calc-ddp": "calc-ddp",
+      "b1": "customers", "customers": "customers",
+      "b2": "orders", "orders": "orders",
+      "b3": "market", "market": "market",
+      "b4": "tracker", "tracker": "tracker",
+      "b5": "map", "map": "map",
+      "c1": "policy", "policy": "policy",
+      "c2": "c2-visits", "c2-visits": "c2-visits"
+    };
+    const targetView = map[tab];
+    if (targetView) switchView(targetView);
+  } catch (e) {}
+}
+
+function updateHeaderSyncStatusBadge() {
+  const el = document.getElementById("headerSyncStatusBadge");
+  if (!el) return;
+  const cloudTime = window.__P15_CLOUD_META__?.updatedAt || window.DB?.lastUpdated || "-";
+  const hasDraft = Boolean(localStorage.getItem("p15_db_draft"));
+  const isMobileRo = window.innerWidth < 768 && !window.__P15_MOBILE_EDIT_UNLOCKED__;
+  const localLabel = hasDraft
+    ? `<span class="text-amber-300 font-bold">💻 本機：有未存草稿</span>`
+    : `<span class="text-emerald-300 font-bold">💻 本機：已同步</span>`;
+  const mobileBadge = isMobileRo
+    ? `<button type="button" onclick="window.__P15_MOBILE_EDIT_UNLOCKED__=true; updateHeaderSyncStatusBadge();" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] text-amber-200">📱 手機唯讀檢視（點此解鎖編輯）</button>`
+    : "";
+  el.innerHTML = `<span>☁️ 雲端：${escapeHtml(String(cloudTime).slice(0, 16))}</span><span>｜</span>${localLabel}${mobileBadge ? `<span>｜</span>${mobileBadge}` : ""}`;
+}
+
+function openSyncConflictModal(cloudTs, draftTs) {
+  const desc = document.getElementById("syncConflictDesc");
+  if (desc) {
+    desc.innerHTML = `雲端 <code>data/db.json</code> 更新時間（<b>${escapeHtml(cloudTs)}</b>）新於本機未儲存草稿（<b>${escapeHtml(draftTs || "未知")}</b>）。請選擇處理方式：`;
+  }
+  const modal = document.getElementById("syncConflictModal");
+  if (modal) {
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
+}
+
+function resolveSyncConflict(action) {
+  const modal = document.getElementById("syncConflictModal");
+  if (modal) {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+  const cloudDb = window.__P15_PENDING_CLOUD_DB__;
+  if (action === "use_cloud") {
+    localStorage.removeItem("p15_db_draft");
+    document.getElementById("publishBar")?.classList.add("hidden");
+    if (cloudDb) {
+      window.DB = cloudDb;
+      renderAllViews();
+    } else {
+      loadDatabaseAndRender();
+    }
+    if (typeof showP15Toast === "function") showP15Toast("✅ 已切換為雲端最新版");
+  } else if (action === "merge_both") {
+    if (cloudDb && typeof mergeMasterDatabase === "function") {
+      mergeMasterDatabase(window.DB, cloudDb);
+      renderAllViews();
+      if (typeof showP15Toast === "function") showP15Toast("✅ 已增量合併雲端與本機紀錄");
+    }
+  } else {
+    if (typeof showP15Toast === "function") showP15Toast("💻 已保留本機草稿");
+  }
+  updateHeaderSyncStatusBadge();
+}
+
+let __lastForegroundSyncCheckTs = 0;
+async function checkCloudSyncOnForeground() {
+  if (document.visibilityState !== "visible") return;
+  if (Date.now() - __lastForegroundSyncCheckTs < 15000) return;
+  __lastForegroundSyncCheckTs = Date.now();
+  try {
+    const res = await fetch(`./data/db.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const cloudDb = await res.json();
+    const newTs = cloudDb?.updatedAt || cloudDb?.lastUpdated || cloudDb?.marketUpdatedAt || "";
+    const curTs = window.__P15_CLOUD_META__?.updatedAt || "";
+    loadLayer3DailyNews();
+    if (newTs && curTs && String(newTs) > String(curTs)) {
+      window.__P15_PENDING_CLOUD_DB__ = cloudDb;
+      window.__P15_CLOUD_META__ = { updatedAt: newTs, syncedAt: new Date().toLocaleTimeString("zh-TW", { hour12: false }) };
+      if (!localStorage.getItem("p15_db_draft")) {
+        window.DB = Object.assign({}, window.DB || {}, cloudDb);
+        renderAllViews();
+        if (typeof showP15Toast === "function") showP15Toast(`✅ 已同步雲端最新版（${newTs}）`);
+      } else {
+        openSyncConflictModal(newTs, window.DB?.updatedAt || "");
+      }
+      updateHeaderSyncStatusBadge();
+    }
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", checkCloudSyncOnForeground);
+window.addEventListener("resize", () => { if (typeof updateHeaderSyncStatusBadge === "function") updateHeaderSyncStatusBadge(); });
+
 function unlockAppAndLoad() {
   const overlay = document.getElementById("loginOverlay");
   if (overlay) {
@@ -11251,7 +11422,7 @@ function unlockAppAndLoad() {
     overlay.classList.remove("flex");
   }
   document.getElementById("appContainer")?.classList.remove("hidden");
-  loadDatabaseAndRender();
+  loadDatabaseAndRender().then(() => applyDeepLinkTabFromUrl());
 }
 
 async function handleLogin(e) {
@@ -11329,9 +11500,13 @@ async function loadDatabaseAndRender() {
   let baseDb = null;
 
   try {
-    const res = await fetch(`./data/db.json?t=${Date.now()}`);
+    const res = await fetch(`./data/db.json?t=${Date.now()}`, { cache: "no-store" });
     if (res.ok) {
       baseDb = await res.json();
+      window.__P15_CLOUD_META__ = {
+        updatedAt: baseDb?.updatedAt || baseDb?.lastUpdated || baseDb?.marketUpdatedAt || "",
+        syncedAt: new Date().toLocaleTimeString("zh-TW", { hour12: false })
+      };
     }
   } catch (err) {
     console.warn("讀取 data/db.json 失敗，改用內嵌基準資料庫:", err);
@@ -11372,6 +11547,12 @@ async function loadDatabaseAndRender() {
   if (draftRaw) {
     try {
       const draftObj = JSON.parse(draftRaw);
+      const cloudTs = window.__P15_CLOUD_META__?.updatedAt || "";
+      const draftTs = draftObj?.updatedAt || draftObj?.lastUpdated || "";
+      if (cloudTs && draftTs && String(cloudTs) > String(draftTs) && typeof openSyncConflictModal === "function") {
+        window.__P15_PENDING_CLOUD_DB__ = baseDb;
+        openSyncConflictModal(cloudTs, draftTs);
+      }
       mergedDb = typeof deepMergeDatabases === "function"
         ? deepMergeDatabases(mergedDb, draftObj)
         : Object.assign({}, mergedDb, draftObj);
@@ -11380,12 +11561,13 @@ async function loadDatabaseAndRender() {
   }
 
   window.DB = mergedDb;
+  if (typeof updateHeaderSyncStatusBadge === "function") updateHeaderSyncStatusBadge();
   renderAllViews();
 }
 
 async function loadLayer3DailyNews() {
   try {
-    const res = await fetch(`./data/daily_news.json?t=${Date.now()}`);
+    const res = await fetch(`./data/daily_news.json?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) return;
     const daily = await safeReadResponseJson(res, "讀取第 3 層每日早報");
     if (!daily || typeof daily !== "object") return;
@@ -11410,8 +11592,10 @@ async function loadLayer3DailyNews() {
       };
     }
     if (typeof updateS0FxBadgeDisplay === "function") updateS0FxBadgeDisplay();
+    if (typeof renderS0DailyNewsCard === "function") renderS0DailyNewsCard();
   } catch (e) {
     console.warn("第 3 層 daily_news.json 載入略過:", e);
+    if (typeof renderS0DailyNewsCard === "function") renderS0DailyNewsCard();
   }
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadLayer3DailyNews);
@@ -11498,7 +11682,60 @@ function setRegionFilter(region) {
 function clearSearch() {
   const el = document.getElementById("globalSearch");
   if (el) el.value = "";
+  document.getElementById("globalSpotlightDropdown")?.classList.add("hidden");
   renderAllViews();
+}
+
+function renderGlobalSpotlight(query) {
+  const dd = document.getElementById("globalSpotlightDropdown");
+  if (!dd) return;
+  const q = String(query || "").trim().toLowerCase().replace(/\s+/g, " ");
+  if (!q) {
+    dd.classList.add("hidden");
+    dd.innerHTML = "";
+    return;
+  }
+  const db = window.DB || {};
+  const sections = [];
+  const custHits = (db.customers || []).filter(c => `${c.company || ""} ${c.country || ""} ${c.region || ""} ${c.grades || ""}`.toLowerCase().includes(q)).slice(0, 4);
+  if (custHits.length) {
+    sections.push({
+      label: "👥 客戶資料庫 (B-1)",
+      items: custHits.map(c => ({ title: c.company || "-", sub: `${c.region || ""} ${c.country || ""}｜${c.grades || ""}`, action: `switchView('customers');` }))
+    });
+  }
+  const priceHits = (db.competitors || []).filter(p => `${p.mill || ""} ${p.country || ""} ${p.product || ""} ${p.price || ""}`.toLowerCase().includes(q)).slice(0, 4);
+  if (priceHits.length) {
+    sections.push({
+      label: "📊 市場行情 (B-3)",
+      items: priceHits.map(p => ({ title: p.mill || "-", sub: `${p.country || ""}｜${p.product || ""}｜${p.price || ""}`, action: `switchView('market');` }))
+    });
+  }
+  const c54Hits = (db.c54Cases || []).filter(x => `${x.country || ""} ${x.product || ""} ${x.summary || ""}`.toLowerCase().includes(q)).slice(0, 3);
+  if (c54Hits.length) {
+    sections.push({
+      label: "🛡️ 貿易救濟與配額 (C-1)",
+      items: c54Hits.map(x => ({ title: `${x.country || ""}｜${x.product || ""}`, sub: x.summary || "", action: `switchView('policy');` }))
+    });
+  }
+  const trkHits = (db.trackers || []).filter(t => `${t.customer || ""} ${t.title || ""} ${t.region || ""}`.toLowerCase().includes(q)).slice(0, 3);
+  if (trkHits.length) {
+    sections.push({
+      label: "🎯 商機與待辦 (B-4)",
+      items: trkHits.map(t => ({ title: `${t.customer || ""}｜${t.title || ""}`, sub: `${t.region || ""}｜${t.status || ""}`, action: `switchView('tracker');` }))
+    });
+  }
+  if (sections.length === 0) {
+    dd.innerHTML = `<div class="p-3 text-slate-500 text-center">找不到「${escapeHtml(query)}」的相關結果</div>`;
+  } else {
+    dd.innerHTML = sections.map(sec => `
+      <div class="border-b border-slate-100 last:border-0">
+        <div class="px-3 py-1 bg-slate-50 text-[10px] font-extrabold text-slate-600">${sec.label}</div>
+        ${sec.items.map(it => `<button type="button" onclick="${it.action} document.getElementById('globalSpotlightDropdown')?.classList.add('hidden');" class="w-full text-left px-3 py-1.5 hover:bg-blue-50 transition block"><div class="font-bold text-slate-900 truncate">${escapeHtml(it.title)}</div><div class="text-[10px] text-slate-500 truncate">${escapeHtml(it.sub)}</div></button>`).join("")}
+      </div>
+    `).join("");
+  }
+  dd.classList.remove("hidden");
 }
 
 function matchesGlobalFilter(obj, regionField) {
@@ -14432,18 +14669,25 @@ window.jumpFromB5ToC2 = function (custHint) {
   }, 60);
 };
 
+window.__B5_IME_COMPOSING__ = false;
 window.onB5SearchInput = function (val) {
-  renderMapMarkers();
+  if (window.__B5_IME_COMPOSING__) return;
+  if (typeof renderMapMarkers === "function" && leafletMap) renderMapMarkers();
   const dd = document.getElementById("b5AutocompleteDropdown");
-  if (!dd) return;
-  const q = String(val || "").trim().toLowerCase();
-  if (!q) { dd.classList.add("hidden"); dd.innerHTML = ""; return; }
+  const rawQ = String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
+  if (!rawQ) {
+    if (dd) { dd.classList.add("hidden"); dd.innerHTML = ""; }
+    return;
+  }
   const matches = [];
   window.__B5_MARKER_REGISTRY__.forEach((valObj, key) => {
-    if (`${valObj.title} ${valObj.sub}`.toLowerCase().includes(q)) {
+    const d = valObj.drawerItem || {};
+    const hay = `${valObj.title || ""} ${valObj.sub || ""} ${d.country || ""} ${d.region || ""} ${key || ""}`.toLowerCase().replace(/\s+/g, " ");
+    if (hay.includes(rawQ)) {
       matches.push({ key, ...valObj });
     }
   });
+  if (!dd) return;
   if (matches.length === 0) {
     dd.innerHTML = `<div class="p-2 text-slate-400">無符合據點</div>`;
   } else {
@@ -14629,6 +14873,10 @@ function renderMapMarkers() {
       portRendered++;
     });
   }
+
+  points.forEach(pt => {
+    window.__B5_MARKER_REGISTRY__.set(pt.regKey, { marker: null, lat: pt.lat, lng: pt.lng, kind: pt.kind, title: pt.title, sub: pt.sub, isEaf: pt.isEaf, isNewExp: pt.isNewExp, drawerItem: pt.drawerItem });
+  });
 
   // 原生視窗網格聚合演算（縮遠時顯示數字氣泡，懸停才顯示標籤，不堆疊文字）
   const cellDeg = zoom <= 2 ? 16 : (zoom === 3 ? 9 : 4.5);
@@ -15016,9 +15264,13 @@ function saveDraftToLocal() {
   if (window.DB && !Array.isArray(window.DB.cmeHrcForward)) {
     window.DB.cmeHrcForward = [];
   }
+  if (window.DB) {
+    window.DB.updatedAt = new Date().toISOString();
+  }
   localStorage.setItem("p15_db_draft", JSON.stringify(window.DB));
   document.getElementById("publishBar")?.classList.remove("hidden");
   if (typeof markMasterDbDirty === "function") markMasterDbDirty();
+  if (typeof updateHeaderSyncStatusBadge === "function") updateHeaderSyncStatusBadge();
 }
 
 function discardDraft() {
@@ -15048,7 +15300,7 @@ function openPublishModal() {
 async function ensureBaseDbLoadedBeforeMerge() {
   if (!Array.isArray(window.DB?.customers) || window.DB.customers.length === 0) {
     try {
-      const res = await fetch(`./data/db.json?t=${Date.now()}`);
+      const res = await fetch(`./data/db.json?t=${Date.now()}`, { cache: "no-store" });
       if (res.ok) {
         const remoteDb = await safeReadResponseJson(res, "預先讀取線上資料庫");
         window.DB = Object.assign({}, remoteDb, window.DB);
@@ -15528,7 +15780,28 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   const searchEl = document.getElementById("globalSearch");
   if (searchEl) {
-    searchEl.addEventListener("input", () => renderAllViews());
+    searchEl.addEventListener("input", (e) => {
+      renderGlobalSpotlight(e.target.value);
+      renderAllViews();
+    });
+    searchEl.addEventListener("focus", (e) => {
+      if (e.target.value.trim()) renderGlobalSpotlight(e.target.value);
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const gEl = document.getElementById("globalSearch");
+    const gDd = document.getElementById("globalSpotlightDropdown");
+    if (gEl && gDd && !gEl.contains(e.target) && !gDd.contains(e.target)) {
+      gDd.classList.add("hidden");
+    }
+  });
+  const b5El = document.getElementById("b5SidebarSearch");
+  if (b5El) {
+    b5El.addEventListener("compositionstart", () => { window.__B5_IME_COMPOSING__ = true; });
+    b5El.addEventListener("compositionend", (e) => {
+      window.__B5_IME_COMPOSING__ = false;
+      onB5SearchInput(e.target.value);
+    });
   }
   // 檢查同一分頁 sessionStorage 或 7 天內之登入記憶；未驗證時保持登入遮罩顯示
   const hasSessionAuth = sessionStorage.getItem(P15_SESSION_AUTH_KEY) === "1";

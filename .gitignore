@@ -8,8 +8,11 @@ backup_v6.47/
 backup_v6.48/
 backup_v6.49a/
 backup_v6.49b/
+backup_v6.49c/
+backup_v6.49d/
+backup_v6.50/
 backup_*/
 *.bak
 *Master_DB*.json
-.env
+.env*
 .DS_Store
