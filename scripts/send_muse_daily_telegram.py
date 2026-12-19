@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Send data/muse_daily.json (schema v1.1) to Telegram.
+
+Usage:
+  python scripts/send_muse_daily_telegram.py [--dry-run] [path/to/muse_daily.json]
+
+Env (GitHub Actions secrets):
+  TELEGRAM_BOT_TOKEN  required unless --dry-run
+  TELEGRAM_CHAT_ID    required unless --dry-run
+
+Design notes:
+  - Stdlib only (urllib), no pip installs needed in Actions.
+  - Validates the v1.1 fields Chang specified before sending; fails loudly
+    instead of pushing a malformed message.
+  - Splits messages at line boundaries to stay under Telegram's 4096-char cap.
+"""
+import argparse
+import html
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+
+SENTIMENT_ICON = {"bullish": "🟢", "bearish": "🔴", "neutral": "⚪"}
+SIGNAL_ICON = {"green": "🟢", "yellow": "🟡", "red": "🔴"}
+SIGNAL_ORDER = {"red": 0, "yellow": 1, "green": 2}
+MAX_CHUNK = 3800
+
+
+def esc(text):
+    return html.escape(str(text or ""), quote=False)
+
+
+def validate(data):
+    errors = []
+    if not data.get("date"):
+        errors.append("missing top-level `date`")
+    highlights = data.get("highlights")
+    if not isinstance(highlights, list) or not highlights:
+        errors.append("`highlights` must be a non-empty list")
+    else:
+        for i, h in enumerate(highlights, 1):
+            for field in ("title", "impact", "sentiment", "en_ammo"):
+                if not h.get(field):
+                    errors.append(f"highlights[{i}] missing `{field}`")
+            if h.get("sentiment") not in SENTIMENT_ICON:
+                errors.append(f"highlights[{i}] sentiment not in bullish/bearish/neutral")
+    remedies = data.get("trade_remedies")
+    if not isinstance(remedies, list):
+        errors.append("`trade_remedies` must be a list")
+    else:
+        for i, r in enumerate(remedies, 1):
+            for field in ("importing_country", "target_countries", "product", "stage", "taiwan_signal"):
+                if r.get(field) in (None, "", []):
+                    errors.append(f"trade_remedies[{i}] missing `{field}`")
+            if r.get("taiwan_signal") not in SIGNAL_ICON:
+                errors.append(f"trade_remedies[{i}] taiwan_signal not in green/yellow/red")
+    return errors
+
+
+def build_lines(data):
+    lines = []
+    date = esc(data.get("date", ""))
+    through = esc(data.get("data_through", ""))
+    lines.append(f"📊 <b>鋼鐵市場早報 {date}</b>" + (f"（資料至 {through}）" if through else ""))
+    lines.append("")
+
+    highlights = sorted(data.get("highlights", []), key=lambda h: h.get("rank", 99))
+    for h in highlights:
+        icon = SENTIMENT_ICON.get(h.get("sentiment"), "⚪")
+        lines.append(f"{icon} <b>{esc(h.get('rank', ''))}. {esc(h.get('title'))}</b>")
+        if h.get("impact"):
+            lines.append(esc(h["impact"]))
+        if h.get("en_ammo"):
+            lines.append(f"<i>EN: {esc(h['en_ammo'])}</i>")
+        lines.append("")
+
+    remedies = sorted(
+        data.get("trade_remedies", []),
+        key=lambda r: SIGNAL_ORDER.get(r.get("taiwan_signal"), 3),
+    )
+    if remedies:
+        lines.append("⚖️ <b>貿易救濟台灣訊號</b>")
+        for r in remedies:
+            icon = SIGNAL_ICON.get(r.get("taiwan_signal"), "⚪")
+            targets = "、".join(str(t) for t in r.get("target_countries", []))
+            duty = r.get("duty_rate") or "稅率未定"
+            lines.append(
+                f"{icon} {esc(r.get('importing_country'))} → {esc(targets)}｜"
+                f"{esc(r.get('product'))}｜{esc(r.get('stage'))}｜{esc(duty)}"
+            )
+        lines.append("")
+
+    watch = data.get("watch_today") or []
+    if watch:
+        lines.append("👀 <b>今日關注</b>")
+        for w in watch[:5]:
+            lines.append(f"• {esc(w)}")
+        lines.append("")
+
+    lines.append(
+        '原始 JSON：<a href="https://github.com/blackvespa-sketch/p15-tracker/blob/main/data/muse_daily.json">data/muse_daily.json</a>'
+    )
+    return lines
+
+
+def chunk_lines(lines, limit=MAX_CHUNK):
+    chunks, current = [], ""
+    for line in lines:
+        candidate = f"{current}\n{line}" if current else line
+        if len(candidate) > limit and current:
+            chunks.append(current)
+            current = line
+        else:
+            current = candidate
+    if current.strip():
+        chunks.append(current)
+    return chunks
+
+
+def send_chunk(token, chat_id, text):
+    payload = json.dumps(
+        {
+            "chat_id": chat_id,
+            "text": text,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            if body.get("ok"):
+                return body
+            raise RuntimeError(f"Telegram API not ok: {body}")
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "replace")
+            if e.code == 429 and attempt < 2:
+                try:
+                    wait = json.loads(body).get("parameters", {}).get("retry_after", 5)
+                except Exception:
+                    wait = 5
+                time.sleep(min(int(wait), 60))
+                continue
+            raise RuntimeError(f"Telegram HTTP {e.code}: {body[:500]}") from e
+    raise RuntimeError("Telegram send failed after retries")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("path", nargs="?", default="data/muse_daily.json")
+    parser.add_argument("--dry-run", action="store_true", help="validate and print, do not send")
+    args = parser.parse_args()
+
+    with open(args.path, encoding="utf-8") as f:
+        data = json.load(f)
+
+    errors = validate(data)
+    if errors:
+        print("VALIDATION FAILED:", file=sys.stderr)
+        for e in errors:
+            print(f" - {e}", file=sys.stderr)
+        return 1
+
+    chunks = chunk_lines(build_lines(data))
+    print(f"OK: {args.path} valid, {len(chunks)} Telegram message(s), "
+          f"lengths={[len(c) for c in chunks]}")
+
+    if args.dry_run:
+        for i, c in enumerate(chunks, 1):
+            print(f"\n----- DRY RUN message {i}/{len(chunks)} -----\n{c}")
+        return 0
+
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        print("Missing TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID secrets.", file=sys.stderr)
+        return 2
+
+    for c in chunks:
+        send_chunk(token, chat_id, c)
+    print(f"Sent {len(chunks)} message(s) to Telegram chat {chat_id}.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
