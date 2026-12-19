@@ -152,13 +152,25 @@
           </div>
         </div>
 
-        <!-- 第 0 區｜🎯 今日行動卡（Today's Action Cards） -->
-        <div id="s0ActionCardsSection" class="space-y-2.5"></div>
-
-        <!-- 第 1 區｜🚨 今日急件與異常條（無急件自動隱藏） -->
+        <!-- 第 1 區｜🚨 今日急件與異常條（無急件自動隱藏，維持最頂部） -->
         <div id="s0Zone1UrgentBar" class="hidden bg-rose-50 border border-rose-300 rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-2 text-xs"></div>
 
-        <!-- 第 2 區｜💰 今日報價底氣盤（第一屏左右雙欄） -->
+        <!-- 第 2 區｜🎯 今日行動卡（Today's Action Cards） -->
+        <div id="s0ActionCardsSection" class="space-y-2.5"></div>
+
+        <!-- 第 3 區｜📊 國際領先指標燈號（AISI / SIMA / MSCI-SMU） -->
+        <div id="s0LeadingIndicatorsStrip" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs"></div>
+
+        <!-- 第 4 區｜歐盟配額雙口徑 ＋ 今日鋼市（核心情報雙欄） -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- 左欄：📦 本季接單與歐盟配額雙口徑 -->
+          <div id="s0Zone3OrdersQuota" class="lg:col-span-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs"></div>
+
+          <!-- 右欄：📰 今日鋼市重點 ＋ 談判彈藥 -->
+          <div id="s0Zone4MarketTop3" class="lg:col-span-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs"></div>
+        </div>
+
+        <!-- 第 5 區｜💰 今日報價底氣盤（匯率原物料 ＋ Net-Back 沙盤） -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           <!-- 左欄：匯率與成本衝擊 -->
           <div id="s0Zone2LeftFx" class="lg:col-span-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between space-y-3 text-xs"></div>
@@ -168,7 +180,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-blue-900 text-white">真實 Net-Back</span>
-                <h3 class="text-sm font-bold text-slate-900">🧭 主力遠洋扣稅後淨回推高雄 FOB (USD/MT)</h3>
+                <h3 class="text-sm font-bold text-slate-900">🧭 主力遠洋扣稅後淨回推高雄 FOB (USD/MT) <span class="text-[11px] font-normal text-slate-400">（靜態折讓粗估沙盤，實際報價隨行就市）</span></h3>
               </div>
               <div class="flex items-center gap-1.5 text-[11px]">
                 <span class="font-bold text-slate-600">EUR/USD</span>
@@ -194,18 +206,6 @@
             </div>
           </div>
         </div>
-
-        <!-- 第 3 區 ＋ 第 4 區（第二屏左右雙欄） -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <!-- 第 3 區｜📦 本季接單與額度儀表 -->
-          <div id="s0Zone3OrdersQuota" class="lg:col-span-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs"></div>
-
-          <!-- 第 4 區｜📰 今日鋼市 Top 3 ＋ 英文談判彈藥 -->
-          <div id="s0Zone4MarketTop3" class="lg:col-span-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs"></div>
-        </div>
-
-        <!-- 第 5 區｜📊 國際領先指標燈號（AISI / SIMA / MSCI-SMU） -->
-        <div id="s0LeadingIndicatorsStrip" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs"></div>
       </section>
 
       <!-- A-1 美加冷軋單筆試算 -->
