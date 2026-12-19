@@ -57,6 +57,19 @@ def validate(data):
                     errors.append(f"trade_remedies[{i}] missing `{field}`")
             if r.get("taiwan_signal") not in SIGNAL_ICON:
                 errors.append(f"trade_remedies[{i}] taiwan_signal not in green/yellow/red")
+    cards = data.get("action_cards")
+    if cards is not None:
+        if not isinstance(cards, list) or len(cards) > 3:
+            errors.append("`action_cards` must be a list of at most 3")
+        else:
+            for i, c in enumerate(cards, 1):
+                for field in ("priority", "market", "action_type", "headline", "rationale", "en_ammo"):
+                    if not c.get(field):
+                        errors.append(f"action_cards[{i}] missing `{field}`")
+                if c.get("priority") not in ("high", "medium"):
+                    errors.append(f"action_cards[{i}] priority not in high/medium")
+                if c.get("action_type") not in ("挺價", "讓價", "搶轉單", "控風險"):
+                    errors.append(f"action_cards[{i}] action_type invalid")
     return errors
 
 
@@ -67,6 +80,15 @@ def build_lines(data):
     lines.append(f"📊 <b>鋼鐵市場早報 {date}</b>" + (f"（資料至 {through}）" if through else ""))
     lines.append("")
 
+    cards = data.get("action_cards") or []
+    if cards:
+        lines.append("⚡ <b>今日行動卡</b>")
+        for c in cards:
+            dot = "🔴" if c.get("priority") == "high" else "🟡"
+            lines.append(f"{dot} <b>{esc(c.get('market'))}｜{esc(c.get('action_type'))}｜{esc(c.get('headline'))}</b>")
+            lines.append(esc(c.get("rationale")))
+            lines.append(f"<i>EN: {esc(c.get('en_ammo'))}</i>")
+            lines.append("")
     highlights = sorted(data.get("highlights", []), key=lambda h: h.get("rank", 99))
     for h in highlights:
         icon = SENTIMENT_ICON.get(h.get("sentiment"), "⚪")
