@@ -152,6 +152,9 @@
           </div>
         </div>
 
+        <!-- 第 0 區｜🎯 今日行動卡（Today's Action Cards） -->
+        <div id="s0ActionCardsSection" class="space-y-2.5"></div>
+
         <!-- 第 1 區｜🚨 今日急件與異常條（無急件自動隱藏） -->
         <div id="s0Zone1UrgentBar" class="hidden bg-rose-50 border border-rose-300 rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-2 text-xs"></div>
 
@@ -200,6 +203,9 @@
           <!-- 第 4 區｜📰 今日鋼市 Top 3 ＋ 英文談判彈藥 -->
           <div id="s0Zone4MarketTop3" class="lg:col-span-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs"></div>
         </div>
+
+        <!-- 第 5 區｜📊 國際領先指標燈號（AISI / SIMA / MSCI-SMU） -->
+        <div id="s0LeadingIndicatorsStrip" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs"></div>
       </section>
 
       <!-- A-1 美加冷軋單筆試算 -->
@@ -1408,10 +1414,10 @@
             </div>
           </div>
 
-          <details class="rounded-xl border border-blue-200 bg-blue-50/40">
-            <summary class="cursor-pointer px-4 py-2.5 text-xs font-extrabold text-blue-950 flex items-center justify-between select-none">
-              <span>📂 上傳 Fastmarkets / Platts SBB 日報 PDF（預設收合，點擊展開）</span>
-              <span class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold">展開 PDF 上傳區</span>
+          <details class="rounded-xl border border-slate-300 bg-slate-50/70">
+            <summary class="cursor-pointer px-4 py-2.5 text-xs font-extrabold text-slate-800 flex items-center justify-between select-none">
+              <span>🔒 內部機密資料匯入工具箱（手動覆寫用）— Fastmarkets / Platts SBB 日報 PDF</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-700 text-white text-[11px] font-bold">展開工具箱</span>
             </summary>
             <div class="p-3 pt-1">
               <div id="pdfDropZone"
@@ -1810,10 +1816,10 @@
             <button onclick="openModal('addBarrierModal')" class="px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow-sm">➕ 手動新增稅率紀錄</button>
           </div>
 
-          <details class="rounded-xl border border-indigo-200 bg-indigo-50/40">
-            <summary class="cursor-pointer px-4 py-2.5 text-xs font-extrabold text-indigo-950 flex items-center justify-between select-none">
-              <span>📂 同步 C54 / 17 國貿易障礙雙 Excel（預設收合，點擊展開）</span>
-              <span class="px-2.5 py-1 rounded-lg bg-indigo-700 text-white text-[11px] font-bold">展開 Excel 同步區</span>
+          <details class="rounded-xl border border-slate-300 bg-slate-50/70">
+            <summary class="cursor-pointer px-4 py-2.5 text-xs font-extrabold text-slate-800 flex items-center justify-between select-none">
+              <span>🔒 內部機密資料匯入工具箱（手動覆寫用）— C54 / 17 國貿易障礙雙 Excel</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-700 text-white text-[11px] font-bold">展開工具箱</span>
             </summary>
             <div class="p-3 pt-1">
               <div id="c1ExcelDropZone"
@@ -6853,9 +6859,56 @@ function mergePriceHistory(newEntries) {
   return merged;
 }
 
+function normalizePriceHistoryItem(item) {
+  if (!item || typeof item !== "object") return null;
+  const rawPriceNum = item.price_mt ?? item.priceMt ?? item.valueMt;
+  const priceVal = (rawPriceNum === null || rawPriceNum === undefined || rawPriceNum === "")
+    ? null
+    : Number(rawPriceNum);
+  const validPrice = (priceVal !== null && !Number.isNaN(priceVal)) ? priceVal : null;
+  const rawProd = String(item.product || "").trim();
+  let normProd = rawProd;
+  if (/^冷軋/.test(rawProd)) normProd = "CR";
+  else if (/^熱軋/.test(rawProd)) normProd = "HR";
+  else if (/^鍍鋅/.test(rawProd)) normProd = "HDG/GL";
+  return {
+    ...item,
+    product: normProd,
+    rawProduct: rawProd,
+    priceMt: validPrice,
+    price_mt: validPrice,
+    valueMt: validPrice,
+    rawPrice: item.raw_price ?? item.rawPrice ?? "",
+    rawUnit: item.raw_unit ?? item.rawUnit ?? null
+  };
+}
+
 function getAllPriceHistory() {
-  if (extraPriceHistory.length > 0) return extraPriceHistory;
-  return Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
+  const museRecords = Array.isArray(window.__MUSE_PRICE_HISTORY__?.records)
+    ? window.__MUSE_PRICE_HISTORY__.records
+    : [];
+  const baseList = museRecords.length > 0
+    ? museRecords
+    : (Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : []);
+
+  if (extraPriceHistory.length > 0 && museRecords.length > 0) {
+    const map = new Map();
+    baseList.forEach(item => {
+      if (item?.date && item?.symbol) map.set(`${item.date}_${item.symbol}`, item);
+    });
+    extraPriceHistory.forEach(item => {
+      if (item?.date && item?.symbol) map.set(`${item.date}_${item.symbol}`, item);
+    });
+    return Array.from(map.values())
+      .map(normalizePriceHistoryItem)
+      .filter(Boolean)
+      .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+  }
+
+  const rawList = museRecords.length > 0
+    ? museRecords
+    : (extraPriceHistory.length > 0 ? extraPriceHistory : (Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : []));
+  return rawList.map(normalizePriceHistoryItem).filter(Boolean);
 }
 
 // ==================== B-3 階段性行情自動總結（一週結論 ／ 一個月趨勢） ====================
@@ -7126,37 +7179,64 @@ function renderPriceTrendChart() {
   // 精選核心指標並賦予簡潔中文標籤（避免冗長英文指標全名）
   const friendlyMeta = {
     "MB-STE-0185": { label: "🇺🇸 美國本土出廠 CR", dashed: false, color: "#1e3a8a" },
+    "US-CRC": { label: "🇺🇸 美國冷軋評估 (SMU)", dashed: false, color: "#2563eb" },
     "MB-STE-0181": { label: "🇺🇸 美國進口 DDP Houston CR", dashed: true, color: "#0284c7" },
     "MB-STE-0103": { label: "🇧🇷 南美進口 CFR CR", dashed: true, color: "#d97706" },
     "MB-STE-0145": { label: "🇨🇳 中國出口 FOB CR", dashed: true, color: "#64748b" },
+    "CN-EXP-CRC": { label: "🇨🇳 中國冷軋 FOB SPCC", dashed: true, color: "#475569" },
+    "JP-EXP-CRC": { label: "🇯🇵 日本冷軋出口", dashed: true, color: "#ea580c" },
     "MB-STE-0026": { label: "🇪🇺 北歐本土出廠 CR", dashed: false, color: "#1e3a8a" },
+    "EU-N-CRC": { label: "🇪🇺 北歐冷軋 EXW (FM)", dashed: false, color: "#0284c7" },
+    "EU-IT-CRC": { label: "🇮🇹 義大利冷軋 EXW (FM)", dashed: true, color: "#7c3aed" },
     "MB-STE-0044": { label: "🇪🇺 北歐進口 CFR CR", dashed: true, color: "#059669" },
     "MB-STE-0184": { label: "🇺🇸 美國中西部本土 HR", dashed: false, color: "#1e3a8a" },
+    "US-HRC": { label: "🇺🇸 美國熱軋評估 (SMU)", dashed: false, color: "#2563eb" },
+    "US-HRC-CSP": { label: "🇺🇸 美國熱軋 CSP (Nucor)", dashed: true, color: "#0ea5e9" },
     "MB-STE-0180": { label: "🇺🇸 美國進口 DDP Houston HR", dashed: true, color: "#0284c7" },
     "MB-STE-0144": { label: "🇨🇳 中國出口 FOB HR", dashed: true, color: "#64748b" },
+    "CN-EXP-HRC": { label: "🇨🇳 中國熱軋 FOB SS400", dashed: true, color: "#475569" },
     "MB-STE-0028": { label: "🇪🇺 北歐本土出廠 HR", dashed: false, color: "#1e3a8a" },
+    "EU-N-HRC-IDX": { label: "🇪🇺 北歐熱軋指數 (FM)", dashed: false, color: "#0284c7" },
+    "EU-IT-HRC": { label: "🇮🇹 義大利熱軋 EXW (FM)", dashed: true, color: "#7c3aed" },
     "MB-STE-0046": { label: "🇪🇺 北歐進口 CFR HR", dashed: true, color: "#059669" },
     "MB-STE-0186": { label: "🇺🇸 美國本土出廠 HDG", dashed: false, color: "#1e3a8a" },
+    "US-GI": { label: "🇺🇸 美國鍍鋅評估 (SMU)", dashed: false, color: "#2563eb" },
+    "CN-EXP-GI": { label: "🇨🇳 中國鍍鋅 FOB SGCC", dashed: true, color: "#475569" },
     "MB-STE-0030": { label: "🇪🇺 北歐本土出廠 HDG", dashed: false, color: "#1e3a8a" },
     "MB-STE-0091": { label: "🇪🇺 北歐進口 CFR HDG", dashed: true, color: "#059669" }
   };
 
-  let filtered = history.filter(h => h.product === currentChartProduct && h.currency === curCurr);
+  let filtered = history.filter(h => {
+    const priceVal = h.price_mt ?? h.priceMt;
+    return h.product === currentChartProduct
+      && h.currency === curCurr
+      && priceVal != null
+      && !Number.isNaN(Number(priceVal));
+  });
   const allDates = Array.from(new Set(filtered.map(h => h.date))).sort();
 
   const bySymbol = {};
   filtered.forEach(item => {
+    const priceVal = item.price_mt ?? item.priceMt;
+    if (priceVal == null || Number.isNaN(Number(priceVal))) return;
     if (!bySymbol[item.symbol]) {
       const fm = friendlyMeta[item.symbol];
       bySymbol[item.symbol] = {
         symbol: item.symbol,
-        label: fm ? fm.label : item.label.replace(/\s*\(MB-STE-\d+\)/, ""),
-        dashed: fm ? fm.dashed : item.label.toLowerCase().includes("import"),
+        label: fm ? fm.label : String(item.label || item.symbol).replace(/\s*\(MB-STE-\d+\)/, ""),
+        dashed: fm ? fm.dashed : String(item.label || "").toLowerCase().includes("import"),
         color: fm ? fm.color : null,
-        points: {}
+        points: {},
+        rawMeta: {}
       };
     }
-    bySymbol[item.symbol].points[item.date] = item.priceMt;
+    bySymbol[item.symbol].points[item.date] = Number(priceVal);
+    if (item.rawPrice !== undefined && item.rawPrice !== null && item.rawPrice !== "") {
+      bySymbol[item.symbol].rawMeta[item.date] = {
+        rawPrice: item.rawPrice,
+        rawUnit: item.rawUnit || null
+      };
+    }
   });
 
   const orderKeys = Object.keys(friendlyMeta);
@@ -7164,7 +7244,7 @@ function renderPriceTrendChart() {
     const ia = orderKeys.indexOf(a.symbol);
     const ib = orderKeys.indexOf(b.symbol);
     return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-  }).slice(0, 4);
+  }).slice(0, 8);
 
   // 渲染圖表上方速覽卡片（顯示每條線的最新價格與期初至今變化）
   const spreadBox = document.getElementById("b3ChartSpreadCards");
@@ -7236,6 +7316,7 @@ function renderPriceTrendChart() {
     return {
       label: `${s.label}${latestTag}`,
       data: vals,
+      rawMeta: s.rawMeta || {},
       borderColor: color,
       backgroundColor: color + "18",
       borderDash: s.dashed ? [6, 4] : [],
@@ -7262,7 +7343,15 @@ function renderPriceTrendChart() {
         legend: { position: "top", labels: { boxWidth: 18, font: { size: 12, weight: "bold" } } },
         tooltip: {
           callbacks: {
-            label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y !== null ? symChar + ctx.parsed.y.toLocaleString() + "/MT" : "-"}`
+            label: (ctx) => {
+              if (ctx.parsed.y === null || ctx.parsed.y === undefined) return ` ${ctx.dataset.label}: -`;
+              const dateKey = allDates[ctx.dataIndex];
+              const rm = ctx.dataset.rawMeta?.[dateKey];
+              const rawHint = rm && rm.rawPrice != null && rm.rawPrice !== ""
+                ? ` (原始: ${rm.rawPrice}${rm.rawUnit ? " " + rm.rawUnit : ""})`
+                : "";
+              return ` ${ctx.dataset.label}: ${symChar}${ctx.parsed.y.toLocaleString()}/MT${rawHint}`;
+            }
           }
         }
       },
@@ -7553,6 +7642,8 @@ window.getB3LatestAndPrevBySymbol = function () {
   const bySym = {};
   hist.forEach(h => {
     if (!h || !h.symbol || !h.date) return;
+    const pv = h.price_mt ?? h.priceMt ?? h.valueMt;
+    if (pv == null || Number.isNaN(Number(pv))) return;
     if (!bySym[h.symbol]) bySym[h.symbol] = [];
     bySym[h.symbol].push(h);
   });
@@ -8197,15 +8288,22 @@ function renderMarketPrices() {
 
   let baseRows = [];
   if (currentMarketTableMode === "HISTORY") {
-    const hist = getAllPriceHistory().slice().sort((a, b) => b.date.localeCompare(a.date));
-    baseRows = hist.map(h => ({
-      region: h.region,
-      country: h.country,
-      mill: h.label,
-      product: h.product,
-      price: h.rawPrice,
-      note: `[${h.date}] ${h.change}`
-    }));
+    const hist = getAllPriceHistory().slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    baseRows = hist.map(h => {
+      const pv = h.price_mt ?? h.priceMt;
+      const rawUnitStr = h.rawUnit ? ` (${h.rawUnit})` : "";
+      const priceStr = h.rawPrice !== undefined && h.rawPrice !== null && h.rawPrice !== ""
+        ? `${h.rawPrice}${rawUnitStr}${pv != null ? ` → $${Number(pv).toLocaleString()}/MT` : ""}`
+        : (pv != null ? `${h.currency === "EUR" ? "€" : "$"}${Number(pv).toLocaleString()}/MT` : "-");
+      return {
+        region: h.region || "其他",
+        country: h.country || "-",
+        mill: h.label || h.symbol || "-",
+        product: h.rawProduct || h.product || "-",
+        price: priceStr,
+        note: `[${h.date}] ${h.change ?? h.source ?? ""}`
+      };
+    });
   } else {
     const dbCompetitors = Array.isArray(window.DB?.competitors) ? window.DB.competitors : [];
     baseRows = extraMarketPrices.length > 0
@@ -10930,13 +11028,124 @@ function renderS0DailyNewsCard() {
 }
 
 function renderExecutiveDashboard() {
+  renderS0ActionCards();
   renderS0Zone1UrgentBar();
   renderS0Zone2LeftFx();
   renderS0NetBackCompass();
   renderS0Zone3OrdersQuota();
   renderS0Zone4MarketTop3();
+  renderS0LeadingIndicators();
   if (typeof fetchLiveExchangeRates === "function") fetchLiveExchangeRates(false);
 }
+
+window.__S0_ACTION_AMMO__ = [];
+
+function getActionTypeBadgeClass(actionType) {
+  switch (String(actionType || "").trim()) {
+    case "挺價": return "bg-emerald-100 text-emerald-900 border-emerald-300";
+    case "搶轉單": return "bg-blue-100 text-blue-900 border-blue-300";
+    case "控風險": return "bg-rose-100 text-rose-900 border-rose-300";
+    case "讓價": return "bg-amber-100 text-amber-900 border-amber-300";
+    default: return "bg-slate-100 text-slate-800 border-slate-300";
+  }
+}
+
+function renderS0ActionCards() {
+  const box = document.getElementById("s0ActionCardsSection");
+  if (!box) return;
+  const museDaily = window.__MUSE_DAILY__ || {};
+  const cards = Array.isArray(museDaily.action_cards) ? museDaily.action_cards.slice(0, 3) : [];
+  const updatedLabel = museDaily.generated_at
+    ? String(museDaily.generated_at).replace("T", " ").slice(0, 16)
+    : (museDaily.date || "");
+
+  if (cards.length === 0) {
+    window.__S0_ACTION_AMMO__ = [];
+    box.innerHTML = `
+      <div class="bg-white/90 border border-slate-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 shadow-sm">
+        <div class="flex items-center gap-2 font-bold text-slate-800">
+          <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-extrabold">今日行動卡</span>
+          <span>目前尚無 Muse 今日行動卡資料（等待排程更新或離線模式）。</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  window.__S0_ACTION_AMMO__ = cards.map(c => String(c.en_ammo || "").trim());
+
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-900 text-amber-300">🎯 Today's Action Cards</span>
+        <h3 class="text-xs font-extrabold text-slate-800">今日業務決策行動卡（30 秒看盤）</h3>
+      </div>
+      ${updatedLabel ? `<span class="text-[11px] font-mono text-slate-500">Muse 自動更新時間：${escapeHtml(updatedLabel)}</span>` : ""}
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      ${cards.map((card, idx) => {
+        const badgeCls = getActionTypeBadgeClass(card.action_type);
+        const isHigh = String(card.priority || "").toLowerCase() === "high";
+        return `
+          <div class="bg-white rounded-2xl border ${isHigh ? "border-slate-300 shadow-sm" : "border-slate-200"} p-3.5 flex flex-col justify-between gap-2.5">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full border text-[11px] font-extrabold ${badgeCls}">${escapeHtml(card.action_type || "建議")}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold">${escapeHtml(card.market || "Global")}</span>
+                </div>
+                ${isHigh ? `<span class="text-[10px] font-extrabold text-rose-700">● 高優先</span>` : ""}
+              </div>
+              <div class="text-xs font-black text-slate-950 leading-snug">${escapeHtml(card.headline || "")}</div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(card.rationale || "")}</p>
+            </div>
+            <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button type="button" onclick="copyS0ActionAmmo(${idx}, this)" class="w-full py-1.5 px-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-[11px] transition flex items-center justify-center gap-1">📋 複製英文談判句</button>
+            </div>
+          </div>`;
+      }).join("")}
+    </div>`;
+}
+
+window.copyS0ActionAmmo = function (idx, btnEl) {
+  const txt = (window.__S0_ACTION_AMMO__ || [])[idx] || "";
+  if (!txt) return;
+  const markCopied = () => {
+    if (!btnEl) return;
+    const orig = btnEl.dataset.origLabel || btnEl.innerHTML;
+    btnEl.dataset.origLabel = orig;
+    btnEl.innerHTML = "✅ 已複製";
+    btnEl.classList.remove("bg-blue-900", "hover:bg-blue-800");
+    btnEl.classList.add("bg-emerald-700");
+    setTimeout(() => {
+      btnEl.innerHTML = orig;
+      btnEl.classList.remove("bg-emerald-700");
+      btnEl.classList.add("bg-blue-900", "hover:bg-blue-800");
+    }, 1800);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(markCopied).catch(() => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        markCopied();
+      } catch (e) { alert(txt); }
+    });
+  } else {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      markCopied();
+    } catch (e) { alert(txt); }
+  }
+};
 
 function renderS0Zone1UrgentBar() {
   const bar = document.getElementById("s0Zone1UrgentBar");
@@ -10991,19 +11200,38 @@ function renderS0Zone2LeftFx() {
   const box = document.getElementById("s0Zone2LeftFx");
   if (!box) return;
   const fx = getCachedFxRates();
+  const museDaily = window.__MUSE_DAILY__ || {};
+  const museFxList = Array.isArray(museDaily.fx) ? museDaily.fx : [];
+  const findMuseFx = (kw) => museFxList.find(x => String(x.pair || "").toUpperCase().includes(kw));
+  const mEurUsd = findMuseFx("EUR/USD");
+  const mUsdTwd = findMuseFx("USD/TWD");
+
   const daily = window.__DAILY_NEWS__ || {};
   const dFx = daily.fx || {};
-  const eurUsd = Number(dFx.eurUsd || fx.eurUsd || 1.07);
-  const usdTwd = Number(dFx.usdTwd || fx.usdTwd || 33.09);
+  const eurUsd = Number(mEurUsd?.rate || dFx.eurUsd || fx.eurUsd || 1.07);
+  const usdTwd = Number(mUsdTwd?.rate || dFx.usdTwd || fx.usdTwd || 33.09);
+  const fxAsOf = mUsdTwd?.as_of || mEurUsd?.as_of || dFx.updatedAt || fx.updatedAt || "快取";
   const volPct = Number(dFx.vol30dPct || fx.volPct || 1.4);
   const euImpactUsd = Math.round(900 * eurUsd * (volPct / 100));
 
   const cmeInfo = typeof getCmeFuturesSummary === "function" ? getCmeFuturesSummary() : null;
-  const cmeVal = cmeInfo && cmeInfo.hasData ? `$${cmeInfo.impliedCrcMt.toLocaleString()}` : `$${Number(daily.cmeHrc?.priceUsdMt || 427).toLocaleString()}`;
-  const cmeDate = String(daily.cmeHrc?.updatedAt || daily.date || "12/18").slice(5, 10);
-  const oreVal = Number(daily.rawMaterials?.ironOreUsdMt || daily.ironOre62?.priceUsdMt || 161.91).toFixed(1);
-  const oreDate = String(daily.rawMaterials?.updatedAt || daily.date || "12/18").slice(5, 10);
+  const museRawList = Array.isArray(museDaily.raw_materials) ? museDaily.raw_materials : [];
+  const museIronOre = museRawList.find(x => String(x.item || "").includes("鐵礦砂"));
+  const museCoal = museRawList.find(x => String(x.item || "").includes("硬焦煤"));
+  const museUsCrc = Array.isArray(museDaily.steel_prices)
+    ? museDaily.steel_prices.find(x => x.region === "美國" && String(x.product || "").includes("冷軋"))
+    : null;
+
+  const oreVal = Number(museIronOre?.price || daily.rawMaterials?.ironOreUsdMt || daily.ironOre62?.priceUsdMt || 86.6).toFixed(1);
+  const oreDate = String(museIronOre?.as_of || daily.rawMaterials?.updatedAt || museDaily.data_through || "12-18").slice(5, 10);
+  const coalVal = Number(museCoal?.price || 253.3).toFixed(1);
   const etsVal = Number(document.getElementById("cbam-ets-eur")?.value || 85);
+
+  const thirdTickerHtml = (cmeInfo && cmeInfo.hasData)
+    ? `<span><b>自填 CME CRC</b> $${cmeInfo.impliedCrcMt.toLocaleString()}</span>`
+    : (museUsCrc
+      ? `<span><b>SMU 美冷軋</b> $${Number(museUsCrc.price).toLocaleString()}/ST <span class="text-slate-500">(${escapeHtml(String(museUsCrc.as_of || "").slice(5, 10))})</span></span>`
+      : `<span><b>硬焦煤 FOB</b> $${coalVal}</span>`);
 
   box.innerHTML = `
     <div class="space-y-3">
@@ -11012,7 +11240,7 @@ function renderS0Zone2LeftFx() {
           <span class="px-2 py-0.5 rounded bg-emerald-700 text-white font-extrabold text-[11px]">FX 匯率底氣</span>
           <h3 class="text-sm font-bold text-slate-900">💱 匯率與原物料即時脈動</h3>
         </div>
-        <span class="text-[10px] text-slate-500 font-mono">${escapeHtml(dFx.updatedAt || fx.updatedAt || "快取")}</span>
+        <span class="text-[10px] text-slate-500 font-mono">${escapeHtml(fxAsOf)}</span>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
@@ -11021,7 +11249,7 @@ function renderS0Zone2LeftFx() {
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
           <div class="text-[10px] font-bold text-slate-600">🇹🇼 USD / TWD</div>
-          <div class="text-2xl font-black font-mono text-slate-900 mt-0.5">${usdTwd.toFixed(2)}</div>
+          <div class="text-2xl font-black font-mono text-slate-900 mt-0.5">${usdTwd.toFixed(3)}</div>
         </div>
       </div>
       <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 font-semibold">
@@ -11029,9 +11257,9 @@ function renderS0Zone2LeftFx() {
       </div>
     </div>
     <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
-      <span><b>CME HRC</b> ${cmeVal} <span class="text-slate-500">(${escapeHtml(cmeDate)})</span> <b class="text-emerald-700">▲</b></span>
-      <span><b>鐵礦砂62%</b> $${oreVal} <span class="text-slate-500">(${escapeHtml(oreDate)})</span> <b class="text-amber-700">→</b></span>
-      <span><b>EU ETS</b> €${etsVal}/t <b class="text-rose-700">▲</b></span>
+      ${thirdTickerHtml}
+      <span><b>鐵礦砂62%</b> $${oreVal} <span class="text-slate-500">(${escapeHtml(oreDate)})</span></span>
+      <span><b>EU ETS</b> €${etsVal}/t</span>
     </div>`;
 }
 
@@ -11044,6 +11272,18 @@ function renderS0Zone3OrdersQuota() {
   const crConf = Number(q1.confirmed || 70460);
   const highValPct = (crConf + esConf) > 0 ? ((esConf / (crConf + esConf)) * 100).toFixed(1) : "9.1";
 
+  const quota0 = Array.isArray(window.DB?.quotas) && window.DB.quotas[0] ? window.DB.quotas[0] : null;
+  const cscQuotaUpdated = quota0?.updatedAt || "-";
+  const cscQuotaRows = Array.isArray(quota0?.rows) ? quota0.rows : [];
+  const cscRemainRow = cscQuotaRows.find(r => String(r.cat || "").includes("剩餘") || String(r.name || "").includes("剩餘"));
+  const cscFreeRow = cscQuotaRows.find(r => String(r.cat || "").includes("自由額度") || String(r.name || "").includes("自由額度"));
+  const cscNote = quota0?.note || "";
+
+  const taric = window.__MUSE_INDICATORS__?.indicators?.eu_taric_cat2 || null;
+  const taricRemainMt = taric && taric.remaining_mt != null ? Number(taric.remaining_mt).toLocaleString() : null;
+  const taricRemainPct = taric && taric.remaining_pct != null ? `${taric.remaining_pct}%` : "-";
+  const taricCritical = Boolean(taric?.critical);
+
   const custs = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
   const staleTop3 = custs
     .map(c => ({ cust: c, days: typeof getB1CustomerDaysSinceVisit === "function" ? getB1CustomerDaysSinceVisit(c) : 0 }))
@@ -11054,15 +11294,15 @@ function renderS0Zone3OrdersQuota() {
   box.innerHTML = `
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 rounded bg-indigo-900 text-white font-extrabold text-[11px]">B-2 ＆ 額度</span>
-        <h3 class="text-sm font-bold text-slate-900">📦 本季接單與歐盟額度儀表</h3>
+        <span class="px-2 py-0.5 rounded bg-indigo-900 text-white font-extrabold text-[11px]">B-2 ＆ 雙口徑額度</span>
+        <h3 class="text-sm font-bold text-slate-900">📦 本季接單與歐盟配額對照</h3>
       </div>
       <button type="button" onclick="switchView('orders')" class="text-[11px] font-bold text-blue-800 hover:underline">查看 B-2 &rarr;</button>
     </div>
-    <div class="grid grid-cols-3 gap-2">
+    <div class="grid grid-cols-2 gap-2">
       <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
         <div class="text-[10px] font-bold text-slate-500">27Q1 CR 確認接單</div>
-        <div class="text-lg font-black text-slate-950 font-mono mt-0.5">${crConf.toLocaleString()}</div>
+        <div class="text-lg font-black text-slate-950 font-mono mt-0.5">${crConf.toLocaleString()} <span class="text-[10px] font-normal text-slate-500">MT</span></div>
         <div class="text-[10px] text-emerald-700 font-bold">達成率 ${escapeHtml(q1.rate || "-")}</div>
       </div>
       <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
@@ -11070,12 +11310,39 @@ function renderS0Zone3OrdersQuota() {
         <div class="text-lg font-black text-indigo-950 font-mono mt-0.5">${highValPct}%</div>
         <div class="text-[10px] text-indigo-700 font-semibold">ES ${esConf.toLocaleString()} MT</div>
       </div>
-      <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
-        <div class="text-[10px] font-bold text-rose-800">歐盟 CR 尚可接單</div>
-        <div class="text-lg font-black text-rose-950 font-mono mt-0.5">12,407</div>
-        <div class="text-[10px] text-rose-700 font-semibold">MT (2026-12-16基準)</div>
+    </div>
+
+    <!-- 歐盟配額雙口徑並排對照卡片 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+        <div class="flex items-center justify-between gap-1">
+          <div class="text-[11px] font-extrabold text-amber-950">🏢 中鋼內部額度帳</div>
+          <span class="text-[10px] font-mono text-amber-800">人工 ${escapeHtml(cscQuotaUpdated)}</span>
+        </div>
+        <div class="text-sm font-black text-slate-950 font-mono">
+          ${escapeHtml(cscRemainRow?.remain || cscRemainRow?.quota || "依內部結算表")}
+        </div>
+        <div class="text-[10px] text-slate-700 leading-snug">
+          ${cscFreeRow ? `自由額度：<b>${escapeHtml(cscFreeRow.remain || cscFreeRow.quota || "-")}</b>｜` : ""}${escapeHtml(cscNote || "來源：data/db.json quotas")}
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl ${taricCritical ? "bg-rose-50 border-rose-300" : "bg-emerald-50/70 border-emerald-200"} border space-y-1">
+        <div class="flex items-center justify-between gap-1">
+          <div class="text-[11px] font-extrabold ${taricCritical ? "text-rose-950" : "text-emerald-950"}">🇪🇺 歐盟 TARIC 台灣公版餘額</div>
+          <span class="text-[10px] font-mono text-slate-600">${escapeHtml(taric?.as_of || "未載入")}</span>
+        </div>
+        ${taric ? `
+          <div class="flex items-baseline gap-2">
+            <span class="text-base font-black font-mono text-slate-950">${taricRemainMt} MT</span>
+            <span class="text-xs font-extrabold ${taricCritical ? "text-rose-700" : "text-emerald-700"}">(${escapeHtml(taricRemainPct)})</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${taricCritical ? "bg-rose-200 text-rose-950" : "bg-emerald-200 text-emerald-950"}">${taricCritical ? "🔴 Critical" : "🟢 非 Critical"}</span>
+          </div>
+          <div class="text-[10px] text-slate-700 leading-snug">${escapeHtml(taric.note || "")}</div>
+        ` : `<div class="text-[11px] text-slate-500">尚未載入 muse_indicators.json TARIC 數據。</div>`}
       </div>
     </div>
+
     <div class="space-y-1.5 pt-1">
       <div class="text-[11px] font-extrabold text-amber-950">⏰ 逾 60 天未聯絡主力客戶（最多 3 家，點擊開啟檔案）</div>
       ${staleTop3.map(x => `
@@ -11101,6 +11368,52 @@ window.__S0_TOP3_AMMO__ = [];
 function renderS0Zone4MarketTop3() {
   const box = document.getElementById("s0Zone4MarketTop3");
   if (!box) return;
+  const museDaily = window.__MUSE_DAILY__ || null;
+  const museHighlights = Array.isArray(museDaily?.highlights) ? museDaily.highlights : [];
+
+  if (museHighlights.length > 0) {
+    const topItems = museHighlights
+      .slice()
+      .sort((a, b) => (Number(a.rank || 99) - Number(b.rank || 99)))
+      .slice(0, 4);
+    const updatedTime = museDaily.generated_at
+      ? String(museDaily.generated_at).replace("T", " ").slice(0, 16)
+      : (museDaily.date || "-");
+
+    window.__S0_TOP3_AMMO__ = topItems.map(x => String(x.en_ammo || x.title || "").trim());
+
+    const sentBadge = (s) => {
+      if (s === "bullish") return `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold text-[10px]">偏多</span>`;
+      if (s === "bearish") return `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-900 font-bold text-[10px]">警戒</span>`;
+      return `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[10px]">中性</span>`;
+    };
+
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-emerald-700 text-white font-extrabold text-[11px]">Muse 每日鋼市</span>
+          <h3 class="text-sm font-bold text-slate-900">📰 今日鋼市重點 ＋ 談判彈藥</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-mono text-slate-500">Muse 自動更新時間：${escapeHtml(updatedTime)}</span>
+          <button type="button" onclick="switchView('market')" class="text-[11px] font-bold text-blue-800 hover:underline">B-3 &rarr;</button>
+        </div>
+      </div>
+      <div class="space-y-2">
+        ${topItems.map((item, idx) => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs font-extrabold text-slate-900 leading-snug min-w-0">
+                ${sentBadge(item.sentiment)} ${idx + 1}. ${escapeHtml(item.title || "")}
+              </div>
+              <button type="button" onclick="copyS0NegotiationAmmo(${idx}, this)" class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold text-[10px] shrink-0 whitespace-nowrap">📋 複製英文談判句</button>
+            </div>
+            ${item.impact ? `<div class="text-[11px] text-slate-600 leading-snug">💡 ${escapeHtml(item.impact)}</div>` : ""}
+          </div>`).join("")}
+      </div>`;
+    return;
+  }
+
   const noiseRe = /(rebar|wire\s*rod|billet|long\s*product|鋼筋|線材|螺紋鋼|總經|GDP|CPI)/i;
   const flatRe = /(crc|cold[- ]?rolled|hrc|hot[- ]?rolled|flat|galvanized|coil|cbam|quota|232|ad|冷軋|熱軋|鍍鋅|配額|歐盟|美國)/i;
 
@@ -11109,12 +11422,6 @@ function renderS0Zone4MarketTop3() {
   const latestSum = sums[0] || {};
   (latestSum.steelDynamics || []).forEach(t => candidates.push({ zh: String(t), en: latestSum.negotiationAmmo || "Flat-rolled mill lead times remain firm; early allocation is recommended." }));
   (latestSum.macroPolicy || []).forEach(t => candidates.push({ zh: String(t), en: "Border duties (EU AD 20.7% / US 50% Sec.232) and quota deadlines require strict shipment scheduling." }));
-
-  const daily = window.__DAILY_NEWS__ || {};
-  (daily.rssBriefs || daily.headlines || []).forEach(h => {
-    const title = typeof h === "string" ? h : (h.title || h.summary || "");
-    if (title) candidates.push({ zh: title, en: title });
-  });
 
   const filtered = candidates
     .filter(x => !noiseRe.test(x.zh) && flatRe.test(x.zh))
@@ -11143,16 +11450,117 @@ function renderS0Zone4MarketTop3() {
       ${filtered.map((item, idx) => `
         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
           <div class="text-[11px] text-slate-800 font-semibold leading-snug min-w-0">${idx + 1}. ${escapeHtml(item.zh)}</div>
-          <button type="button" onclick="copyS0NegotiationAmmo(${idx})" class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold text-[10px] shrink-0 whitespace-nowrap">📋 複製英文談判句</button>
+          <button type="button" onclick="copyS0NegotiationAmmo(${idx}, this)" class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold text-[10px] shrink-0 whitespace-nowrap">📋 複製英文談判句</button>
         </div>`).join("")}
     </div>`;
 }
 
-window.copyS0NegotiationAmmo = function (idx) {
+window.copyS0NegotiationAmmo = function (idx, btnEl) {
   const txt = (window.__S0_TOP3_AMMO__ || [])[idx] || "";
   if (!txt) return;
-  navigator.clipboard.writeText(txt).then(() => alert("✅ 已複製英文談判句！\n\n" + txt)).catch(() => alert(txt));
+  const markCopied = () => {
+    if (btnEl) {
+      const orig = btnEl.dataset.origLabel || btnEl.innerHTML;
+      btnEl.dataset.origLabel = orig;
+      btnEl.innerHTML = "✅ 已複製";
+      setTimeout(() => { btnEl.innerHTML = orig; }, 1600);
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(markCopied).catch(() => alert(txt));
+  } else {
+    alert(txt);
+  }
 };
+
+function renderS0LeadingIndicators() {
+  const box = document.getElementById("s0LeadingIndicatorsStrip");
+  if (!box) return;
+  const indData = window.__MUSE_INDICATORS__ || null;
+  const ind = indData?.indicators || null;
+  if (!ind) {
+    box.innerHTML = `
+      <div class="flex items-center justify-between">
+        <div class="font-extrabold text-slate-800">📊 國際領先指標燈號（AISI / SIMA / MSCI-SMU）</div>
+        <span class="text-[11px] text-slate-400">尚未載入 muse_indicators.json</span>
+      </div>`;
+    return;
+  }
+
+  const sigBadge = (sig) => {
+    if (sig === "bullish") return `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold text-[10px]">🟢 偏多</span>`;
+    if (sig === "bearish") return `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300 font-extrabold text-[10px]">🔴 偏空</span>`;
+    return `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-[10px]">🟡 中性</span>`;
+  };
+
+  const aisi = ind.aisi || {};
+  const sima = ind.sima_crc || {};
+  const twSima = Array.isArray(sima.countries) ? sima.countries.find(c => c.country === "Taiwan") : null;
+  const twPeriods = Array.isArray(twSima?.periods) ? twSima.periods : [];
+  const twLatest = twPeriods[twPeriods.length - 1] || null;
+  const twPrev = twPeriods.length >= 2 ? twPeriods[twPeriods.length - 2] : null;
+
+  const msci = ind.msci || {};
+  const smuProxy = msci.smu_proxy || null;
+  const invMonths = msci.flat_rolled_months_on_hand ?? smuProxy?.flat_rolled_months_of_supply;
+  const invPrev = smuProxy?.prev_month_months_of_supply;
+  const invSignal = msci.signal || (invMonths != null && Number(invMonths) < 2.2 ? "bullish" : "neutral");
+
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-extrabold text-[11px]">領先指標燈號</span>
+        <h3 class="text-sm font-bold text-slate-900">📊 北美鋼市產能、輸美量價與通路庫存（Muse 自動同步）</h3>
+      </div>
+      <span class="text-[10px] font-mono text-slate-500">資料基準日：${escapeHtml(indData.date || "-")}</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+        <div class="flex items-center justify-between gap-1">
+          <span class="font-extrabold text-slate-800">🇺🇸 AISI 美國產能利用率</span>
+          ${sigBadge(aisi.signal)}
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-xl font-black font-mono text-slate-950">${aisi.capability_utilization_pct != null ? `${aisi.capability_utilization_pct}%` : "-"}</span>
+          <span class="text-[10px] text-slate-600">前週 ${aisi.prev_week_utilization_pct ?? "-"}%（週產量 ${aisi.production_wow_pct ?? "-"}%）</span>
+        </div>
+        <div class="text-[10px] text-slate-500 flex justify-between">
+          <span>${escapeHtml(aisi.signal_rule || "")}</span>
+          <span class="font-mono">as_of: ${escapeHtml(aisi.as_of || "-")}</span>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+        <div class="flex items-center justify-between gap-1">
+          <span class="font-extrabold text-slate-800">🚢 SIMA 台灣輸美冷軋量價</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 border border-blue-200 font-extrabold text-[10px]">${escapeHtml(twLatest?.period || "-")}</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-xl font-black font-mono text-blue-950">${twLatest ? `${Number(twLatest.quantity_mt).toLocaleString()} MT` : "-"}</span>
+          <span class="text-xs font-bold font-mono text-emerald-800">${twLatest ? `$${Number(twLatest.unit_value_usd_mt).toFixed(0)}/MT` : ""}</span>
+        </div>
+        <div class="text-[10px] text-slate-500 flex justify-between">
+          <span>${twPrev ? `前月(${twPrev.period}) ${Number(twPrev.quantity_mt).toLocaleString()} MT / $${Number(twPrev.unit_value_usd_mt).toFixed(0)}` : ""}</span>
+          <span class="font-mono">as_of: ${escapeHtml(sima.as_of || "-")}</span>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+        <div class="flex items-center justify-between gap-1">
+          <span class="font-extrabold text-slate-800">📦 MSCI / SMU 庫存月數</span>
+          ${sigBadge(invSignal)}
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-xl font-black font-mono text-slate-950">${invMonths != null ? `${invMonths} 個月` : "-"}</span>
+          <span class="text-[10px] text-slate-600">${invPrev != null ? `前月 ${invPrev}` : ""}${smuProxy?.shipping_days_of_supply ? `（${smuProxy.shipping_days_of_supply} 出貨天）` : ""}</span>
+        </div>
+        <div class="text-[10px] text-slate-500 flex justify-between">
+          <span>${msci.flat_rolled_months_on_hand == null && smuProxy ? "口徑：SMU 公開代理值" : "口徑：MSCI MAR"}</span>
+          <span class="font-mono">as_of: ${escapeHtml(msci.as_of || "-")}</span>
+        </div>
+      </div>
+    </div>`;
+}
 
 // ==================== 共用聯動層 & S-0 30秒決策駕駛艙 (V6.49-B) ====================
 const P15_FX_CACHE_KEY = "p15_fx_cache_v1";
@@ -12227,6 +12635,45 @@ async function loadDatabaseAndRender() {
   renderAllViews();
 }
 
+async function fetchJsonSafe(url, label) {
+  try {
+    const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (typeof safeReadResponseJson === "function") {
+      return await safeReadResponseJson(res, label);
+    }
+    return await res.json();
+  } catch (err) {
+    console.warn(`[Muse Intel] 讀取 ${url} 失敗，已容錯降級:`, err);
+    return null;
+  }
+}
+
+async function loadMuseIntelData() {
+  try {
+    const [dailyRes, indRes, histRes] = await Promise.allSettled([
+      fetchJsonSafe("./data/muse_daily.json", "讀取 Muse 每日鋼市戰情"),
+      fetchJsonSafe("./data/muse_indicators.json", "讀取 Muse 國際領先指標"),
+      fetchJsonSafe("./data/muse_price_history.json", "讀取 Muse 價格歷史序列")
+    ]);
+
+    if (dailyRes.status === "fulfilled" && dailyRes.value && typeof dailyRes.value === "object") {
+      window.__MUSE_DAILY__ = dailyRes.value;
+    }
+    if (indRes.status === "fulfilled" && indRes.value && typeof indRes.value === "object") {
+      window.__MUSE_INDICATORS__ = indRes.value;
+    }
+    if (histRes.status === "fulfilled" && histRes.value && typeof histRes.value === "object") {
+      window.__MUSE_PRICE_HISTORY__ = histRes.value;
+    }
+
+    if (typeof renderExecutiveDashboard === "function") renderExecutiveDashboard();
+    if (typeof renderMarketPrices === "function") renderMarketPrices();
+  } catch (err) {
+    console.warn("[Muse Intel] 並發載入流程異常:", err);
+  }
+}
+
 async function loadLayer3DailyNews() {
   try {
     const res = await fetch(`./data/daily_news.json?t=${Date.now()}`, { cache: "no-store" });
@@ -12244,15 +12691,6 @@ async function loadLayer3DailyNews() {
         source: daily.fx.source || "daily_news.json"
       }));
     }
-    if (daily.cmeHrc && daily.cmeHrc.priceUsdMt && window.DB && !window.DB.cmeHrcForward) {
-      window.DB.cmeHrcForward = {
-        value: daily.cmeHrc.priceUsdSt || daily.cmeHrc.priceUsdMt,
-        unit: daily.cmeHrc.priceUsdSt ? "st" : "mt",
-        valueMt: daily.cmeHrc.priceUsdMt,
-        updatedAt: daily.date || "",
-        source: daily.cmeHrc.source || "daily_news.json"
-      };
-    }
     if (typeof updateS0FxBadgeDisplay === "function") updateS0FxBadgeDisplay();
     if (typeof renderS0DailyNewsCard === "function") renderS0DailyNewsCard();
   } catch (e) {
@@ -12260,8 +12698,15 @@ async function loadLayer3DailyNews() {
     if (typeof renderS0DailyNewsCard === "function") renderS0DailyNewsCard();
   }
 }
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadLayer3DailyNews);
-else loadLayer3DailyNews();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    loadMuseIntelData();
+    loadLayer3DailyNews();
+  });
+} else {
+  loadMuseIntelData();
+  loadLayer3DailyNews();
+}
 
 function renderAllViews() {
   const steps = [
