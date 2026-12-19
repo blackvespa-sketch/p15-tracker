@@ -1,0 +1,39 @@
+name: Muse Daily to Telegram
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'data/muse_daily.json'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '僅測試輸出不實際發送'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  send-telegram:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      - name: Send Muse Daily Briefing
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: python scripts/send_muse_daily_telegram.py
