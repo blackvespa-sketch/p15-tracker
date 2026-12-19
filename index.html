@@ -7206,6 +7206,16 @@ function renderPriceTrendChart() {
     "MB-STE-0091": { label: "🇪🇺 北歐進口 CFR HDG", dashed: true, color: "#059669" }
   };
 
+  const CHART_SYMBOL_ALIAS = {
+    "US-CRC": "MB-STE-0185",
+    "CN-EXP-CRC": "MB-STE-0145",
+    "EU-N-CRC": "MB-STE-0026",
+    "US-HRC": "MB-STE-0184",
+    "CN-EXP-HRC": "MB-STE-0144",
+    "EU-N-HRC-IDX": "MB-STE-0028",
+    "US-GI": "MB-STE-0186"
+  };
+
   let filtered = history.filter(h => {
     const priceVal = h.price_mt ?? h.priceMt;
     return h.product === currentChartProduct
@@ -7219,20 +7229,21 @@ function renderPriceTrendChart() {
   filtered.forEach(item => {
     const priceVal = item.price_mt ?? item.priceMt;
     if (priceVal == null || Number.isNaN(Number(priceVal))) return;
-    if (!bySymbol[item.symbol]) {
-      const fm = friendlyMeta[item.symbol];
-      bySymbol[item.symbol] = {
-        symbol: item.symbol,
-        label: fm ? fm.label : String(item.label || item.symbol).replace(/\s*\(MB-STE-\d+\)/, ""),
+    const canonicalSym = CHART_SYMBOL_ALIAS[item.symbol] || item.symbol;
+    if (!bySymbol[canonicalSym]) {
+      const fm = friendlyMeta[canonicalSym] || friendlyMeta[item.symbol];
+      bySymbol[canonicalSym] = {
+        symbol: canonicalSym,
+        label: fm ? fm.label : String(item.label || canonicalSym).replace(/\s*\(MB-STE-\d+\)/, ""),
         dashed: fm ? fm.dashed : String(item.label || "").toLowerCase().includes("import"),
         color: fm ? fm.color : null,
         points: {},
         rawMeta: {}
       };
     }
-    bySymbol[item.symbol].points[item.date] = Number(priceVal);
+    bySymbol[canonicalSym].points[item.date] = Number(priceVal);
     if (item.rawPrice !== undefined && item.rawPrice !== null && item.rawPrice !== "") {
-      bySymbol[item.symbol].rawMeta[item.date] = {
+      bySymbol[canonicalSym].rawMeta[item.date] = {
         rawPrice: item.rawPrice,
         rawUnit: item.rawUnit || null
       };
@@ -7972,6 +7983,8 @@ function mergeB3BulletArrays(existingArr, incomingArr) {
 
 function getLatestMarketAssessmentDate() {
   const candidates = [];
+  if (window.__MUSE_DAILY__?.date) candidates.push(String(window.__MUSE_DAILY__.date).slice(0, 10));
+  if (window.__MUSE_DAILY__?.data_through) candidates.push(String(window.__MUSE_DAILY__.data_through).slice(0, 10));
   getAllMarketSummaries().forEach(s => { if (s?.date) candidates.push(String(s.date).slice(0, 10)); });
   getAllPriceHistory().forEach(h => { if (h?.date) candidates.push(String(h.date).slice(0, 10)); });
   const localMeta = JSON.parse(localStorage.getItem("p15_market_meta") || "null");
@@ -9870,8 +9883,16 @@ function checkStaleDataReminder() {
     return;
   }
 
+  const museDaily = window.__MUSE_DAILY__ || null;
+  const museDate = museDaily?.date || museDaily?.data_through || (museDaily?.generated_at ? String(museDaily.generated_at).slice(0, 10) : "");
   const localMeta = JSON.parse(localStorage.getItem("p15_market_meta") || "null");
-  const latestDateStr = localMeta?.date || window.DB?.marketUpdatedAt || window.DB?.lastUpdated || "";
+  const fallbackCandidates = [localMeta?.date, window.DB?.marketUpdatedAt, window.DB?.lastUpdated]
+    .map(d => String(d || "").slice(0, 10))
+    .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort();
+  const latestDateStr = (museDate && /^\d{4}-\d{2}-\d{2}$/.test(String(museDate).slice(0, 10)))
+    ? String(museDate).slice(0, 10)
+    : (fallbackCandidates.length ? fallbackCandidates[fallbackCandidates.length - 1] : "");
   if (!latestDateStr) return;
 
   const parsed = Date.parse(`${latestDateStr}T00:00:00`);
@@ -12667,6 +12688,7 @@ async function loadMuseIntelData() {
       window.__MUSE_PRICE_HISTORY__ = histRes.value;
     }
 
+    if (typeof checkStaleDataReminder === "function") checkStaleDataReminder();
     if (typeof renderExecutiveDashboard === "function") renderExecutiveDashboard();
     if (typeof renderMarketPrices === "function") renderMarketPrices();
   } catch (err) {
