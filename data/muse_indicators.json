@@ -1,0 +1,197 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-12-19",
+  "generated_at": "2026-12-19T09:05:00+08:00",
+  "indicators": {
+    "aisi": {
+      "name": "AISI 美國粗鋼產能利用率",
+      "as_of": "2026-12-12",
+      "week_ending": "2026-12-12",
+      "capability_utilization_pct": 79.9,
+      "raw_steel_production_net_tons": 1845000,
+      "production_wow_pct": -4.3,
+      "prev_week_utilization_pct": 83.5,
+      "ytd_utilization_pct": 80.7,
+      "signal": "bullish",
+      "signal_rule": ">=78 bullish, <=74 bearish, else neutral",
+      "source": "https://www.steel.org/industry-data/",
+      "note": "79.9% >= 78%，北美漲價訊號；但週產量 -4.3%，利用率較前週 83.5% 回落。"
+    },
+    "sima_crc": {
+      "name": "美國 SIMA 冷軋鋼板進口（Carbon and Alloy Cold Rolled Sheets）",
+      "as_of": "2026-12-14",
+      "product_group": "SIMA Group 48: Carbon and Alloy Cold Rolled Sheets (HTS 7209, 7211, 7225.50, 7226.92)",
+      "source": "https://www.trade.gov/data-visualization/us-steel-import-monitor",
+      "note": "2026-10 為最終普查數據；2026-11、2026-12 為進口許可證（license）數據，收集至 2026-12-14，12 月為未滿月部分數據，勿與完整月份直接比較。許可數據為申請申報值，與日後普查最終值可能有差異。",
+      "world_total_mt": {
+        "2026-10": 91915.1,
+        "2026-11": 110075.3,
+        "2026-12_partial": 75169.3
+      },
+      "countries": [
+        {
+          "country": "Taiwan",
+          "periods": [
+            {
+              "period": "2026-10",
+              "data_type": "final_census",
+              "quantity_mt": 5412.4,
+              "customs_value_usd": 3839868.0,
+              "unit_value_usd_mt": 709.5
+            },
+            {
+              "period": "2026-11",
+              "data_type": "license",
+              "quantity_mt": 2923.0,
+              "customs_value_usd": 2057964.0,
+              "unit_value_usd_mt": 704.1
+            },
+            {
+              "period": "2026-12",
+              "data_type": "license_partial_through_2026-12-14",
+              "quantity_mt": 11738.0,
+              "customs_value_usd": 9458395.7,
+              "unit_value_usd_mt": 805.8
+            }
+          ]
+        },
+        {
+          "country": "South Korea",
+          "periods": [
+            {
+              "period": "2026-10",
+              "data_type": "final_census",
+              "quantity_mt": 12931.5,
+              "customs_value_usd": 9883935.0,
+              "unit_value_usd_mt": 764.3
+            },
+            {
+              "period": "2026-11",
+              "data_type": "license",
+              "quantity_mt": 9315.5,
+              "customs_value_usd": 7006924.8,
+              "unit_value_usd_mt": 752.2
+            },
+            {
+              "period": "2026-12",
+              "data_type": "license_partial_through_2026-12-14",
+              "quantity_mt": 11010.0,
+              "customs_value_usd": 7969387.7,
+              "unit_value_usd_mt": 723.8
+            }
+          ]
+        },
+        {
+          "country": "Vietnam",
+          "periods": [
+            {
+              "period": "2026-10",
+              "data_type": "final_census",
+              "quantity_mt": 22511.4,
+              "customs_value_usd": 15250289.0,
+              "unit_value_usd_mt": 677.4
+            },
+            {
+              "period": "2026-11",
+              "data_type": "license",
+              "quantity_mt": 14920.6,
+              "customs_value_usd": 10079473.6,
+              "unit_value_usd_mt": 675.5
+            },
+            {
+              "period": "2026-12",
+              "data_type": "license_partial_through_2026-12-14",
+              "quantity_mt": 16724.4,
+              "customs_value_usd": 11141239.3,
+              "unit_value_usd_mt": 666.2
+            }
+          ]
+        },
+        {
+          "country": "Mexico",
+          "periods": [
+            {
+              "period": "2026-10",
+              "data_type": "final_census",
+              "quantity_mt": 1109.0,
+              "customs_value_usd": 956165.0,
+              "unit_value_usd_mt": 862.2
+            },
+            {
+              "period": "2026-11",
+              "data_type": "license",
+              "quantity_mt": 1686.5,
+              "customs_value_usd": 1551349.6,
+              "unit_value_usd_mt": 919.8
+            },
+            {
+              "period": "2026-12",
+              "data_type": "license_partial_through_2026-12-14",
+              "quantity_mt": 249.1,
+              "customs_value_usd": 235979.8,
+              "unit_value_usd_mt": 947.3
+            }
+          ]
+        },
+        {
+          "country": "Canada",
+          "periods": [
+            {
+              "period": "2026-10",
+              "data_type": "final_census",
+              "quantity_mt": 9271.9,
+              "customs_value_usd": 10298180.0,
+              "unit_value_usd_mt": 1110.7
+            },
+            {
+              "period": "2026-11",
+              "data_type": "license",
+              "quantity_mt": 9807.4,
+              "customs_value_usd": 11290598.9,
+              "unit_value_usd_mt": 1151.2
+            },
+            {
+              "period": "2026-12",
+              "data_type": "license_partial_through_2026-12-14",
+              "quantity_mt": 6247.3,
+              "customs_value_usd": 6963306.4,
+              "unit_value_usd_mt": 1114.6
+            }
+          ]
+        }
+      ]
+    },
+    "eu_taric_cat2": {
+      "name": "歐盟 TARIC Category 2 冷軋配額（台灣）",
+      "as_of": "2026-12-15",
+      "order_number": "09.9817",
+      "origin": "Taiwan",
+      "period": "2026 Q4 (TRQ under Regulation (EU) 2026/1384, quarterly allocation 33,587 t plus carryover)",
+      "remaining_mt": 56602.7,
+      "remaining_pct": 99.9,
+      "used_pct": 0.1,
+      "critical": false,
+      "source": "https://quotaleft.eu/steel/category-2.html (TARIC-based compilation; imports declared through 2026-12-15)",
+      "note": "台灣配額幾乎未動用，未進入 Critical。對照：韓國 Cat 2 配額（09.9819）已於 2026-12-15 用完；巴西（09.9708）剩 0.5%。"
+    },
+    "msci": {
+      "name": "MSCI 北美金屬服務中心庫存（扁平材）",
+      "as_of": "2026-11",
+      "report_release_date": "2026-12-17",
+      "flat_rolled_months_on_hand": null,
+      "flat_rolled_shipments_mt": null,
+      "signal": null,
+      "signal_rule": "months_on_hand < 2.2 bullish, else neutral",
+      "source": "https://www.msci.org/research_data/metals-activity-reports/",
+      "note": "MSCI MAR 詳細數據（庫存月數、出貨噸數）為會員制，公開來源查不到原始值，欄位填 null 不編造。公開 proxy 見 smu_proxy。",
+      "smu_proxy": {
+        "source_name": "SMU (Steel Market Update) Service Center Inventories",
+        "source": "https://www.steelmarketupdate.com/2026/12/15/service-centers-posted-record-material-on-order-volumes-in-november/",
+        "flat_rolled_months_of_supply": 2.44,
+        "prev_month_months_of_supply": 2.12,
+        "shipping_days_of_supply": 46.3,
+        "note": "SMU 口徑與 MSCI 不同（shipping days 換算、11 月僅 19 個出貨日使月數被墊高）；以 <2.2 門檻判讀為 neutral。材料在訂量創紀錄（2.81 Mt）。"
+      }
+    }
+  }
+}
