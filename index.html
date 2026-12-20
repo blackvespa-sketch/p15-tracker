@@ -17690,6 +17690,9 @@ function renderP15GuardrailPanel(scope) {
           ${clauseRows}
         </div>
       </div>
+
+      <!-- 積木 2A / 2B / 3 共用掛載區（預設收折，位於底部留白前） -->
+      <div id="p15-tools-mount-${scope}" class="space-y-3"></div>
     </div>
   `;
   container.dataset.rendered = "1";
@@ -17933,10 +17936,497 @@ window.saveP15EuBufferField = saveP15EuBufferField;
 window.clearP15EuBufferFields = clearP15EuBufferFields;
 window.copyP15EuQuotaClause = copyP15EuQuotaClause;
 
+/* =====================================================================
+ * 積木 2A（灌水還價照妖鏡）＋ 積木 2B（五國買方落地成本對照）
+ * ＋ 積木 3（大小貿易商價差分析）
+ * （A-1 / A-2 共用單一模組，僅存本機 localStorage，
+ *   共用 P15_DEFENSE_CLAUSES 第 3 條與 p15CopyTextWithFallback）
+ * ===================================================================== */
+const P15_B2B_ORIGINS = [
+  { key: "tw", label: "台灣 (我方)", exporterMatch: /台灣|TW/i },
+  { key: "jp", label: "日本", exporterMatch: /日本|JP/i },
+  { key: "kr", label: "韓國", exporterMatch: /韓國|KR/i },
+  { key: "vn", label: "越南", exporterMatch: /越南|VN/i },
+  { key: "in", label: "印度", exporterMatch: /印度|IN/i }
+];
+
+function p15LoadJsonLs(key, fallbackObj) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return Object.assign({}, fallbackObj);
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? Object.assign({}, fallbackObj, parsed) : Object.assign({}, fallbackObj);
+  } catch (e) {
+    return Object.assign({}, fallbackObj);
+  }
+}
+
+function p15SaveJsonLs(key, obj) {
+  try {
+    localStorage.setItem(key, JSON.stringify(obj));
+  } catch (e) {}
+}
+
+function p15SetStatusStyle(el, tone) {
+  if (!el) return;
+  const palette = {
+    neutral: ["#F1F5F9", "#CBD5E1", "#334155"],
+    green: ["#ECFDF5", "#6EE7B7", "#064E3B"],
+    yellow: ["#FFFBEB", "#FCD34D", "#78350F"],
+    red: ["#FEF2F2", "#FCA5A5", "#881337"]
+  };
+  const [bg, bd, fg] = palette[tone] || palette.neutral;
+  el.style.backgroundColor = bg;
+  el.style.borderColor = bd;
+  el.style.color = fg;
+}
+
+function p15ParsePctToken(raw) {
+  const s = String(raw == null ? "" : raw).trim();
+  if (!s) return null;
+  if (/無\s*AD|^無$/i.test(s) && !/\d/.test(s)) return 0;
+  const m = s.match(/^(\d+(?:\.\d+)?)\s*%/);
+  if (m) return parseFloat(m[1]);
+  return null;
+}
+
+function p15LookupCrTariff(scope, exporterMatch) {
+  try {
+    const matrix = typeof getC1TariffMatrix === "function"
+      ? getC1TariffMatrix()
+      : (Array.isArray(window.__EMBEDDED_DB__?.tariffMatrix) ? window.__EMBEDDED_DB__.tariffMatrix : []);
+    if (!Array.isArray(matrix) || !matrix.length) return { pct: null, src: "待填（無稅率表）" };
+    const marketKw = scope === "a2" ? /歐盟|EU|Europe/i : /美國|US|USA/i;
+    const rows = matrix.filter(r =>
+      marketKw.test(`${r.market || ""} ${r.country || ""} ${r.region || ""}`) &&
+      /^CR(C)?$/i.test(String(r.product || "")) &&
+      exporterMatch.test(String(r.exporter || ""))
+    );
+    if (!rows.length) return { pct: null, src: "待填" };
+    const preferred = rows.find(r => /中鋼|ALL|POSCO|Nippon|JSW/i.test(String(r.mill || ""))) || rows[0];
+    const ad = p15ParsePctToken(preferred.adRate);
+    const cvd = p15ParsePctToken(preferred.cvdRate);
+    const extra = p15ParsePctToken(preferred.extraTariff);
+    const parts = [];
+    if (preferred.adRate) parts.push(`AD:${preferred.adRate}`);
+    if (preferred.cvdRate) parts.push(`CVD:${preferred.cvdRate}`);
+    if (preferred.extraTariff) parts.push(`額外:${preferred.extraTariff}`);
+    const millNote = preferred.mill ? `(${preferred.mill})` : "";
+    const sumVals = [ad, cvd, extra].filter(v => v !== null);
+    if (!sumVals.length) {
+      return { pct: null, src: `待填 ${millNote} ${parts.join(" ")}`.trim() };
+    }
+    const total = Math.round(sumVals.reduce((a, b) => a + b, 0) * 100) / 100;
+    const hasUnparsedRange = (preferred.adRate && ad === null) || (preferred.cvdRate && cvd === null) || (preferred.extraTariff && extra === null);
+    const srcText = `${millNote} ${parts.join(" + ")}${hasUnparsedRange ? " ※含區間值未計入" : ""}`.trim();
+    return { pct: total, src: srcText || "tariffMatrix" };
+  } catch (e) {
+    return { pct: null, src: "待填" };
+  }
+}
+
+function copyP15CbamClause() {
+  const clause = P15_DEFENSE_CLAUSES.find(c => c.id === 3);
+  if (!clause) return;
+  p15CopyTextWithFallback(clause.text, "已複製 CBAM 反制聲明（條款 3）");
+}
+
+/* ---------- 積木 2A ---------- */
+function p15B2aKey(scope) { return `p15_b2a_state_${scope}`; }
+
+function p15B2aDefaults() {
+  return { ourFob: "", compPrice: "", term: "CFR", freight: "", days: "90", rate: "", cbam: "", other: "" };
+}
+
+function saveP15B2a(scope, field, value) {
+  const st = p15LoadJsonLs(p15B2aKey(scope), p15B2aDefaults());
+  st[field] = value;
+  p15SaveJsonLs(p15B2aKey(scope), st);
+  updateP15B2a(scope);
+}
+
+function fillP15B2aOurFob(scope) {
+  const fob = parseP15DisplayedFob(scope);
+  if (fob === null) {
+    if (typeof showP15Toast === "function") showP15Toast("尚未取得目前試算 FOB");
+    return;
+  }
+  const el = document.getElementById(`p15-b2a-ourFob-${scope}`);
+  if (el) el.value = fob.toFixed(0);
+  saveP15B2a(scope, "ourFob", fob.toFixed(0));
+}
+
+function clearP15B2a(scope) {
+  try { localStorage.removeItem(p15B2aKey(scope)); } catch (e) {}
+  const def = p15B2aDefaults();
+  Object.keys(def).forEach(k => {
+    const el = document.getElementById(`p15-b2a-${k}-${scope}`);
+    if (el) el.value = def[k];
+  });
+  updateP15B2a(scope);
+}
+
+function updateP15B2a(scope) {
+  const st = p15LoadJsonLs(p15B2aKey(scope), p15B2aDefaults());
+  const bar = document.getElementById(`p15-b2a-bar-${scope}`);
+  const msg = document.getElementById(`p15-b2a-msg-${scope}`);
+  const detail = document.getElementById(`p15-b2a-detail-${scope}`);
+  if (!bar || !msg) return;
+
+  const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
+  const ourFob = num(st.ourFob);
+  const compPrice = num(st.compPrice);
+  const freight = num(st.freight) || 0;
+  const days = num(st.days) || 0;
+  const rate = num(st.rate) || 0;
+  const cbam = num(st.cbam) || 0;
+  const other = num(st.other) || 0;
+
+  if (ourFob === null || compPrice === null) {
+    p15SetStatusStyle(bar, "neutral");
+    msg.innerText = "請填入「我方報價 FOB」與「客戶聲稱競爭報價」，系統將自動還原真實價差。";
+    if (detail) detail.innerText = "";
+    return;
+  }
+
+  const financeCost = compPrice * (rate / 100.0) * (days / 365.0);
+  const effFreight = st.term === "FOB" ? freight : freight;
+  const effCompFob = compPrice - effFreight - financeCost - cbam - other;
+  const realGap = ourFob - effCompFob;
+
+  if (detail) {
+    detail.innerText = `剔除水分後等效競爭 FOB：$${effCompFob.toFixed(1)}/MT（原報 ${st.term} $${compPrice.toFixed(1)} − 海運 $${effFreight.toFixed(1)} − 資金 $${financeCost.toFixed(1)} − CBAM $${cbam.toFixed(1)} − 雜費 $${other.toFixed(1)}）｜ 真實價差：$${realGap >= 0 ? "+" : ""}${realGap.toFixed(1)}/MT`;
+  }
+
+  if (realGap <= 0) {
+    p15SetStatusStyle(bar, "green");
+    msg.innerText = `🟢 我方具價格優勢或對方灌水（我方等效低 $${Math.abs(realGap).toFixed(1)}/MT）`;
+  } else if (realGap <= 20) {
+    p15SetStatusStyle(bar, "yellow");
+    msg.innerText = `🟡 接近射程（差 $${realGap.toFixed(1)}/MT），可優先談交期、配額與服務，避免輕易折價`;
+  } else {
+    p15SetStatusStyle(bar, "red");
+    msg.innerText = `🔴 真實價差偏大（高於對方 $${realGap.toFixed(1)}/MT），須核對鋼種／規範／產地稅率與配額風險`;
+  }
+}
+
+/* ---------- 積木 2B ---------- */
+function p15B2bKey(scope) { return `p15_b2b_state_${scope}`; }
+
+function p15B2bGetState(scope) {
+  const saved = p15LoadJsonLs(p15B2bKey(scope), {});
+  const out = {};
+  P15_B2B_ORIGINS.forEach(o => {
+    const looked = p15LookupCrTariff(scope, o.exporterMatch);
+    const cur = saved[o.key] && typeof saved[o.key] === "object" ? saved[o.key] : {};
+    out[o.key] = {
+      fob: cur.fob != null ? cur.fob : "",
+      freight: cur.freight != null ? cur.freight : "",
+      duty: cur.duty != null ? cur.duty : (looked.pct !== null ? String(looked.pct) : ""),
+      extra: cur.extra != null ? cur.extra : "",
+      src: looked.src
+    };
+  });
+  return out;
+}
+
+function saveP15B2bCell(scope, originKey, field, value) {
+  const saved = p15LoadJsonLs(p15B2bKey(scope), {});
+  if (!saved[originKey] || typeof saved[originKey] !== "object") saved[originKey] = {};
+  saved[originKey][field] = value;
+  p15SaveJsonLs(p15B2bKey(scope), saved);
+  updateP15B2b(scope);
+}
+
+function fillP15B2bTwFob(scope) {
+  const fob = parseP15DisplayedFob(scope);
+  if (fob === null) {
+    if (typeof showP15Toast === "function") showP15Toast("尚未取得目前試算 FOB");
+    return;
+  }
+  const el = document.getElementById(`p15-b2b-tw-fob-${scope}`);
+  if (el) el.value = fob.toFixed(0);
+  saveP15B2bCell(scope, "tw", "fob", fob.toFixed(0));
+}
+
+function clearP15B2b(scope) {
+  try { localStorage.removeItem(p15B2bKey(scope)); } catch (e) {}
+  const st = p15B2bGetState(scope);
+  P15_B2B_ORIGINS.forEach(o => {
+    ["fob", "freight", "duty", "extra"].forEach(f => {
+      const el = document.getElementById(`p15-b2b-${o.key}-${f}-${scope}`);
+      if (el) el.value = st[o.key][f];
+    });
+  });
+  updateP15B2b(scope);
+}
+
+function updateP15B2b(scope) {
+  const st = p15B2bGetState(scope);
+  const results = {};
+  let minVal = null;
+  let minKey = null;
+
+  P15_B2B_ORIGINS.forEach(o => {
+    const r = st[o.key];
+    const fob = parseFloat(r.fob);
+    const cell = document.getElementById(`p15-b2b-landed-${o.key}-${scope}`);
+    if (!Number.isFinite(fob)) {
+      results[o.key] = null;
+      if (cell) {
+        cell.innerText = "—";
+        cell.style.backgroundColor = "";
+        cell.style.color = "#64748B";
+      }
+      return;
+    }
+    const freight = parseFloat(r.freight) || 0;
+    const duty = parseFloat(r.duty) || 0;
+    const extra = parseFloat(r.extra) || 0;
+    const landed = (fob + freight) * (1 + duty / 100.0) + extra;
+    results[o.key] = landed;
+    if (minVal === null || landed < minVal) {
+      minVal = landed;
+      minKey = o.key;
+    }
+    if (cell) cell.innerText = `$${landed.toFixed(1)}`;
+  });
+
+  P15_B2B_ORIGINS.forEach(o => {
+    const cell = document.getElementById(`p15-b2b-landed-${o.key}-${scope}`);
+    const diffCell = document.getElementById(`p15-b2b-diff-${o.key}-${scope}`);
+    if (cell && results[o.key] !== null) {
+      if (o.key === minKey) {
+        cell.style.backgroundColor = "#ECFDF5";
+        cell.style.color = "#064E3B";
+        cell.innerText = `$${results[o.key].toFixed(1)} 最低`;
+      } else {
+        cell.style.backgroundColor = "";
+        cell.style.color = "#0F172A";
+      }
+    }
+    if (diffCell) {
+      if (results.tw === null || results[o.key] === null) {
+        diffCell.innerText = "—";
+      } else if (o.key === "tw") {
+        diffCell.innerText = "基準";
+      } else {
+        const diff = results.tw - results[o.key];
+        diffCell.innerText = `台灣 ${diff >= 0 ? "+" : ""}${diff.toFixed(1)}`;
+      }
+    }
+  });
+}
+
+/* ---------- 積木 3 ---------- */
+function p15B3Key(scope) { return `p15_b3_state_${scope}`; }
+
+function p15B3Defaults() {
+  return { qty: "100", bigFob: "", bigDays: "0", smallFob: "", smallDays: "90", rate: "", ins: "", risk: "" };
+}
+
+function saveP15B3(scope, field, value) {
+  const st = p15LoadJsonLs(p15B3Key(scope), p15B3Defaults());
+  st[field] = value;
+  p15SaveJsonLs(p15B3Key(scope), st);
+  updateP15B3(scope);
+}
+
+function clearP15B3(scope) {
+  try { localStorage.removeItem(p15B3Key(scope)); } catch (e) {}
+  const def = p15B3Defaults();
+  Object.keys(def).forEach(k => {
+    const el = document.getElementById(`p15-b3-${k}-${scope}`);
+    if (el) el.value = def[k];
+  });
+  updateP15B3(scope);
+}
+
+function updateP15B3(scope) {
+  const st = p15LoadJsonLs(p15B3Key(scope), p15B3Defaults());
+  const bar = document.getElementById(`p15-b3-bar-${scope}`);
+  const msg = document.getElementById(`p15-b3-msg-${scope}`);
+  const detail = document.getElementById(`p15-b3-detail-${scope}`);
+  if (!bar || !msg) return;
+
+  const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
+  const bigFob = num(st.bigFob);
+  const smallFob = num(st.smallFob);
+  if (bigFob === null || smallFob === null) {
+    p15SetStatusStyle(bar, "neutral");
+    msg.innerText = "請填入「大貿易商 FOB」與「中小貿易商 FOB」，系統將自動試算真實淨價差與損益兩平底線。";
+    if (detail) detail.innerText = "";
+    return;
+  }
+
+  const qty = num(st.qty) || 0;
+  const bigDays = num(st.bigDays) || 0;
+  const smallDays = num(st.smallDays) || 0;
+  const totalRatePct = (num(st.rate) || 0) + (num(st.ins) || 0);
+  const r = totalRatePct / 100.0;
+  const risk = num(st.risk) || 0;
+
+  const bookSpread = smallFob - bigFob;
+  const finDiff = (smallFob * r * (smallDays / 365.0)) - (bigFob * r * (bigDays / 365.0));
+  const netSpread = bookSpread - finDiff - risk;
+  const totalContrib = netSpread * qty;
+  const denom = 1 - r * (smallDays / 365.0);
+  const breakEven = denom > 0 ? (bigFob * (1 - r * (bigDays / 365.0)) + risk) / denom : null;
+
+  if (detail) {
+    detail.innerText = `帳面價差 $${bookSpread >= 0 ? "+" : ""}${bookSpread.toFixed(1)} − 資金與授信差 $${finDiff.toFixed(1)} − 風險溢價 $${risk.toFixed(1)} ＝ 真實淨價差 $${netSpread >= 0 ? "+" : ""}${netSpread.toFixed(1)}/MT ｜ 整單貢獻差額 $${Math.round(totalContrib).toLocaleString()} ｜ 小商損益兩平最低 FOB：${breakEven !== null ? `$${breakEven.toFixed(1)}` : "—"}`;
+  }
+
+  if (netSpread >= 0) {
+    p15SetStatusStyle(bar, "green");
+    msg.innerText = `🟢 小商溢價足以覆蓋放帳與風險成本（淨多賺 $${netSpread.toFixed(1)}/MT）`;
+  } else if (netSpread >= -10) {
+    p15SetStatusStyle(bar, "yellow");
+    msg.innerText = `🟡 略為吃虧（淨少 $${Math.abs(netSpread).toFixed(1)}/MT），建議縮短放帳天期或補加價`;
+  } else {
+    p15SetStatusStyle(bar, "red");
+    msg.innerText = `🔴 實質倒貼給小商（淨虧 $${Math.abs(netSpread).toFixed(1)}/MT），建議拉高報價或改即期 L/C`;
+  }
+}
+
+function renderP15ExtraTools(scope) {
+  const mount = document.getElementById(`p15-tools-mount-${scope}`);
+  if (!mount) return;
+  const b2a = p15LoadJsonLs(p15B2aKey(scope), p15B2aDefaults());
+  const b2b = p15B2bGetState(scope);
+  const b3 = p15LoadJsonLs(p15B3Key(scope), p15B3Defaults());
+  const marketTag = scope === "a2" ? "歐洲 CR" : "美國 CR";
+
+  const b2bRows = P15_B2B_ORIGINS.map(o => {
+    const r = b2b[o.key];
+    const isTw = o.key === "tw";
+    const fillBtn = isTw
+      ? `<button type="button" onclick="fillP15B2bTwFob('${scope}')" class="mt-0.5 text-[10px] font-bold text-blue-700 hover:underline">帶入目前試算價</button>`
+      : "";
+    return `
+      <tr class="border-t border-slate-200 ${isTw ? "bg-blue-50/40" : "bg-white"}">
+        <td class="px-2 py-1.5 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(o.label)}<br>${fillBtn}</td>
+        <td class="px-1.5 py-1.5"><input id="p15-b2b-${o.key}-fob-${scope}" type="number" step="5" value="${escapeHtml(r.fob)}" oninput="saveP15B2bCell('${scope}','${o.key}','fob',this.value)" onchange="saveP15B2bCell('${scope}','${o.key}','fob',this.value)" placeholder="FOB" style="text-align:left;" class="w-20 px-1.5 py-1 border border-slate-300 rounded text-xs font-mono bg-white placeholder:text-slate-400" /></td>
+        <td class="px-1.5 py-1.5"><input id="p15-b2b-${o.key}-freight-${scope}" type="number" step="5" value="${escapeHtml(r.freight)}" oninput="saveP15B2bCell('${scope}','${o.key}','freight',this.value)" onchange="saveP15B2bCell('${scope}','${o.key}','freight',this.value)" placeholder="海運" style="text-align:left;" class="w-16 px-1.5 py-1 border border-slate-300 rounded text-xs font-mono bg-white placeholder:text-slate-400" /></td>
+        <td class="px-1.5 py-1.5">
+          <input id="p15-b2b-${o.key}-duty-${scope}" type="number" step="0.1" value="${escapeHtml(r.duty)}" oninput="saveP15B2bCell('${scope}','${o.key}','duty',this.value)" onchange="saveP15B2bCell('${scope}','${o.key}','duty',this.value)" placeholder="待填" style="text-align:left;" class="w-16 px-1.5 py-1 border border-slate-300 rounded text-xs font-mono bg-white placeholder:text-slate-400" />
+          <div class="text-[9px] text-slate-500 leading-tight max-w-[140px]">${escapeHtml(r.src)}</div>
+        </td>
+        <td class="px-1.5 py-1.5"><input id="p15-b2b-${o.key}-extra-${scope}" type="number" step="5" value="${escapeHtml(r.extra)}" oninput="saveP15B2bCell('${scope}','${o.key}','extra',this.value)" onchange="saveP15B2bCell('${scope}','${o.key}','extra',this.value)" placeholder="0" style="text-align:left;" class="w-16 px-1.5 py-1 border border-slate-300 rounded text-xs font-mono bg-white placeholder:text-slate-400" /></td>
+        <td id="p15-b2b-landed-${o.key}-${scope}" class="px-2 py-1.5 font-mono font-bold text-slate-900 whitespace-nowrap">—</td>
+        <td id="p15-b2b-diff-${o.key}-${scope}" class="px-2 py-1.5 font-mono text-[11px] text-slate-600 whitespace-nowrap">—</td>
+      </tr>
+    `;
+  }).join("");
+
+  mount.innerHTML = `
+    <!-- 積木 2A：貿易商「灌水還價」照妖鏡 -->
+    <details class="bg-white rounded-xl shadow-sm border border-slate-200 text-xs" ontoggle="const a=this.querySelector('[data-p15-arr]'); if(a) a.textContent=this.open?'▾':'▸';">
+      <summary class="cursor-pointer px-4 py-3 font-extrabold text-slate-900 hover:bg-slate-50 rounded-xl select-none flex items-center justify-between list-none">
+        <span><span data-p15-arr class="inline-block w-3 text-slate-500">▸</span> 🔍 積木 2A：貿易商「灌水還價」照妖鏡</span>
+        <span class="text-[10px] font-normal text-slate-500">存於本機 localStorage</span>
+      </summary>
+      <div class="px-4 pb-4 pt-2 border-t border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="fillP15B2aOurFob('${scope}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-[11px] font-bold">帶入目前試算 FOB</button>
+          <button type="button" onclick="copyP15CbamClause()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-bold">📋 複製 CBAM 反制聲明</button>
+          <button type="button" onclick="clearP15B2a('${scope}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-[11px]">清除</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">我方報價 FOB (USD/MT)</span><input id="p15-b2a-ourFob-${scope}" type="number" step="5" value="${escapeHtml(b2a.ourFob)}" oninput="saveP15B2a('${scope}','ourFob',this.value)" onchange="saveP15B2a('${scope}','ourFob',this.value)" placeholder="例：760" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">客戶聲稱競爭報價 (USD/MT)</span><input id="p15-b2a-compPrice-${scope}" type="number" step="5" value="${escapeHtml(b2a.compPrice)}" oninput="saveP15B2a('${scope}','compPrice',this.value)" onchange="saveP15B2a('${scope}','compPrice',this.value)" placeholder="例：790" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">報價條件</span><select id="p15-b2a-term-${scope}" onchange="saveP15B2a('${scope}','term',this.value)" class="w-full px-2 py-1 border border-slate-300 rounded-lg bg-white"><option value="FOB" ${b2a.term==="FOB"?"selected":""}>FOB</option><option value="CFR" ${b2a.term==="CFR"?"selected":""}>CFR</option><option value="CIF" ${b2a.term==="CIF"?"selected":""}>CIF</option></select></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">海運費差額扣回 (USD/MT)</span><input id="p15-b2a-freight-${scope}" type="number" step="5" value="${escapeHtml(b2a.freight)}" oninput="saveP15B2a('${scope}','freight',this.value)" onchange="saveP15B2a('${scope}','freight',this.value)" placeholder="FOB 可填 0" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">放帳／L/C 天數</span><input id="p15-b2a-days-${scope}" type="number" step="5" value="${escapeHtml(b2a.days)}" oninput="saveP15B2a('${scope}','days',this.value)" onchange="saveP15B2a('${scope}','days',this.value)" placeholder="90" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">年化利率 (%)（留空不計息）</span><input id="p15-b2a-rate-${scope}" type="number" step="0.25" value="${escapeHtml(b2a.rate)}" oninput="saveP15B2a('${scope}','rate',this.value)" onchange="saveP15B2a('${scope}','rate',this.value)" placeholder="例：5.5" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">CBAM 預設值差額 (選填)</span><input id="p15-b2a-cbam-${scope}" type="number" step="5" value="${escapeHtml(b2a.cbam)}" oninput="saveP15B2a('${scope}','cbam',this.value)" onchange="saveP15B2a('${scope}','cbam',this.value)" placeholder="0" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">其他灌水／雜費扣回</span><input id="p15-b2a-other-${scope}" type="number" step="5" value="${escapeHtml(b2a.other)}" oninput="saveP15B2a('${scope}','other',this.value)" onchange="saveP15B2a('${scope}','other',this.value)" placeholder="匯差/佣金/短重" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+        </div>
+        <div id="p15-b2a-bar-${scope}" class="rounded-xl border px-3.5 py-2.5 space-y-1 text-xs">
+          <div id="p15-b2a-msg-${scope}" class="font-bold"></div>
+          <div id="p15-b2a-detail-${scope}" class="text-[11px] font-mono opacity-90"></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 積木 2B：日／韓／越／印／台 競品買方落地成本對照表 -->
+    <details class="bg-white rounded-xl shadow-sm border border-slate-200 text-xs" ontoggle="const a=this.querySelector('[data-p15-arr]'); if(a) a.textContent=this.open?'▾':'▸';">
+      <summary class="cursor-pointer px-4 py-3 font-extrabold text-slate-900 hover:bg-slate-50 rounded-xl select-none flex items-center justify-between list-none">
+        <span><span data-p15-arr class="inline-block w-3 text-slate-500">▸</span> 🌐 積木 2B：五國競品買方落地成本對照（${marketTag}）</span>
+        <span class="text-[10px] font-normal text-slate-500">存於本機 localStorage</span>
+      </summary>
+      <div class="px-4 pb-4 pt-2 border-t border-slate-200 space-y-2.5">
+        <div class="flex justify-end">
+          <button type="button" onclick="clearP15B2b('${scope}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-[11px]">重設為稅率表預設</button>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-100 text-slate-700 text-[10px]">
+              <tr>
+                <th class="px-2 py-2">來源國</th>
+                <th class="px-1.5 py-2">FOB (USD)</th>
+                <th class="px-1.5 py-2">海運 (USD)</th>
+                <th class="px-1.5 py-2">AD/額外關稅 %</th>
+                <th class="px-1.5 py-2">其他附加費</th>
+                <th class="px-2 py-2">買方落地成本</th>
+                <th class="px-2 py-2">台灣相對價差</th>
+              </tr>
+            </thead>
+            <tbody>${b2bRows}</tbody>
+          </table>
+        </div>
+        <div class="text-[10px] text-slate-500">僅供內部評估買方稅後落地成本；對外報價仍嚴守 FOB／CFR，不報 DDP。</div>
+      </div>
+    </details>
+
+    <!-- 積木 3：大小貿易商價差分析器 -->
+    <details class="bg-white rounded-xl shadow-sm border border-slate-200 text-xs" ontoggle="const a=this.querySelector('[data-p15-arr]'); if(a) a.textContent=this.open?'▾':'▸';">
+      <summary class="cursor-pointer px-4 py-3 font-extrabold text-slate-900 hover:bg-slate-50 rounded-xl select-none flex items-center justify-between list-none">
+        <span><span data-p15-arr class="inline-block w-3 text-slate-500">▸</span> ⚖️ 積木 3：大小貿易商價差分析器</span>
+        <span class="text-[10px] font-normal text-slate-500">存於本機 localStorage</span>
+      </summary>
+      <div class="px-4 pb-4 pt-2 border-t border-slate-200 space-y-3">
+        <div class="flex justify-end">
+          <button type="button" onclick="clearP15B3('${scope}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-[11px]">清除</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">單筆數量 (MT)</span><input id="p15-b3-qty-${scope}" type="number" step="10" value="${escapeHtml(b3.qty)}" oninput="saveP15B3('${scope}','qty',this.value)" onchange="saveP15B3('${scope}','qty',this.value)" placeholder="100" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">大貿易商 FOB (USD/MT)</span><input id="p15-b3-bigFob-${scope}" type="number" step="5" value="${escapeHtml(b3.bigFob)}" oninput="saveP15B3('${scope}','bigFob',this.value)" onchange="saveP15B3('${scope}','bigFob',this.value)" placeholder="例：740" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">大商付款天期 (天)</span><input id="p15-b3-bigDays-${scope}" type="number" step="5" value="${escapeHtml(b3.bigDays)}" oninput="saveP15B3('${scope}','bigDays',this.value)" onchange="saveP15B3('${scope}','bigDays',this.value)" placeholder="0" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">中小貿易商 FOB (USD/MT)</span><input id="p15-b3-smallFob-${scope}" type="number" step="5" value="${escapeHtml(b3.smallFob)}" oninput="saveP15B3('${scope}','smallFob',this.value)" onchange="saveP15B3('${scope}','smallFob',this.value)" placeholder="例：750" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">小商付款天期 (天)</span><input id="p15-b3-smallDays-${scope}" type="number" step="5" value="${escapeHtml(b3.smallDays)}" oninput="saveP15B3('${scope}','smallDays',this.value)" onchange="saveP15B3('${scope}','smallDays',this.value)" placeholder="90" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">年化資金成本利率 (%)</span><input id="p15-b3-rate-${scope}" type="number" step="0.25" value="${escapeHtml(b3.rate)}" oninput="saveP15B3('${scope}','rate',this.value)" onchange="saveP15B3('${scope}','rate',this.value)" placeholder="例：5.5" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">信用保險／授信成本 (%)</span><input id="p15-b3-ins-${scope}" type="number" step="0.1" value="${escapeHtml(b3.ins)}" oninput="saveP15B3('${scope}','ins',this.value)" onchange="saveP15B3('${scope}','ins',this.value)" placeholder="選填" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+          <label class="block space-y-0.5"><span class="text-[10px] font-bold text-slate-700">服務／分批／客訴風險溢價</span><input id="p15-b3-risk-${scope}" type="number" step="1" value="${escapeHtml(b3.risk)}" oninput="saveP15B3('${scope}','risk',this.value)" onchange="saveP15B3('${scope}','risk',this.value)" placeholder="USD/MT 選填" style="text-align:left;" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white placeholder:text-slate-400" /></label>
+        </div>
+        <div id="p15-b3-bar-${scope}" class="rounded-xl border px-3.5 py-2.5 space-y-1 text-xs">
+          <div id="p15-b3-msg-${scope}" class="font-bold"></div>
+          <div id="p15-b3-detail-${scope}" class="text-[11px] font-mono opacity-90"></div>
+        </div>
+      </div>
+    </details>
+  `;
+  updateP15B2a(scope);
+  updateP15B2b(scope);
+  updateP15B3(scope);
+}
+
+window.saveP15B2a = saveP15B2a;
+window.fillP15B2aOurFob = fillP15B2aOurFob;
+window.clearP15B2a = clearP15B2a;
+window.copyP15CbamClause = copyP15CbamClause;
+window.saveP15B2bCell = saveP15B2bCell;
+window.fillP15B2bTwFob = fillP15B2bTwFob;
+window.clearP15B2b = clearP15B2b;
+window.saveP15B3 = saveP15B3;
+window.clearP15B3 = clearP15B3;
+
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     renderP15GuardrailPanel("a1");
     renderP15GuardrailPanel("a2");
+    renderP15ExtraTools("a1");
+    renderP15ExtraTools("a2");
     updateP15AdGuardrail("a1", null);
     updateP15AdGuardrail("a2", null);
     renderP15EuBufferGuard();
@@ -17944,6 +18434,8 @@ if (document.readyState === "loading") {
 } else {
   renderP15GuardrailPanel("a1");
   renderP15GuardrailPanel("a2");
+  renderP15ExtraTools("a1");
+  renderP15ExtraTools("a2");
   updateP15AdGuardrail("a1", null);
   updateP15AdGuardrail("a2", null);
   renderP15EuBufferGuard();
