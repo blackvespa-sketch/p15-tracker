@@ -429,6 +429,8 @@
             </div>
           </div>
         </div>
+        <!-- 積木 1：AD 反傾銷紅線提示與防呆英文條款（A-1 / A-2 共用元件） -->
+        <div id="p15-guardrail-a1"></div>
         <!-- A-1 固定懸浮結果條 -->
         <div id="a1StickyFooterBar" class="sticky bottom-14 md:bottom-2 z-20 bg-slate-900/95 backdrop-blur text-white px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span id="a1StickyStatus" class="font-bold text-emerald-300">115/4Q 檢核：待試算</span>
@@ -614,6 +616,8 @@
             </div>
           </div>
         </div>
+        <!-- 積木 1：AD 反傾銷紅線提示與防呆英文條款（A-1 / A-2 共用元件） -->
+        <div id="p15-guardrail-a2"></div>
         <!-- A-2 固定懸浮結果條 -->
         <div id="a2StickyFooterBar" class="sticky bottom-14 md:bottom-2 z-20 bg-slate-900/95 backdrop-blur text-white px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span id="a2StickyStatus" class="font-bold text-emerald-300">115/4Q 檢核：待試算</span>
@@ -3143,6 +3147,7 @@ function recalculatePrice(autoLookup) {
   if (a1Pr) a1Pr.innerText = `FOB $${fob.toFixed(0)} ｜ CFR $${cfr.toFixed(0)}`;
   if (typeof window.updateA1CmeFuturesHint === "function") window.updateA1CmeFuturesHint(cfr);
   if (typeof window.calcA1LandedCost === "function") window.calcA1LandedCost();
+  if (typeof window.updateP15AdGuardrail === "function") window.updateP15AdGuardrail("a1", fob);
 }
 
 function calcA1LandedCost() {
@@ -4417,6 +4422,7 @@ function recalculateEuPrice(autoLookup) {
   if (a2St) a2St.innerText = a2Cap.slice(0, 60);
   if (a2Pr) a2Pr.innerText = `FOB $${fob.toFixed(0)} ｜ CFR $${cfr.toFixed(0)}`;
   if (typeof window.calcA2LandedCost === "function") window.calcA2LandedCost();
+  if (typeof window.updateP15AdGuardrail === "function") window.updateP15AdGuardrail("a2", fob);
 }
 
 function calcA2LandedCost() {
@@ -17360,6 +17366,353 @@ window.runAiParseWeeklyMeeting = runAiParseWeeklyMeeting;
 window.commitWeeklyMeetingJsonPaste = commitWeeklyMeetingJsonPaste;
 window.resolveSyncConflict = resolveSyncConflict;
 window.updateHeaderSyncStatusBadge = updateHeaderSyncStatusBadge;
+
+/* =====================================================================
+ * 積木 1：AD 反傾銷紅線提示條 ＋ FOB 風險切割與防呆英文條款面板
+ * （A-1 美加試算器 / A-2 歐洲試算器 共用單一模組，不重複維護兩份程式碼）
+ * ===================================================================== */
+const P15_DEFENSE_CLAUSES = [
+  {
+    id: 1,
+    title: "【歐盟】Safeguard 配額不保證條款",
+    tag: "EU",
+    tagClass: "bg-blue-100 text-blue-800 border-blue-200",
+    hint: "防止「後發先至」吃額度糾紛",
+    defaultChecked: false,
+    text: "EU Safeguard Quota Disclaimer: Import clearance under the EU tariff-rate quota operates strictly on a first-come, first-served basis at the time of customs declaration in the EU. While Seller will coordinate shipment schedules in good faith, Seller cannot guarantee quota availability upon vessel arrival. Any applicable out-of-quota tariff or additional import duty shall be solely for Buyer's account."
+  },
+  {
+    id: 2,
+    title: "【通用】FOB／CFR 風險切割（不報 DDP、不承擔 AD／CBAM）",
+    tag: "必附",
+    tagClass: "bg-rose-100 text-rose-800 border-rose-200",
+    hint: "核心風險防火牆，預設勾選",
+    defaultChecked: true,
+    text: "Incoterms & Tax/Duty Exclusion (FOB / CFR Only): All prices are quoted strictly on an FOB (or CFR) basis; DDP terms are not offered. Buyer assumes sole responsibility for, and Seller shall neither bear nor share, any Anti-Dumping Duty (AD), Countervailing Duty (CVD), Section 232 tariff, EU CBAM certificates/costs, safeguard duties, or any other derivative import taxes, levies, or clearance charges imposed in the destination country."
+  },
+  {
+    id: 3,
+    title: "【歐盟】反制 CBAM 預設值砍價聲明",
+    tag: "EU",
+    tagClass: "bg-blue-100 text-blue-800 border-blue-200",
+    hint: "鎖定實際碳排申報",
+    defaultChecked: false,
+    text: "CBAM Emissions Data Basis: Seller will provide actual verified embedded emissions data in accordance with applicable EU CBAM reporting requirements. Accordingly, punitive EU default values shall not be used as the basis for retroactive claims, price adjustments, or deductions against the quoted FOB price."
+  },
+  {
+    id: 4,
+    title: "【CFR】目的港 CY 止步、不含 LSD 拆櫃雜費",
+    tag: "CFR",
+    tagClass: "bg-amber-100 text-amber-800 border-amber-200",
+    hint: "預設不勾選，視條件選用",
+    defaultChecked: false,
+    text: "Delivery & Port Charges Boundary: For CFR shipments, Seller's delivery obligation terminates at the designated discharge port container yard (CY) / terminal. Any destination-side handling, devanning, demurrage, detention, or local surcharges (including LSD, if applicable) are strictly for Buyer's account."
+  },
+  {
+    id: 5,
+    title: "【個案選用】不含出口報關與相關雜費",
+    tag: "選用",
+    tagClass: "bg-slate-100 text-slate-700 border-slate-200",
+    hint: "預設不勾選，視個案選用",
+    defaultChecked: false,
+    text: "Export Clearance Charges: Unless expressly agreed otherwise in writing, any export customs clearance fees and associated miscellaneous local charges are excluded from the quoted price and shall be handled separately as agreed in the order confirmation."
+  }
+];
+
+const __p15LastFob = { a1: null, a2: null };
+
+function p15AdStorageKey(scope) {
+  return scope === "a2" ? "p15_ad_floor_a2" : "p15_ad_floor_a1";
+}
+
+function getP15AdThreshold(scope) {
+  try {
+    const raw = localStorage.getItem(p15AdStorageKey(scope));
+    if (raw === null || String(raw).trim() === "") return null;
+    const num = parseFloat(raw);
+    return Number.isFinite(num) && num > 0 ? num : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveP15AdThreshold(scope, rawVal) {
+  try {
+    const trimmed = String(rawVal == null ? "" : rawVal).trim();
+    if (!trimmed) {
+      localStorage.removeItem(p15AdStorageKey(scope));
+    } else {
+      const num = parseFloat(trimmed);
+      if (Number.isFinite(num) && num > 0) {
+        localStorage.setItem(p15AdStorageKey(scope), String(num));
+      } else {
+        localStorage.removeItem(p15AdStorageKey(scope));
+      }
+    }
+  } catch (e) {}
+  updateP15AdGuardrail(scope, __p15LastFob[scope]);
+}
+
+function getP15AdReferenceNote(scope) {
+  const parts = [];
+  const lcInput = document.getElementById(scope === "a2" ? "a2-lc-ad" : "a1-lc-ad");
+  const lcRate = lcInput ? parseFloat(lcInput.value) : NaN;
+  if (Number.isFinite(lcRate) && lcRate > 0) {
+    parts.push(`落地反推器目前帶入 AD/CVD 稅率：${lcRate}%`);
+  }
+  try {
+    const matrix = typeof getC1TariffMatrix === "function" ? getC1TariffMatrix() : (window.DB?.tariffMatrix || []);
+    if (Array.isArray(matrix) && matrix.length > 0) {
+      const kw = scope === "a2" ? /歐盟|EU|Europe/i : /美國|US|USA|加拿大|Canada/i;
+      const marketRows = matrix.filter(r => kw.test(`${r.country || ""} ${r.market || ""} ${r.region || ""}`) && (r.adRate || r.tariff || r.duty));
+      // 優先匹配「冷軋 CR + 台灣」，避免誤抓鋼板 PLT 記錄
+      const twCrRows = marketRows.filter(r => /^CR(C)?$/i.test(String(r.product || "")) && /台灣|TW/i.test(String(r.exporter || "")));
+      const picked = (twCrRows.length > 0 ? twCrRows : marketRows).slice(0, 2);
+      picked.forEach(r => {
+        const meta = [
+          r.market || r.country || (scope === "a2" ? "EU" : "US"),
+          r.product ? `${r.product}${r.subType ? `(${r.subType})` : ""}` : "",
+          r.exporter ? `出口:${r.exporter}` : "",
+          r.mill ? `鋼廠:${r.mill}` : ""
+        ].filter(Boolean).join("・");
+        const rate = r.adRate || r.tariff || r.duty || "";
+        const extra = r.extraTariff ? `（額外關稅 ${String(r.extraTariff).slice(0, 30)}）` : "";
+        if (rate) parts.push(`${meta}：AD ${String(rate).slice(0, 40)}${extra}`);
+      });
+    }
+  } catch (e) {}
+  if (!parts.length) {
+    return scope === "a2"
+      ? "系統未內建中鋼內部反傾銷底價；歐盟市場請參考既有 C-1 稅率矩陣或自行填入參考底線。"
+      : "系統未內建中鋼內部反傾銷底價；美加市場請參考既有 C-1 稅率矩陣或自行填入參考底線。";
+  }
+  return `既有平台 AD 參考：${parts.join(" ｜ ")}`;
+}
+
+function parseP15DisplayedFob(scope) {
+  const el = document.getElementById(scope === "a2" ? "eu-total-fob" : "total-fob");
+  if (!el) return null;
+  const cleaned = String(el.innerText || "").replace(/[^0-9.\-]/g, "");
+  const num = parseFloat(cleaned);
+  return Number.isFinite(num) && num > 0 ? num : null;
+}
+
+function p15CopyTextWithFallback(text, okMsg) {
+  const finish = () => {
+    if (typeof showP15Toast === "function") {
+      showP15Toast(okMsg);
+    }
+  };
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      const ok = document.execCommand("copy");
+      if (ok) finish();
+    } catch (e) {}
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    navigator.clipboard.writeText(text).then(finish).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+function updateP15AdGuardrail(scope, fobPrice) {
+  const container = document.getElementById(`p15-guardrail-${scope}`);
+  if (!container) return;
+  if (!container.dataset.rendered) {
+    renderP15GuardrailPanel(scope);
+  }
+  const fob = Number.isFinite(fobPrice) && fobPrice > 0 ? fobPrice : parseP15DisplayedFob(scope);
+  __p15LastFob[scope] = fob;
+
+  const bar = document.getElementById(`p15-ad-bar-${scope}`);
+  const msgEl = document.getElementById(`p15-ad-msg-${scope}`);
+  const metaEl = document.getElementById(`p15-ad-meta-${scope}`);
+  const noteEl = document.getElementById(`p15-ad-ref-${scope}`);
+  if (noteEl) noteEl.innerText = getP15AdReferenceNote(scope);
+  if (!bar || !msgEl) return;
+
+  const threshold = getP15AdThreshold(scope);
+  const baseCls = "rounded-xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs transition-colors";
+  if (threshold === null || fob === null) {
+    bar.className = `${baseCls} bg-slate-100 border-slate-300 text-slate-700`;
+    bar.style.backgroundColor = "#F1F5F9";
+    bar.style.borderColor = "#CBD5E1";
+    bar.style.color = "#334155";
+    msgEl.innerText = "已啟用 AD 風險提醒：報價前請確認是否需加掛 FOB／AD 切割條款";
+    if (metaEl) metaEl.innerText = fob !== null ? `目前試算 FOB：$${fob.toFixed(0)}/MT ｜ 未設定參考底線` : "尚未取得試算價";
+  } else if (fob < threshold) {
+    bar.className = `${baseCls} bg-rose-50 border-rose-300 text-rose-900`;
+    bar.style.backgroundColor = "#FEF2F2";
+    bar.style.borderColor = "#FCA5A5";
+    bar.style.color = "#881337";
+    msgEl.innerText = "🔴 AD 紅線警示：目前試算價低於設定參考底線，請留意反傾銷與利潤風險，建議務必加掛「AD/CBAM 切割條款」";
+    if (metaEl) metaEl.innerText = `FOB $${fob.toFixed(0)} < 底線 $${threshold.toFixed(0)}（差 -$${(threshold - fob).toFixed(0)}/MT）`;
+  } else if (fob < threshold + 20) {
+    bar.className = `${baseCls} bg-amber-50 border-amber-300 text-amber-900`;
+    bar.style.backgroundColor = "#FFFBEB";
+    bar.style.borderColor = "#FCD34D";
+    bar.style.color = "#78350F";
+    msgEl.innerText = "🟡 接近 AD 參考底線，議價讓步前請留意安全緩衝";
+    if (metaEl) metaEl.innerText = `FOB $${fob.toFixed(0)} ｜ 距底線 $${threshold.toFixed(0)} 僅 +$${(fob - threshold).toFixed(0)}/MT`;
+  } else {
+    bar.className = `${baseCls} bg-emerald-50 border-emerald-300 text-emerald-900`;
+    bar.style.backgroundColor = "#ECFDF5";
+    bar.style.borderColor = "#6EE7B7";
+    bar.style.color = "#064E3B";
+    msgEl.innerText = "🟢 高於目前設定之 AD 參考底線";
+    if (metaEl) metaEl.innerText = `FOB $${fob.toFixed(0)} ≥ 底線 $${threshold.toFixed(0)} + $20 緩衝（+$${(fob - threshold).toFixed(0)}/MT）`;
+  }
+}
+
+function jumpToP15Clauses(scope) {
+  const el = document.getElementById(`p15-clauses-panel-${scope}`);
+  if (el && typeof el.scrollIntoView === "function") {
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function applyP15ClausePreset(scope, preset) {
+  const selectedIds = preset === "eu" ? [1, 2, 3] : [2];
+  P15_DEFENSE_CLAUSES.forEach(c => {
+    const cb = document.getElementById(`p15-clause-cb-${scope}-${c.id}`);
+    if (cb) cb.checked = selectedIds.includes(c.id);
+  });
+  updateP15ClauseCountBadge(scope);
+}
+
+function updateP15ClauseCountBadge(scope) {
+  const badge = document.getElementById(`p15-clause-count-${scope}`);
+  if (!badge) return;
+  const count = P15_DEFENSE_CLAUSES.filter(c => {
+    const cb = document.getElementById(`p15-clause-cb-${scope}-${c.id}`);
+    return Boolean(cb && cb.checked);
+  }).length;
+  badge.innerText = `已勾選 ${count} 條`;
+}
+
+function copyP15SingleClause(clauseId) {
+  const clause = P15_DEFENSE_CLAUSES.find(c => c.id === clauseId);
+  if (!clause) return;
+  p15CopyTextWithFallback(clause.text, `已複製條款 ${clause.id}：${clause.title}`);
+}
+
+function copyP15SelectedClauses(scope) {
+  const picked = P15_DEFENSE_CLAUSES.filter(c => {
+    const cb = document.getElementById(`p15-clause-cb-${scope}-${c.id}`);
+    return Boolean(cb && cb.checked);
+  });
+  if (!picked.length) {
+    if (typeof showP15Toast === "function") showP15Toast("請先勾選至少 1 條防呆條款");
+    return;
+  }
+  const merged = picked.map(c => c.text).join("\n\n");
+  p15CopyTextWithFallback(merged, `已複製 ${picked.length} 條防呆條款`);
+}
+
+function renderP15GuardrailPanel(scope) {
+  const container = document.getElementById(`p15-guardrail-${scope}`);
+  if (!container) return;
+  const savedThreshold = getP15AdThreshold(scope);
+  const marketLabel = scope === "a2" ? "A-2 歐洲冷軋" : "A-1 美加冷軋";
+  const clauseRows = P15_DEFENSE_CLAUSES.map(c => `
+    <div class="border border-slate-200 rounded-xl bg-slate-50/70 p-3 space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
+          <input id="p15-clause-cb-${scope}-${c.id}" type="checkbox" ${c.defaultChecked ? "checked" : ""} onchange="updateP15ClauseCountBadge('${scope}')" class="w-4 h-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" />
+          <span>${c.id}. ${escapeHtml(c.title)}</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ${c.tagClass}">${escapeHtml(c.tag)}</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <span class="hidden sm:inline text-[10px] text-slate-500">${escapeHtml(c.hint)}</span>
+          <button type="button" onclick="copyP15SingleClause(${c.id})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700">複製</button>
+        </div>
+      </div>
+      <div class="text-[11px] leading-relaxed text-slate-600 font-mono bg-white border border-slate-200/80 rounded-lg px-2.5 py-2 select-all">${escapeHtml(c.text)}</div>
+    </div>
+  `).join("");
+
+  container.innerHTML = `
+    <div class="space-y-3 mt-1" style="padding-bottom: 84px;">
+      <!-- AD 反傾銷紅線提示條 -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2.5">
+        <div id="p15-ad-bar-${scope}" class="rounded-xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-100 border-slate-300 text-slate-700" style="background-color:#F1F5F9;border-color:#CBD5E1;color:#334155;">
+          <div class="space-y-0.5">
+            <div id="p15-ad-msg-${scope}" class="font-bold">已啟用 AD 風險提醒：報價前請確認是否需加掛 FOB／AD 切割條款</div>
+            <div id="p15-ad-meta-${scope}" class="text-[11px] opacity-85 font-mono">尚未設定參考底線</div>
+          </div>
+          <button type="button" onclick="jumpToP15Clauses('${scope}')" class="px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-current/20 text-[11px] font-bold shrink-0">前往條款區 ↓</button>
+        </div>
+        <details class="border border-slate-200 rounded-xl bg-slate-50 text-xs" ontoggle="const arr=this.querySelector('[data-p15-arrow]'); if(arr) arr.textContent=this.open?'▾':'▸';">
+          <summary class="cursor-pointer px-3 py-2 font-bold text-slate-700 hover:bg-slate-100 rounded-xl select-none flex items-center justify-between list-none">
+            <span><span data-p15-arrow class="inline-block w-3 text-slate-500">▸</span> ⚙️ AD 紅線參考門檻設定（${marketLabel}・選填）</span>
+            <span class="text-[10px] font-normal text-slate-500">存於本機 localStorage</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 border-t border-slate-200 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-[11px] font-bold text-slate-700" for="p15-ad-input-${scope}">參考底價門檻（USD/MT，選填）：</label>
+              <input id="p15-ad-input-${scope}" type="number" min="0" step="5" value="${savedThreshold !== null ? savedThreshold : ""}" oninput="saveP15AdThreshold('${scope}', this.value)" onchange="saveP15AdThreshold('${scope}', this.value)" placeholder="留空不設底線" style="text-align:left;" class="w-40 px-2.5 py-1 border border-slate-300 rounded-lg text-left font-mono font-bold bg-white text-slate-900 placeholder:text-left placeholder:font-normal placeholder:text-slate-400" />
+              <button type="button" onclick="const el=document.getElementById('p15-ad-input-${scope}'); if(el){el.value=''; saveP15AdThreshold('${scope}','');}" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[11px] text-slate-600">清除</button>
+              <span class="text-[11px] text-slate-500">輸入數字即自動切換紅／黃／綠燈</span>
+            </div>
+            <div id="p15-ad-ref-${scope}" class="text-[11px] text-slate-600 leading-relaxed"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- FOB 風險切割與防呆英文條款一鍵複製面板 -->
+      <div id="p15-clauses-panel-${scope}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900">🛡️ FOB 風險切割與防呆英文條款</h3>
+            <span id="p15-clause-count-${scope}" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold border border-slate-200">已勾選 1 條</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="applyP15ClausePreset('${scope}','eu')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-[11px] font-bold">🇪🇺 歐盟常用（1+2+3）</button>
+            <button type="button" onclick="applyP15ClausePreset('${scope}','us')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[11px] font-bold">🇺🇸 美國常用（僅 2）</button>
+            <button type="button" onclick="copyP15SelectedClauses('${scope}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">📋 複製已勾選組合</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          ${clauseRows}
+        </div>
+      </div>
+    </div>
+  `;
+  container.dataset.rendered = "1";
+  updateP15ClauseCountBadge(scope);
+}
+
+window.updateP15AdGuardrail = updateP15AdGuardrail;
+window.saveP15AdThreshold = saveP15AdThreshold;
+window.applyP15ClausePreset = applyP15ClausePreset;
+window.updateP15ClauseCountBadge = updateP15ClauseCountBadge;
+window.copyP15SingleClause = copyP15SingleClause;
+window.copyP15SelectedClauses = copyP15SelectedClauses;
+window.jumpToP15Clauses = jumpToP15Clauses;
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    renderP15GuardrailPanel("a1");
+    renderP15GuardrailPanel("a2");
+    updateP15AdGuardrail("a1", null);
+    updateP15AdGuardrail("a2", null);
+  });
+} else {
+  renderP15GuardrailPanel("a1");
+  renderP15GuardrailPanel("a2");
+  updateP15AdGuardrail("a1", null);
+  updateP15AdGuardrail("a2", null);
+}
 })();
 
   </script>
