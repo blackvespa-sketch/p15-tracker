@@ -11370,6 +11370,9 @@ function renderS0Zone3OrdersQuota() {
       </div>
     </div>
 
+    <!-- 積木 4：歐盟配額「公會統計／在途緩衝水位」與「後發先至」三燈預警 -->
+    <div id="p15-eu-buffer-guard"></div>
+
     <div class="space-y-1.5 pt-1">
       <div class="text-[11px] font-extrabold text-amber-950">⏰ 逾 60 天未聯絡主力客戶（最多 3 家，點擊開啟檔案）</div>
       ${staleTop3.map(x => `
@@ -11381,6 +11384,7 @@ function renderS0Zone3OrdersQuota() {
           <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 font-mono font-bold text-[10px] shrink-0">${x.days} 天未聯絡</span>
         </button>`).join("") || `<div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-800 font-semibold">✅ 所有主力客戶近期皆有聯絡紀錄</div>`}
     </div>`;
+  if (typeof window.renderP15EuBufferGuard === "function") window.renderP15EuBufferGuard();
 }
 
 window.jumpToB1CustomerFromS0 = function (custId) {
@@ -17700,18 +17704,249 @@ window.copyP15SingleClause = copyP15SingleClause;
 window.copyP15SelectedClauses = copyP15SelectedClauses;
 window.jumpToP15Clauses = jumpToP15Clauses;
 
+/* =====================================================================
+ * 積木 4：S-0 歐盟配額「公會統計／在途緩衝水位」與「後發先至」三燈預警
+ * （僅存本機 localStorage，動態讀取 window.__MUSE_INDICATORS__，
+ *   共用上方 P15_DEFENSE_CLAUSES 第 1 條與 p15CopyTextWithFallback）
+ * ===================================================================== */
+const P15_EU_BUFFER_KEYS = {
+  inTransit: "p15_eu_in_transit_mt",
+  internalHold: "p15_eu_internal_hold_mt",
+  alertMt: "p15_eu_buffer_alert_mt",
+  updatedAt: "p15_eu_buffer_updated_at"
+};
+
+function readP15LsNumber(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null || String(raw).trim() === "") return null;
+    const num = parseFloat(raw);
+    return Number.isFinite(num) && num >= 0 ? num : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function readP15EuTaricMeta() {
+  const taric = window.__MUSE_INDICATORS__?.indicators?.eu_taric_cat2 || null;
+  const rawRem = taric ? taric.remaining_mt : null;
+  const remainMt = rawRem !== null && rawRem !== undefined && Number.isFinite(Number(rawRem)) ? Number(rawRem) : null;
+  const rawPct = taric ? taric.remaining_pct : null;
+  const remainPct = rawPct !== null && rawPct !== undefined && Number.isFinite(Number(rawPct)) ? Number(rawPct) : null;
+  let totalEstMt = null;
+  if (remainMt !== null && remainPct !== null && remainPct > 0) {
+    totalEstMt = remainMt / (remainPct / 100.0);
+  }
+  return { taric, remainMt, remainPct, totalEstMt };
+}
+
+function fmtP15Mt(val) {
+  return Number(val).toLocaleString("en-US", { maximumFractionDigits: 1 });
+}
+
+function formatP15NowMinute() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function saveP15EuBufferField(fieldKey, rawVal) {
+  const lsKey = P15_EU_BUFFER_KEYS[fieldKey];
+  if (!lsKey) return;
+  try {
+    const trimmed = String(rawVal == null ? "" : rawVal).trim();
+    if (!trimmed) {
+      localStorage.removeItem(lsKey);
+    } else {
+      const num = parseFloat(trimmed);
+      if (Number.isFinite(num) && num >= 0) {
+        localStorage.setItem(lsKey, String(num));
+      } else {
+        localStorage.removeItem(lsKey);
+      }
+    }
+    localStorage.setItem(P15_EU_BUFFER_KEYS.updatedAt, formatP15NowMinute());
+  } catch (e) {}
+  updateP15EuBufferGuard();
+}
+
+function clearP15EuBufferFields() {
+  try {
+    Object.values(P15_EU_BUFFER_KEYS).forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+  ["inTransit", "internalHold", "alertMt"].forEach(k => {
+    const el = document.getElementById(`p15-eu-buf-input-${k}`);
+    if (el) el.value = "";
+  });
+  updateP15EuBufferGuard();
+  if (typeof showP15Toast === "function") showP15Toast("已清除本機歐盟配額緩衝數值");
+}
+
+function copyP15EuQuotaClause() {
+  const clause = P15_DEFENSE_CLAUSES.find(c => c.id === 1);
+  if (!clause) return;
+  p15CopyTextWithFallback(clause.text, "已複製 EU 配額不保證條款");
+}
+
+function updateP15EuBufferGuard() {
+  const bar = document.getElementById("p15-eu-buf-bar");
+  const msgEl = document.getElementById("p15-eu-buf-msg");
+  const calcEl = document.getElementById("p15-eu-buf-calc");
+  const tsEl = document.getElementById("p15-eu-buf-ts");
+  const alertHintEl = document.getElementById("p15-eu-buf-alert-hint");
+  if (!bar || !msgEl) return;
+
+  const { remainMt, totalEstMt } = readP15EuTaricMeta();
+  const inTransit = readP15LsNumber(P15_EU_BUFFER_KEYS.inTransit);
+  const internalHold = readP15LsNumber(P15_EU_BUFFER_KEYS.internalHold);
+  const customAlert = readP15LsNumber(P15_EU_BUFFER_KEYS.alertMt);
+  let updatedAt = "";
+  try { updatedAt = localStorage.getItem(P15_EU_BUFFER_KEYS.updatedAt) || ""; } catch (e) {}
+
+  const defaultThreshold = totalEstMt !== null ? Math.round(totalEstMt * 0.2) : 10000;
+  const threshold = customAlert !== null ? customAlert : defaultThreshold;
+  const thresholdIsDefault = customAlert === null;
+
+  if (alertHintEl) {
+    alertHintEl.innerText = thresholdIsDefault
+      ? `目前門檻：${fmtP15Mt(threshold)} MT (預設參考值${totalEstMt !== null ? "・當期推算總額度 20%" : ""})`
+      : `目前門檻：${fmtP15Mt(threshold)} MT（自訂）`;
+  }
+  if (tsEl) {
+    tsEl.innerText = updatedAt ? `最後填寫：${updatedAt}` : "尚未填寫（僅存於本機）";
+  }
+
+  const baseCls = "rounded-xl border px-3 py-2.5 flex flex-wrap items-start justify-between gap-2 text-xs transition-colors";
+  if (remainMt === null) {
+    bar.className = `${baseCls} bg-slate-100 border-slate-300 text-slate-700`;
+    bar.style.backgroundColor = "#F1F5F9";
+    bar.style.borderColor = "#CBD5E1";
+    bar.style.color = "#334155";
+    msgEl.innerText = "歐盟 TARIC 剩餘配額：待同步（尚未取得有效公開餘額）";
+    if (calcEl) calcEl.innerHTML = `<span class="text-[11px] opacity-80">待 muse_indicators.json 載入 eu_taric_cat2.remaining_mt 後自動計算。</span>`;
+    return;
+  }
+
+  if (inTransit === null && internalHold === null) {
+    bar.className = `${baseCls} bg-slate-100 border-slate-300 text-slate-700`;
+    bar.style.backgroundColor = "#F1F5F9";
+    bar.style.borderColor = "#CBD5E1";
+    bar.style.color = "#334155";
+    msgEl.innerText = "尚未填入在途或內部預留量 — 目前僅顯示 TARIC 公開餘額，請補填後試算緩衝水位";
+    if (calcEl) {
+      calcEl.innerHTML = `
+        <div>TARIC 餘額 <b>${fmtP15Mt(remainMt)} MT</b> − 在途量 <b>未填</b> ＝ 扣在途後餘額 <b>—</b></div>
+        <div>扣在途後餘額 <b>—</b> − 內部預留 <b>未填</b> ＝ 淨安全緩衝水位 <b>—</b></div>
+      `;
+    }
+    return;
+  }
+
+  const transitVal = inTransit !== null ? inTransit : 0;
+  const holdVal = internalHold !== null ? internalHold : 0;
+  const afterTransit = remainMt - transitVal;
+  const netBuffer = afterTransit - holdVal;
+  const holdNote = internalHold === null ? ' <span class="opacity-75">（未扣內部預留）</span>' : "";
+
+  if (calcEl) {
+    calcEl.innerHTML = `
+      <div>TARIC 餘額 <b>${fmtP15Mt(remainMt)}</b> − 在途量 <b>${inTransit !== null ? fmtP15Mt(transitVal) : "0"}</b> ＝ 扣在途後餘額 <b>${fmtP15Mt(afterTransit)} MT</b></div>
+      <div>扣在途後餘額 <b>${fmtP15Mt(afterTransit)}</b> − 內部預留 <b>${internalHold !== null ? fmtP15Mt(holdVal) : "0"}</b> ＝ 淨安全緩衝水位 <b>${fmtP15Mt(netBuffer)} MT</b>${holdNote}</div>
+    `;
+  }
+
+  if (netBuffer < 0) {
+    bar.className = `${baseCls} bg-rose-50 border-rose-300 text-rose-900`;
+    bar.style.backgroundColor = "#FEF2F2";
+    bar.style.borderColor = "#FCA5A5";
+    bar.style.color = "#881337";
+    msgEl.innerText = `🔴 超額警報：估計在途／預留已超過 TARIC 餘額 ${fmtP15Mt(Math.abs(netBuffer))} MT，超額清關面臨歐盟 50% 配額外關稅，報價務必切割責任`;
+  } else if (netBuffer < threshold) {
+    bar.className = `${baseCls} bg-amber-50 border-amber-300 text-amber-900`;
+    bar.style.backgroundColor = "#FFFBEB";
+    bar.style.borderColor = "#FCD34D";
+    bar.style.color = "#78350F";
+    msgEl.innerText = `🟡 逼近警戒：僅剩 ${fmtP15Mt(netBuffer)} MT 緩衝，極易發生「後發先至」搶額度，報價建議必附配額不保證條款`;
+  } else {
+    bar.className = `${baseCls} bg-emerald-50 border-emerald-300 text-emerald-900`;
+    bar.style.backgroundColor = "#ECFDF5";
+    bar.style.borderColor = "#6EE7B7";
+    bar.style.color = "#064E3B";
+    msgEl.innerText = `🟢 緩衝充裕：扣除在途／預留後仍剩 ${fmtP15Mt(netBuffer)} MT（仍請留意跨季與先清關先得風險）`;
+  }
+}
+
+function renderP15EuBufferGuard() {
+  const container = document.getElementById("p15-eu-buffer-guard");
+  if (!container) return;
+  const inTransit = readP15LsNumber(P15_EU_BUFFER_KEYS.inTransit);
+  const internalHold = readP15LsNumber(P15_EU_BUFFER_KEYS.internalHold);
+  const alertMt = readP15LsNumber(P15_EU_BUFFER_KEYS.alertMt);
+
+  container.innerHTML = `
+    <div class="border border-slate-200 rounded-xl bg-slate-50/70 p-2.5 space-y-2 mt-2">
+      <div id="p15-eu-buf-bar" class="rounded-xl border px-3 py-2.5 flex flex-wrap items-start justify-between gap-2 text-xs bg-slate-100 border-slate-300 text-slate-700" style="background-color:#F1F5F9;border-color:#CBD5E1;color:#334155;">
+        <div class="space-y-1 min-w-0 flex-1">
+          <div id="p15-eu-buf-msg" class="font-bold leading-snug">尚未填入在途或內部預留量 — 目前僅顯示 TARIC 公開餘額，請補填後試算緩衝水位</div>
+          <div id="p15-eu-buf-calc" class="text-[11px] font-mono leading-relaxed opacity-90"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button type="button" onclick="copyP15EuQuotaClause()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-800">📋 複製配額不保證條款</button>
+          <button type="button" onclick="switchView('calc-eu')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">前往 A-2 試算 →</button>
+        </div>
+      </div>
+
+      <details class="border border-slate-200 rounded-xl bg-white text-xs" ontoggle="const arr=this.querySelector('[data-p15-eu-arrow]'); if(arr) arr.textContent=this.open?'▾':'▸';">
+        <summary class="cursor-pointer px-3 py-2 font-bold text-slate-700 hover:bg-slate-50 rounded-xl select-none flex flex-wrap items-center justify-between gap-2 list-none">
+          <span><span data-p15-eu-arrow class="inline-block w-3 text-slate-500">▸</span> 公會統計／在途緩衝試算輸入（選填・僅存本機）</span>
+          <span id="p15-eu-buf-ts" class="text-[10px] font-normal font-mono text-slate-500">尚未填寫（僅存於本機）</span>
+        </summary>
+        <div class="px-3 pb-3 pt-2 border-t border-slate-200 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <label class="block space-y-0.5">
+              <span class="text-[10px] font-bold text-slate-700">公會統計／推估在途量（MT）</span>
+              <input id="p15-eu-buf-input-inTransit" type="number" min="0" step="100" value="${inTransit !== null ? inTransit : ""}" oninput="saveP15EuBufferField('inTransit', this.value)" onchange="saveP15EuBufferField('inTransit', this.value)" placeholder="例：12000" style="text-align:left;" class="w-full px-2.5 py-1 border border-slate-300 rounded-lg text-left font-mono font-bold bg-white text-slate-900 placeholder:text-left placeholder:font-normal placeholder:text-slate-400" />
+            </label>
+            <label class="block space-y-0.5">
+              <span class="text-[10px] font-bold text-slate-700">中鋼已接未出／預留量（MT，選填）</span>
+              <input id="p15-eu-buf-input-internalHold" type="number" min="0" step="100" value="${internalHold !== null ? internalHold : ""}" oninput="saveP15EuBufferField('internalHold', this.value)" onchange="saveP15EuBufferField('internalHold', this.value)" placeholder="留空表示不扣" style="text-align:left;" class="w-full px-2.5 py-1 border border-slate-300 rounded-lg text-left font-mono font-bold bg-white text-slate-900 placeholder:text-left placeholder:font-normal placeholder:text-slate-400" />
+            </label>
+            <label class="block space-y-0.5">
+              <span class="text-[10px] font-bold text-slate-700">警戒緩衝門檻（MT，選填）</span>
+              <input id="p15-eu-buf-input-alertMt" type="number" min="0" step="500" value="${alertMt !== null ? alertMt : ""}" oninput="saveP15EuBufferField('alertMt', this.value)" onchange="saveP15EuBufferField('alertMt', this.value)" placeholder="留空用預設參考值" style="text-align:left;" class="w-full px-2.5 py-1 border border-slate-300 rounded-lg text-left font-mono font-bold bg-white text-slate-900 placeholder:text-left placeholder:font-normal placeholder:text-slate-400" />
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="p15-eu-buf-alert-hint" class="text-[10px] text-slate-500"></span>
+            <button type="button" onclick="clearP15EuBufferFields()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-semibold text-slate-700">清除本機數值</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  `;
+  updateP15EuBufferGuard();
+}
+
+window.renderP15EuBufferGuard = renderP15EuBufferGuard;
+window.updateP15EuBufferGuard = updateP15EuBufferGuard;
+window.saveP15EuBufferField = saveP15EuBufferField;
+window.clearP15EuBufferFields = clearP15EuBufferFields;
+window.copyP15EuQuotaClause = copyP15EuQuotaClause;
+
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     renderP15GuardrailPanel("a1");
     renderP15GuardrailPanel("a2");
     updateP15AdGuardrail("a1", null);
     updateP15AdGuardrail("a2", null);
+    renderP15EuBufferGuard();
   });
 } else {
   renderP15GuardrailPanel("a1");
   renderP15GuardrailPanel("a2");
   updateP15AdGuardrail("a1", null);
   updateP15AdGuardrail("a2", null);
+  renderP15EuBufferGuard();
 }
 })();
 
