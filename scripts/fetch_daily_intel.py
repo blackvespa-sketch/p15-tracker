@@ -73,68 +73,127 @@ def fetch_fx(prev_fx):
 def fetch_yahoo_quote(symbol):
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?range=5d&interval=1d"
     data = http_get_json(url)
-    meta = data.get("chart", {}).get("result", [{}])[0].get("meta", {})
-    price = meta.get("regularMarketPrice") or meta.get("previousClose")
-    return float(price) if price else None
+    results = data.get("chart", {}).get("result") or []
+    if not results:
+        return None
+    meta = results[0].get("meta") or {}
+    price = meta.get("regularMarketPrice") or meta.get("previousClose") or meta.get("chartPreviousClose")
+    prev_close = meta.get("previousClose") or meta.get("chartPreviousClose")
+    market_time = meta.get("regularMarketTime")
+    currency = str(meta.get("currency") or "").upper()
+    if price is None:
+        return None
+    return {
+        "symbol": meta.get("symbol") or symbol,
+        "price": float(price),
+        "previousClose": float(prev_close) if prev_close is not None else None,
+        "currency": currency,
+        "marketTime": int(market_time) if market_time is not None else None,
+    }
+
+
+def validate_yahoo_quote(quote, max_age_days=3, max_dev_pct=15.0):
+    if not quote or quote.get("price") is None or quote["price"] <= 0:
+        return False, "missing or non-positive price"
+    if quote.get("currency") != "USD":
+        return False, f"unexpected currency: {quote.get('currency') or 'empty'}"
+    market_time = quote.get("marketTime")
+    if market_time is None:
+        return False, "missing regularMarketTime"
+    quote_dt = datetime.fromtimestamp(market_time, tz=timezone.utc)
+    now_utc = datetime.now(timezone.utc)
+    age_days = (now_utc - quote_dt).total_seconds() / 86400.0
+    if age_days > max_age_days or age_days < -1:
+        return False, f"stale quote date: {quote_dt.strftime('%Y-%m-%d')} ({age_days:.1f}d old)"
+    prev_close = quote.get("previousClose")
+    if prev_close and prev_close > 0:
+        dev_pct = abs(quote["price"] - prev_close) / prev_close * 100.0
+        if dev_pct > max_dev_pct:
+            return False, f"price deviation too large: {dev_pct:.1f}% vs prevClose {prev_close}"
+    return True, quote_dt.astimezone(TZ_TW).strftime("%Y-%m-%d")
 
 
 def fetch_cme_hrc(prev_cme):
     res = dict(prev_cme or {})
-    # Tier 1/2: M+5/M+6 symbol probe -> fallback front-month HR=F
-    for sym, tier in [("HR=F", "HR=F_front_month")]:
+    last_reason = None
+    # Probe correct CME US HRC futures symbol (HRC=F); never use HR=F (EUR/HUF FX).
+    for sym, tier in [("HRC=F", "HRC=F_front_month")]:
         try:
-            st_price = fetch_yahoo_quote(sym)
-            if st_price and st_price > 100:
+            quote = fetch_yahoo_quote(sym)
+            ok, detail = validate_yahoo_quote(quote, max_age_days=3, max_dev_pct=15.0)
+            if ok and quote["price"] > 100:
+                st_price = quote["price"]
                 mt_price = round(st_price * 1.10231)
                 return {
                     "priceUsdSt": round(st_price, 1),
                     "priceUsdMt": mt_price,
                     "contract": tier,
+                    "currency": "USD",
+                    "quoteDate": detail,
                     "source": "Yahoo Finance (CME HRC)",
                     "updatedAt": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M"),
                     "status": "ok",
                 }
+            last_reason = f"{sym}: {detail}" if not ok else f"{sym}: price out of range ({quote['price']})"
         except Exception as e:
-            res["lastError"] = str(e)
-    # Tier 3: preserve previous trading day success value
-    if res.get("priceUsdMt"):
-        res["status"] = "cached_prev_day"
+            last_reason = f"{sym}: {e}"
+    # Preserve last valid cached value; never mark invalid/missing quote as ok.
+    if last_reason:
+        res["lastError"] = last_reason
+    if res.get("priceUsdMt") is not None:
+        res["status"] = "cached"
         return res
     return {
-        "priceUsdSt": 920.0,
-        "priceUsdMt": round(920.0 * 1.10231),
-        "contract": "baseline_fallback",
-        "source": "baseline",
+        "priceUsdSt": None,
+        "priceUsdMt": None,
+        "contract": "unavailable",
+        "source": "Yahoo Finance (CME HRC)",
         "updatedAt": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M"),
-        "status": "fallback",
+        "status": "unavailable",
+        "lastError": last_reason or "no valid quote",
     }
 
 
 def fetch_raw_materials(prev_rm):
     res = dict(prev_rm or {})
-    io_price = res.get("ironOreUsdMt", 104.0)
+    io_price = res.get("ironOreUsdMt")
+    io_status = "cached" if io_price is not None else "unavailable"
+    io_error = None
+    io_quote_date = res.get("ironOreQuoteDate")
     wti_price = res.get("wtiCrudeUsd", 70.0)
     try:
-        v = fetch_yahoo_quote("TIO=F")
-        if v and v > 20:
-            io_price = round(v, 2)
-    except Exception:
-        pass
+        q_io = fetch_yahoo_quote("TIO=F")
+        ok, detail = validate_yahoo_quote(q_io, max_age_days=3, max_dev_pct=15.0)
+        if ok and q_io["price"] > 20:
+            io_price = round(q_io["price"], 2)
+            io_status = "ok"
+            io_quote_date = detail
+        else:
+            io_error = f"TIO=F: {detail}" if not ok else f"TIO=F: price out of range ({q_io['price']})"
+    except Exception as e:
+        io_error = f"TIO=F: {e}"
     try:
-        v2 = fetch_yahoo_quote("CL=F")
-        if v2 and v > 10:
-            wti_price = round(v2, 2)
+        q_wti = fetch_yahoo_quote("CL=F")
+        ok_wti, _ = validate_yahoo_quote(q_wti, max_age_days=3, max_dev_pct=15.0)
+        if ok_wti and q_wti["price"] > 10:
+            wti_price = round(q_wti["price"], 2)
     except Exception:
         pass
     coking_coal = res.get("cokingCoalUsdMt", 205.0)
-    basket = round(1.6 * float(io_price) + 0.7 * float(coking_coal))
-    return {
+    basket = round(1.6 * float(io_price) + 0.7 * float(coking_coal)) if io_price is not None else res.get("basketIndexUsdMt")
+    out = {
         "ironOreUsdMt": io_price,
+        "ironOreStatus": io_status,
         "cokingCoalUsdMt": coking_coal,
         "wtiCrudeUsd": wti_price,
         "basketIndexUsdMt": basket,
         "updatedAt": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M"),
     }
+    if io_quote_date:
+        out["ironOreQuoteDate"] = io_quote_date
+    if io_error:
+        out["ironOreError"] = io_error
+    return out
 
 
 def fetch_eu_taric_cat2(prev_eu):
