@@ -16,3 +16,4 @@ backup_*/
 *Master_DB*.json
 .env*
 .DS_Store
+out/

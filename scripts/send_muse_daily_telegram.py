@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send data/muse_daily.json (schema v1.1) to Telegram.
+"""Send data/muse_daily.json (schema v1.1) to Telegram as a visual card PNG.
 
 Usage:
   python scripts/send_muse_daily_telegram.py [--dry-run] [path/to/muse_daily.json]
@@ -7,26 +7,43 @@ Usage:
 Env (GitHub Actions secrets):
   TELEGRAM_BOT_TOKEN  required unless --dry-run
   TELEGRAM_CHAT_ID    required unless --dry-run
+  DRY_RUN             optional ('true' enables dry-run mode)
 
 Design notes:
-  - Stdlib only (urllib), no pip installs needed in Actions.
-  - Validates the v1.1 fields Chang specified before sending; fails loudly
-    instead of pushing a malformed message.
-  - Splits messages at line boundaries to stay under Telegram's 4096-char cap.
+  - Uses Playwright (via render_muse_daily_card.py) to render a 2x Retina PNG
+    briefing card and sends it via Telegram Bot API `sendPhoto` with an inline
+    button linking to the P15 GitHub Pages dashboard.
+  - Uses stdlib only (urllib) for Telegram HTTP calls (multipart/form-data).
+  - Automatically falls back to the original plain-text push if card rendering
+    or photo upload fails, ensuring the daily briefing is never missed.
+  - Validates the v1.1 fields before sending; fails loudly instead of pushing
+    a malformed message.
 """
 import argparse
 import html
 import json
 import os
+from pathlib import Path
 import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from render_muse_daily_card import load_json_optional, render_card_png
 
 SENTIMENT_ICON = {"bullish": "🟢", "bearish": "🔴", "neutral": "⚪"}
 SIGNAL_ICON = {"green": "🟢", "yellow": "🟡", "red": "🔴"}
 SIGNAL_ORDER = {"red": 0, "yellow": 1, "green": 2}
 MAX_CHUNK = 3800
+MAX_CAPTION = 1024
+DASHBOARD_URL = "https://blackvespa-sketch.github.io/p15-tracker/"
+DEFAULT_INDICATORS_PATH = "data/muse_indicators.json"
+DEFAULT_CARD_OUT = "out/muse_daily_card.png"
 
 
 def esc(text):
@@ -142,6 +159,101 @@ def chunk_lines(lines, limit=MAX_CHUNK):
     return chunks
 
 
+def build_caption(data, limit=MAX_CAPTION):
+    date = esc(data.get("date", ""))
+    through = esc(data.get("data_through", ""))
+    header = f"📊 <b>P15 鋼市決策早報 {date}</b>" + (f"（資料至 {through}）" if through else "")
+    lines = [header]
+
+    cards = (data.get("action_cards") or [])[:3]
+    if cards:
+        lines.append("")
+        for c in cards:
+            dot = "🔴" if c.get("priority") == "high" else ("🟡" if c.get("action_type") == "控風險" else "🔵")
+            market = esc(c.get("market", ""))
+            action_type = esc(c.get("action_type", ""))
+            headline = esc(c.get("headline", ""))
+            lines.append(f"{dot} <b>{market}｜{action_type}</b>：{headline}")
+
+    caption = "\n".join(lines)
+    if len(caption) > limit:
+        caption = caption[: limit - 1].rstrip() + "…"
+    return caption
+
+
+def build_reply_markup():
+    return {
+        "inline_keyboard": [
+            [{"text": "📊 開啟 P15 戰情室", "url": DASHBOARD_URL}]
+        ]
+    }
+
+
+def encode_multipart_form(fields, files):
+    boundary = f"----p15boundary{uuid.uuid4().hex}"
+    body = bytearray()
+
+    for name, value in fields.items():
+        body.extend(f"--{boundary}\r\n".encode("utf-8"))
+        body.extend(f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode("utf-8"))
+        body.extend(str(value).encode("utf-8"))
+        body.extend(b"\r\n")
+
+    for name, (filename, content, content_type) in files.items():
+        body.extend(f"--{boundary}\r\n".encode("utf-8"))
+        body.extend(
+            f'Content-Disposition: form-data; name="{name}"; filename="{filename}"\r\n'.encode("utf-8")
+        )
+        body.extend(f"Content-Type: {content_type}\r\n\r\n".encode("utf-8"))
+        body.extend(content)
+        body.extend(b"\r\n")
+
+    body.extend(f"--{boundary}--\r\n".encode("utf-8"))
+    return bytes(body), f"multipart/form-data; boundary={boundary}"
+
+
+def send_photo(token, chat_id, photo_path, caption, reply_markup=None):
+    with open(photo_path, "rb") as f:
+        photo_bytes = f.read()
+
+    fields = {
+        "chat_id": str(chat_id),
+        "caption": caption,
+        "parse_mode": "HTML",
+    }
+    if reply_markup:
+        fields["reply_markup"] = json.dumps(reply_markup, ensure_ascii=False)
+
+    payload, content_type = encode_multipart_form(
+        fields=fields,
+        files={"photo": (Path(photo_path).name, photo_bytes, "image/png")},
+    )
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{token}/sendPhoto",
+        data=payload,
+        headers={"Content-Type": content_type},
+        method="POST",
+    )
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            if body.get("ok"):
+                return body
+            raise RuntimeError(f"Telegram API not ok: {body}")
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "replace")
+            if e.code == 429 and attempt < 2:
+                try:
+                    wait = json.loads(body).get("parameters", {}).get("retry_after", 5)
+                except Exception:
+                    wait = 5
+                time.sleep(min(int(wait), 60))
+                continue
+            raise RuntimeError(f"Telegram HTTP {e.code}: {body[:500]}") from e
+    raise RuntimeError("Telegram sendPhoto failed after retries")
+
+
 def send_chunk(token, chat_id, text):
     payload = json.dumps(
         {
@@ -180,8 +292,12 @@ def send_chunk(token, chat_id, text):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("path", nargs="?", default="data/muse_daily.json")
-    parser.add_argument("--dry-run", action="store_true", help="validate and print, do not send")
+    parser.add_argument("--indicators", default=DEFAULT_INDICATORS_PATH, help="path to muse_indicators.json")
+    parser.add_argument("--card-out", default=DEFAULT_CARD_OUT, help="output path for rendered PNG card")
+    parser.add_argument("--dry-run", action="store_true", help="validate, render card, and print without sending")
     args = parser.parse_args()
+
+    dry_run = args.dry_run or os.environ.get("DRY_RUN", "").strip().lower() == "true"
 
     with open(args.path, encoding="utf-8") as f:
         data = json.load(f)
@@ -193,13 +309,29 @@ def main():
             print(f" - {e}", file=sys.stderr)
         return 1
 
+    indicators = load_json_optional(args.indicators)
+    caption = build_caption(data)
+    reply_markup = build_reply_markup()
     chunks = chunk_lines(build_lines(data))
-    print(f"OK: {args.path} valid, {len(chunks)} Telegram message(s), "
-          f"lengths={[len(c) for c in chunks]}")
 
-    if args.dry_run:
-        for i, c in enumerate(chunks, 1):
-            print(f"\n----- DRY RUN message {i}/{len(chunks)} -----\n{c}")
+    print(
+        f"OK: {args.path} valid, caption_len={len(caption)}, "
+        f"fallback_chunks={len(chunks)}, lengths={[len(c) for c in chunks]}"
+    )
+
+    card_path = None
+    try:
+        card_path = render_card_png(data, indicators, args.card_out)
+        print(f"OK: Rendered visual briefing card -> {card_path}")
+    except Exception as exc:
+        print(f"WARNING: Visual card rendering failed, will fall back to text push: {exc}", file=sys.stderr)
+
+    if dry_run:
+        print("\n----- DRY RUN caption (sendPhoto) -----\n" + caption)
+        print("\n----- DRY RUN reply_markup -----\n" + json.dumps(reply_markup, ensure_ascii=False, indent=2))
+        if not card_path:
+            for i, c in enumerate(chunks, 1):
+                print(f"\n----- DRY RUN fallback text {i}/{len(chunks)} -----\n{c}")
         return 0
 
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -208,9 +340,17 @@ def main():
         print("Missing TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID secrets.", file=sys.stderr)
         return 2
 
+    if card_path:
+        try:
+            send_photo(token, chat_id, card_path, caption, reply_markup=reply_markup)
+            print(f"Sent visual briefing card ({card_path}) to Telegram chat {chat_id}.")
+            return 0
+        except Exception as exc:
+            print(f"WARNING: sendPhoto failed, falling back to text push: {exc}", file=sys.stderr)
+
     for c in chunks:
         send_chunk(token, chat_id, c)
-    print(f"Sent {len(chunks)} message(s) to Telegram chat {chat_id}.")
+    print(f"Sent {len(chunks)} fallback text message(s) to Telegram chat {chat_id}.")
     return 0
 
 
