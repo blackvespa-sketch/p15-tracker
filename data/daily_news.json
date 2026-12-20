@@ -13,18 +13,19 @@
     "status": "ok"
   },
   "cmeHrc": {
-    "priceUsdSt": 387.1,
-    "priceUsdMt": 427,
+    "priceUsdSt": null,
+    "priceUsdMt": null,
     "contract": "HR=F_front_month",
     "source": "Yahoo Finance (CME HRC)",
     "updatedAt": "2026-12-20 07:49",
-    "status": "ok"
+    "status": "unavailable"
   },
   "rawMaterials": {
-    "ironOreUsdMt": 161.91,
+    "ironOreUsdMt": null,
+    "ironOreStatus": "unavailable",
     "cokingCoalUsdMt": 205.0,
     "wtiCrudeUsd": 80.69,
-    "basketIndexUsdMt": 403,
+    "basketIndexUsdMt": null,
     "updatedAt": "2026-12-20 07:49"
   },
   "euTaricCat2": {
