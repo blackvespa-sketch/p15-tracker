@@ -15,5 +15,9 @@ backup_*/
 *.bak
 *Master_DB*.json
 .env*
+*.msg
+*.key
+*.pem
+*secret*
 .DS_Store
 out/

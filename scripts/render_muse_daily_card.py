@@ -14,10 +14,14 @@ Standalone usage:
   python scripts/render_muse_daily_card.py --html-only --out out/muse_daily_card.html
 """
 import argparse
+from datetime import date as _date
 import html
 import json
 import os
+import re
 from pathlib import Path
+
+NOISE_RE = re.compile(r"(鋼筋|長材|線材|黃金|美股|標普|那斯達克|道瓊|rebar|wire rod|long steel|gold|s&p|nasdaq|dow jones)", re.I)
 
 CARD_WIDTH = 1000
 
@@ -58,14 +62,131 @@ MARKET_META = {
     "ASIA": ("🌏", "亞洲 Asia"),
     "SEA": ("🌏", "東南亞 SEA"),
     "TW": ("🇹🇼", "台灣 TW"),
+    "台灣": ("🇹🇼", "台灣 TW"),
+    "歐盟": ("🇪🇺", "歐盟 EU"),
+    "美國": ("🇺🇸", "美國 US"),
     "CN": ("🇨🇳", "中國 CN"),
+    "中國": ("🇨🇳", "中國 CN"),
     "JP": ("🇯🇵", "日本 JP"),
+    "日本": ("🇯🇵", "日本 JP"),
     "KR": ("🇰🇷", "韓國 KR"),
+    "韓國": ("🇰🇷", "韓國 KR"),
     "BR": ("🇧🇷", "巴西 BR"),
+    "巴西": ("🇧🇷", "巴西 BR"),
     "MX": ("🇲🇽", "墨西哥 MX"),
+    "墨西哥": ("🇲🇽", "墨西哥 MX"),
     "IN": ("🇮🇳", "印度 IN"),
+    "印度": ("🇮🇳", "印度 IN"),
     "VN": ("🇻🇳", "越南 VN"),
+    "越南": ("🇻🇳", "越南 VN"),
+    "UK": ("🇬🇧", "英國 UK"),
+    "英國": ("🇬🇧", "英國 UK"),
+    "CA": ("🇨🇦", "加拿大 CA"),
+    "加拿大": ("🇨🇦", "加拿大 CA"),
+    "TR": ("🇹🇷", "土耳其 TR"),
+    "土耳其": ("🇹🇷", "土耳其 TR"),
 }
+
+LAMP_COLORS = {
+    "red": "#DC2626",
+    "yellow": "#D97706",
+    "green": "#059669",
+    "blue": "#2563EB",
+    "none": "#CBD5E1",
+}
+
+
+def resolve_flag(label):
+    raw = str(label or "").strip()
+    if not raw:
+        return "🌐"
+    key = raw.upper()
+    if key in MARKET_META:
+        return MARKET_META[key][0]
+    for k, (flag, _) in MARKET_META.items():
+        if k in raw:
+            return flag
+    return "🌐"
+
+
+def resolve_lamp_emoji(level):
+    lv = str(level or "").strip().lower()
+    if lv in ("red", "high"):
+        return "🔴"
+    if lv in ("yellow", "medium"):
+        return "🟡"
+    if lv in ("green", "low"):
+        return "🟢"
+    return "⚪"
+
+
+def is_noise_text(*parts):
+    return bool(NOISE_RE.search(" ".join(str(p or "") for p in parts)))
+
+
+def fmt_arrow_change(obj):
+    if not isinstance(obj, dict):
+        return ""
+    if obj.get("change_pct") is not None:
+        v = float(obj["change_pct"])
+        if v > 0:
+            return f"▲ +{v:.1f}%（FOB 挺價）"
+        if v < 0:
+            return f"▼ {v:.1f}%（FOB 承壓）"
+        return "→ 0.0%（FOB 中性）"
+    if obj.get("change") is not None:
+        v = float(obj["change"])
+        u = obj.get("change_unit") or ""
+        if v > 0:
+            return f"▲ +{v:g} {u}（FOB 挺價）"
+        if v < 0:
+            return f"▼ {v:g} {u}（FOB 承壓）"
+        return f"→ 0 {u}（FOB 中性）"
+    return ""
+
+
+def render_opportunity_zone(daily_data):
+    today = _date.today()
+    d_mtc = (_date(2026, 10, 1) - today).days
+    d_cbam_sale = (_date(2027, 2, 1) - today).days
+    d_cbam_decl = (_date(2027, 9, 30) - today).days
+    mtc_text = f"倒數 {d_mtc} 天" if d_mtc >= 0 else f"已生效（第 {abs(d_mtc)} 天）"
+
+    green_remedies = [
+        r for r in (daily_data.get("trade_remedies") or [])
+        if isinstance(r, dict) and r.get("taiwan_signal") == "green" and not is_noise_text(r.get("product"))
+    ]
+    ad_summary = " · ".join(
+        f"{resolve_flag(r.get('importing_country'))} {esc(r.get('importing_country'))}{esc(r.get('product'))}({esc(r.get('stage'))})"
+        for r in green_remedies[:3]
+    ) or "持續監控各國重大 AD 立案"
+
+    return f"""
+      <section class="section">
+        <div class="section-title">
+          <span class="section-bar" style="background:#DC2626;"></span>
+          <span>🚨 轉單與銷售機會專區</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+          <div class="action-card" style="border-left-color:#DC2626;padding:12px 14px;">
+            <div style="font-size:12px;font-weight:800;color:#991B1B;">⚖️ 重大 AD 立案與轉單</div>
+            <div style="font-size:12.5px;color:#334155;line-height:1.45;">{ad_summary}</div>
+          </div>
+          <div class="action-card" style="border-left-color:#D97706;padding:12px 14px;">
+            <div style="font-size:12px;font-weight:800;color:#92400E;">🇪🇺 歐盟 50% 超額關稅</div>
+            <div style="font-size:12.5px;color:#334155;line-height:1.45;">優先鎖定配額內訂單，競國配額耗盡時守台灣 FOB 溢價。</div>
+          </div>
+          <div class="action-card" style="border-left-color:#0284C7;padding:12px 14px;">
+            <div style="font-size:12px;font-weight:800;color:#075985;">📜 2026/10/01 Melt &amp; Pour MTC 查驗</div>
+            <div style="font-size:12.5px;color:#334155;line-height:1.45;">{esc(mtc_text)} · 報價須確認可追溯熔鑄產地 MTC。</div>
+          </div>
+          <div class="action-card" style="border-left-color:#059669;padding:12px 14px;">
+            <div style="font-size:12px;font-weight:800;color:#065F46;">🌿 CBAM 憑證與首次申報倒數</div>
+            <div style="font-size:12.5px;color:#334155;line-height:1.45;">2027/02/01 開賣：<b>{d_cbam_sale} 天</b> ｜ 2027/09/30 首報：<b>{d_cbam_decl} 天</b></div>
+          </div>
+        </div>
+      </section>
+    """
 
 
 def esc(value):
@@ -217,7 +338,7 @@ def render_kpi_cards(indicators_data):
     cards.append(f"""
       <div class="kpi-card">
         <div class="kpi-top">
-          <span class="kpi-label">📦 SMU 庫存月數</span>
+          <span class="kpi-label">🇺🇸 SMU 庫存月數</span>
           <span class="pill" style="background:{m_badge[1]};color:{m_badge[2]};border-color:{m_badge[3]};">{esc(m_badge[0])}</span>
         </div>
         <div class="kpi-value">{fmt_num(months, 2)}<span class="kpi-unit"> 月</span></div>
@@ -309,16 +430,23 @@ def render_policy_alerts(daily_data):
     for a in alerts:
         if not isinstance(a, dict):
             continue
+        if is_noise_text(a.get("topic"), a.get("impact")):
+            continue
         level = str(a.get("level") or "blue").strip().lower()
         st = LEVEL_STYLES.get(level, LEVEL_STYLES["blue"])
+        flag = resolve_flag(a.get("region"))
+        lamp = resolve_lamp_emoji(level)
         region = esc(a.get("region") or "")
         topic = esc(a.get("topic") or "")
         impact = esc(a.get("impact") or "")
         rows.append(f"""
           <div class="radar-item" style="border-left-color:{st['bar']};">
-            <div class="radar-head">
-              <span class="tag-level" style="background:{st['bg']};color:{st['text']};border-color:{st['border']};">{region or st['label']}</span>
-              <span class="radar-topic">{topic}</span>
+            <div class="radar-head" style="justify-content:space-between;flex-wrap:nowrap;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+                <span class="tag-level" style="background:{st['bg']};color:{st['text']};border-color:{st['border']};">{flag} {region or st['label']}</span>
+                <span class="radar-topic">{topic}</span>
+              </div>
+              <span style="font-size:13px;line-height:1;flex-shrink:0;" title="燈號">{lamp}</span>
             </div>
             <div class="radar-body">{impact}</div>
           </div>
@@ -341,8 +469,12 @@ def render_competitor_watch(daily_data):
     for w in watches:
         if not isinstance(w, dict):
             continue
+        if is_noise_text(w.get("mill"), w.get("product"), w.get("move")):
+            continue
         mill = esc(w.get("mill") or "")
         country = str(w.get("country") or "").strip()
+        flag = resolve_flag(country)
+        lamp = resolve_lamp_emoji(w.get("level") or w.get("signal") or "")
         product = str(w.get("product") or "").strip()
         meta = "・".join([p for p in (country, product) if p])
         move = esc(w.get("move") or "")
@@ -350,9 +482,12 @@ def render_competitor_watch(daily_data):
         tip_html = f'<div class="radar-tip">建議：{tip}</div>' if tip else ""
         rows.append(f"""
           <div class="radar-item radar-comp">
-            <div class="radar-head">
-              <span class="comp-mill">{mill}</span>
-              <span class="comp-meta">{esc(meta)}</span>
+            <div class="radar-head" style="justify-content:space-between;flex-wrap:nowrap;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+                <span class="comp-mill">{flag} {mill}</span>
+                <span class="comp-meta">{esc(meta)}</span>
+              </div>
+              <span style="font-size:13px;line-height:1;flex-shrink:0;" title="燈號">{lamp}</span>
             </div>
             <div class="radar-body">{move}</div>
             {tip_html}
@@ -394,6 +529,7 @@ def build_html(daily_data, indicators_data):
     date_sub = f"資料至 {through}" if through else "每日自動更新"
 
     kpi_html = render_kpi_cards(indicators_data)
+    opp_html = render_opportunity_zone(daily_data)
     action_html = render_action_cards(daily_data)
     radar_html = render_dual_radar(daily_data)
 
@@ -752,6 +888,8 @@ def build_html(daily_data, indicators_data):
     </header>
 
     <main class="content">
+      {opp_html}
+
       <section class="section">
         <div class="section-title">
           <span class="section-bar"></span>

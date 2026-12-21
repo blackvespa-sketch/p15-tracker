@@ -42,6 +42,7 @@ SIGNAL_ORDER = {"red": 0, "yellow": 1, "green": 2}
 MAX_CHUNK = 3800
 MAX_CAPTION = 1024
 DASHBOARD_URL = "https://blackvespa-sketch.github.io/p15-tracker/"
+BRIEFING_URL = "https://blackvespa-sketch.github.io/p15-tracker/briefing.html"
 DEFAULT_INDICATORS_PATH = "data/muse_indicators.json"
 DEFAULT_CARD_OUT = "out/muse_daily_card.png"
 
@@ -160,22 +161,28 @@ def chunk_lines(lines, limit=MAX_CHUNK):
 
 
 def build_caption(data, limit=MAX_CAPTION):
-    date = esc(data.get("date", ""))
-    through = esc(data.get("data_through", ""))
-    header = f"📊 <b>P15 鋼市決策早報 {date}</b>" + (f"（資料至 {through}）" if through else "")
-    lines = [header]
-
-    cards = (data.get("action_cards") or [])[:3]
+    """3-line copyable plain text below photo: key move + 1 EN ammo + ?tab= link."""
+    cards = data.get("action_cards") or []
+    highlights = sorted(data.get("highlights") or [], key=lambda h: h.get("rank", 99))
+    key_move = ""
+    en_ammo = ""
     if cards:
-        lines.append("")
-        for c in cards:
-            dot = "🔴" if c.get("priority") == "high" else ("🟡" if c.get("action_type") == "控風險" else "🔵")
-            market = esc(c.get("market", ""))
-            action_type = esc(c.get("action_type", ""))
-            headline = esc(c.get("headline", ""))
-            lines.append(f"{dot} <b>{market}｜{action_type}</b>：{headline}")
+        c0 = cards[0]
+        key_move = f"📌 {c0.get('market', '')}｜{c0.get('action_type', '')}：{c0.get('headline', '')}"
+        en_ammo = str(c0.get("en_ammo") or "").strip()
+    elif highlights:
+        h0 = highlights[0]
+        key_move = f"📌 {h0.get('title', '')}"
+        en_ammo = str(h0.get("en_ammo") or "").strip()
+    if not key_move:
+        key_move = f"📌 P15 鋼市早報 {data.get('date', '')}"
+    if not en_ammo:
+        en_ammo = "Our Taiwan-origin coil remains within quota on an FOB basis with traceable CBAM data."
 
-    caption = "\n".join(lines)
+    line1 = esc(key_move)
+    line2 = f"EN: {esc(en_ammo)}"
+    line3 = f"互動早報：{BRIEFING_URL}?tab=brief"
+    caption = f"{line1}\n{line2}\n{line3}"
     if len(caption) > limit:
         caption = caption[: limit - 1].rstrip() + "…"
     return caption
@@ -184,7 +191,15 @@ def build_caption(data, limit=MAX_CAPTION):
 def build_reply_markup():
     return {
         "inline_keyboard": [
-            [{"text": "📊 開啟 P15 戰情室", "url": DASHBOARD_URL}]
+            [
+                {"text": "📰 今日快報", "url": f"{BRIEFING_URL}?tab=brief"},
+                {"text": "🧮 關稅算盤", "url": f"{BRIEFING_URL}?tab=calc"},
+            ],
+            [
+                {"text": "🇪🇺 配額切換", "url": f"{BRIEFING_URL}?tab=quota"},
+                {"text": "💬 英文談判", "url": f"{BRIEFING_URL}?tab=en"},
+            ],
+            [{"text": "📊 開啟 P15 戰情室", "url": DASHBOARD_URL}],
         ]
     }
 

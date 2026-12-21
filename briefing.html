@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>P15 鋼市互動早報 | Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --tw-bg: #e0f2fe;
+      --tw-border: #38bdf8;
+      --ok: #059669;
+      --warn: #d97706;
+      --bad: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+      font-variant-numeric: tabular-nums;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+    }
+    .topbar-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #7dd3fc; font-weight: 700; }
+    .title { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .date-pill {
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 10px;
+      padding: 6px 10px;
+      text-align: right;
+      font-size: 12px;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { font-size: 15px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+    .opp-banner {
+      background: linear-gradient(135deg, #fff1f2 0%, #fffbeb 100%);
+      border: 1px solid #fecaca;
+      border-left: 5px solid #dc2626;
+    }
+    .opp-item {
+      padding: 8px 10px;
+      background: rgba(255,255,255,.85);
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-top: 7px;
+      line-height: 1.45;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+    .kpi-name { font-size: 11.5px; font-weight: 700; color: #334155; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin: 4px 0 2px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); line-height: 1.3; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .pill-red { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .pill-yellow { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    .pill-green { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .pill-blue { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .pill-gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .action-item {
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .action-item.high { border-left-color: #dc2626; }
+    .action-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 4px; }
+    .action-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .action-desc { font-size: 12.5px; color: #475569; line-height: 1.45; }
+    .radar-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .radar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; font-weight: 700; }
+    .price-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .price-table th, .price-table td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; }
+    .price-table th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      background: #fff;
+    }
+    .result-box {
+      margin-top: 12px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .result-big { font-size: 24px; font-weight: 800; color: #0c4a6e; }
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .tab-btn .ico { font-size: 17px; }
+    .tab-btn.active { color: #1e3a8a; background: #eff6ff; }
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .sub-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sub-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+    .tw-row { background: var(--tw-bg) !important; font-weight: 700; }
+    .tw-row td:first-child { border-left: 4px solid #0284c7; }
+    .en-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 11px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .en-text {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 6px 0 8px;
+      color: #0f172a;
+    }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #1e3a8a;
+      color: #fff;
+    }
+    .btn-ghost { background: #e2e8f0; color: #1e293b; }
+    .muted-note { font-size: 11px; color: #64748b; line-height: 1.45; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 50;
+      box-shadow: 0 4px 12px rgba(0,0,0,.25);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div>
+        <div class="brand">P15 Public Daily Briefing • Mini App</div>
+        <div class="title">📊 鋼市互動早報（公開免密版）</div>
+      </div>
+      <div class="date-pill" id="headerDate">載入中...</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Tab 1: 今日快報 -->
+    <section id="tab-brief">
+      <div class="card opp-banner">
+        <h2>🚨 轉單與銷售機會專區</h2>
+        <div id="oppZone">載入倒數與轉單訊號...</div>
+      </div>
+
+      <div class="card">
+        <h2>📡 核心領先指標</h2>
+        <div class="kpi-grid" id="kpiGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>🎯 今日行動建議</h2>
+        <div id="actionList"></div>
+      </div>
+
+      <div class="card">
+        <h2>🏛️ 政策與關稅雷達</h2>
+        <div id="policyRadar"></div>
+      </div>
+
+      <div class="card">
+        <h2>🏭 競廠動態雷達</h2>
+        <div id="compRadar"></div>
+      </div>
+
+      <div class="card">
+        <h2>💵 公開市場參考價（已濾除雜訊）</h2>
+        <div style="overflow-x:auto;">
+          <table class="price-table">
+            <thead>
+              <tr><th>區域</th><th>品項</th><th>價格</th><th>變動 / FOB 壓力</th><th>日期</th></tr>
+            </thead>
+            <tbody id="priceBody"></tbody>
+          </table>
+        </div>
+        <div class="muted-note" style="margin-top:8px;">
+          本頁僅呈現公開行情與通用稅務試算，不含任何客戶報價單、底價或付費原文。
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: 即時算盤 -->
+    <section id="tab-calc" class="hidden">
+      <div class="card">
+        <h2>🇺🇸 美國 50% Section 232 進口試算（通用）</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>假設 FOB 報價（USD/MT）</label>
+            <input id="usFob" type="number" value="720" step="5" oninput="calcUs()" />
+          </div>
+          <div class="field">
+            <label>預估海運＋保險（USD/MT）</label>
+            <input id="usFreight" type="number" value="95" step="5" oninput="calcUs()" />
+          </div>
+          <div class="field">
+            <label>232 關稅率（%）</label>
+            <input id="usDuty" type="number" value="50" step="1" oninput="calcUs()" />
+          </div>
+          <div class="field">
+            <label>美國市場現貨參考（USD/短噸）</label>
+            <input id="usSpotSt" type="number" value="1650" step="10" oninput="calcUs()" />
+          </div>
+        </div>
+        <div class="result-box" id="usResult"></div>
+      </div>
+
+      <div class="card">
+        <h2>🇪🇺 歐盟 20.7% AD + CBAM 落地試算（通用）</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>假設 FOB 報價（USD/MT）</label>
+            <input id="euFob" type="number" value="650" step="5" oninput="calcEu()" />
+          </div>
+          <div class="field">
+            <label>海運費（USD/MT）</label>
+            <input id="euFreight" type="number" value="85" step="5" oninput="calcEu()" />
+          </div>
+          <div class="field">
+            <label>EUR/USD 匯率</label>
+            <input id="euFx" type="number" value="1.0667" step="0.005" oninput="calcEu()" />
+          </div>
+          <div class="field">
+            <label>反傾銷稅率（%）</label>
+            <input id="euAd" type="number" value="20.7" step="0.1" oninput="calcEu()" />
+          </div>
+          <div class="field">
+            <label>配額狀態</label>
+            <select id="euQuotaMode" onchange="calcEu()">
+              <option value="0">配額內（0% 防衛/關稅）</option>
+              <option value="50">配額外（+50% 超額關稅）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>CBAM 憑證預估（EUR/MT）</label>
+            <input id="euCbam" type="number" value="75" step="5" oninput="calcEu()" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>歐洲市場 EXW 參考價（EUR/MT）</label>
+            <input id="euMarket" type="number" value="920" step="5" oninput="calcEu()" />
+          </div>
+        </div>
+        <div class="result-box" id="euResult"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: 配額切換 -->
+    <section id="tab-quota" class="hidden">
+      <div class="card">
+        <h2>🇪🇺 歐盟 2027/1/1 配額速查（EU 2026/2819）</h2>
+        <div class="muted-note" style="margin-bottom:8px;">
+          🇹🇼 <b>台灣重點：</b>非 FTA 國無共用池緩衝；FTA-CSQ 新增 <b>10 個工作天阻擋期</b>（第 3(2) 條）；熔鑄地規則預計 <b>2027/10/1</b> 納入考量、<b>2028/6/30</b> 評估檢討。
+        </div>
+        <div class="sub-tabs" id="quotaTabs"></div>
+        <div id="quotaContent"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: 英文談判句 -->
+    <section id="tab-en" class="hidden">
+      <div class="card">
+        <h2>💬 一鍵複製英文談判句</h2>
+        <div class="muted-note" style="margin-bottom:10px;">
+          以下句型來自公開早報與通用 FOB 商務應對模板，可依客戶需求調整交期與數量。
+        </div>
+        <div id="enList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="brief" onclick="switchTab('brief')"><span class="ico">📰</span>今日快報</button>
+    <button class="tab-btn" data-tab="calc" onclick="switchTab('calc')"><span class="ico">🧮</span>關稅算盤</button>
+    <button class="tab-btn" data-tab="quota" onclick="switchTab('quota')"><span class="ico">🇪🇺</span>配額切換</button>
+    <button class="tab-btn" data-tab="en" onclick="switchTab('en')"><span class="ico">💬</span>英文談判</button>
+  </nav>
+
+  <div id="toast" class="toast hidden">已複製</div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      try {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      } catch (e) {}
+    }
+
+    const FLAGS = {
+      EU: "🇪🇺", "歐盟": "🇪🇺", US: "🇺🇸", USA: "🇺🇸", "美國": "🇺🇸",
+      TW: "🇹🇼", "台灣": "🇹🇼", CN: "🇨🇳", "中國": "🇨🇳", JP: "🇯🇵", "日本": "🇯🇵",
+      KR: "🇰🇷", "韓國": "🇰🇷", VN: "🇻🇳", "越南": "🇻🇳", IN: "🇮🇳", "印度": "🇮🇳",
+      BR: "🇧🇷", "巴西": "🇧🇷", MX: "🇲🇽", "墨西哥": "🇲🇽", CA: "🇨🇦", "加拿大": "🇨🇦",
+      TR: "🇹🇷", "土耳其": "🇹🇷", UK: "🇬🇧", "英國": "🇬🇧"
+    };
+    const NOISE_RE = /(鋼筋|長材|線材|黃金|美股|標普|那斯達克|道瓊|rebar|wire rod|long steel|gold|s&p|nasdaq|dow jones)/i;
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+    function flagOf(s) {
+      const k = String(s || "").trim();
+      if (FLAGS[k.toUpperCase()]) return FLAGS[k.toUpperCase()];
+      for (const key in FLAGS) {
+        if (k.includes(key)) return FLAGS[key];
+      }
+      return "🌐";
+    }
+    function lampOf(level) {
+      const lv = String(level || "").toLowerCase();
+      if (lv === "red" || lv === "high") return "🔴";
+      if (lv === "yellow" || lv === "medium") return "🟡";
+      if (lv === "green" || lv === "low") return "🟢";
+      return "⚪";
+    }
+    function daysUntil(targetDateStr) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const t = new Date(targetDateStr + "T00:00:00");
+      return Math.ceil((t - now) / 86400000);
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 1800);
+    }
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast("✅ 已複製英文談判句")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("✅ 已複製英文談判句"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function switchTab(tab) {
+      const valid = ["brief", "calc", "quota", "en"];
+      const target = valid.includes(tab) ? tab : "brief";
+      valid.forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== target);
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === target);
+      });
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", target);
+      window.history.replaceState({}, "", url.toString());
+    }
+
+    function renderOpps(daily) {
+      const dMtc = daysUntil("2026-10-01");
+      const dCbamSale = daysUntil("2027-02-01");
+      const dCbamDecl = daysUntil("2027-09-30");
+      const mtcText = dMtc >= 0 ? `倒數 <b>${dMtc}</b> 天` : `<b>已生效（${Math.abs(dMtc)} 天）</b>`;
+      const items = [
+        `<b>⚖️ 重大 AD 與轉單窗口：</b>${(daily.trade_remedies || []).filter(r => r.taiwan_signal === "green").slice(0, 3).map(r => `${flagOf(r.importing_country)} ${esc(r.importing_country)} ${esc(r.product)}（${esc(r.stage)}）`).join(" · ") || "暫無新增"}`,
+        `<b>🇪🇺 歐盟配額外 50% 超額關稅：</b>配額內出貨優先，日本/韓國額度吃緊時強化台灣 FOB 溢價。`,
+        `<b>📜 2026/10/01 Melt &amp; Pour MTC 查驗：</b>${mtcText} · 報價預先備齊可追溯熔鑄產地證明。`,
+        `<b>🌿 2027/02/01 CBAM 憑證開賣：</b>倒數 <b>${dCbamSale}</b> 天 ｜ <b>2027/09/30 首次申報：</b>倒數 <b>${dCbamDecl}</b> 天。`
+      ];
+      document.getElementById("oppZone").innerHTML = items.map(x => `<div class="opp-item">${x}</div>`).join("");
+    }
+
+    function renderKpis(inds) {
+      const d = (inds && inds.indicators) || {};
+      const aisi = d.aisi || {};
+      const sima = d.sima_crc || {};
+      const tw = (sima.countries || []).find(c => String(c.country || "").toLowerCase() === "taiwan") || {};
+      const periods = (tw.periods || []).slice().sort((a, b) => (a.period || "").localeCompare(b.period || ""));
+      const lp = periods[periods.length - 1] || {};
+      const msci = d.msci || {};
+      const smu = msci.smu_proxy || {};
+      const months = msci.flat_rolled_months_on_hand != null ? msci.flat_rolled_months_on_hand : smu.flat_rolled_months_of_supply;
+      const eu = d.eu_taric_cat2 || {};
+      const aisiArrow = aisi.production_wow_pct > 0 ? "▲" : (aisi.production_wow_pct < 0 ? "▼" : "→");
+
+      const cards = [
+        {
+          name: "🇺🇸 AISI 產能利用率",
+          val: aisi.capability_utilization_pct != null ? aisi.capability_utilization_pct.toFixed(1) + "%" : "—",
+          sub: `WoW ${aisiArrow} ${aisi.production_wow_pct != null ? aisi.production_wow_pct.toFixed(1) + "%" : "—"} · ${esc(aisi.as_of || "")}`
+        },
+        {
+          name: "🇹🇼 SIMA 輸美冷軋",
+          val: lp.quantity_mt != null ? Math.round(lp.quantity_mt).toLocaleString() + " MT" : "—",
+          sub: `申報 $${lp.unit_value_usd_mt != null ? Math.round(lp.unit_value_usd_mt) : "—"}/MT · ${esc(lp.period || "")}`
+        },
+        {
+          name: "🇺🇸 SMU 庫存月數",
+          val: months != null ? Number(months).toFixed(2) + " 月" : "—",
+          sub: `前月 ${smu.prev_month_months_of_supply != null ? smu.prev_month_months_of_supply.toFixed(2) : "—"} · &lt;2.2 偏多`
+        },
+        {
+          name: "🇪🇺 EU 配額餘額",
+          val: eu.remaining_pct != null ? Number(eu.remaining_pct).toFixed(1) + "%" : "—",
+          sub: `剩 ${eu.remaining_mt != null ? Math.round(eu.remaining_mt).toLocaleString() : "—"} MT · ${esc(eu.order_number || "")}`
+        }
+      ];
+      document.getElementById("kpiGrid").innerHTML = cards.map(c =>
+        `<div class="kpi"><div class="kpi-name">${c.name}</div><div class="kpi-val">${c.val}</div><div class="kpi-sub">${c.sub}</div></div>`
+      ).join("");
+    }
+
+    function renderActions(daily) {
+      const cards = daily.action_cards || [];
+      document.getElementById("actionList").innerHTML = cards.map(c => {
+        const cls = c.priority === "high" ? "action-item high" : "action-item";
+        return `<div class="${cls}">
+          <div class="action-head">
+            <span>${flagOf(c.market)} <b>${esc(c.market)}</b> · <span class="pill ${c.priority === "high" ? "pill-red" : "pill-blue"}">${esc(c.action_type)}</span></span>
+            <span>${lampOf(c.priority)}</span>
+          </div>
+          <div class="action-title">${esc(c.headline)}</div>
+          <div class="action-desc">${esc(c.rationale)}</div>
+        </div>`;
+      }).join("") || "<div class='muted-note'>今日無行動卡</div>";
+    }
+
+    function renderRadars(daily) {
+      const policies = daily.policy_alerts || [];
+      document.getElementById("policyRadar").innerHTML = policies.map(p =>
+        `<div class="radar-item">
+          <div class="radar-head">
+            <span>${flagOf(p.region)} ${esc(p.region)}｜${esc(p.topic)}</span>
+            <span>${lampOf(p.level)}</span>
+          </div>
+          <div>${esc(p.impact)}</div>
+        </div>`
+      ).join("") || "<div class='muted-note'>暫無政策快訊</div>";
+
+      const comps = daily.competitor_watch || [];
+      document.getElementById("compRadar").innerHTML = comps.map(w =>
+        `<div class="radar-item">
+          <div class="radar-head">
+            <span>${flagOf(w.country)} ${esc(w.mill)} <span class="pill pill-gray">${esc(w.product || "")}</span></span>
+            <span>${lampOf(w.level || w.signal || "")}</span>
+          </div>
+          <div>${esc(w.move)}</div>
+          ${w.tip ? `<div style="margin-top:4px;color:#1e40af;font-weight:700;">建議：${esc(w.tip)}</div>` : ""}
+        </div>`
+      ).join("") || "<div class='muted-note'>暫無競廠動態</div>";
+    }
+
+    function renderPrices(daily) {
+      const prices = (daily.steel_prices || []).filter(p => {
+        if (p.price == null && p.price_min == null) return false;
+        const txt = `${p.product || ""} ${p.region || ""} ${p.note || ""}`;
+        return !NOISE_RE.test(txt);
+      });
+      document.getElementById("priceBody").innerHTML = prices.slice(0, 14).map(p => {
+        const val = p.price != null ? `${p.currency || ""} ${p.price}` : `${p.currency || ""} ${p.price_min}–${p.price_max}`;
+        let chg = "→ 持平";
+        let fobDir = "FOB 中性";
+        const delta = p.change != null ? Number(p.change) : (p.change_pct != null ? Number(p.change_pct) : 0);
+        if (delta > 0) {
+          chg = `▲ +${p.change != null ? p.change : p.change_pct + "%"}`;
+          fobDir = "🟢 FOB 挺價";
+        } else if (delta < 0) {
+          chg = `▼ ${p.change != null ? p.change : p.change_pct + "%"}`;
+          fobDir = "🔴 FOB 承壓";
+        }
+        return `<tr>
+          <td>${flagOf(p.region)} ${esc(p.region)}</td>
+          <td>${esc(p.product)}</td>
+          <td><b>${esc(val)}</b><div class="muted-note">${esc(p.unit || "")} ${esc(p.basis || "")}</div></td>
+          <td>${chg}<div class="muted-note">${fobDir}</div></td>
+          <td class="muted-note">${esc(p.as_of || "")}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function calcUs() {
+      const fob = parseFloat(document.getElementById("usFob").value) || 0;
+      const fr = parseFloat(document.getElementById("usFreight").value) || 0;
+      const dutyPct = parseFloat(document.getElementById("usDuty").value) || 0;
+      const spotSt = parseFloat(document.getElementById("usSpotSt").value) || 0;
+      const duty = fob * (dutyPct / 100);
+      const landedMt = fob + fr + duty;
+      const landedSt = landedMt / 1.102311;
+      const gapSt = spotSt - landedSt;
+      document.getElementById("usResult").innerHTML = `
+        <div>預估落地成本：</div>
+        <div class="result-big">$${landedMt.toFixed(0)}/MT <span style="font-size:15px;color:#334155;">（≈ $${landedSt.toFixed(0)}/短噸）</span></div>
+        <div>明細：FOB $${fob.toFixed(0)} + 海運保險 $${fr.toFixed(0)} + 232 關稅 $${duty.toFixed(0)}（${dutyPct}%）</div>
+        <div>對比美國現貨 $${spotSt.toFixed(0)}/st：<b>${gapSt >= 0 ? `價差空間 +$${gapSt.toFixed(0)}/st` : `高出現貨 $${Math.abs(gapSt).toFixed(0)}/st`}</b></div>
+      `;
+    }
+
+    function calcEu() {
+      const fob = parseFloat(document.getElementById("euFob").value) || 0;
+      const fr = parseFloat(document.getElementById("euFreight").value) || 0;
+      const fx = parseFloat(document.getElementById("euFx").value) || 1.0667;
+      const adPct = parseFloat(document.getElementById("euAd").value) || 0;
+      const overPct = parseFloat(document.getElementById("euQuotaMode").value) || 0;
+      const cbamEur = parseFloat(document.getElementById("euCbam").value) || 0;
+      const mktEur = parseFloat(document.getElementById("euMarket").value) || 0;
+      const cifEur = (fob + fr) / fx;
+      const adEur = cifEur * (adPct / 100);
+      const overEur = cifEur * (overPct / 100);
+      const landedEur = cifEur + adEur + overEur + cbamEur;
+      const gap = mktEur - landedEur;
+      document.getElementById("euResult").innerHTML = `
+        <div>預估歐洲落地成本：</div>
+        <div class="result-big">€${landedEur.toFixed(1)}/MT</div>
+        <div>明細：CIF €${cifEur.toFixed(1)} + AD €${adEur.toFixed(1)}（${adPct}%）+ 超額稅 €${overEur.toFixed(1)}（${overPct}%）+ CBAM €${cbamEur.toFixed(1)}</div>
+        <div>對比歐洲 EXW €${mktEur.toFixed(0)}/MT：<b>${gap >= 0 ? `空間 +€${gap.toFixed(1)}/MT` : `倒掛 -€${Math.abs(gap).toFixed(1)}/MT`}</b></div>
+      `;
+    }
+
+    const FALLBACK_QUOTA = {
+      regulation: "EU 2026/2819",
+      effectiveDate: "2027-01-01",
+      categories: [
+        { code: "1.A", label: "1.A 熱軋/PO", countries: [{ country: "🇹🇼 台灣", orderNo: "09.9801", annualMt: "依附件核定", note: "非 FTA，無共用池緩衝", isTaiwan: true }] },
+        { code: "2", label: "2 冷軋/CR", countries: [{ country: "🇹🇼 台灣", orderNo: "09.9817", annualMt: 134346.16, note: "非 FTA，單季基數 33,586.54 MT", isTaiwan: true }] },
+        { code: "3.B", label: "3.B 電磁鋼/ES", countries: [{ country: "🇹🇼 台灣", orderNo: "09.9831", annualMt: "依附件核定", note: "非 FTA，留意 GOES 調查延長", isTaiwan: true }] },
+        { code: "4.A", label: "4.A 鍍鋅/GI", countries: [{ country: "🇹🇼 台灣", orderNo: "09.9841", annualMt: "依附件核定", note: "非 FTA，無共用池緩衝", isTaiwan: true }] }
+      ]
+    };
+    let activeQuotaCat = "2";
+    let quotaData = FALLBACK_QUOTA;
+
+    function renderQuota() {
+      const cats = quotaData.categories || [];
+      document.getElementById("quotaTabs").innerHTML = cats.map(c =>
+        `<button class="sub-btn ${c.code === activeQuotaCat ? "active" : ""}" onclick="activeQuotaCat='${esc(c.code)}'; renderQuota();">${esc(c.label)}</button>`
+      ).join("");
+      const cur = cats.find(c => c.code === activeQuotaCat) || cats[0];
+      if (!cur) return;
+      const rows = (cur.countries || []).map(r => {
+        const amt = typeof r.annualMt === "number" ? r.annualMt.toLocaleString() : esc(r.annualMt);
+        return `<tr class="${r.isTaiwan ? "tw-row" : ""}">
+          <td>${esc(r.country)}</td>
+          <td><code>${esc(r.orderNo || "—")}</code></td>
+          <td>${amt}</td>
+          <td class="muted-note">${esc(r.note || "")}</td>
+        </tr>`;
+      }).join("");
+      document.getElementById("quotaContent").innerHTML = `
+        <div style="overflow-x:auto;">
+          <table class="price-table">
+            <thead><tr><th>國家</th><th>Order No.</th><th>2027 年基數 (MT)</th><th>備註</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <div class="muted-note" style="margin-top:8px;">
+          法規：${esc(quotaData.regulation || "EU 2026/2819")} · 生效：${esc(quotaData.effectiveDate || "2027-01-01")} · 熔鑄地：2027/10/1 納入考量、2028/6/30 評估檢討。
+        </div>
+      `;
+    }
+
+    function renderEn(daily) {
+      const items = [];
+      (daily.action_cards || []).forEach(c => {
+        if (c.en_ammo) items.push({ tag: `${flagOf(c.market)} ${c.market} · ${c.action_type}`, text: c.en_ammo });
+      });
+      (daily.highlights || []).forEach(h => {
+        if (h.en_ammo) items.push({ tag: `重點 #${h.rank}`, text: h.en_ammo });
+      });
+      items.push({
+        tag: "EU 配額與 CBAM 通用",
+        text: "Our Taiwan-origin coil remains within quota on an FOB basis, supported by documented Melt & Pour MTC and traceable CBAM emissions data for your compliance file."
+      });
+      document.getElementById("enList").innerHTML = items.map((it, idx) =>
+        `<div class="en-card">
+          <div style="font-size:11.5px;font-weight:700;color:#334155;">${esc(it.tag)}</div>
+          <div class="en-text" id="enText-${idx}">${esc(it.text)}</div>
+          <button class="btn" onclick="copyText(document.getElementById('enText-${idx}').textContent)">📋 一鍵複製</button>
+        </div>`
+      ).join("");
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tab")) switchTab(params.get("tab"));
+      calcUs();
+      calcEu();
+      try {
+        const [dailyRes, indRes, dbRes] = await Promise.allSettled([
+          fetch("data/muse_daily.json?t=" + Date.now()).then(r => r.json()),
+          fetch("data/muse_indicators.json?t=" + Date.now()).then(r => r.json()),
+          fetch("data/db.json?t=" + Date.now()).then(r => r.json())
+        ]);
+        const daily = dailyRes.status === "fulfilled" ? dailyRes.value : {};
+        const inds = indRes.status === "fulfilled" ? indRes.value : {};
+        const db = dbRes.status === "fulfilled" ? dbRes.value : {};
+        if (db && db.euQuota2027) quotaData = db.euQuota2027;
+        document.getElementById("headerDate").innerHTML = `<b>${esc(daily.date || "—")}</b><br/>資料至 ${esc(daily.data_through || "—")}`;
+        renderOpps(daily);
+        renderKpis(inds);
+        renderActions(daily);
+        renderRadars(daily);
+        renderPrices(daily);
+        renderQuota();
+        renderEn(daily);
+      } catch (err) {
+        document.getElementById("headerDate").textContent = "離線模式";
+        renderQuota();
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

@@ -185,28 +185,41 @@ async function generateSummaryViaLocalGemini(compactNewsText, reportDate, fileNa
 
   let lastError = null;
   for (const model of modelsToTry) {
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
-        })
+    let resp = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+          })
+        }
+      );
+      if ((resp.status === 429 || resp.status === 503) && attempt === 0) {
+        const stEl = document.getElementById("pdfParseStatus");
+        if (stEl) stEl.innerHTML = `<span class="text-amber-700 font-bold">⏳ Gemini HTTP ${resp.status} 限流／忙碌，自動等待 3 秒後重試 1 次...</span>`;
+        await new Promise(r => setTimeout(r, 3000));
+        continue;
       }
-    );
+      break;
+    }
 
-    if (resp.ok) {
+    if (resp && resp.ok) {
       const data = await resp.json();
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
       const cleaned = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
       return JSON.parse(cleaned);
     }
 
-    const errBody = await resp.text();
-    lastError = new Error(`模型 ${model} 回應 HTTP ${resp.status}：${errBody.slice(0, 160)}`);
-    if (resp.status !== 400 && resp.status !== 404) {
+    const errBody = resp ? await resp.text() : "No response";
+    const statusCode = resp ? resp.status : "ERR";
+    lastError = new Error(`模型 ${model} 回應 HTTP ${statusCode}：${errBody.slice(0, 180)}`);
+    if (statusCode !== 400 && statusCode !== 404) {
+      const stEl = document.getElementById("pdfParseStatus");
+      if (stEl) stEl.innerHTML = `<span class="text-rose-700 font-bold">🔴 Gemini 呼叫失敗（HTTP ${statusCode}）：${String(errBody || "未知錯誤").slice(0, 120)}</span>`;
       throw lastError;
     }
   }
@@ -1072,7 +1085,7 @@ function copyCompactNewsPromptForAi() {
   const current = summaries.find(s => s.date === selectEl?.value) || summaries[0];
   const date = current?.date || new Date().toISOString().slice(0, 10);
   const source = (current?.source || "Fastmarkets Steel prices & news Daily").replace(" (自動萃取)", "");
-  const cachedText = cleanNewsCache[date] || current?.cleanNewsText || "";
+  const cachedText = cleanNewsCache[date] || "";
 
   if (!cachedText) {
     alert("⚠️ 目前選取的日期尚無本機淨化新聞純文字快取。\n請先將當日 Fastmarkets PDF 拖曳至上方虛線框，再點擊此按鈕！");
@@ -1229,15 +1242,10 @@ function autoExtractNewsSummaryFromPdfPages(columnAwarePagesArray, reportDate, f
     }
   });
 
-  const existingDb = (window.DB?.marketSummaries || []).find(s => s.date === reportDate);
-  if (existingDb) {
-    existingDb.cleanNewsText = compactNewsText;
-  }
-
+  // cleanNewsText 僅存於本機 localStorage (p15_clean_news_cache)，禁止寫入 DB / data/db.json
   const autoObj = {
     date: reportDate,
     source: `${fileName} (自動萃取)`,
-    cleanNewsText: compactNewsText,
     macroPolicy: macro.length ? macro : ["本期無新增重大關稅裁決"],
     steelDynamics: steel.length ? steel : ["詳見下方扁平材報價明細表"],
     competitorMoves: comp.length ? comp : ["本期無新增主要競廠調盤公告"],
@@ -1469,11 +1477,148 @@ function extractReportDateFromFileOrText(fileName, fullText) {
   return new Date().toISOString().slice(0, 10);
 }
 
+// ==================== PPTX 鋼市早報解析與覆蓋優先序防呆 ====================
+function getP15SourcePriority(sourceLabel) {
+  const s = String(sourceLabel || "").toLowerCase();
+  if (s.includes("fastmarkets") || s.includes("sbb") || s.includes("platts") || s.includes("[fm]") || s.includes("[sbb]") || s.includes("mb-ste")) return 3;
+  if (s.includes("muse") || s.includes("pptx") || s.includes("早報")) return 2;
+  return 1;
+}
+
+function shouldAllowMarketPriceOverwrite(existingDate, existingSource, incomingDate, incomingSource) {
+  if (!existingDate || existingDate !== incomingDate) return true;
+  return getP15SourcePriority(incomingSource) >= getP15SourcePriority(existingSource);
+}
+
+async function parsePptxBriefingFile(file) {
+  if (!window.JSZip) throw new Error("JSZip 元件尚未載入，請確認網路連線後重新整理頁面。");
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const slideKeys = Object.keys(zip.files)
+    .filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+    .sort((a, b) => Number((a.match(/\d+/) || [0])[0]) - Number((b.match(/\d+/) || [0])[0]));
+
+  const slides = [];
+  const priceItems = [];
+  const barrierBullets = [];
+  const digestBullets = [];
+  const reportDate = extractReportDateFromFileOrText(file.name, "");
+  const parser = new DOMParser();
+
+  for (const key of slideKeys) {
+    const xmlStr = await zip.files[key].async("string");
+    const doc = parser.parseFromString(xmlStr, "application/xml");
+    const texts = Array.from(doc.getElementsByTagName("a:t")).map(el => (el.textContent || "").trim()).filter(Boolean);
+    const slideText = texts.join(" ");
+    const tables = Array.from(doc.getElementsByTagName("a:tbl")).map(tbl =>
+      Array.from(tbl.getElementsByTagName("a:tr")).map(tr =>
+        Array.from(tr.getElementsByTagName("a:tc")).map(tc =>
+          Array.from(tc.getElementsByTagName("a:t")).map(t => (t.textContent || "").trim()).join(" ").trim()
+        )
+      )
+    );
+    slides.push({ key, texts, tables, slideText });
+
+    tables.forEach(rows => {
+      rows.forEach(cells => {
+        const line = cells.filter(Boolean).join(" | ");
+        if (/(\$|€|USD|EUR)\s*\d{3,4}/i.test(line) && /(CRC|HRC|HDG|GI|冷軋|熱軋|鍍鋅|ES)/i.test(line)) {
+          const region = detectRegionAndCountry(line);
+          const prod = /(HDG|GI|鍍鋅)/i.test(line) ? "HDG/GL" : (/(HRC|熱軋)/i.test(line) ? "HR" : (/(ES|電磁)/i.test(line) ? "ES" : "CR"));
+          const pm = line.match(/([€$]\s?\d{3,4}(?:[.,–-]\d{2,4})?(?:\s*\/\s*(?:mt|t|st))?)/i);
+          priceItems.push({
+            region: region.region,
+            country: region.country,
+            mill: `PPTX 早報 | ${cells[0] || file.name}`.slice(0, 80),
+            product: prod,
+            price: pm ? pm[1] : line.slice(0, 40),
+            note: `[${reportDate} | PPTX] ${line.slice(0, 120)}`
+          });
+        }
+      });
+    });
+
+    texts.forEach(t => {
+      if (t.length < 14) return;
+      if (/(AD|反傾銷|CVD|配額|TRQ|232|301|CBAM|防衛|關稅|safeguard|tariff|duty)/i.test(t) && barrierBullets.length < 12) {
+        barrierBullets.push(`[PPTX] ${t}`);
+      } else if (digestBullets.length < 16) {
+        digestBullets.push(`[PPTX] ${t}`);
+      }
+    });
+  }
+
+  return { reportDate, slides, priceItems, barrierBullets, digestBullets };
+}
+
+function applyPptxBriefingResult(result, fileName) {
+  const { reportDate, priceItems, barrierBullets, digestBullets } = result;
+  const localMeta = JSON.parse(localStorage.getItem("p15_market_meta") || "null");
+  const canOverwritePrices = shouldAllowMarketPriceOverwrite(localMeta?.date, localMeta?.source, reportDate, fileName + " pptx");
+
+  if (priceItems.length > 0 && canOverwritePrices) {
+    extraMarketPrices = [...priceItems, ...extraMarketPrices.filter(x => !String(x.note || "").includes(`[${reportDate} | PPTX]`))];
+    localStorage.setItem("p15_market_prices_extra", JSON.stringify(extraMarketPrices));
+    localStorage.setItem("p15_market_meta", JSON.stringify({ date: reportDate, source: `${fileName} (PPTX)` }));
+  }
+
+  const summaryObj = {
+    date: reportDate,
+    source: `${fileName} (PPTX 早報)`,
+    macroPolicy: barrierBullets.length ? barrierBullets.slice(0, 4) : ["詳見 C-1 貿易壁壘動態"],
+    steelDynamics: digestBullets.slice(0, 4),
+    competitorMoves: digestBullets.slice(4, 8),
+    taiwanAsia: digestBullets.slice(8, 12),
+    p15Action: canOverwritePrices
+      ? "已自 .pptx 匯入 B-3 報價、C-1 壁壘與 S-0 早報摘要。"
+      : `🛡️ 防呆生效：當日（${reportDate}）已有付費官方原檔（${localMeta?.source || "Fastmarkets/SBB"}），保留官方報價不被 PPTX 覆蓋；僅補充摘要與壁壘重點。`
+  };
+  extraMarketSummaries = [summaryObj, ...extraMarketSummaries.filter(s => s.date !== reportDate)];
+  localStorage.setItem("p15_market_summaries_extra", JSON.stringify(extraMarketSummaries));
+  if (window.DB) {
+    window.DB.marketSummaries = getAllMarketSummaries();
+    if (barrierBullets.length > 0) {
+      if (!Array.isArray(window.DB.tradePolicies)) window.DB.tradePolicies = [];
+      window.DB.tradePolicies.unshift({
+        date: reportDate,
+        region: "全球",
+        title: `PPTX 早報壁壘快訊（${fileName}）`,
+        detail: barrierBullets.join("；").slice(0, 500)
+      });
+    }
+    if (typeof saveDraftToLocal === "function") saveDraftToLocal();
+  }
+  return { canOverwritePrices, priceCount: priceItems.length, barrierCount: barrierBullets.length, digestCount: digestBullets.length };
+}
+
+window.getP15SourcePriority = getP15SourcePriority;
+window.shouldAllowMarketPriceOverwrite = shouldAllowMarketPriceOverwrite;
+window.parsePptxBriefingFile = parsePptxBriefingFile;
+window.applyPptxBriefingResult = applyPptxBriefingResult;
+
 async function handleFastmarketsPdfUpload(event) {
   const file = event.target?.files?.[0];
   if (!file) return;
 
   const statusEl = document.getElementById("pdfParseStatus");
+  const lowerName = file.name.toLowerCase();
+  if (lowerName.endsWith(".pptx")) {
+    if (statusEl) statusEl.innerText = "⏳ 正在透過 JSZip 拆解 .pptx 投影片 XML 表格與重點卡片...";
+    try {
+      const res = await parsePptxBriefingFile(file);
+      const applied = applyPptxBriefingResult(res, file.name);
+      if (typeof renderMarketPrices === "function") renderMarketPrices();
+      if (typeof renderTradeBarriers === "function") renderTradeBarriers();
+      if (statusEl) {
+        statusEl.innerText = applied.canOverwritePrices
+          ? `✅ [PPTX] 已匯入 ${res.reportDate}（報價 ${applied.priceCount} / 壁壘 ${applied.barrierCount} / 重點 ${applied.digestCount}）`
+          : `🛡️ [PPTX] 防呆已保護同日付費官方報價，已補充壁壘 ${applied.barrierCount} 條與摘要 ${applied.digestCount} 條`;
+      }
+    } catch (err) {
+      if (statusEl) statusEl.innerHTML = `<span class="text-rose-700 font-bold">❌ PPTX 解析失敗：${err.message}</span>`;
+    }
+    if (event.target) event.target.value = "";
+    return;
+  }
   if (statusEl) statusEl.innerText = "⏳ 正在解析 PDF 報價表與新聞摘要...";
 
   const fname = file.name.toLowerCase();
