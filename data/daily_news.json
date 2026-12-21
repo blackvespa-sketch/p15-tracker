@@ -1,35 +1,35 @@
 {
   "schemaVersion": "6.50",
-  "updatedAt": "2026-12-21T08:02:00.145508+08:00",
-  "date": "2026-12-21",
+  "updatedAt": "2026-12-22T07:56:44.600700+08:00",
+  "date": "2026-12-22",
   "fx": {
-    "eurUsd": 1.0688,
-    "usdTwd": 33.12,
-    "gbpUsd": 1.2777,
-    "usdCad": 1.4425,
+    "eurUsd": 1.0683,
+    "usdTwd": 33.11,
+    "gbpUsd": 1.2782,
+    "usdCad": 1.4416,
     "vol30dPct": 1.4,
     "source": "open.er-api.com",
-    "updatedAt": "2026-12-21 08:02",
+    "updatedAt": "2026-12-22 07:56",
     "status": "ok"
   },
   "cmeHrc": {
-    "priceUsdSt": 1470.0,
-    "priceUsdMt": 1620,
+    "priceUsdSt": 1467.0,
+    "priceUsdMt": 1617,
     "contract": "HRC=F_front_month",
     "currency": "USD",
-    "quoteDate": "2026-12-19",
+    "quoteDate": "2026-12-22",
     "source": "Yahoo Finance (CME HRC)",
-    "updatedAt": "2026-12-21 08:02",
+    "updatedAt": "2026-12-22 07:56",
     "status": "ok"
   },
   "rawMaterials": {
     "ironOreUsdMt": null,
     "ironOreStatus": "unavailable",
     "cokingCoalUsdMt": 205.0,
-    "wtiCrudeUsd": 81.11,
+    "wtiCrudeUsd": 81.83,
     "basketIndexUsdMt": null,
-    "updatedAt": "2026-12-21 08:02",
-    "ironOreError": "TIO=F: stale quote date: 2021-08-11 (1957.9d old)"
+    "updatedAt": "2026-12-22 07:56",
+    "ironOreError": "TIO=F: stale quote date: 2021-08-11 (1958.9d old)"
   },
   "euTaricCat2": {
     "category": "Category 2 (Cold Rolled Flat Products)",
