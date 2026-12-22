@@ -2,30 +2,42 @@
   "action_cards": [
     {
       "action_type": "搶轉單",
-      "en_ammo": "With Taiwan's Category 2 quota unchanged under the permanent EU allocation from 1 January, we can offer firm FOB pricing within quota with documented CBAM data for February-March arrival.",
-      "headline": "配額常態化生效，歐洲詢單挺價鎖交期",
+      "benchmark_symbol": "EU-N-CRC",
+      "check_horizon_days": 14,
+      "direction": "flat",
+      "en_ammo": "With Korea's EU allocation cut 19.7% and Taiwan's Category 2 quota unchanged, we can offer firm FOB pricing within quota for February-March arrival.",
+      "falsification_rule": "EU-N-CRC 跌破 €900 則本卡判讀失效",
+      "headline": "韓配額減 19.7%，歐洲詢單挺價鎖交期",
       "id": "act-1",
       "market": "EU",
       "priority": "high",
-      "rationale": "台灣 Cat 2 餘額 56,602.7 噸（99.9%）、基數不變，歐洲 CRC €910–930／HDG €900–920；日本配額增 11.7% 使日系競爭加劇，須先鎖 2–3 月交期。"
+      "rationale": "台灣 Cat 2 餘額 56,602.7 噸（99.9%）基數不變，韓國配額降至 2.073 百萬噸；歐洲 CRC €910–930／HDG €900–920。"
     },
     {
-      "action_type": "挺價",
-      "en_ammo": "Nucor raised its spot price to $1,385 this week and utilization holds at 79.4%, so we recommend locking Q1 FOB tonnage and delivery slots at current levels.",
-      "headline": "Nucor 再漲至 $1,385，Q1 噸數鎖定",
+      "action_type": "搶轉單",
+      "benchmark_symbol": "US-GI",
+      "check_horizon_days": 14,
+      "direction": "up",
+      "en_ammo": "With Thai-finished CORE from Korean substrate under a circumvention finding, our Taiwan-origin GI FOB offer gives you clear origin and reliable Q1 delivery.",
+      "falsification_rule": "US-GI 跌破 $1,600/短噸則本卡判讀失效",
+      "headline": "CORE 規避初裁，美國 GI 搶韓泰轉單",
       "id": "act-2",
       "market": "US",
       "priority": "high",
-      "rationale": "Nucor CSP $1,385/短噸（+$10）、AISI 利用率 79.4%（≥78% 偏多），SMU CRC $1,650/短噸；買方自理 232 後台灣 FOB 仍有落地空間。"
+      "rationale": "泰加工韓基材 CORE 保證金 AD 8.31%／CVD 1.19%，Nucor CSP $1,385、AISI 利用率 79.4%，美國 GI $1,640/短噸。"
     },
     {
       "action_type": "控風險",
-      "en_ammo": "UK coated-steel imports are registered under investigation AD0098 with possible retrospective duty, so our FOB offer states duty terms clearly; our electro-galvanized range is outside the case scope.",
-      "headline": "英國鍍塗料立案，GI 訂單加稅負條款",
+      "benchmark_symbol": "KR-IMP-CRC",
+      "check_horizon_days": 14,
+      "direction": "flat",
+      "en_ammo": "Our Taiwan-origin FOB offer for Korea holds firm this week, positioned on quality and delivery reliability for buyers beyond the lowest-priced supply.",
+      "falsification_rule": "中國 FOB CRC 跌破 $535 則本卡判讀失效",
+      "headline": "對韓守 $567 錨，台幣 33.12 不讓價",
       "id": "act-3",
-      "market": "EU",
+      "market": "KR",
       "priority": "medium",
-      "rationale": "英國 AD0098 對台 GI 立案並自 12/4 登記進口，稅負可能追溯 90 天，台灣輸英 114,446 噸；EG 排除在外，可作替代切入。"
+      "rationale": "韓國 CRC 進口 1–11 月增 28.4%、中國均價 $567 壓頂，中國 FOB $548 平盤；USD/TWD 33.12 改善換算毛利。"
     }
   ],
   "audience": "中鋼外銷冷軋（Chang）",
@@ -33,23 +45,23 @@
     {
       "country": "KR",
       "mill": "POSCO",
-      "move": "日本 HDG 稅 29.2% 為韓廠最低；國內 HRC 基準 KRW925,000，出口 CRC 報價未查到",
+      "move": "泰國加工韓基材 CORE 被美認定規避（AD 8.31%／CVD 1.19% 保證金）；國內 HRC 基準 KRW925,000，出口 CRC 報價未查到",
       "product": "GI",
-      "tip": "對日 GI 以台灣未在稅單內的落地成本切入；對韓市場面另以中國 $567 均價錨報 FOB，兩面分開"
+      "tip": "美國 GI 買家以台灣原產 FOB 切入轉單；對韓市場面另以中國 $567 均價錨報價，兩面分開"
     },
     {
       "country": "VN",
       "mill": "Hoa Phat（和發）",
-      "move": "Q4 出口約 8,000 噸鍍鋅至日本首度進場；HRC 1–2 月盤平盤 $554–555，HDG 出口西班牙 $880–900 CFR",
+      "move": "越南進口 HRC 漲至 $543 CFR；Q4 鍍鋅首進日本約 8,000 噸，HDG 出口西班牙 $880–900 CFR",
       "product": "GI",
-      "tip": "日本與歐洲 GI 報價以 $880–900 CFR 為競品錨，台灣以交期、配額與 CBAM 文件守 FOB 溢價"
+      "tip": "日本與歐洲 GI 以 $880–900 CFR 為競品錨，台灣以配額、交期與 CBAM 文件守 FOB 溢價"
     },
     {
       "country": "CN",
       "mill": "Baosteel（寶武）",
-      "move": "2027 年 1 月盤連三月平盤；中國出口 FOB CRC $548、GI $568 持平，HRC $470 跌 $2",
+      "move": "2027 年 1 月盤連三月平盤；中國出口 FOB CRC $548、GI $568 連日持平",
       "product": "CRC",
-      "tip": "守 $548 上方品質與文件溢價，效期 7 天內，1/1 合規生效後再確認"
+      "tip": "守 $548 上方品質與文件溢價，效期 7 天，1/1 出口合規生效後再確認"
     }
   ],
   "csc": {
@@ -71,101 +83,101 @@
       "yoy_pct": 26.39
     },
     "csc_share": {
-      "as_of": "2026-12-21",
-      "change_pct": 0.29,
-      "close_twd": 17.55,
-      "note": "成交 18,548 張；三大法人買超 1,834 張"
+      "as_of": "2026-12-22",
+      "change_pct": -0.85,
+      "close_twd": 17.4,
+      "note": "成交 11,211 張，外資賣超 437 張；中鴻收 NT$12.95（-0.38%）"
     }
   },
-  "data_through": "2026-12-21",
-  "date": "2026-12-22",
+  "data_through": "2026-12-22",
+  "date": "2026-12-23",
   "fx": [
     {
-      "as_of": "2026-12-21",
-      "note": "台北收盤跌 NT$0.073（美元走弱）；報價假設 33.0–33.2",
+      "as_of": "2026-12-22",
+      "note": "台北收盤貶 8.8 分；報價假設 33.0–33.2",
       "pair": "USD/TWD",
-      "rate": 33.032
+      "rate": 33.12
     },
     {
-      "as_of": "2026-12-21",
-      "note": "-0.24%（Reuters 美東晚間）",
+      "as_of": "2026-12-22",
+      "note": "-0.04%",
       "pair": "DXY（美元指數）",
-      "rate": 106.18
+      "rate": 106.11
     },
     {
-      "as_of": "2026-12-21",
-      "note": "較 12/18 貶 23 點；LPR 連 19 個月不變",
+      "as_of": "2026-12-22",
+      "note": "較 12/21 升 23 點",
       "pair": "USD/CNY 中間價",
-      "rate": 6.7083
+      "rate": 6.706
     },
     {
-      "as_of": "2026-12-21",
-      "note": "日圓小升",
+      "as_of": "2026-12-22",
+      "note": "約持平",
       "pair": "USD/JPY",
-      "rate": 161.65
+      "rate": 161.67
     },
     {
-      "as_of": "2026-12-21",
-      "note": "+0.31%，自低點反彈",
+      "as_of": "2026-12-22",
+      "note": "約持平",
       "pair": "EUR/USD",
-      "rate": 1.0698
+      "rate": 1.0704
     }
   ],
-  "generated_at": "2026-12-22T07:50:00+08:00",
+  "generated_at": "2026-12-23T07:45:00+08:00",
   "highlights": [
     {
-      "detail": "實施規章 (EU) 2026/2819 於 12/18 公布、2027-01-01 起適用且無固定到期日：總量 18,345,922 噸／26 類、超額 50% 不變，台灣 Cat 2 冷軋國別配額維持（年量 134,346.16 噸、季量 33,586.54 噸，基數經查證不變）；台灣 Cat 2 餘額 56,602.7 噸（99.9%，12/15，含結轉）。日本年度免稅配額由約 79.8 萬噸增至 89.1 萬噸（+11.7%）。歐洲 CRC 北歐 €910–930、HDG €900–920 EXW（12/16）無新評估，鋼廠 1 月訂單已滿、買盤轉 2–3 月。",
-      "en_ammo": "With the EU quota allocation now permanent from 1 January and Taiwan's Category 2 quota unchanged, we can offer firm FOB pricing within quota with documented CBAM data for February-March arrival.",
-      "impact": "台灣配額內 FOB 加計買方自理超額稅與 CBAM 後仍具落地成本優勢，但日系免稅供給擴大，歐洲詢單挺價須同步鎖交期與排放數據，勿只靠配額。",
+      "detail": "韓國產業通商資源部 12/22 會議揭露：歐盟免稅總量由 33.82 降至 18.35 百萬噸、超額稅 25% 升至 50% 的新制下，韓國國別配額由 2.58 降至 2.073 百萬噸（-19.7%）。台灣 Cat 2 冷軋基數不變（年量 134,346.16 噸、季量 33,586.54 噸），餘額 56,602.7 噸（99.9%，12/15，2026/27 Q2 含結轉）；日本配額增 11.7% 至約 89.1 萬噸。歐洲 CRC 北歐 €910–930、HDG €900–920 EXW（12/16），12/22 無新評估，耶誕週買盤轉 2–3 月。",
+      "en_ammo": "With Taiwan's Category 2 quota unchanged from 1 January while Korea's allocation falls 19.7%, we can offer firm FOB pricing within quota for February-March arrival.",
+      "impact": "韓日配額一減一增，歐洲競爭版圖重排；台灣配額內 FOB 加計買方自理超額稅與 CBAM 後仍具落地成本空間，詢單挺價並鎖 2–3 月交期與排放數據。",
       "rank": 1,
       "sentiment": "bullish",
-      "title": "歐盟配額分配常態化 1/1 生效，台灣 Cat 2 基數不變、日本配額增 11.7%"
+      "title": "歐盟配額：韓國守住 -19.7%（2.073 百萬噸），台灣 Cat 2 基數不變"
     },
     {
-      "detail": "Nucor 12/21 將 HRC CSP 上調 $10 至 $1,385/短噸（西岸 CSI $1,450，+$5），交期 3–5 週；WSD 現貨 $1,415/短噸（12/18）、SMU CRC $1,650/短噸（12/15）無新評估。AISI 12/19 當週利用率 79.4%（前週 79.9%，產量 183.3 萬淨噸，週 -0.7%），仍高於 78% 偏多門檻。加拿大非 FTA 鍍層鋼板季配額 12/30 起由 18,732.8 噸降至 15,006.4 噸、超額 50%（二手整理，待核官方）。",
-      "en_ammo": "Nucor raised its spot price again to $1,385 this week while utilization holds above 79%, so locking Q1 FOB tonnage now protects your delivery schedule.",
-      "impact": "美國高原未破、漲幅收窄但方向未變；台灣料 FOB 加計買方自理 232 後仍有落地空間，Q1 噸數與交期趁耶誕前窗口鎖定，報價守穩不追漲。",
+      "detail": "SMU 12/22 價格區間標題為 steady to higher，買家回報鋼廠延遲增多，數值在付費牆內未查到；最新可引 CRC 為 $1,650/短噸（12/15）。Nucor 12/21 CSP $1,385/短噸（+$10，連 22 週上調）、西岸 CSI $1,450，交期 3–5 週；AISI 12/19 當週利用率 79.4%，高於 78% 偏多門檻。",
+      "en_ammo": "U.S. spot ranges held steady to higher this week with Nucor at $1,385, so locking Q1 FOB tonnage now secures your delivery schedule.",
+      "impact": "美國高價高原延續至耶誕，台灣料 FOB 加計買方自理 232 後仍有落地空間；Q1 噸數趁節前窗口鎖定，報價守穩不追漲。",
       "rank": 2,
       "sentiment": "bullish",
-      "title": "Nucor CSP 再漲 $10 至 $1,385，AISI 利用率 79.4% 仍在偏多區"
+      "title": "美國 SMU 12/22 評估「穩中偏強、耶誕暫停」，Nucor $1,385 高原未破"
     },
     {
-      "detail": "銷售市場面：韓國 1–11 月冷軋進口 1,036,673 噸（+28.4%），增量近全部來自中國；1–10 月中國 CRC 進口 61.5 萬噸（+58.1%）、平均單價 $567/噸（去年 $585），12 月韓國買家詢盤價未查到。競品面分開看：POSCO 國內 HRC 基準 KRW925,000（12/11），出口 CRC 報價未查到；日本對 POSCO HDG 稅 29.2%。韓國對中國鋅鍍層 CRC 擬稅 22.34–33.67% 意見徵詢 12/21 截止，最終規則未公布，臨時稅至 2027-01-11，10 家價格承諾豁免。",
-      "en_ammo": "Korea's CRC import pool grew 28% this year, and our Taiwan-origin FOB offer is positioned for buyers seeking consistent quality and reliable delivery beyond the lowest-priced supply.",
-      "impact": "對韓報價是量大價壓的市場：FOB 須對標中國 $567 均價錨、以品質與交期區隔，不宜用歐美挺價邏輯；鍍塗料若最終課稅，台灣 GI 對韓有相對落地成本機會，待規則公布再出手。",
+      "detail": "美國商務部 12/18 刊登初步認定（適用日 12/17）：泰國以韓國冷軋基材加工的耐蝕鋼（CORE，含鍍鋅類）規避韓國 AD/CVD，全國適用；2026-04-02 起未清算進口暫停清算並繳保證金，無自有稅率者 AD 8.31%、CVD 1.19%。台灣未涉案。",
+      "en_ammo": "With Thai-finished CORE from Korean substrate now under a preliminary circumvention finding, our Taiwan-origin FOB offer provides clear origin and supply certainty.",
+      "impact": "韓泰鍍鋅供應鏈成本與不確定性上升，美國 GI/CORE 買家有轉單動機；台灣 FOB 報價以原產地清楚、買方自理 232 後的落地成本切入。",
       "rank": 3,
-      "sentiment": "neutral",
-      "title": "韓國市場：CRC 進口 1–11 月增 28.4%，中國均價 $567 壓頂；對中鍍塗料擬稅徵詢截止"
+      "sentiment": "bullish",
+      "title": "美國 CORE 規避初裁：泰國加工韓國冷軋基材被認定規避，台灣轉單機會"
     },
     {
-      "detail": "Mysteel 12/21 中國出口 FOB：CRC $548、GI $568 持平，HRC $470（-2）；SMM 指出口報價跌 $1–3、詢盤與成交弱。SGX 1 月鐵礦 12/21 跌 1.7% 至 $85/噸，為 2022 年 11 月以來最低，大連主力收 ¥614.5（-1.68%），港口庫存續增。海關 167/168 號全鏈條合規 2027-01-01 生效，鍍塗料與二線廠 HRC 暴露較高，尚無量化減供。中國內銷冷軋僅作背景。",
-      "en_ammo": "China's export FOB held at $548 while iron ore fell to a four-year low, so our Taiwan FOB offer remains valid for seven days with documented quality and compliance.",
-      "impact": "亞洲底部承壓、原料下行削弱挺價敘事；台灣 FOB 守 $548 上方文件與品質溢價，報價效期 7 天內，1/1 合規後灰色通路收縮再評估讓價底線。",
+      "detail": "Mysteel 12/22 中國出口 FOB：CRC $548、GI $568、HRC $470 全數持平；SMM 指 HRC 成交 $472–476、詢盤偏弱。越南進口 HRC 評估漲 $2 至 $543 CFR，印尼料賣方守 $540–542。SGX 1 月鐵礦約 $85–86（12/21 收 $85，-1.7%，2022 年 11 月以來低點），大連主力 12/22 早盤 ¥619。寶鋼 2027 年 1 月盤連三月平盤。",
+      "en_ammo": "China's export FOB held at $548 and Vietnam HRC firmed to $543 CFR, so our Taiwan FOB offer remains valid for seven days with documented quality.",
+      "impact": "亞洲底部橫盤、原料弱勢削弱挺價敘事；台灣 FOB 守 $548 上方文件與品質溢價，效期 7 天，越南 $543 顯示東南亞 HRC 支撐未破。",
       "rank": 4,
-      "sentiment": "bearish",
-      "title": "中國 FOB CRC $548 平盤、HRC 跌 $2，鐵礦跌至四年低 $85"
+      "sentiment": "neutral",
+      "title": "中國 FOB CRC $548 連日平盤，越南進口 HRC 漲 $2 至 $543，鐵礦期貨約 $85"
     },
     {
-      "detail": "英國 TRA 12/2 對印度、台灣、土耳其、越南鍍鋅／鋁塗層鋼立案（申請人 Tata Steel UK），HMRC 自 12/4 登記進口，未來終裁稅可能追溯至臨時措施前 90 天；台灣輸英量 2025/26 年度 114,446 噸。電鍍鋅 EG 明確排除在範圍外。利害關係人登記已於 12/17 截止，初裁時程未公布（顧問估 2027 年 4–5 月，非官方）。",
-      "en_ammo": "UK coated-steel imports from Taiwan are now registered under investigation AD0098, so our FOB offer states duty terms clearly, and our electro-galvanized range sits outside the case scope.",
-      "impact": "輸英 GI 報價須寫明買方負擔潛在追溯稅的條款與效期，FOB 價不含該風險；EG 不在案內，可作英國客戶的替代切入。",
+      "detail": "USD/TWD 12/22 收 33.12（貶 8.8 分，外資賣超台股），DXY 106.11、EUR/USD 1.0704、USD/CNY 中間價 6.7060。中鋼 12/22 收 NT$17.40（-0.85%），中鴻 NT$12.95。英國 AD0098 案件頁 12/18 有展延通知、12/22 無更新，進口登記與 90 天追溯風險不變，EG 排除在外。",
+      "en_ammo": "With the Taiwan dollar at 33.12, our FOB pricing holds firm this week; for the UK, our electro-galvanized range remains outside the AD0098 scope.",
+      "impact": "台幣貶值小幅改善 FOB 換算毛利，報價可守價不讓；輸英 GI 仍須寫明買方負擔潛在追溯稅條款，EG 作替代切入。",
       "rank": 5,
-      "sentiment": "bearish",
-      "title": "英國對台鍍塗料立案 AD0098，進口已登記、稅負可追溯"
+      "sentiment": "neutral",
+      "title": "台幣貶至 33.12、中鋼收 NT$17.40；英國 AD0098 展延通知、無新進展"
     }
   ],
   "policy_alerts": [
     {
-      "impact": "台灣冷軋對歐配額未被刪減，買方落地成本不變；但日本配額增 11.7%，日系免稅競爭加劇，FOB 挺價須鎖交期",
+      "impact": "韓系免稅供給縮減、台灣配額不變，買方落地成本相對改善，歐洲 FOB 詢單挺價鎖 2–3 月交期",
       "level": "yellow",
       "region": "EU",
-      "topic": "配額分配規章 2026/2819：台灣 Cat 2 基數不變，1/1 常態化生效"
+      "topic": "配額新制：韓國國別配額 -19.7% 至 2.073 百萬噸，台灣 Cat 2 基數不變"
     },
     {
-      "impact": "買方自理 CBAM 後，排放數據可查證者落地成本競爭力提升，報價文件先備齊",
-      "level": "blue",
-      "region": "EU",
-      "topic": "CBAM 查證機構至少 26 家已認證，官方完整名單未公布"
+      "impact": "韓泰鍍鋅供應鏈不確定性升，台灣原產 GI 以 FOB 與清楚原產地搶美國轉單，買方自理稅負",
+      "level": "yellow",
+      "region": "US",
+      "topic": "CORE 規避初裁：泰國加工韓國冷軋基材認定規避韓國 AD/CVD"
     }
   ],
   "raw_materials": [
@@ -173,34 +185,36 @@
       "as_of": "2026-12-21",
       "change_pct": -1.7,
       "currency": "USD",
-      "item": "鐵礦砂 62% Fe（SGX 1 月）",
-      "note": "2022-11-07 以來最低；港口庫存續增；Platts IODEX 當日值未查到",
+      "item": "鐵礦砂 SGX 1 月期貨",
+      "note": "12/21 收 $85 為 2022-11 以來低點，12/22 約 $85–86；62% CFR 參考價 $89.16 口徑不同勿混用",
       "price": 85,
       "unit": "t"
     },
     {
-      "as_of": "2026-12-21",
-      "change_pct": -1.68,
+      "as_of": "2026-12-22",
+      "change_pct": -0.1,
       "currency": "CNY",
       "item": "大連鐵礦主力",
-      "note": "2022-11-01 以來最弱",
-      "price": 614.5,
+      "note": "12/22 早盤 ¥619；12/21 收 ¥614.5",
+      "price": 619,
       "unit": "t"
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
+      "change": -0.5,
       "currency": "USD",
-      "item": "澳洲硬焦煤 FOB",
-      "note": "Goonyella 貨盤成交 $255（BigMint 引述）；Platts 評估 12/16 為 $252.80",
-      "price": 255,
+      "item": "澳洲硬焦煤 HCC FOB",
+      "note": "SP Angel 日報 $253.0（前值 $253.5）；Platts 12/16 評估 $252.80",
+      "price": 253,
       "unit": "t"
     },
     {
       "as_of": "2026-12-21",
-      "currency": "CNY",
-      "item": "焦炭現貨",
-      "note": "12/21 價未查到；12/18 起提漲濕熄 +50、乾熄 +55 元/t 被接受之報導，勿直接加計為現價",
-      "price": null,
+      "change_pct": 0,
+      "currency": "USD",
+      "item": "廢鋼 HMS 80:20 CFR 土耳其",
+      "note": "Fastmarkets 美源指數持平，耶誕週清淡",
+      "price": 386.35,
       "unit": "t"
     },
     {
@@ -208,35 +222,34 @@
       "change_unit": "USD/long_ton",
       "currency": "USD",
       "item": "美國廢鋼 Busheling（12 月結算）",
-      "note": "Shredded $482.50、HMS $425",
+      "note": "Shredded $482.50、HMS $425；1 月展望偏強",
       "price": 510,
       "unit": "long_ton"
     },
     {
       "as_of": "2026-12-21",
       "change": -300,
-      "change_unit": "TWD/t",
       "currency": "TWD",
       "item": "台灣豐興廢鋼收購價",
-      "note": "連六週持平後下調、失守萬元；鋼筋 NT$17,700（-200）",
+      "note": "連六週持平後下調、失守萬元；鋼筋 NT$17,700",
       "price": 9800,
       "unit": "t"
     }
   ],
   "schema_version": "1.1",
   "sources": [
-    "https://eurometal.net/european-domestic-cold-rolled-coil-hot-dipped-galvanized-prices-rise-amid-tightening-import-activity/",
-    "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R2819",
+    "https://m.ajupress.com/view/20261222110870704",
+    "https://eurometal.net/european-domestic-cold-rolled-coil-hot-dipped-galvanized-prices-rise-amid-tighter-import-activity/",
+    "https://www.steelmarketupdate.com/2026/12/22/smu-price-ranges-steady-to-higher/",
     "https://www.steelmarketupdate.com/2026/12/21/nucor-ups-hr-spot-price-10-ton/",
     "https://www.steel.org/industry-data/",
-    "https://www.worldsteeldynamics.com/usa-hrc-spot-price-sitting-at-1415-ton/",
-    "https://news.metal.com/newscontent/WWQY6POLWD6PKAUKHANL4IHOCRWZTC5JJR35QQI-smm-steel-china-sheets-plates-export-daily-review---dec-21-2026",
-    "https://www.kitco.com/news/off-the-wire/2026-12-21/iron-ore-price-hits-over-4-year-low-concerns-over-swelling-stocks",
-    "https://www.gov.uk/government/news/tra-to-investigate-imported-coated-steel-products",
-    "https://www.steelorbis.com/steel-news/latest-news/south-korea-proposes-five-year-ad-duties-of-up-to-3367-percent-on-chinese-zinc-coated-crc-1498303.htm",
+    "https://globaltradebriefings.com/briefings/en/2026-12-18-the-u-s-department-of-commerce-commerce-preliminarily-2026-25746-2.html",
+    "https://news.metal.com/newscontent/QJA7II4K4NECEKK6ZT6QWASAORUHKQCXYVUXEQI-smm-steel-china-sheets-plates-export-daily-review---20261222",
     "https://metafront.news/korea-steel-imports-2026-year-end-hot-rolled-plate-cold-rolled/",
-    "https://focustaiwan.tw/business/202612210014",
-    "https://www.ctee.com.tw/news/20261221701098-430201"
+    "https://holtnews.com/en/news/korea_steel_duty_shift.html",
+    "https://www.yieh.com/en/News/taiwan-imposes-5-year-ad-duties-on-cold-rolled-non-oriented-electrical-steel-from-south-korea-china/163904",
+    "https://www.kitco.com/news/off-the-wire/2026-12-22/dollar-slips-ahead-pce-inflation-data",
+    "https://public-file.trade-remedies.service.gov.uk/case/ad0098"
   ],
   "steel_prices": [
     {
@@ -322,7 +335,7 @@
       "change": 30,
       "change_unit": "USD/short_ton（週）",
       "currency": "USD",
-      "note": "約 $1,819/t；本週新評估待公布",
+      "note": "約 $1,819/t；SMU 12/22 評估穩中偏強，數值付費牆內未查到，保留 12/15 值",
       "price": 1650,
       "product": "冷軋 CRC 評估價",
       "region": "美國",
@@ -384,11 +397,11 @@
       "unit": "short_ton"
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "basis": "FOB",
       "change_pct": 0,
       "currency": "USD",
-      "note": "Mysteel 12/21 FOB $548 持平；SMM 指出口報價跌 $1–3、詢盤弱",
+      "note": "Mysteel 12/22 FOB 持平",
       "price": 548,
       "product": "冷軋 SPCC",
       "region": "中國出口",
@@ -397,13 +410,12 @@
       "unit": "t"
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "basis": "FOB",
-      "change": -2,
       "change_pct": 0,
       "change_unit": "USD/t",
       "currency": "USD",
-      "note": "Mysteel $470（-2）；SMM 成交 $472–476",
+      "note": "Mysteel 12/22 FOB 持平；SMM 指 HRC 成交 $472–476、詢盤弱",
       "price": 470,
       "product": "熱軋 SS400",
       "region": "中國出口",
@@ -412,11 +424,11 @@
       "unit": "t"
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "basis": "FOB",
       "change_pct": 0,
       "currency": "USD",
-      "note": "Mysteel 12/21 FOB $568 持平",
+      "note": "Mysteel 12/22 FOB 持平",
       "price": 568,
       "product": "鍍鋅 SGCC",
       "region": "中國出口",
@@ -438,12 +450,14 @@
       "unit": "t"
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "basis": "CFR",
+      "change": 2,
       "change_pct": 0,
+      "change_unit": "USD/t",
       "currency": "USD",
-      "note": "連三日 $541 CFR；印尼 Dexin 成交 $544（4 月船）；日本 $565 CFR（12/15）",
-      "price": 541,
+      "note": "SMM 12/22 漲 $2 至 $543 CFR；印尼料守 $540–542，中國 Q195 $483 加 AD 後約 $595–617",
+      "price": 543,
       "product": "熱軋評估價",
       "region": "越南進口",
       "source": "SMM",
@@ -633,7 +647,7 @@
       "unit": "t"
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "basis": "—",
       "currency": "USD",
       "note": "無公開價；寶鋼 2027 年 1 月 EG 基價平盤但未公布絕對價；新增代碼 EG-REF",
@@ -645,10 +659,10 @@
       "unit": "t"
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "basis": "—",
       "currency": "USD",
-      "note": "無公開價（無公開日價）；背景：2026 年中國 FOB 海關均價約 €1,335–1,387/t（依寬度），非日價；新增代碼 ES-GOES-REF",
+      "note": "無公開價（無公開日價）；台灣對韓中無取向電磁鋼終裁稅率見 trade_remedies",
       "price": null,
       "product": "電磁鋼 ES/GOES",
       "region": "全球",
@@ -659,7 +673,36 @@
   ],
   "trade_remedies": [
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
+      "deadline": "終裁時程未公布",
+      "detail": "規避初步認定 12/18 刊登、適用 12/17，泰國以韓國冷軋基材加工認定規避；台灣未涉案",
+      "duty_rate": "無自有稅率者保證金 AD 8.31%、CVD 1.19%",
+      "importing_country": "美國",
+      "product": "耐蝕鋼 CORE（含鍍鋅類）",
+      "source": "U.S. Dept. of Commerce 引述",
+      "stage": "初裁",
+      "taiwan_signal": "green",
+      "target_countries": [
+        "韓國",
+        "泰國（加工）"
+      ]
+    },
+    {
+      "as_of": "2026-12-22",
+      "detail": "財政部 12/15 宣布，2026-06-08 至 2031-06-07 追溯課徵；ES 國內市場保護",
+      "duty_rate": "韓國 POSCO 等 49.80%、其他韓廠 59.35%、中國 26.44%（5 年）",
+      "importing_country": "台灣",
+      "product": "冷軋無取向電磁鋼 ES",
+      "source": "台灣財政部引述（Yieh）",
+      "stage": "終裁",
+      "taiwan_signal": "green",
+      "target_countries": [
+        "韓國",
+        "中國"
+      ]
+    },
+    {
+      "as_of": "2026-12-22",
       "deadline": "利害關係人登記已於 2026-12-17 截止；初裁時程未公布",
       "detail": "AD0098 12/2 立案、12/4 起登記進口，終裁稅可能追溯 90 天；台灣輸英 114,446 噸（2025/26）",
       "duty_rate": null,
@@ -676,7 +719,7 @@
       ]
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "deadline": "徵詢已截止，待最終規則",
       "detail": "意見徵詢 12/21 截止，最終規則未公布；10 家價格承諾豁免",
       "duty_rate": "擬課 5 年稅 22.34–33.67%（其他 25.75%；臨時稅至 2027-01-11）",
@@ -690,7 +733,7 @@
       ]
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "detail": "台灣 GI/EG 相對機會；和發 Q4 已出口約 8,000 噸鍍鋅至日本",
       "duty_rate": "韓國 29.2–38.0%（POSCO 29.2%）、中國 50.1–55.3%（5 年，2026-12-03 生效）",
       "importing_country": "日本",
@@ -704,7 +747,7 @@
       ]
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "detail": "2026-06-01 立案調查中，未查到初裁",
       "duty_rate": null,
       "importing_country": "日本",
@@ -719,7 +762,7 @@
       ]
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "deadline": "利害關係人申請參與至 2027-01-04",
       "detail": "SECEX 124 號通函 12/15 立案；台灣未列被控國",
       "duty_rate": "初步傾銷差額估計 $487.76/t、約 80.2%（立案估計，非稅率）",
@@ -733,7 +776,7 @@
       ]
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "detail": "2026/2819 配額分配 2027-01-01 生效，台灣 Cat 2 基數不變、餘額 56,602.7 噸（99.9%，12/15）",
       "duty_rate": "台灣 20.7%（中鋼/中鴻）、日本 27.9%、越南 16%、印度 9.5%；配額外 50%",
       "importing_country": "歐盟",
@@ -750,7 +793,7 @@
       ]
     },
     {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "detail": "加拿大 232 將於 2027-01-01 升至 50%（待核）；Section 301 對越南等徵詢至 2027-01-05。買方自理關稅後高內價仍留落地空間",
       "duty_rate": "232 關稅 50%（鋼品主要品項）",
       "importing_country": "美國",
@@ -761,28 +804,15 @@
       "target_countries": [
         "全球（含台灣）"
       ]
-    },
-    {
-      "as_of": "2026-12-09",
-      "detail": "落日複查維持",
-      "duty_rate": "65.99–103.41%",
-      "importing_country": "墨西哥",
-      "product": "冷軋",
-      "source": "SMM 引述",
-      "stage": "複查",
-      "taiwan_signal": "green",
-      "target_countries": [
-        "中國"
-      ]
     }
   ],
   "watch_today": [
-    "12/22 歐洲：Fastmarkets 週評估是否更新（CRC €910–930／HDG €900–920）、耶誕前交期",
-    "12/22 美國：SMU 本週評估、Nucor CSP $1,385 後續鋼廠跟漲",
-    "韓國對中鍍塗料最終規則公布時程（臨時稅至 2027-01-11）",
-    "歐盟 2027-01-01 配額新分配生效倒數：Cat 2 結轉與開季餘額核對（1/5）",
-    "英國 AD0098：輸英 GI 訂單稅負條款盤點，EG 替代切入",
-    "中國出口合規 2027-01-01 倒數：搶運裝船、鐵礦 $85 支撐",
-    "匯率：USD/TWD 33.032、DXY 106.18，耶誕週流動性"
+    "12/23 歐洲：耶誕前最後交易日，Fastmarkets 評估是否更新（CRC €910–930／HDG €900–920）",
+    "美國：SMU 穩中偏強後鋼廠跟漲 Nucor $1,385 與否，耶誕週交期延遲",
+    "美國 CORE 規避案：韓泰供應鏈反應與美國 GI 買家轉單詢盤",
+    "韓國對中鍍塗料最終規則（臨時稅至 2027-01-11）",
+    "歐盟配額 2027-01-01 生效倒數：Cat 2 結轉與開季餘額 1/5 核對",
+    "中國出口合規 2027-01-01 倒數、鐵礦 $85 支撐、FOB $548 是否守住",
+    "匯率：USD/TWD 33.12、DXY 106.11，耶誕週流動性"
   ]
 }
