@@ -1,28 +1,28 @@
 {
   "schema_version": "1.0",
-  "date": "2026-12-19",
-  "generated_at": "2026-12-19T09:05:00+08:00",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T08:56:00+08:00",
   "indicators": {
     "aisi": {
       "name": "AISI 美國粗鋼產能利用率",
-      "as_of": "2026-12-12",
-      "week_ending": "2026-12-12",
-      "capability_utilization_pct": 79.9,
-      "raw_steel_production_net_tons": 1845000,
-      "production_wow_pct": -4.3,
-      "prev_week_utilization_pct": 83.5,
+      "as_of": "2026-12-19",
+      "week_ending": "2026-12-19",
+      "capability_utilization_pct": 79.4,
+      "raw_steel_production_net_tons": 1833000,
+      "production_wow_pct": -0.7,
+      "prev_week_utilization_pct": 79.9,
       "ytd_utilization_pct": 80.7,
       "signal": "bullish",
       "signal_rule": ">=78 bullish, <=74 bearish, else neutral",
       "source": "https://www.steel.org/industry-data/",
-      "note": "79.9% >= 78%，北美漲價訊號；但週產量 -4.3%，利用率較前週 83.5% 回落。"
+      "note": "79.4% >= 78%，維持 bullish；週產量 -0.7%，利用率較前週 79.9% 小幅回落，YTD 利用率 80.7%。"
     },
     "sima_crc": {
       "name": "美國 SIMA 冷軋鋼板進口（Carbon and Alloy Cold Rolled Sheets）",
       "as_of": "2026-12-14",
       "product_group": "SIMA Group 48: Carbon and Alloy Cold Rolled Sheets (HTS 7209, 7211, 7225.50, 7226.92)",
       "source": "https://www.trade.gov/data-visualization/us-steel-import-monitor",
-      "note": "2026-10 為最終普查數據；2026-11、2026-12 為進口許可證（license）數據，收集至 2026-12-14，12 月為未滿月部分數據，勿與完整月份直接比較。許可數據為申請申報值，與日後普查最終值可能有差異。",
+      "note": "2026-10 為最終普查數據；2026-11、2026-12 為進口許可證（license）數據，收集至 2026-12-14，12 月為未滿月部分數據，勿與完整月份直接比較。許可數據為申請申報值，與日後普查最終值可能有差異。 2026-12-22 複查官方 U.S. Steel Import Monitor，Licensing Data 仍收集至 2026-12-14、Final Census 仍至 2026-10，無新數據，保留前值。",
       "world_total_mt": {
         "2026-10": 91915.1,
         "2026-11": 110075.3,
