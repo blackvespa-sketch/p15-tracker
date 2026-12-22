@@ -692,9 +692,9 @@
       calcEu();
       try {
         const [dailyRes, indRes, dbRes] = await Promise.allSettled([
-          fetch("data/muse_daily.json?t=" + Date.now()).then(r => r.json()),
-          fetch("data/muse_indicators.json?t=" + Date.now()).then(r => r.json()),
-          fetch("data/db.json?t=" + Date.now()).then(r => r.json())
+          fetch("data/muse_daily.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
+          fetch("data/muse_indicators.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
+          fetch("data/db.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json())
         ]);
         const daily = dailyRes.status === "fulfilled" ? dailyRes.value : {};
         const inds = indRes.status === "fulfilled" ? indRes.value : {};

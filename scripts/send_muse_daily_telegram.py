@@ -20,6 +20,7 @@ Design notes:
     a malformed message.
 """
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -39,6 +40,9 @@ from render_muse_daily_card import load_json_optional, render_card_png
 SENTIMENT_ICON = {"bullish": "🟢", "bearish": "🔴", "neutral": "⚪"}
 SIGNAL_ICON = {"green": "🟢", "yellow": "🟡", "red": "🔴"}
 SIGNAL_ORDER = {"red": 0, "yellow": 1, "green": 2}
+ALERT_LEVEL_ICON = {"red": "🔴", "yellow": "🟡", "blue": "🔵"}
+ALERT_LEVEL_ORDER = {"red": 0, "yellow": 1, "blue": 2}
+DEFAULT_DEDUPE_CACHE = "out/last_sent_hash.txt"
 MAX_CHUNK = 3800
 MAX_CAPTION = 1024
 DASHBOARD_URL = "https://blackvespa-sketch.github.io/p15-tracker/"
@@ -88,6 +92,30 @@ def validate(data):
                     errors.append(f"action_cards[{i}] priority not in high/medium")
                 if c.get("action_type") not in ("挺價", "讓價", "搶轉單", "控風險"):
                     errors.append(f"action_cards[{i}] action_type invalid")
+    policy_alerts = data.get("policy_alerts")
+    if policy_alerts is not None:
+        if not isinstance(policy_alerts, list):
+            errors.append("`policy_alerts` must be a list")
+        else:
+            for i, a in enumerate(policy_alerts, 1):
+                if not isinstance(a, dict):
+                    errors.append(f"policy_alerts[{i}] must be an object")
+                    continue
+                if a.get("level") not in ("red", "yellow", "blue"):
+                    errors.append(f"policy_alerts[{i}] level not in red/yellow/blue")
+                if not a.get("topic"):
+                    errors.append(f"policy_alerts[{i}] missing `topic`")
+    comp_watch = data.get("competitor_watch")
+    if comp_watch is not None:
+        if not isinstance(comp_watch, list):
+            errors.append("`competitor_watch` must be a list")
+        else:
+            for i, w in enumerate(comp_watch, 1):
+                if not isinstance(w, dict):
+                    errors.append(f"competitor_watch[{i}] must be an object")
+                    continue
+                if not (w.get("mill") or w.get("move")):
+                    errors.append(f"competitor_watch[{i}] missing `mill`/`move`")
     return errors
 
 
@@ -107,6 +135,41 @@ def build_lines(data):
             lines.append(esc(c.get("rationale")))
             lines.append(f"<i>EN: {esc(c.get('en_ammo'))}</i>")
             lines.append("")
+
+    policy_alerts = sorted(
+        [a for a in (data.get("policy_alerts") or []) if isinstance(a, dict)],
+        key=lambda a: ALERT_LEVEL_ORDER.get(str(a.get("level") or "").lower(), 9),
+    )
+    lines.append("🏛️ <b>政策與關稅雷達</b>")
+    if policy_alerts:
+        for a in policy_alerts:
+            lv = str(a.get("level") or "blue").lower()
+            icon = ALERT_LEVEL_ICON.get(lv, "🔵")
+            region = esc(a.get("region") or "")
+            topic = esc(a.get("topic") or "")
+            impact = esc(a.get("impact") or "")
+            lines.append(f"{icon} <b>[{region}] {topic}</b>" + (f"：{impact}" if impact else ""))
+    else:
+        lines.append("• 今日無重大異動")
+    lines.append("")
+
+    comp_watch = [w for w in (data.get("competitor_watch") or []) if isinstance(w, dict)]
+    lines.append("🏭 <b>競廠動態雷達</b>")
+    if comp_watch:
+        for w in comp_watch:
+            mill = esc(w.get("mill") or "")
+            country = esc(w.get("country") or "")
+            product = esc(w.get("product") or "")
+            move = esc(w.get("move") or "")
+            tip = esc(w.get("tip") or "")
+            meta = "・".join([x for x in (country, product) if x])
+            lines.append(f"• <b>{mill}</b>" + (f"（{meta}）" if meta else "") + f"：{move}")
+            if tip:
+                lines.append(f"  <i>建議：{tip}</i>")
+    else:
+        lines.append("• 今日無重大異動")
+    lines.append("")
+
     highlights = sorted(data.get("highlights", []), key=lambda h: h.get("rank", 99))
     for h in highlights:
         icon = SENTIMENT_ICON.get(h.get("sentiment"), "⚪")
@@ -179,10 +242,14 @@ def build_caption(data, limit=MAX_CAPTION):
     if not en_ammo:
         en_ammo = "Our Taiwan-origin coil remains within quota on an FOB basis with traceable CBAM data."
 
+    policy_alerts = [a for a in (data.get("policy_alerts") or []) if isinstance(a, dict)]
+    alert_ry_cnt = sum(1 for a in policy_alerts if str(a.get("level") or "").lower() in ("red", "yellow"))
+    comp_cnt = len([w for w in (data.get("competitor_watch") or []) if isinstance(w, dict)])
     line1 = esc(key_move)
+    line_radar = f"🏛️ 政策警戒 {alert_ry_cnt} 則（不含 blue）｜🏭 競廠動態 {comp_cnt} 則"
     line2 = f"EN: {esc(en_ammo)}"
     line3 = f"互動早報：{BRIEFING_URL}?tab=brief"
-    caption = f"{line1}\n{line2}\n{line3}"
+    caption = f"{line1}\n{line_radar}\n{line2}\n{line3}"
     if len(caption) > limit:
         caption = caption[: limit - 1].rstrip() + "…"
     return caption
@@ -309,6 +376,7 @@ def main():
     parser.add_argument("path", nargs="?", default="data/muse_daily.json")
     parser.add_argument("--indicators", default=DEFAULT_INDICATORS_PATH, help="path to muse_indicators.json")
     parser.add_argument("--card-out", default=DEFAULT_CARD_OUT, help="output path for rendered PNG card")
+    parser.add_argument("--dedupe-file", default=DEFAULT_DEDUPE_CACHE, help="path to store last sent content hash")
     parser.add_argument("--dry-run", action="store_true", help="validate, render card, and print without sending")
     args = parser.parse_args()
 
@@ -316,6 +384,15 @@ def main():
 
     with open(args.path, encoding="utf-8") as f:
         data = json.load(f)
+
+    dedupe_key = f"{data.get('date', '')}|{data.get('generated_at', '')}"
+    content_hash = hashlib.sha256(dedupe_key.encode("utf-8")).hexdigest()[:16]
+    dedupe_path = Path(args.dedupe_file)
+    if not dry_run and dedupe_path.exists():
+        prev_hash = dedupe_path.read_text(encoding="utf-8").strip()
+        if prev_hash == content_hash:
+            print(f"SKIP: Duplicate content hash {content_hash} ({dedupe_key}); already sent.")
+            return 0
 
     errors = validate(data)
     if errors:
@@ -358,6 +435,8 @@ def main():
     if card_path:
         try:
             send_photo(token, chat_id, card_path, caption, reply_markup=reply_markup)
+            dedupe_path.parent.mkdir(parents=True, exist_ok=True)
+            dedupe_path.write_text(content_hash, encoding="utf-8")
             print(f"Sent visual briefing card ({card_path}) to Telegram chat {chat_id}.")
             return 0
         except Exception as exc:
@@ -365,6 +444,8 @@ def main():
 
     for c in chunks:
         send_chunk(token, chat_id, c)
+    dedupe_path.parent.mkdir(parents=True, exist_ok=True)
+    dedupe_path.write_text(content_hash, encoding="utf-8")
     print(f"Sent {len(chunks)} fallback text message(s) to Telegram chat {chat_id}.")
     return 0
 

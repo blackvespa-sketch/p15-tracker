@@ -11,8 +11,11 @@ on:
       dry_run:
         description: '僅測試輸出不實際發送'
         required: false
-        default: false
+        default: true
         type: boolean
+
+permissions:
+  contents: read
 
 jobs:
   send-telegram:
@@ -20,6 +23,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Restore Telegram dedupe cache
+        uses: actions/cache@v4
+        with:
+          path: out/last_sent_hash.txt
+          key: muse-telegram-dedupe-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            muse-telegram-dedupe-${{ github.ref_name }}-
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -43,5 +54,5 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          DRY_RUN: ${{ inputs.dry_run || 'false' }}
-        run: python scripts/send_muse_daily_telegram.py
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python scripts/send_muse_daily_telegram.py --dedupe-file out/last_sent_hash.txt

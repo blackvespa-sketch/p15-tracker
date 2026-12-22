@@ -14,7 +14,7 @@ Standalone usage:
   python scripts/render_muse_daily_card.py --html-only --out out/muse_daily_card.html
 """
 import argparse
-from datetime import date as _date
+from datetime import date as _date, datetime as _datetime, timedelta as _timedelta, timezone as _timezone
 import html
 import json
 import os
@@ -115,8 +115,8 @@ def resolve_lamp_emoji(level):
         return "🔴"
     if lv in ("yellow", "medium"):
         return "🟡"
-    if lv in ("green", "low"):
-        return "🟢"
+    if lv in ("blue", "info", "low", "green"):
+        return "🔵"
     return "⚪"
 
 
@@ -146,7 +146,12 @@ def fmt_arrow_change(obj):
 
 
 def render_opportunity_zone(daily_data):
-    today = _date.today()
+    raw_date = str((daily_data or {}).get("date") or "").strip()[:10]
+    try:
+        today = _date.fromisoformat(raw_date)
+    except ValueError:
+        tz_tw = _timezone(_timedelta(hours=8))
+        today = _datetime.now(tz_tw).date()
     d_mtc = (_date(2026, 10, 1) - today).days
     d_cbam_sale = (_date(2027, 2, 1) - today).days
     d_cbam_decl = (_date(2027, 9, 30) - today).days

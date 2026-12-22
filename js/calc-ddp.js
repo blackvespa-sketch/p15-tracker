@@ -3,7 +3,7 @@
 function calcEUDDP() {
   const fobUsd = parseFloat(document.getElementById("ddp-fob-usd")?.value) || 0;
   const freightUsd = parseFloat(document.getElementById("ddp-freight-usd")?.value) || 80;
-  const fx = parseFloat(document.getElementById("ddp-fx")?.value) || 1.05;
+  const fx = parseFloat(document.getElementById("ddp-fx")?.value) || 1.07;
   const marginUsd = parseFloat(document.getElementById("ddp-lugano-margin")?.value) || 5;
   const adPct = parseFloat(document.getElementById("ddp-ad-pct")?.value) || 0;
   const cbam = parseFloat(document.getElementById("ddp-cbam")?.value) || 0;
@@ -30,7 +30,7 @@ function calcEUReverse() {
   const targetDdp = parseFloat(document.getElementById("ddp-target-ddp")?.value) || 0;
   const freightUsd = parseFloat(document.getElementById("ddp-freight-usd")?.value) || 80;
   const marginUsd = parseFloat(document.getElementById("ddp-lugano-margin")?.value) || 5;
-  const fx = parseFloat(document.getElementById("ddp-fx")?.value) || 1.05;
+  const fx = parseFloat(document.getElementById("ddp-fx")?.value) || 1.07;
   const adPct = parseFloat(document.getElementById("ddp-ad-pct")?.value) || 0;
   const cbam = parseFloat(document.getElementById("ddp-cbam")?.value) || 0;
   const port = parseFloat(document.getElementById("ddp-port")?.value) || 0;
