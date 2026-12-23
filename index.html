@@ -14167,16 +14167,38 @@ window.syncP15FromDrive = async function (isManual = false) {
   }
 
   try {
-    const sep = gasUrl.includes("?") ? "&" : "?";
-    const reqUrl = `${gasUrl}${sep}token=${encodeURIComponent(token)}`;
-    const resp = await fetch(reqUrl, { method: "GET", redirect: "follow" });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
+    const data = await new Promise((resolve, reject) => {
+      const cbName = "__p15DriveCb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const script = document.createElement("script");
+      let timer = null;
+      const cleanup = () => {
+        if (timer) { clearTimeout(timer); timer = null; }
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script && script.parentNode) script.parentNode.removeChild(script);
+      };
+      window[cbName] = function (payload) {
+        cleanup();
+        resolve(payload);
+      };
+      script.onerror = function () {
+        cleanup();
+        reject(new Error("JSONP 載入失敗（請確認網址、網路或 Apps Script 部署權限）"));
+      };
+      timer = setTimeout(() => {
+        cleanup();
+        reject(new Error("JSONP 連線逾時（超過 15 秒）"));
+      }, 15000);
+      const sep = gasUrl.includes("?") ? "&" : "?";
+      script.src = `${gasUrl}${sep}token=${encodeURIComponent(token)}&callback=${cbName}&_t=${Date.now()}`;
+      document.head.appendChild(script);
+    });
+
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       throw new Error("回傳格式非有效 JSON 物件");
     }
     if ("error" in data && data.error) {
-      throw new Error(String(data.error));
+      const errMsg = String(data.error) === "Unauthorized" ? "Token 驗證失敗" : String(data.error);
+      throw new Error(errMsg);
     }
 
     try {
