@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "date": "2026-12-22",
-  "generated_at": "2026-12-22T08:56:00+08:00",
+  "date": "2026-12-23",
+  "generated_at": "2026-12-23T08:51:35+08:00",
   "indicators": {
     "aisi": {
       "name": "AISI 美國粗鋼產能利用率",
@@ -163,16 +163,18 @@
     },
     "eu_taric_cat2": {
       "name": "歐盟 TARIC Category 2 冷軋配額（台灣）",
-      "as_of": "2026-12-15",
+      "as_of": "2026-12-22",
       "order_number": "09.9817",
       "origin": "Taiwan",
-      "period": "2026 Q4 (TRQ under Regulation (EU) 2026/1384, quarterly allocation 33,587 t plus carryover)",
+      "period": "2026-10-01_2026-12-31",
+      "denominator_mt": 56677.36058,
+      "quota_total_mt": 33586.54,
       "remaining_mt": 56602.7,
       "remaining_pct": 99.9,
       "used_pct": 0.1,
       "critical": false,
-      "source": "https://quotaleft.eu/steel/category-2.html (TARIC-based compilation; imports declared through 2026-12-15)",
-      "note": "台灣配額幾乎未動用，未進入 Critical。對照：韓國 Cat 2 配額（09.9819）已於 2026-12-15 用完；巴西（09.9708）剩 0.5%。"
+      "source": "https://ec.europa.eu/taxation_customs/dds2/taric/quota_tariff_details.jsp?Lang=en&StartDate=2026-10-01&Code=099817 (EU TARIC quota consultation, last TARIC update 2026-12-22, last import date 2026-12-18); cross-check https://quotaleft.eu/steel/category-2.html",
+      "note": "2026/27 Q2（EU 配額年度 7/1–6/30，10/1–12/31 為 Q2，非 2026 Q3）；法定季配額 33,586.54 噸加上季結轉 23,090.82 噸，可用池 denominator_mt=56,677.36 噸，剩餘 56,602.7 噸（99.9%），幾乎未動用，未進入 Critical。剩餘量與 2026-12-15 前值相同；本次以官方 TARIC 補正 period 格式與 denominator_mt。對照 quotaleft（2026-12-23 抓取）：韓國 Cat 2（09.9819）已用完、巴西（09.9708）已用完。"
     },
     "msci": {
       "name": "MSCI 北美金屬服務中心庫存（扁平材）",
