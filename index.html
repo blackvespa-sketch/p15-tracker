@@ -1516,13 +1516,17 @@
 
         <!-- 第四區：每日 Fastmarkets 重點新聞與政策摘要庫 -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
-          <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-sm font-bold text-slate-900">📰 每日四象限新聞與戰情摘要庫</h3>
-              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-900 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">
-                <span>📅 歷史報告日期切換選單：</span>
-                <select id="summaryDateSelect" onchange="renderMarketSummaries()" class="border border-indigo-300 rounded px-2 py-0.5 text-xs font-bold bg-white text-blue-950 min-w-0 max-w-full w-full sm:w-auto truncate"></select>
-              </label>
+          <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-100 pb-3">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-slate-900">📰 每日四象限新聞與戰情摘要庫</h3>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold whitespace-nowrap">單日歸檔</span>
+                <label class="inline-flex flex-wrap items-center gap-1.5 text-xs font-bold text-indigo-900 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200 max-w-full">
+                  <span>📅 歷史報告日期切換選單：</span>
+                  <select id="summaryDateSelect" onchange="renderMarketSummaries()" class="border border-indigo-300 rounded px-2 py-0.5 text-xs font-bold bg-white text-blue-950 min-w-0 max-w-full w-full sm:w-auto truncate"></select>
+                </label>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">鎖定下拉所選單日之 Gemini 結構化摘要；先看右上燈號再讀細項，與上區出現重複條目屬正常</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btnCopyCompactNewsAi" onclick="copyCompactNewsPromptForAi()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold shadow-sm">📋 複製精簡新聞給 AI（無 Key 備用）</button>
@@ -7144,7 +7148,16 @@ function renderB3PeriodDigest() {
   `;
 
   const renderBulletList = (arr, emptyMsg) => arr.length
-    ? `<ul class="list-disc pl-4 space-y-1 text-slate-700 leading-relaxed">${arr.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`
+    ? `<ul class="list-disc pl-4 space-y-1 text-slate-700 leading-relaxed">${arr.map(x => {
+        if (x && typeof x === "object") {
+          const sig = typeof renderTaiwanSignalBadge === "function" ? renderTaiwanSignalBadge(x.taiwan_signal) : "";
+          const txt = escapeHtml(x.text || x.title || x.summary || "");
+          const act = x.action_response ? `<div class="text-[11px] text-blue-900 font-semibold mt-0.5">應對：${escapeHtml(x.action_response)}</div>` : "";
+          const sp = typeof renderSpilloverRiskLine === "function" ? renderSpilloverRiskLine(x.taiwan_signal, x.spillover_risk) : "";
+          return `<li>${sig}${txt}${act}${sp}</li>`;
+        }
+        return `<li>${escapeHtml(x)}</li>`;
+      }).join("")}</ul>`
     : `<p class="text-slate-400">${emptyMsg}</p>`;
 
   const aiHtml = window.__B3_AI_PERIOD_DIGEST__ && window.__B3_AI_PERIOD_DIGEST__.days === days
@@ -7162,12 +7175,24 @@ function renderB3PeriodDigest() {
     ${spreadHtml}
     ${aiHtml}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-        <div class="font-extrabold text-slate-900">📌 期間重點行情與供需脈動</div>
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 min-w-0">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="font-extrabold text-slate-900">📌 期間重點行情與供需脈動</div>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold whitespace-nowrap">跨日雷達</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">跨日期滾動彙整（FM／SBB），早盤 3 分鐘先掃最新日期重點</p>
+        </div>
         ${renderBulletList([...d.steelList, ...d.compList].slice(0, 4), "累積更多每日 PDF 後將自動彙整此區間供需變化。")}
       </div>
-      <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 space-y-1.5">
-        <div class="font-extrabold text-rose-950">⚖️ 政策貿易壁壘與 P15 應對結論</div>
+      <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 space-y-1.5 min-w-0">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="font-extrabold text-rose-950">⚖️ 政策貿易壁壘與 P15 應對結論</div>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold whitespace-nowrap">跨日雷達</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">跨日期滾動彙整（FM／SBB），早盤 3 分鐘先掃最新日期重點</p>
+        </div>
         ${renderBulletList([...d.macroList, ...d.actionsList].slice(0, 4), "持續追蹤各國關稅與配額動態。")}
       </div>
     </div>
@@ -9275,6 +9300,7 @@ function renderC54WeeklySection() {
         <div class="p-4 rounded-xl border ${isCscAd ? "border-rose-300 bg-rose-50/40" : (isOpp ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200 bg-white")} space-y-2 text-xs shadow-sm">
           <div class="flex flex-wrap justify-between items-center gap-1.5">
             <div class="flex flex-wrap items-center gap-1.5">
+              ${typeof renderTaiwanSignalBadge === "function" ? renderTaiwanSignalBadge(c.taiwan_signal) : ""}
               <span class="font-black text-slate-900">${escapeHtml(c.country)}</span>
               <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-bold">${escapeHtml(c.productRaw)}</span>
               <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(c.measureType)}</span>
@@ -9289,6 +9315,8 @@ function renderC54WeeklySection() {
           ${c.millRates ? `<div class="p-2 rounded bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-line">${escapeHtml(c.millRates)}</div>` : ""}
           ${splitDesc.latest ? `<p class="text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(splitDesc.latest)}</p>` : ""}
           ${c.cscAnalysis ? `<div class="p-2.5 rounded bg-blue-50/80 border border-blue-200 text-blue-950 leading-relaxed whitespace-pre-line"><b>💡 中鋼應對／分析：</b>${escapeHtml(c.cscAnalysis)}</div>` : ""}
+          ${c.action_response ? `<div class="text-[11px] text-blue-900 font-semibold leading-snug break-words">應對：${escapeHtml(c.action_response)}</div>` : ""}
+          ${typeof renderSpilloverRiskLine === "function" ? renderSpilloverRiskLine(c.taiwan_signal, c.spillover_risk) : ""}
           ${hasHistoryBlock ? `
             <details class="pt-1 text-[11px]">
               <summary class="cursor-pointer font-bold text-slate-500 hover:text-blue-900 select-none">▶ 展開完整歷史沿革與中鋼文號</summary>
@@ -11700,6 +11728,38 @@ window.saveS0ActionFeedback = function (fbKey, value) {
   renderS0ActionCards();
 };
 
+function renderTaiwanSignalBadge(signal) {
+  const s = String(signal || "").trim().toLowerCase();
+  if (s === "red") {
+    return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-[10px] font-extrabold mr-1 whitespace-nowrap">紅・直接影響</span>`;
+  }
+  if (s === "yellow") {
+    return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold mr-1 whitespace-nowrap">黃・警戒</span>`;
+  }
+  if (s === "green") {
+    return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-extrabold mr-1 whitespace-nowrap">綠・轉單機會</span>`;
+  }
+  return "";
+}
+
+function renderSpilloverRiskLine(signal, spilloverRisk) {
+  const s = String(signal || "").trim().toLowerCase();
+  const riskText = String(spilloverRisk || "").trim();
+  if (riskText) {
+    return `<div class="mt-1 text-[10px] text-slate-500 leading-snug break-words">外溢／反制風險：${escapeHtml(riskText)}</div>`;
+  }
+  if (s === "green") {
+    return `<div class="mt-1 text-[10px] text-slate-400 leading-snug break-words">外溢／反制風險：待評估（雙向判讀提醒）</div>`;
+  }
+  return "";
+}
+
+function renderProxyBadge(isProxy) {
+  return isProxy
+    ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold whitespace-nowrap">proxy</span>`
+    : "";
+}
+
 function renderS0DualRadars() {
   const box = document.getElementById("s0DualRadarSection");
   if (!box) return;
@@ -11717,26 +11777,51 @@ function renderS0DualRadars() {
       ? "bg-rose-50 border-rose-300 text-rose-950"
       : (isYellow ? "bg-amber-50 border-amber-300 text-amber-950" : "bg-blue-50 border-blue-200 text-blue-950");
     const lamp = isRed ? "🔴" : (isYellow ? "🟡" : "🔵");
+    const sigBadge = renderTaiwanSignalBadge(p.taiwan_signal);
+    const spilloverHtml = renderSpilloverRiskLine(p.taiwan_signal, p.spillover_risk);
+    const actionRespHtml = p.action_response
+      ? `<div class="mt-1 text-[11px] font-semibold text-blue-900 leading-snug break-words">應對：${escapeHtml(p.action_response)}</div>`
+      : "";
     const pAffectedHtml = renderAffectedCustomersHtml(matchAffectedCustomersForAlert(p.region, `${p.topic || ""} ${p.impact || ""}`));
     return `
       <details class="rounded-xl border ${cls} px-3 py-2 text-xs overflow-visible" ${isRed ? "open" : ""}>
         <summary class="cursor-pointer font-bold flex items-center justify-between gap-2 select-none">
-          <span class="min-w-0 whitespace-normal break-words overflow-visible">${lamp} [${escapeHtml(p.region || "全球")}] ${escapeHtml(p.topic || "")}</span>
+          <span class="min-w-0 whitespace-normal break-words overflow-visible">${sigBadge}${lamp} [${escapeHtml(p.region || "全球")}] ${escapeHtml(p.topic || "")}</span>
         </summary>
         <div class="mt-1.5 text-[11px] leading-relaxed opacity-90 whitespace-normal break-words overflow-visible">${escapeHtml(p.impact || "")}</div>
+        ${actionRespHtml}
+        ${spilloverHtml}
         ${pAffectedHtml}
       </details>`;
   }).join("") : `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center font-semibold">今日無重大異動</div>`;
 
-  const compHtml = comps.length ? comps.map(w => `
+  const compHtml = comps.length ? comps.map(w => {
+    const isKr = String(w.country || "").toUpperCase() === "KR" || /posco|韓國|korea/i.test(String(w.mill || ""));
+    const sigBadge = renderTaiwanSignalBadge(w.taiwan_signal);
+    const proxyBadge = renderProxyBadge(w.is_proxy);
+    const spilloverHtml = renderSpilloverRiskLine(w.taiwan_signal, w.spillover_risk);
+    const krSubLabels = isKr
+      ? `<div class="flex flex-wrap gap-1.5 pt-0.5 text-[10px]">
+          <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-200 font-bold">市場面（SIMA／進口均價）</span>
+          <span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-900 border border-violet-200 font-bold">競品面（POSCO）</span>
+        </div>`
+      : "";
+    return `
     <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs space-y-1">
       <div class="flex flex-wrap items-center justify-between gap-1.5">
-        <span class="font-extrabold text-slate-900">🏭 ${escapeHtml(w.mill || "")}</span>
-        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${escapeHtml([w.country, w.product].filter(Boolean).join("・") || "競廠")}</span>
+        <span class="font-extrabold text-slate-900 min-w-0 break-words">${sigBadge}🏭 ${escapeHtml(w.mill || "")} ${proxyBadge}</span>
+        <div class="flex flex-wrap items-center gap-1">
+          ${w.as_of ? `<span class="text-[10px] font-mono text-slate-500">基準 ${escapeHtml(w.as_of)}</span>` : ""}
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${escapeHtml([w.country, w.product].filter(Boolean).join("・") || "競廠")}</span>
+        </div>
       </div>
-      <div class="text-[11px] text-slate-700 leading-relaxed break-words">${escapeHtml(w.move || "")}</div>
+      ${krSubLabels}
+      <div class="text-[11px] text-slate-700 leading-relaxed break-words">${w.move ? escapeHtml(w.move) : `<span class="text-slate-400">無公開價，勿以空白誤讀</span>`}</div>
+      ${w.action_response ? `<div class="text-[11px] text-indigo-900 font-semibold break-words">應對：${escapeHtml(w.action_response)}</div>` : ""}
       ${w.tip ? `<div class="text-[11px] text-blue-900 font-semibold break-words">建議：${escapeHtml(w.tip)}</div>` : ""}
-    </div>`).join("") : `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center font-semibold">今日無重大異動</div>`;
+      ${spilloverHtml}
+    </div>`;
+  }).join("") : `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center font-semibold">今日無重大異動</div>`;
 
   box.innerHTML = `
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2.5 min-w-0">
@@ -11881,15 +11966,20 @@ function renderS0Zone2LeftFx() {
     ? museDaily.steel_prices.find(x => x.region === "美國" && String(x.product || "").includes("冷軋"))
     : null;
 
-  const oreVal = Number(museIronOre?.price || daily.rawMaterials?.ironOreUsdMt || daily.ironOre62?.priceUsdMt || 86.6).toFixed(1);
+  const rawOre = museIronOre?.price ?? daily.rawMaterials?.ironOreUsdMt ?? daily.ironOre62?.priceUsdMt ?? null;
+  const oreHasVal = rawOre !== null && rawOre !== undefined && rawOre !== "" && Number.isFinite(Number(rawOre));
+  const oreVal = oreHasVal ? `$${Number(rawOre).toFixed(1)}` : `無公開價，勿以空白誤讀`;
   const oreDate = String(museIronOre?.as_of || daily.rawMaterials?.updatedAt || museDaily.data_through || "12-18").slice(5, 10);
+  const oreProxyBadge = renderProxyBadge(museIronOre?.is_proxy);
   const coalVal = Number(museCoal?.price || 253.3).toFixed(1);
   const etsVal = Number(document.getElementById("cbam-ets-eur")?.value || 85);
 
   const thirdTickerHtml = (cmeInfo && cmeInfo.hasData)
     ? `<span><b>自填 CME CRC</b> $${cmeInfo.impliedCrcMt.toLocaleString()}</span>`
     : (museUsCrc
-      ? `<span><b>SMU 美冷軋</b> $${Number(museUsCrc.price).toLocaleString()}/ST <span class="text-slate-500">(${escapeHtml(String(museUsCrc.as_of || "").slice(5, 10))})</span></span>`
+      ? (museUsCrc.price != null
+          ? `<span class="inline-flex flex-wrap items-center gap-1"><b>SMU 美冷軋</b> $${Number(museUsCrc.price).toLocaleString()}/ST ${renderProxyBadge(museUsCrc.is_proxy)} <span class="text-slate-500">(${escapeHtml(String(museUsCrc.as_of || "").slice(5, 10))})</span></span>`
+          : `<span><b>SMU 美冷軋</b> <span class="text-slate-400">無公開價，勿以空白誤讀</span></span>`)
       : `<span><b>硬焦煤 FOB</b> $${coalVal}</span>`);
 
   box.innerHTML = `
@@ -11917,7 +12007,7 @@ function renderS0Zone2LeftFx() {
     </div>
     <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
       ${thirdTickerHtml}
-      <span><b>鐵礦砂62%</b> $${oreVal} <span class="text-slate-500">(${escapeHtml(oreDate)})</span></span>
+      <span class="inline-flex flex-wrap items-center gap-1"><b>鐵礦砂62%</b> <span class="${oreHasVal ? "" : "text-slate-400"}">${oreVal}</span> ${oreProxyBadge} <span class="text-slate-500">(${escapeHtml(oreDate)})</span></span>
       <span><b>EU ETS</b> €${etsVal}/t</span>
     </div>`;
 }
@@ -11999,6 +12089,7 @@ function renderS0Zone3OrdersQuota() {
             <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${taricCritical ? "bg-rose-200 text-rose-950" : "bg-emerald-200 text-emerald-950"}">${taricCritical ? "🔴 Critical" : "🟢 非 Critical"}</span>
           </div>
           <div class="text-[10px] text-slate-700 leading-snug break-words">${taric.period ? `區間：${escapeHtml(taric.period)}｜` : ""}${taric.denominator_mt != null ? `分母：${Number(taric.denominator_mt).toLocaleString()} MT｜` : ""}含上季結轉、海關報關核銷口徑</div>
+          ${taric.quotaleft_note ? `<div class="text-[10px] text-slate-700 bg-white/80 border border-slate-200 rounded px-2 py-1 leading-snug break-words">🔍 交叉核對：${escapeHtml(taric.quotaleft_note)}</div>` : ""}
         ` : `<div class="text-[11px] text-slate-500">尚未載入 muse_indicators.json TARIC 數據。</div>`}
       </div>
     </div>
@@ -12068,11 +12159,13 @@ function renderS0Zone4MarketTop3() {
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
             <div class="flex items-start justify-between gap-2">
               <div class="text-xs font-extrabold text-slate-900 leading-snug min-w-0">
-                ${sentBadge(item.sentiment)} ${idx + 1}. ${escapeHtml(item.title || "")}
+                ${renderTaiwanSignalBadge(item.taiwan_signal)}${sentBadge(item.sentiment)} ${idx + 1}. ${escapeHtml(item.title || "")}
               </div>
               <button type="button" onclick="copyS0NegotiationAmmo(${idx}, this)" class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold text-[10px] shrink-0 whitespace-nowrap">📋 複製英文談判句</button>
             </div>
             ${item.impact ? `<div class="text-[11px] text-slate-600 leading-snug">💡 ${escapeHtml(item.impact)}</div>` : ""}
+            ${item.action_response ? `<div class="text-[11px] text-blue-900 font-semibold leading-snug break-words">應對：${escapeHtml(item.action_response)}</div>` : ""}
+            ${renderSpilloverRiskLine(item.taiwan_signal, item.spillover_risk)}
           </div>`).join("")}
       </div>`;
     return;
@@ -12180,45 +12273,51 @@ function renderS0LeadingIndicators() {
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
       <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-        <div class="flex items-center justify-between gap-1">
-          <span class="font-extrabold text-slate-800">🇺🇸 AISI 美國產能利用率</span>
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span class="font-extrabold text-slate-800 inline-flex items-center gap-1">🇺🇸 AISI 美國產能利用率 ${renderProxyBadge(aisi.is_proxy)}</span>
           ${sigBadge(aisi.signal)}
         </div>
-        <div class="flex items-baseline gap-2">
-          <span class="text-xl font-black font-mono text-slate-950">${aisi.capability_utilization_pct != null ? `${aisi.capability_utilization_pct}%` : "-"}</span>
+        <div class="flex flex-wrap items-baseline gap-2">
+          ${aisi.capability_utilization_pct != null
+            ? `<span class="text-xl font-black font-mono text-slate-950">${aisi.capability_utilization_pct}%</span>`
+            : `<span class="text-xs font-semibold text-slate-400">無公開價，勿以空白誤讀</span>`}
           <span class="text-[10px] text-slate-600">前週 ${aisi.prev_week_utilization_pct ?? "-"}%（週產量 ${aisi.production_wow_pct ?? "-"}%）</span>
         </div>
-        <div class="text-[10px] text-slate-500 flex justify-between">
+        <div class="text-[10px] text-slate-500 flex flex-wrap justify-between gap-1">
           <span>${escapeHtml(aisi.signal_rule || "")}</span>
           <span class="font-mono">as_of: ${escapeHtml(aisi.as_of || "-")}</span>
         </div>
       </div>
 
       <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-        <div class="flex items-center justify-between gap-1">
-          <span class="font-extrabold text-slate-800">🚢 SIMA 台灣輸美冷軋量價</span>
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span class="font-extrabold text-slate-800 inline-flex items-center gap-1">🚢 SIMA 台灣輸美冷軋量價 ${renderProxyBadge(sima.is_proxy)}</span>
           <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 border border-blue-200 font-extrabold text-[10px]">${escapeHtml(twLatest?.period || "-")}</span>
         </div>
-        <div class="flex items-baseline gap-2">
-          <span class="text-xl font-black font-mono text-blue-950">${twLatest ? `${Number(twLatest.quantity_mt).toLocaleString()} MT` : "-"}</span>
-          <span class="text-xs font-bold font-mono text-emerald-800">${twLatest ? `$${Number(twLatest.unit_value_usd_mt).toFixed(0)}/MT` : ""}</span>
+        <div class="flex flex-wrap items-baseline gap-2">
+          ${twLatest && twLatest.quantity_mt != null
+            ? `<span class="text-xl font-black font-mono text-blue-950">${Number(twLatest.quantity_mt).toLocaleString()} MT</span>
+               <span class="text-xs font-bold font-mono text-emerald-800">${twLatest.unit_value_usd_mt != null ? `$${Number(twLatest.unit_value_usd_mt).toFixed(0)}/MT` : "無公開價，勿以空白誤讀"}</span>`
+            : `<span class="text-xs font-semibold text-slate-400">無公開價，勿以空白誤讀</span>`}
         </div>
-        <div class="text-[10px] text-slate-500 flex justify-between">
+        <div class="text-[10px] text-slate-500 flex flex-wrap justify-between gap-1">
           <span>${twPrev ? `前月(${twPrev.period}) ${Number(twPrev.quantity_mt).toLocaleString()} MT / $${Number(twPrev.unit_value_usd_mt).toFixed(0)}` : ""}</span>
           <span class="font-mono">as_of: ${escapeHtml(sima.as_of || "-")}</span>
         </div>
       </div>
 
       <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-        <div class="flex items-center justify-between gap-1">
-          <span class="font-extrabold text-slate-800">📦 MSCI / SMU 庫存月數</span>
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span class="font-extrabold text-slate-800 inline-flex items-center gap-1">📦 MSCI / SMU 庫存月數 ${renderProxyBadge(Boolean(msci.is_proxy) || (msci.flat_rolled_months_on_hand == null && Boolean(smuProxy)))}</span>
           ${sigBadge(invSignal)}
         </div>
-        <div class="flex items-baseline gap-2">
-          <span class="text-xl font-black font-mono text-slate-950">${invMonths != null ? `${invMonths} 個月` : "-"}</span>
+        <div class="flex flex-wrap items-baseline gap-2">
+          ${invMonths != null
+            ? `<span class="text-xl font-black font-mono text-slate-950">${invMonths} 個月</span>`
+            : `<span class="text-xs font-semibold text-slate-400">無公開價，勿以空白誤讀</span>`}
           <span class="text-[10px] text-slate-600">${invPrev != null ? `前月 ${invPrev}` : ""}${smuProxy?.shipping_days_of_supply ? `（${smuProxy.shipping_days_of_supply} 出貨天）` : ""}</span>
         </div>
-        <div class="text-[10px] text-slate-500 flex justify-between">
+        <div class="text-[10px] text-slate-500 flex flex-wrap justify-between gap-1">
           <span>${msci.flat_rolled_months_on_hand == null && smuProxy ? "口徑：SMU 公開代理值" : "口徑：MSCI MAR"}</span>
           <span class="font-mono">as_of: ${escapeHtml(msci.as_of || "-")}</span>
         </div>
