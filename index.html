@@ -224,6 +224,7 @@
           </div>
           <button onclick="resetCalculator()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">清空重算</button>
         </div>
+        <div id="p15-anchor-a1"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 space-y-5">
@@ -388,9 +389,14 @@
                   <span id="total-amount-summary">預估 CFR 總金額：$87,000</span>
                 </div>
               </div>
-              <button onclick="copyQuoteSummary()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
-                📋 複製報價與產製檢核摘要（貼入信件）
-              </button>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="copyQuoteSummary()" class="flex-1 min-w-[160px] py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
+                  📋 複製報價與產製檢核摘要（貼入信件）
+                </button>
+                <button type="button" onclick="saveCurrentQuoteSnapshot('A-1')" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold whitespace-nowrap shadow-sm transition">
+                  💾 保存這筆試算
+                </button>
+              </div>
               <details id="a1-cme-futures-details" class="border border-slate-200 rounded-xl bg-slate-50 text-xs">
                 <summary class="cursor-pointer px-3 py-2 font-bold text-slate-700 hover:bg-slate-100 rounded-xl select-none">▸ 美國 5–6 月期貨心理價參考</summary>
                 <div id="a1CmePsychologyText" class="px-3 pb-2.5 pt-1 text-[11px] text-slate-600 leading-relaxed">尚未輸入北美 CME HRC 5–6 月期貨報價（可於 S-0 美國現貨旁點擊 ✏️ 快速輸入）。</div>
@@ -435,6 +441,7 @@
         </div>
         <!-- 積木 1：AD 反傾銷紅線提示與防呆英文條款（A-1 / A-2 共用元件） -->
         <div id="p15-guardrail-a1"></div>
+        <div id="p15-saved-quotes-a1"></div>
         <!-- A-1 固定懸浮結果條 -->
         <div id="a1StickyFooterBar" class="sticky bottom-14 md:bottom-2 z-20 bg-slate-900/95 backdrop-blur text-white px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span id="a1StickyStatus" class="font-bold text-emerald-300">115/4Q 檢核：待試算</span>
@@ -454,6 +461,7 @@
           </div>
           <button onclick="resetEuCalculator()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">清空重算</button>
         </div>
+        <div id="p15-anchor-a2"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 space-y-5">
@@ -579,9 +587,14 @@
                   <span id="eu-total-amount-summary">預估 CFR 總金額：$84,000</span>
                 </div>
               </div>
-              <button onclick="copyEuQuoteSummary()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
-                📋 複製歐洲試算與產製檢核摘要（貼入信件）
-              </button>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="copyEuQuoteSummary()" class="flex-1 min-w-[160px] py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
+                  📋 複製歐洲試算與產製檢核摘要（貼入信件）
+                </button>
+                <button type="button" onclick="saveCurrentQuoteSnapshot('A-2')" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold whitespace-nowrap shadow-sm transition">
+                  💾 保存這筆試算
+                </button>
+              </div>
               <details id="a2-landed-cost-details" class="border-2 border-indigo-200 rounded-xl bg-indigo-50/40 text-xs">
                 <summary class="cursor-pointer px-3 py-2.5 font-extrabold text-indigo-950 hover:bg-indigo-100/60 rounded-xl select-none flex items-center justify-between">
                   <span>🏭 客戶落地總成本 Landed Cost Parity 反推器（關稅 / AD / 內陸 / 在途利息）</span>
@@ -622,6 +635,7 @@
         </div>
         <!-- 積木 1：AD 反傾銷紅線提示與防呆英文條款（A-1 / A-2 共用元件） -->
         <div id="p15-guardrail-a2"></div>
+        <div id="p15-saved-quotes-a2"></div>
         <!-- A-2 固定懸浮結果條 -->
         <div id="a2StickyFooterBar" class="sticky bottom-14 md:bottom-2 z-20 bg-slate-900/95 backdrop-blur text-white px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span id="a2StickyStatus" class="font-bold text-emerald-300">115/4Q 檢核：待試算</span>
@@ -648,6 +662,7 @@
             <span id="a4B3SyncStatus" class="text-[11px] font-semibold text-indigo-800 ml-1"></span>
           </div>
         </div>
+        <div id="p15-anchor-a4"></div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-4 space-y-4">
             <div class="bg-slate-800 p-5 rounded-xl shadow-lg border border-slate-700 text-slate-200 space-y-3.5 text-xs">
@@ -784,12 +799,17 @@
               <!-- B-3 市況紅綠燈裁判儀表 -->
               <div id="ddpTrafficLightBox" class="p-3.5 rounded-xl border text-xs font-semibold flex flex-wrap items-center justify-between gap-2"></div>
 
-              <div class="flex justify-between items-center pt-3 border-t border-emerald-200">
-                <div>
+              <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-emerald-200">
+                <div class="min-w-0">
                   <span class="font-bold text-emerald-950 text-sm block">買方自理稅後落地參考（FOB/CFR 基礎）(EUR)</span>
                   <span class="text-[10px] text-amber-800 font-semibold">取整至 €10 區間參考｜假設參考 / 生效日 / 需向買方確認</span>
                 </div>
-                <span id="res-ddp" class="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight whitespace-nowrap">€0</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="res-ddp" class="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight whitespace-nowrap">€0</span>
+                  <button type="button" onclick="saveCurrentQuoteSnapshot('A-4')" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold whitespace-nowrap shadow-sm transition">
+                    💾 保存這筆試算
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -864,10 +884,12 @@
 
           <div id="a4CbamCompareResult" class="space-y-3 text-xs"></div>
         </div>
+        <div id="p15-saved-quotes-a4"></div>
       </section>
 
       <!-- A-3 多筆詢單批次試算 -->
       <section id="view-calc-batch" class="hidden space-y-5">
+        <div id="p15-anchor-a3"></div>
         <!-- ✨ AI 萬能詢單解析器 (V6.49-C) -->
         <div class="bg-gradient-to-br from-indigo-50 via-white to-blue-50 p-5 rounded-xl shadow-sm border-2 border-indigo-200 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-3">
@@ -1066,7 +1088,14 @@
               <tbody id="batchResultBody" class="divide-y divide-slate-200"></tbody>
             </table>
           </div>
+          <div class="px-4 py-2.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-[11px] text-slate-500">批次結果僅保存摘要於本機 localStorage，不會回寫公開檔案。</span>
+            <button type="button" onclick="saveCurrentQuoteSnapshot('A-3')" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold whitespace-nowrap shadow-sm transition">
+              💾 保存這筆試算
+            </button>
+          </div>
         </div>
+        <div id="p15-saved-quotes-a3"></div>
       </section>
 
       <!-- B-1 客戶概況、SWOT 與 C54 貿易救濟追蹤 -->
@@ -11560,6 +11589,7 @@ function renderExecutiveDashboard() {
   renderS0Zone3OrdersQuota();
   renderS0Zone4MarketTop3();
   renderS0LeadingIndicators();
+  if (typeof renderAllP15Wave2Panels === "function") renderAllP15Wave2Panels();
   if (typeof fetchLiveExchangeRates === "function") fetchLiveExchangeRates(false);
 }
 
@@ -11643,6 +11673,61 @@ function renderAffectedCustomersHtml(matches) {
     </div>`;
 }
 
+const P15_ACTION_FB_KEY_V1 = "p15_action_feedback_v1";
+const P15_SAVED_QUOTES_KEY_V1 = "p15_saved_quotes_v1";
+
+function readP15ActionFeedbackStore() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(P15_ACTION_FB_KEY_V1) || "null");
+    if (raw && typeof raw === "object" && raw.entries && typeof raw.entries === "object") {
+      return {
+        entries: raw.entries,
+        dailySnapshots: raw.dailySnapshots && typeof raw.dailySnapshots === "object" ? raw.dailySnapshots : {}
+      };
+    }
+  } catch (e) {}
+  // 相容舊版 p15_action_feedback（僅讀取遷移，不刪除舊鍵）
+  const entries = {};
+  try {
+    const legacy = JSON.parse(localStorage.getItem("p15_action_feedback") || "{}") || {};
+    Object.keys(legacy).forEach(k => {
+      const v = legacy[k];
+      if (!v) return;
+      const mapped = v === "irrelevant" ? "skip" : v;
+      if (["useful", "done", "skip"].includes(mapped)) {
+        const d = String(k.split(":")[0] || "").slice(0, 10) || new Date().toISOString().slice(0, 10);
+        entries[k] = { status: mapped, date: d, updatedAt: new Date().toISOString() };
+      }
+    });
+  } catch (e) {}
+  return { entries, dailySnapshots: {} };
+}
+
+function writeP15ActionFeedbackStore(store) {
+  try {
+    const snaps = store.dailySnapshots || {};
+    const keys = Object.keys(snaps).sort();
+    // 僅保留近 30 天逐日快照
+    while (keys.length > 30) {
+      const oldest = keys.shift();
+      delete snaps[oldest];
+    }
+    store.dailySnapshots = snaps;
+    localStorage.setItem(P15_ACTION_FB_KEY_V1, JSON.stringify(store));
+  } catch (e) {}
+}
+
+function computeP15ActionFbStats(store) {
+  let done = 0, useful = 0, skip = 0;
+  Object.values(store.entries || {}).forEach(rec => {
+    const st = rec?.status;
+    if (st === "done") done++;
+    else if (st === "useful") useful++;
+    else if (st === "skip") skip++;
+  });
+  return { done, useful, skip, daysCount: Object.keys(store.dailySnapshots || {}).length };
+}
+
 function renderS0ActionCards() {
   const box = document.getElementById("s0ActionCardsSection");
   if (!box) return;
@@ -11665,26 +11750,30 @@ function renderS0ActionCards() {
   }
 
   window.__S0_ACTION_AMMO__ = cards.map(c => String(c.en_ammo || "").trim());
-  const readActionFeedback = () => {
-    try { return JSON.parse(localStorage.getItem("p15_action_feedback") || "{}") || {}; } catch (e) { return {}; }
-  };
-  const fbMap = readActionFeedback();
-  const baseDate = String(museDaily.date || "today");
+  const fbStore = readP15ActionFeedbackStore();
+  const fbStats = computeP15ActionFbStats(fbStore);
+  const baseDate = String(museDaily.date || new Date().toISOString().slice(0, 10));
 
   box.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-900 text-amber-300">🎯 Today's Action Cards</span>
         <h3 class="text-xs font-extrabold text-slate-800">今日業務決策行動卡（完整展開）</h3>
       </div>
-      ${updatedLabel ? `<span class="text-[11px] font-mono text-slate-500">Muse 自動更新時間：${escapeHtml(updatedLabel)}</span>` : ""}
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700">
+          已執行 <b class="text-blue-800 font-mono">${fbStats.done}</b>｜有用 <b class="text-emerald-700 font-mono">${fbStats.useful}</b>｜略過 <b class="text-slate-600 font-mono">${fbStats.skip}</b>
+          ${fbStats.daysCount ? `<span class="text-[10px] text-slate-400 font-normal">(${fbStats.daysCount}日快照)</span>` : ""}
+        </span>
+        ${updatedLabel ? `<span class="text-[11px] font-mono text-slate-500">Muse 自動更新時間：${escapeHtml(updatedLabel)}</span>` : ""}
+      </div>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
       ${cards.map((card, idx) => {
         const badgeCls = getActionTypeBadgeClass(card.action_type);
         const isHigh = String(card.priority || "").toLowerCase() === "high";
         const fbKey = `${baseDate}:${card.id || idx}`;
-        const fbVal = fbMap[fbKey] || "";
+        const fbVal = fbStore.entries[fbKey]?.status || "";
         const reconParts = [];
         if (card.direction) reconParts.push(`方向：${card.direction}`);
         if (card.benchmark_symbol) reconParts.push(`基準：${card.benchmark_symbol}`);
@@ -11692,10 +11781,10 @@ function renderS0ActionCards() {
         if (card.falsification_rule) reconParts.push(`證偽：${card.falsification_rule}`);
         const affectedHtml = renderAffectedCustomersHtml(matchAffectedCustomersForAlert(card.market, `${card.headline || ""} ${card.rationale || ""}`));
         return `
-          <div class="bg-white rounded-2xl border ${isHigh ? "border-slate-300 shadow-sm" : "border-slate-200"} p-3.5 flex flex-col justify-between gap-2.5 h-auto overflow-visible">
+          <div class="bg-white rounded-2xl border ${isHigh ? "border-slate-300 shadow-sm" : "border-slate-200"} p-3.5 flex flex-col justify-between gap-2.5 h-auto overflow-visible min-w-0">
             <div class="space-y-1.5 min-w-0 overflow-visible">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-full border text-[11px] font-extrabold ${badgeCls}">${escapeHtml(card.action_type || "建議")}</span>
                   <span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold">${escapeHtml(card.market || "Global")}</span>
                 </div>
@@ -11709,9 +11798,10 @@ function renderS0ActionCards() {
             </div>
             <div class="pt-1.5 border-t border-slate-100 space-y-1.5">
               <button type="button" onclick="copyS0ActionAmmo(${idx}, this)" class="w-full py-1.5 px-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-[11px] transition flex items-center justify-center gap-1">📋 複製英文談判句</button>
-              <div class="grid grid-cols-2 gap-1.5 text-[10px] font-bold">
-                <button type="button" onclick="saveS0ActionFeedback('${escapeHtml(fbKey)}', 'useful')" class="py-1 rounded-lg border transition ${fbVal === "useful" ? "bg-emerald-700 text-white border-emerald-700" : "bg-white hover:bg-emerald-50 text-emerald-800 border-emerald-200"}">👍 已用上</button>
-                <button type="button" onclick="saveS0ActionFeedback('${escapeHtml(fbKey)}', 'irrelevant')" class="py-1 rounded-lg border transition ${fbVal === "irrelevant" ? "bg-slate-700 text-white border-slate-700" : "bg-white hover:bg-slate-100 text-slate-600 border-slate-200"}">👎 不相關</button>
+              <div class="flex flex-wrap justify-end gap-1.5 text-[10px] font-bold">
+                <button type="button" onclick="saveS0ActionFeedback('${escapeHtml(fbKey)}', 'useful', '${escapeHtml(baseDate)}')" class="flex-1 min-w-[60px] py-1 px-1.5 rounded-lg border transition whitespace-nowrap ${fbVal === "useful" ? "bg-emerald-700 text-white border-emerald-700 shadow-sm" : "bg-white hover:bg-emerald-50 text-emerald-800 border-emerald-200"}">有用</button>
+                <button type="button" onclick="saveS0ActionFeedback('${escapeHtml(fbKey)}', 'done', '${escapeHtml(baseDate)}')" class="flex-1 min-w-[60px] py-1 px-1.5 rounded-lg border transition whitespace-nowrap ${fbVal === "done" ? "bg-blue-700 text-white border-blue-700 shadow-sm" : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"}">已執行</button>
+                <button type="button" onclick="saveS0ActionFeedback('${escapeHtml(fbKey)}', 'skip', '${escapeHtml(baseDate)}')" class="flex-1 min-w-[60px] py-1 px-1.5 rounded-lg border transition whitespace-nowrap ${fbVal === "skip" ? "bg-slate-700 text-white border-slate-700 shadow-sm" : "bg-white hover:bg-slate-100 text-slate-600 border-slate-200"}">略過</button>
               </div>
             </div>
           </div>`;
@@ -11719,14 +11809,228 @@ function renderS0ActionCards() {
     </div>`;
 }
 
-window.saveS0ActionFeedback = function (fbKey, value) {
-  try {
-    const map = JSON.parse(localStorage.getItem("p15_action_feedback") || "{}") || {};
-    map[fbKey] = value;
-    localStorage.setItem("p15_action_feedback", JSON.stringify(map));
-  } catch (e) {}
+window.saveS0ActionFeedback = function (fbKey, value, dayStr) {
+  const store = readP15ActionFeedbackStore();
+  const prev = store.entries[fbKey]?.status || "";
+  const snapDate = String(dayStr || new Date().toISOString().slice(0, 10)).slice(0, 10);
+  if (prev === value) {
+    delete store.entries[fbKey];
+  } else {
+    store.entries[fbKey] = { status: value, date: snapDate, updatedAt: new Date().toISOString() };
+  }
+  // 寫入當日逐日快照（僅統計該日狀態）
+  let dDone = 0, dUseful = 0, dSkip = 0;
+  Object.values(store.entries).forEach(rec => {
+    if (String(rec?.date || "").slice(0, 10) !== snapDate) return;
+    if (rec.status === "done") dDone++;
+    else if (rec.status === "useful") dUseful++;
+    else if (rec.status === "skip") dSkip++;
+  });
+  store.dailySnapshots[snapDate] = { done: dDone, useful: dUseful, skip: dSkip, updatedAt: new Date().toISOString() };
+  writeP15ActionFeedbackStore(store);
   renderS0ActionCards();
 };
+
+// ==================== Wave 2：A-1～A-4 外圍「市場情報錨」與「保存這筆試算」(純 localStorage) ====================
+function getP15SavedQuotes() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(P15_SAVED_QUOTES_KEY_V1) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function setP15SavedQuotes(arr) {
+  try {
+    localStorage.setItem(P15_SAVED_QUOTES_KEY_V1, JSON.stringify(Array.isArray(arr) ? arr : []));
+  } catch (e) {}
+}
+
+function renderP15MarketAnchorBar(tabCode) {
+  const idMap = { "A-1": "p15-anchor-a1", "A-2": "p15-anchor-a2", "A-3": "p15-anchor-a3", "A-4": "p15-anchor-a4" };
+  const el = document.getElementById(idMap[tabCode]);
+  if (!el) return;
+  const museDaily = window.__MUSE_DAILY__ || {};
+  const steelPrices = Array.isArray(museDaily.steel_prices) ? museDaily.steel_prices : [];
+  const isUs = tabCode === "A-1";
+  const isEu = tabCode === "A-2" || tabCode === "A-4";
+  const regionKw = isUs ? "美國" : (isEu ? "歐洲" : "");
+  const matchedPrices = steelPrices.filter(x => {
+    const prod = String(x.product || "");
+    const reg = String(x.region || "");
+    const matchReg = regionKw ? reg.includes(regionKw) : (reg.includes("美國") || reg.includes("歐洲"));
+    return matchReg && (prod.includes("冷軋") || prod.includes("CRC") || prod.includes("熱浸"));
+  }).slice(0, 2);
+
+  const priceHtml = matchedPrices.length
+    ? matchedPrices.map(p => p.price != null
+      ? `<span class="inline-flex flex-wrap items-center gap-1"><b>${escapeHtml(p.region)} ${escapeHtml(p.product)}</b> ${escapeHtml(p.currency || "")} ${escapeHtml(String(p.price))} ${escapeHtml(p.unit || "")} <span class="text-slate-400">(${escapeHtml(p.as_of || "-")})</span></span>`
+      : `<span><b>${escapeHtml(p.region)} ${escapeHtml(p.product)}</b> <span class="text-slate-400">無公開價，勿以空白誤讀</span></span>`).join("｜")
+    : `<span class="text-slate-400">無公開價，勿以空白誤讀</span>`;
+
+  const taric = window.__MUSE_INDICATORS__?.indicators?.eu_taric_cat2 || null;
+  const taricText = taric && taric.remaining_mt != null
+    ? `${escapeHtml(taric.order_number || "09.9817")} 餘 <b>${Number(taric.remaining_mt).toLocaleString()} MT</b> (${escapeHtml(String(taric.remaining_pct ?? "-"))}%)｜基準 ${escapeHtml(taric.as_of || "-")}`
+    : `<span class="text-slate-400">無公開價，勿以空白誤讀</span>`;
+  const quota0 = Array.isArray(window.DB?.quotas) && window.DB.quotas[0] ? window.DB.quotas[0] : null;
+  const cscRemainRow = Array.isArray(quota0?.rows) ? quota0.rows.find(r => String(r.cat || "").includes("剩餘") || String(r.name || "").includes("剩餘")) : null;
+  const cscQuotaText = cscRemainRow ? escapeHtml(cscRemainRow.remain || cscRemainRow.quota || "依內部結算表") : "依內部結算表";
+
+  const comps = Array.isArray(museDaily.competitor_watch) ? museDaily.competitor_watch : [];
+  const compPick = comps.find(w => isEu ? /VN|CN|JP|KR/i.test(String(w.country || "")) : true) || comps[0] || null;
+  const compText = compPick
+    ? `<b>${escapeHtml(compPick.mill || "")}</b>：${escapeHtml(String(compPick.move || "").slice(0, 72))}${String(compPick.move || "").length > 72 ? "…" : ""}`
+    : `<span class="text-slate-400">無公開價，勿以空白誤讀</span>`;
+
+  const fxList = Array.isArray(museDaily.fx) ? museDaily.fx : [];
+  const mEur = fxList.find(x => String(x.pair || "").toUpperCase().includes("EUR/USD"));
+  const mTwd = fxList.find(x => String(x.pair || "").toUpperCase().includes("USD/TWD"));
+  const fxFallback = typeof getCachedFxRates === "function" ? getCachedFxRates() : {};
+  const eurStr = mEur?.rate != null ? `EUR/USD ${Number(mEur.rate).toFixed(4)}` : (fxFallback.eurUsd ? `EUR/USD ${fxFallback.eurUsd}` : "");
+  const twdStr = mTwd?.rate != null ? `USD/TWD ${Number(mTwd.rate).toFixed(3)}` : (fxFallback.usdTwd ? `USD/TWD ${fxFallback.usdTwd}` : "");
+  const fxAsOf = mTwd?.as_of || mEur?.as_of || fxFallback.updatedAt || "-";
+  const fxText = (eurStr || twdStr)
+    ? `${escapeHtml([eurStr, twdStr].filter(Boolean).join("｜"))} <span class="text-slate-400">(${escapeHtml(fxAsOf)})</span>`
+    : `<span class="text-slate-400">無公開價，勿以空白誤讀</span>`;
+
+  const marketLabel = tabCode === "A-1" ? "北美" : (tabCode === "A-2" ? "歐洲" : (tabCode === "A-4" ? "歐盟沙盤" : "批次"));
+
+  el.innerHTML = `
+    <details class="bg-slate-50 border border-slate-200 rounded-xl text-xs">
+      <summary class="cursor-pointer px-4 py-2.5 font-bold text-slate-800 hover:bg-slate-100 rounded-xl select-none flex flex-wrap items-center justify-between gap-2">
+        <span class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-extrabold whitespace-nowrap">市場情報錨</span>
+          <span class="truncate">${marketLabel}最新參考價、配額與匯率快照</span>
+        </span>
+        <span class="text-[11px] font-semibold text-blue-800 whitespace-nowrap">展開查看 ▾</span>
+      </summary>
+      <div class="px-4 pb-3 pt-2 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[11px] text-slate-700">
+        <div class="p-2.5 rounded-lg bg-white border border-slate-200 space-y-0.5 min-w-0 break-words">
+          <div class="font-extrabold text-slate-900">📈 最新參考價</div>
+          <div>${priceHtml}</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-white border border-slate-200 space-y-0.5 min-w-0 break-words">
+          <div class="font-extrabold text-slate-900">🇪🇺 官方 TARIC 配額 ／ 內部額度</div>
+          <div>官方：${taricText}</div>
+          <div>內部：${cscQuotaText}</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-white border border-slate-200 space-y-0.5 min-w-0 break-words">
+          <div class="font-extrabold text-slate-900">🏭 競品錨</div>
+          <div>${compText}</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-white border border-slate-200 space-y-0.5 min-w-0 break-words">
+          <div class="font-extrabold text-slate-900">💱 當日匯率</div>
+          <div class="font-mono">${fxText}</div>
+        </div>
+      </div>
+    </details>`;
+}
+
+function renderP15SavedQuotesList() {
+  const list = getP15SavedQuotes();
+  const ids = ["p15-saved-quotes-a1", "p15-saved-quotes-a2", "p15-saved-quotes-a3", "p15-saved-quotes-a4"];
+  const bodyHtml = list.length
+    ? `<div class="space-y-2">
+        ${list.map(item => `
+          <div class="p-2.5 rounded-lg bg-white border border-slate-200 flex flex-wrap items-start justify-between gap-2 text-[11px]">
+            <div class="min-w-0 flex-1 space-y-0.5 break-words">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-900 font-bold text-[10px]">${escapeHtml(item.tab || "")}</span>
+                <span class="font-extrabold text-slate-900">${escapeHtml(item.marketLabel || "")}</span>
+                <span class="font-mono text-[10px] text-slate-400">${escapeHtml(item.savedAt || "")}</span>
+              </div>
+              <div class="text-slate-700">${escapeHtml(item.specSummary || "-")}</div>
+              <div class="font-mono font-bold text-emerald-800">${escapeHtml(item.resultRange || "-")}</div>
+              ${item.note ? `<div class="text-slate-500">備註：${escapeHtml(item.note)}</div>` : ""}
+            </div>
+            <button type="button" onclick="deleteP15SavedQuote('${escapeHtml(item.id || "")}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0">刪除</button>
+          </div>`).join("")}
+      </div>`
+    : `<div class="text-[11px] text-slate-400 py-2 text-center">尚無已保存試算紀錄（點擊上方「💾 保存這筆試算」即可留檔於本機瀏覽器）。</div>`;
+
+  const html = `
+    <details class="bg-slate-50 border border-slate-200 rounded-xl text-xs">
+      <summary class="cursor-pointer px-4 py-2.5 font-bold text-slate-800 hover:bg-slate-100 rounded-xl select-none flex flex-wrap items-center justify-between gap-2">
+        <span>🗂️ 已保存試算紀錄（本機 localStorage）<span class="ml-1 px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-mono text-[10px]">${list.length} 筆</span></span>
+        ${list.length ? `<button type="button" onclick="event.preventDefault(); clearAllP15SavedQuotes();" class="px-2 py-0.5 rounded bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">清空全部</button>` : `<span class="text-[11px] text-slate-400">展開 ▾</span>`}
+      </summary>
+      <div class="px-4 pb-3 pt-2 border-t border-slate-200">${bodyHtml}</div>
+    </details>`;
+
+  ids.forEach(id => {
+    const box = document.getElementById(id);
+    if (box) box.innerHTML = html;
+  });
+}
+
+window.saveCurrentQuoteSnapshot = function (tabCode) {
+  let marketLabel = "";
+  let specSummary = "";
+  let resultRange = "";
+  if (tabCode === "A-1") {
+    marketLabel = "美加冷軋 (D-4)";
+    const grade = document.getElementById("calc-grade")?.selectedOptions?.[0]?.text || document.getElementById("calc-grade")?.value || "-";
+    const surf = document.getElementById("calc-surface")?.value || "";
+    const tons = document.getElementById("total-tons-summary")?.innerText || "";
+    specSummary = [grade, surf, tons].filter(Boolean).join("｜");
+    resultRange = document.getElementById("a1StickyPrices")?.innerText || document.getElementById("total-amount-summary")?.innerText || "-";
+  } else if (tabCode === "A-2") {
+    marketLabel = "歐洲冷軋 (D-2)";
+    const grade = document.getElementById("eu-calc-grade")?.selectedOptions?.[0]?.text || document.getElementById("eu-calc-grade")?.value || "-";
+    const surf = document.getElementById("eu-calc-surface")?.value || "";
+    const tons = document.getElementById("eu-total-tons-summary")?.innerText || "";
+    specSummary = [grade, surf, tons].filter(Boolean).join("｜");
+    resultRange = document.getElementById("a2StickyPrices")?.innerText || document.getElementById("eu-total-cfr")?.innerText || "-";
+  } else if (tabCode === "A-4") {
+    marketLabel = "歐盟談判沙盤 (A-4)";
+    const cif = document.getElementById("res-cif")?.innerText || "-";
+    specSummary = `CIF ${cif}`;
+    resultRange = `稅後落地參考 ${document.getElementById("res-ddp")?.innerText || "-"}`;
+  } else if (tabCode === "A-3") {
+    marketLabel = "批次試算 (A-3)";
+    const fob = document.getElementById("batch-base-fob")?.value || "-";
+    const fr = document.getElementById("batch-freight")?.value || "-";
+    const rows = document.getElementById("batchResultBody")?.querySelectorAll("tr")?.length || 0;
+    specSummary = `基價 FOB $${fob}｜運費 $${fr}｜共 ${rows} 筆`;
+    resultRange = `批次清單 ${rows} 筆`;
+  }
+
+  const noteInput = prompt(`保存 ${tabCode} 試算至本機（僅存於此瀏覽器 localStorage）\n${specSummary}\n結果：${resultRange}\n\n選填備註（可留白直接按確定）：`, "");
+  if (noteInput === null) return;
+
+  const list = getP15SavedQuotes();
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const savedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  list.unshift({
+    id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    savedAt,
+    tab: tabCode,
+    marketLabel,
+    specSummary,
+    resultRange,
+    note: noteInput.trim()
+  });
+  setP15SavedQuotes(list.slice(0, 100));
+  renderP15SavedQuotesList();
+  if (typeof showP15Toast === "function") showP15Toast(`✅ 已保存 ${tabCode} 試算至本機 localStorage`);
+};
+
+window.deleteP15SavedQuote = function (id) {
+  const next = getP15SavedQuotes().filter(x => x.id !== id);
+  setP15SavedQuotes(next);
+  renderP15SavedQuotesList();
+};
+
+window.clearAllP15SavedQuotes = function () {
+  if (!confirm("確定要清空所有本機已保存試算紀錄嗎？此操作不會影響任何 JSON 檔案。")) return;
+  setP15SavedQuotes([]);
+  renderP15SavedQuotesList();
+};
+
+function renderAllP15Wave2Panels() {
+  ["A-1", "A-2", "A-3", "A-4"].forEach(renderP15MarketAnchorBar);
+  renderP15SavedQuotesList();
+}
 
 function renderTaiwanSignalBadge(signal) {
   const s = String(signal || "").trim().toLowerCase();
@@ -13530,9 +13834,25 @@ function switchView(viewId) {
   }
   if (viewId === "exec" && typeof renderExecutiveDashboard === "function") renderExecutiveDashboard();
 
+  if (viewId === "calc" && typeof renderAllP15Wave2Panels === "function") {
+    renderP15MarketAnchorBar("A-1");
+    renderP15SavedQuotesList();
+  }
+  if (viewId === "calc-eu" && typeof renderAllP15Wave2Panels === "function") {
+    renderP15MarketAnchorBar("A-2");
+    renderP15SavedQuotesList();
+  }
+  if (viewId === "calc-batch" && typeof renderAllP15Wave2Panels === "function") {
+    renderP15MarketAnchorBar("A-3");
+    renderP15SavedQuotesList();
+  }
   if (viewId === "calc-ddp" && typeof calcEUDDP === "function") {
     calcEUDDP();
     calcEUReverse();
+    if (typeof renderAllP15Wave2Panels === "function") {
+      renderP15MarketAnchorBar("A-4");
+      renderP15SavedQuotesList();
+    }
   }
   if (viewId === "customers") renderCustomers();
   if (viewId === "orders") renderOrdersView();
