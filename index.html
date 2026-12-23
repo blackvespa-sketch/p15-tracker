@@ -1116,6 +1116,8 @@
 
         <!-- 子頁籤 1：👥 客戶動態與名片 -->
         <div id="b1CustPanel" class="space-y-4">
+          <!-- Wave 3：私域客戶情資匯入／匯出工具列與 6 類標準作戰卡疊加層（純本機 localStorage，嚴禁回寫 data/*.json） -->
+          <div id="p15PrivateCustomerPanel" class="space-y-3"></div>
           <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3.5">
             <div class="flex flex-wrap justify-between items-center gap-3">
               <div class="flex flex-wrap items-center gap-2">
@@ -11618,8 +11620,287 @@ function deriveCustomerSensitivityTags(c) {
   return Array.from(tags);
 }
 
+const P15_PRIVATE_CUST_KEY_V1 = "p15_private_customers_v1";
+
+function readP15PrivateCustomers() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(P15_PRIVATE_CUST_KEY_V1) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function writeP15PrivateCustomers(arr) {
+  try {
+    localStorage.setItem(P15_PRIVATE_CUST_KEY_V1, JSON.stringify(Array.isArray(arr) ? arr : []));
+  } catch (e) {}
+}
+
+function normalizeP15PrivateKey(item) {
+  const code = String(item?.code || "").trim().toLowerCase();
+  const name = String(item?.name || "").trim().replace(/\s+/g, " ").toLowerCase();
+  return { code, name };
+}
+
+function formatP15ContactText(contact) {
+  if (!contact) return "";
+  if (typeof contact === "string") return contact.trim();
+  if (typeof contact === "object") {
+    return [contact.name, contact.title, contact.phone, contact.email].filter(Boolean).join("｜");
+  }
+  return String(contact);
+}
+
+function formatP15ListText(val) {
+  if (!val) return "";
+  if (Array.isArray(val)) return val.map(x => String(x || "").trim()).filter(Boolean).join("、");
+  return String(val).trim();
+}
+
+function mergeP15PrivateCustomers(incomingRaw) {
+  const incoming = Array.isArray(incomingRaw) ? incomingRaw : (incomingRaw && typeof incomingRaw === "object" ? [incomingRaw] : []);
+  if (!incoming.length) return { added: 0, updated: 0, skipped: 0, total: readP15PrivateCustomers().length };
+  const store = readP15PrivateCustomers();
+  let added = 0, updated = 0, skipped = 0;
+
+  incoming.forEach(raw => {
+    if (!raw || typeof raw !== "object") { skipped++; return; }
+    const norm = normalizeP15PrivateKey(raw);
+    if (!norm.name && !norm.code) { skipped++; return; }
+
+    const idx = store.findIndex(existing => {
+      const en = normalizeP15PrivateKey(existing);
+      if (norm.code && en.code && norm.code === en.code) return true;
+      if (norm.name && en.name && norm.name === en.name) return true;
+      return false;
+    });
+
+    const normInteractions = (arr) => (Array.isArray(arr) ? arr : []).filter(it => it && typeof it === "object").map(it => ({
+      date: String(it.date || "").trim(),
+      type: String(it.type || "互動").trim(),
+      summary: String(it.summary || "").trim()
+    })).filter(it => it.date || it.summary);
+
+    const dedupeAndSortInteractions = (list) => {
+      const seen = new Set();
+      const out = [];
+      list.forEach(it => {
+        const key = `${it.date}||${it.summary}`.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(it);
+      });
+      return out.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    };
+
+    const normTags = (t) => (Array.isArray(t) ? t : (t ? String(t).split(/[,，、;；]/): [])).map(x => String(x || "").trim()).filter(Boolean);
+
+    if (idx >= 0) {
+      const cur = store[idx];
+      const merged = { ...cur };
+      ["name", "code", "region", "contact", "products", "specs", "competitors", "pain_points", "next_action", "next_due"].forEach(k => {
+        if (raw[k] !== undefined && raw[k] !== null && raw[k] !== "") merged[k] = raw[k];
+      });
+      merged.tags = Array.from(new Set([...normTags(cur.tags), ...normTags(raw.tags)]));
+      merged.interactions = dedupeAndSortInteractions([...normInteractions(cur.interactions), ...normInteractions(raw.interactions)]);
+      merged.updatedAt = new Date().toISOString();
+      store[idx] = merged;
+      updated++;
+    } else {
+      store.unshift({
+        id: `pc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: String(raw.name || raw.code || "").trim(),
+        code: String(raw.code || "").trim(),
+        region: String(raw.region || "").trim(),
+        contact: raw.contact ?? "",
+        products: raw.products ?? "",
+        specs: raw.specs ?? "",
+        competitors: raw.competitors ?? "",
+        pain_points: raw.pain_points ?? "",
+        tags: normTags(raw.tags),
+        interactions: dedupeAndSortInteractions(normInteractions(raw.interactions)),
+        next_action: String(raw.next_action || "").trim(),
+        next_due: String(raw.next_due || "").trim(),
+        updatedAt: new Date().toISOString()
+      });
+      added++;
+    }
+  });
+
+  writeP15PrivateCustomers(store);
+  return { added, updated, skipped, total: store.length };
+}
+
+window.importP15PrivateCustomersFromText = function () {
+  const ta = document.getElementById("p15PrivateJsonInput");
+  if (!ta) return;
+  const txt = ta.value.trim();
+  if (!txt) {
+    alert("請先貼上單一客戶 JSON 物件 {...} 或批次陣列 [...]！");
+    return;
+  }
+  try {
+    const parsed = JSON.parse(txt);
+    const res = mergeP15PrivateCustomers(parsed);
+    ta.value = "";
+    renderP15PrivateCustomerPanel();
+    if (typeof renderS0DualRadars === "function") renderS0DualRadars();
+    if (typeof renderS0ActionCards === "function") renderS0ActionCards();
+    if (typeof showP15Toast === "function") {
+      showP15Toast(`✅ 私域匯入完成：新增 ${res.added} 家、合併 ${res.updated} 家（共 ${res.total} 家）`);
+    }
+  } catch (err) {
+    alert("❌ JSON 格式解析失敗：" + err.message);
+  }
+};
+
+window.handleP15PrivateJsonFiles = function (files) {
+  if (!files || !files.length) return;
+  const file = files[0];
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || ""));
+      const res = mergeP15PrivateCustomers(parsed);
+      renderP15PrivateCustomerPanel();
+      if (typeof renderS0DualRadars === "function") renderS0DualRadars();
+      if (typeof renderS0ActionCards === "function") renderS0ActionCards();
+      if (typeof showP15Toast === "function") {
+        showP15Toast(`✅ 檔案匯入完成：新增 ${res.added} 家、合併 ${res.updated} 家（共 ${res.total} 家）`);
+      }
+    } catch (err) {
+      alert("❌ JSON 檔案解析失敗：" + err.message);
+    }
+  };
+  reader.readAsText(file, "utf-8");
+};
+
+window.exportP15PrivateCustomersJson = function () {
+  const list = readP15PrivateCustomers();
+  if (!list.length) {
+    alert("目前本機尚無私域客戶資料可供匯出。");
+    return;
+  }
+  const blob = new Blob([JSON.stringify(list, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `p15_private_customers_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+};
+
+window.clearP15PrivateCustomers = function () {
+  if (!confirm("確定要清空本機私域客戶疊加層嗎？（不會影響任何公開 data/*.json 客戶資料）")) return;
+  writeP15PrivateCustomers([]);
+  renderP15PrivateCustomerPanel();
+  if (typeof renderS0DualRadars === "function") renderS0DualRadars();
+  if (typeof renderS0ActionCards === "function") renderS0ActionCards();
+};
+
+window.deleteP15PrivateCustomer = function (idx) {
+  const list = readP15PrivateCustomers();
+  if (idx < 0 || idx >= list.length) return;
+  list.splice(idx, 1);
+  writeP15PrivateCustomers(list);
+  renderP15PrivateCustomerPanel();
+  if (typeof renderS0DualRadars === "function") renderS0DualRadars();
+  if (typeof renderS0ActionCards === "function") renderS0ActionCards();
+};
+
+function renderP15PrivateCustomerPanel() {
+  const box = document.getElementById("p15PrivateCustomerPanel");
+  if (!box) return;
+  const list = readP15PrivateCustomers();
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  const cardsHtml = list.length ? `
+    <details class="bg-indigo-50/40 border border-indigo-200 rounded-xl text-xs" open>
+      <summary class="cursor-pointer px-4 py-2.5 font-bold text-indigo-950 flex flex-wrap items-center justify-between gap-2 select-none">
+        <span class="flex flex-wrap items-center gap-2">
+          <span>🔒 本機私域客戶作戰卡（6 類標準欄位）</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-indigo-200 text-indigo-950 font-mono text-[10px]">${list.length} 家</span>
+        </span>
+        <span class="text-[10px] text-indigo-700 font-semibold">僅存瀏覽器 localStorage</span>
+      </summary>
+      <div class="px-4 pb-4 pt-2 border-t border-indigo-200/70 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        ${list.map((c, idx) => {
+          const contactText = formatP15ContactText(c.contact);
+          const productsText = formatP15ListText(c.products);
+          const specsText = formatP15ListText(c.specs);
+          const compText = formatP15ListText(c.competitors);
+          const painText = formatP15ListText(c.pain_points);
+          const tags = Array.isArray(c.tags) ? c.tags : [];
+          const ints = Array.isArray(c.interactions) ? c.interactions : [];
+          const dueDate = String(c.next_due || "").trim().slice(0, 10);
+          const isOverdue = /^\d{4}-\d{2}-\d{2}$/.test(dueDate) && dueDate < todayIso;
+          return `
+            <div class="p-3.5 rounded-xl bg-white border ${isOverdue ? "border-rose-300" : "border-slate-200"} shadow-sm space-y-2 min-w-0 break-words">
+              <div class="flex flex-wrap items-start justify-between gap-1.5 border-b border-slate-100 pb-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-black text-slate-900 text-xs">${escapeHtml(c.name || c.code || "未命名客戶")}</span>
+                    ${c.code ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px]">${escapeHtml(c.code)}</span>` : ""}
+                    <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">私域</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(c.region || "未指定區域")}${contactText ? `｜${escapeHtml(contactText)}` : ""}</div>
+                </div>
+                <button type="button" onclick="deleteP15PrivateCustomer(${idx})" class="px-1.5 py-0.5 rounded text-[10px] text-rose-600 hover:bg-rose-50 border border-rose-200 font-bold shrink-0">刪除</button>
+              </div>
+              ${(productsText || specsText) ? `<div class="text-[11px] text-slate-700"><span class="font-bold text-slate-900">主力鋼種／規格：</span>${escapeHtml([productsText, specsText].filter(Boolean).join("｜"))}</div>` : ""}
+              ${compText ? `<div class="text-[11px] text-slate-700"><span class="font-bold text-slate-900">主要競品：</span>${escapeHtml(compText)}</div>` : ""}
+              ${painText ? `<div class="text-[11px] text-slate-700"><span class="font-bold text-slate-900">關鍵痛點：</span>${escapeHtml(painText)}</div>` : ""}
+              ${tags.length ? `<div class="flex flex-wrap gap-1">${tags.map(t => `<span class="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold">${escapeHtml(t)}</span>`).join("")}</div>` : ""}
+              ${ints.length ? `
+                <details class="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-[10px]">
+                  <summary class="cursor-pointer font-bold text-slate-700 select-none">🕒 互動時間軸（${ints.length} 筆，預設摺疊）</summary>
+                  <div class="mt-1.5 space-y-1 max-h-40 overflow-y-auto">
+                    ${ints.map(it => `<div class="border-l-2 border-indigo-300 pl-2 py-0.5"><span class="font-mono font-bold text-slate-600">${escapeHtml(it.date || "-")}</span> <span class="px-1 py-0.2 rounded bg-white border border-slate-200 text-slate-700 font-bold">${escapeHtml(it.type || "互動")}</span> <span class="text-slate-700">${escapeHtml(it.summary || "")}</span></div>`).join("")}
+                  </div>
+                </details>` : ""}
+              ${(c.next_action || dueDate) ? `
+                <div class="pt-1.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                  <div class="min-w-0 text-slate-800"><span class="font-bold">下次追蹤：</span>${escapeHtml(c.next_action || "-")}</div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${dueDate ? `<span class="font-mono text-[10px] text-slate-500">${escapeHtml(dueDate)}</span>` : ""}
+                    ${isOverdue ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">逾期</span>` : ""}
+                  </div>
+                </div>` : ""}
+            </div>`;
+        }).join("")}
+      </div>
+    </details>` : "";
+
+  box.innerHTML = `
+    <details class="bg-white border border-indigo-200 rounded-xl shadow-sm text-xs">
+      <summary class="cursor-pointer px-4 py-3 font-extrabold text-slate-900 hover:bg-indigo-50/40 rounded-xl select-none flex flex-wrap items-center justify-between gap-2">
+        <span class="flex flex-wrap items-center gap-2 min-w-0">
+          <span>🔒 私域客戶情資匯入（僅存本機）</span>
+          <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-mono text-[10px]">${list.length} 家</span>
+          <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">嚴禁推上公開 GitHub</span>
+        </span>
+        <span class="text-[11px] font-semibold text-indigo-700 whitespace-nowrap">展開匯入／管理 ▾</span>
+      </summary>
+      <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-3">
+        <div class="text-[11px] text-slate-500 leading-relaxed">支援 NotebookLM 或手動整理之單一物件 <code>{...}</code> 或批次陣列 <code>[...]</code>。依 <b>code / name</b>（忽略大小寫與空白）合併，<code>interactions</code> 採<b>只增不覆蓋</b>並依日期＋摘要去重、由新到舊排序。所有資料只寫入瀏覽器 <code>localStorage["p15_private_customers_v1"]</code>。</div>
+        <div ondragover="event.preventDefault()" ondrop="event.preventDefault(); handleP15PrivateJsonFiles(event.dataTransfer.files)" class="border-2 border-dashed border-indigo-300 bg-indigo-50/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-indigo-900">📂 拖曳 <code>.json</code> 檔案至此，或點右側選擇檔案</span>
+          <input type="file" accept=".json,application/json" onchange="handleP15PrivateJsonFiles(this.files); this.value='';" class="text-[11px] max-w-full" />
+        </div>
+        <textarea id="p15PrivateJsonInput" rows="4" placeholder='貼上私域客戶 JSON（單一物件 {...} 或陣列 [...]）' class="w-full border border-slate-300 rounded-xl p-2.5 font-mono text-[11px] bg-slate-50 focus:bg-white"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="importP15PrivateCustomersFromText()" class="px-3.5 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg font-bold shadow-sm">📥 解析並合併匯入</button>
+          <button type="button" onclick="exportP15PrivateCustomersJson()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-semibold">↓ 匯出本機私域備份（.json）</button>
+          <button type="button" onclick="clearP15PrivateCustomers()" class="px-3 py-1.5 bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 rounded-lg font-semibold">清空本機私域疊加層</button>
+        </div>
+      </div>
+    </details>
+    ${cardsHtml}`;
+}
+
 function matchAffectedCustomersForAlert(regionHint, textHint) {
-  const custs = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const pubCusts = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+  const privCusts = typeof readP15PrivateCustomers === "function" ? readP15PrivateCustomers().map(c => ({ ...c, __isPrivate: true })) : [];
+  const custs = [...privCusts, ...pubCusts];
   if (!custs.length) return [];
   const r = String(regionHint || "").toUpperCase();
   const t = String(textHint || "").toUpperCase();
@@ -11628,28 +11909,37 @@ function matchAffectedCustomersForAlert(regionHint, textHint) {
   const needJp = /\bJP\b|日本/.test(`${r} ${t}`);
   const needKr = /\bKR\b|韓國/.test(`${r} ${t}`);
   const needVn = /\bVN\b|越南/.test(`${r} ${t}`);
+  const needCbam = /CBAM|碳費|碳排/.test(`${r} ${t}`);
   const needCr = /\bCR\b|CRC|冷軋/.test(t);
   const needGi = /\bGI\b|HDG|鍍鋅|鍍塗/.test(t);
   const needEg = /\bEG\b|電鍍鋅/.test(t);
   const needEs = /\bES\b|GOES|電磁鋼/.test(t);
   const scored = [];
+  const seenNames = new Set();
   custs.forEach(c => {
     if (!c || !c.name) return;
+    const normName = String(c.name).trim().toLowerCase();
+    if (seenNames.has(normName)) return;
     const typeStr = String(c.type || "");
     if (/市場情報源/.test(typeStr)) return;
     const cReg = `${c.region || ""} ${c.country || ""}`.toUpperCase();
-    const tags = deriveCustomerSensitivityTags(c);
+    const rawTags = Array.isArray(c.tags) ? c.tags.map(x => String(x || "").toUpperCase()) : [];
+    const tags = Array.from(new Set([...deriveCustomerSensitivityTags(c), ...rawTags]));
     let score = 0;
-    if (needEu && (tags.includes("EU_QUOTA") || /歐|英|德|義|法|比|荷|西/.test(cReg))) score += 4;
-    if (needUs && (tags.includes("US_232") || /美|加|墨|北美/.test(cReg))) score += 4;
-    if (needJp && /日/.test(cReg)) score += 3;
-    if (needKr && /韓/.test(cReg)) score += 3;
-    if (needVn && /越/.test(cReg)) score += 3;
+    if (needEu && (tags.includes("EU_QUOTA") || /歐|英|德|義|法|比|荷|西|\bEU\b|\bUK\b/.test(cReg))) score += 4;
+    if (needUs && (tags.includes("US_232") || /美|加|墨|北美|\bUS\b|\bNA\b/.test(cReg))) score += 4;
+    if (needJp && /日|\bJP\b/.test(cReg)) score += 3;
+    if (needKr && /韓|\bKR\b/.test(cReg)) score += 3;
+    if (needVn && /越|\bVN\b/.test(cReg)) score += 3;
+    if (needCbam && tags.includes("CBAM")) score += 3;
     if (needCr && tags.includes("CR")) score += 2;
     if (needGi && tags.includes("GI")) score += 2;
     if (needEg && tags.includes("EG")) score += 2;
     if (needEs && tags.includes("ES")) score += 2;
-    if (score >= 4) scored.push({ name: c.name, tags, score });
+    if (score >= 4) {
+      seenNames.add(normName);
+      scored.push({ name: c.name, tags, score, isPrivate: Boolean(c.__isPrivate) });
+    }
   });
   return scored.sort((a, b) => b.score - a.score);
 }
@@ -11658,7 +11948,7 @@ function renderAffectedCustomersHtml(matches) {
   if (!Array.isArray(matches) || matches.length === 0) return "";
   const top3 = matches.slice(0, 3);
   const rest = matches.slice(3);
-  const chip = (m) => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-800 whitespace-normal break-words">${escapeHtml(m.name)}${m.tags.length ? `<span class="text-[9px] text-slate-500">(${escapeHtml(m.tags.slice(0, 2).join("/"))})</span>` : ""}</span>`;
+  const chip = (m) => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded ${m.isPrivate ? "bg-indigo-50 border-indigo-200 text-indigo-900" : "bg-slate-100 border-slate-200 text-slate-800"} border text-[10px] font-semibold whitespace-normal break-words">${m.isPrivate ? `<span class="px-1 rounded bg-indigo-200 text-indigo-950 text-[9px] font-black">私</span>` : ""}${escapeHtml(m.name)}${m.tags.length ? `<span class="text-[9px] text-slate-500">(${escapeHtml(m.tags.slice(0, 2).join("/"))})</span>` : ""}</span>`;
   return `
     <div class="pt-1.5 mt-1.5 border-t border-slate-200/70 space-y-1 text-[10px] overflow-visible">
       <div class="flex flex-wrap items-center gap-1">
@@ -14239,6 +14529,7 @@ function exportContactsCsv() {
 }
 
 function renderCustomers() {
+  if (typeof renderP15PrivateCustomerPanel === "function") renderP15PrivateCustomerPanel();
   const grid = document.getElementById("customerGrid");
   const countEl = document.getElementById("customerCount");
   if (!grid) return;
