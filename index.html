@@ -699,8 +699,8 @@
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div class="space-y-1">
-                  <div class="flex justify-between"><label class="font-semibold text-slate-300">CBAM (€/MT)</label><span class="text-[10px] text-amber-300">[€10–€45]</span></div>
-                  <input id="ddp-cbam" type="number" value="15" step="1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
+                  <div class="flex justify-between items-center gap-1"><label class="font-semibold text-slate-300">CBAM 預估費 (EUR/MT)</label><span id="ddp-cbam-source-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-900/80 text-amber-200 border border-amber-500/50 whitespace-nowrap">手動預設 (€15)</span></div>
+                  <input id="ddp-cbam" type="number" value="15" step="1" oninput="if(typeof updateA4CbamSourceBadge==='function') updateA4CbamSourceBadge('manual'); calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
                 </div>
                 <div class="space-y-1">
                   <div class="flex justify-between"><label class="font-semibold text-slate-300">利潤/資金 (€)</label><span class="text-[10px] text-slate-400">[€15–€45 / 3%]</span></div>
@@ -761,6 +761,7 @@
                   <span class="text-[10px] text-blue-300 mt-1">USD / MT</span>
                 </div>
               </div>
+              <div id="rev-fob-assumptions" class="mt-3 px-3 py-1.5 rounded-lg bg-white/90 border border-blue-200 text-[11px] text-slate-600 font-mono"></div>
             </div>
 
             <div class="bg-emerald-50/50 p-6 rounded-xl shadow-sm border border-emerald-300 space-y-4">
@@ -1495,6 +1496,10 @@
 
         <!-- 第一區半：P15 主力報價指標卡 (4張大字體重點指標, V6.49-A) -->
         <div id="b3Top4KpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div id="b3NoPublicPriceStrip" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] text-slate-600 flex flex-wrap items-center gap-2">
+            <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[10px]">無公開價</span>
+            <span>EG / ES 無公開標準報價（<code>EG-REF</code> / <code>ES-GOES-REF</code> 缺價，勿以空白誤讀為 0）</span>
+          </div>
 
         <!-- 第二區：週期行情自動彙整（一週結論 ／ 一個月趨勢） -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
@@ -2140,6 +2145,13 @@
       </div>
 
       <!-- AI 多圖拖曳 / 手機拍照辨識區 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-50/80 border border-indigo-200 text-[11px] text-indigo-950">
+        <label class="inline-flex items-center gap-2 font-bold cursor-pointer select-none">
+          <input id="bizCardDualSideToggle" type="checkbox" class="rounded text-indigo-700" />
+          <span>將 2 張照片視為同一張名片正反面（合併辨識為 1 筆聯絡人）</span>
+        </label>
+        <span class="text-slate-500">圖片僅在當次視窗記憶體預覽，不寫入 localStorage</span>
+      </div>
       <div id="bizCardDropZone"
            ondragover="handleBizCardDragOver(event)"
            ondragleave="handleBizCardDragLeave(event)"
@@ -2149,9 +2161,17 @@
         <input id="bizCardImageInput" type="file" accept="image/*" multiple onchange="handleBizCardImageSelect(event)" class="hidden" />
         <div class="text-2xl">📸📇✨</div>
         <div class="text-sm font-extrabold text-indigo-950">將多張名片照片拖曳至此處，或點擊選取／手機拍照上傳（支援一次多張）</div>
-        <div class="text-slate-600">支援 JPG / PNG / WEBP / HEIC，自動壓縮圖檔並呼叫本機 Gemini Key 批次解析正反面聯絡資訊</div>
+        <div class="text-slate-600">支援 JPG / PNG / WEBP，自動壓縮圖檔並呼叫本機 Gemini Key 批次解析正反面聯絡資訊（若為 HEIC 請先轉 JPG/PNG 或截圖）</div>
         <div id="bizCardScanStatus" class="font-bold text-emerald-800 pt-1"></div>
+        <div id="bizCardProgressWrap" class="hidden max-w-md mx-auto pt-1 space-y-1">
+          <div class="w-full h-2.5 bg-indigo-100 rounded-full overflow-hidden border border-indigo-200">
+            <div id="bizCardProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width:0%"></div>
+          </div>
+          <div id="bizCardProgressText" class="text-[10px] font-mono text-indigo-900 font-bold">0%</div>
+        </div>
       </div>
+      <div id="bizCardBannerMsg" class="hidden p-3 rounded-xl border text-xs font-semibold"></div>
+      <div id="bizCardFailedList" class="hidden space-y-2"></div>
 
       <!-- 辨識結果與待入庫清單（可逐筆修改歸屬公司、角色標籤或手動新增） -->
       <div class="space-y-2.5">
@@ -4647,10 +4667,36 @@ function checkA4RangeGuardrails() {
 }
 
 function getLatestB3EuExwEur() {
+  if (typeof window.getCanonicalBenchmark === "function") {
+    return window.getCanonicalBenchmark("EU_CRC_EXW").value;
+  }
   const hist = typeof window.getAllPriceHistory === "function" ? window.getAllPriceHistory() : (window.DB?.priceHistory || []);
-  const euRows = hist.filter(h => h.symbol === "MB-STE-0026" || h.symbol === "STRRE00").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-  if (euRows.length > 0 && Number(euRows[0].valueMt) > 0) return Number(euRows[0].valueMt);
+  const euRows = hist
+    .filter(h => h && (h.symbol === "MB-STE-0026" || h.symbol === "STRRE00" || h.symbol === "EU-N-CRC"))
+    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const val = euRows.length > 0 ? Number(euRows[0].price_mt ?? euRows[0].priceMt ?? euRows[0].valueMt) : NaN;
+  if (Number.isFinite(val) && val > 0) return val;
   return 915;
+}
+
+function updateA4CbamSourceBadge(mode, val) {
+  const badge = document.getElementById("ddp-cbam-source-badge");
+  if (!badge) return;
+  const num = val !== undefined ? Number(val) : numOrDefault("ddp-cbam", 15);
+  const numStr = Number.isFinite(num) ? (Math.round(num * 100) / 100).toString() : "15";
+  if (mode === "table") {
+    badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-emerald-900/90 text-emerald-200 border border-emerald-500/60 whitespace-nowrap";
+    badge.innerText = `已套用試算表 (€${numStr})`;
+  } else if (mode === "b3") {
+    badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-indigo-900/90 text-indigo-200 border border-indigo-400/60 whitespace-nowrap";
+    badge.innerText = `B-3 碳價推估 (€${numStr})`;
+  } else if (mode === "preset") {
+    badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-amber-900/80 text-amber-200 border border-amber-500/50 whitespace-nowrap";
+    badge.innerText = `手動預設 (€${numStr})`;
+  } else {
+    badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-amber-200 border border-amber-400/50 whitespace-nowrap";
+    badge.innerText = `手動預設 (€${numStr})`;
+  }
 }
 
 function setA4QuotaPct(val) {
@@ -4675,6 +4721,7 @@ function applyA4Preset(preset) {
   setVal("ddp-ad-pct", p.ad);
   setVal("ddp-quota-pct", p.quota);
   setVal("ddp-cbam", p.cbam);
+  updateA4CbamSourceBadge("preset", p.cbam);
   setVal("ddp-port", p.port);
   setVal("ddp-clearance", p.clear);
   setVal("ddp-inland", p.inland);
@@ -4697,6 +4744,7 @@ function syncA4FromB3Market() {
   const cbamEst = etsMatch ? Math.max(10, Math.min(45, Math.round(Number(etsMatch[1]) * 0.25))) : 15;
   const cbamEl = document.getElementById("ddp-cbam");
   if (cbamEl) cbamEl.value = String(cbamEst);
+  updateA4CbamSourceBadge("b3", cbamEst);
   const st = document.getElementById("a4B3SyncStatus");
   if (st) st.innerText = `✅ 已帶入 B-3 北歐 EXW €${exw}/MT｜CBAM €${cbamEst}/MT`;
   applyLocalMillToTarget();
@@ -4825,6 +4873,12 @@ function calcEUReverse() {
   const fobHigh5 = Math.ceil(fobSafe / 5) * 5;
   const fobRangeStr = (fobLow5 === fobHigh5) ? `$${fobLow5}` : `$${fobLow5}–$${fobHigh5}`;
   if (document.getElementById("rev-fob-usd")) document.getElementById("rev-fob-usd").innerText = fobRangeStr;
+  const assumEl = document.getElementById("rev-fob-assumptions");
+  if (assumEl) {
+    const exwVal = numOrDefault("ddp-local-mill-price", 915);
+    const discVal = numOrDefault("ddp-import-discount", 40);
+    assumEl.innerText = `當前假設：EXW €${exwVal}｜貼水 €${discVal}｜AD ${totalDutyPct}%｜CBAM €${cbam}｜海運 $${freightUsd}｜利潤 €${marginEur}（註：只報 FOB/CFR，AD/CBAM 買方自理）`;
+  }
 }
 function onCbamYearChange() {
   const yr = document.getElementById("cbam-year")?.value || "2026";
@@ -4879,6 +4933,9 @@ function calcA4CbamCompare() {
   ];
 
   box.innerHTML = `
+    <div class="px-3 py-1.5 rounded-lg bg-indigo-50/80 border border-indigo-200 text-[11px] text-indigo-950 font-mono">
+      單位：<b>EUR/MT</b>（${escapeHtml(yr)} 漸進期 <b>${(phasePct * 100).toFixed(1)}%</b> 試算）｜公式：(排放 − 基準 ${benchmark.toFixed(2)}) × ${(phasePct * 100).toFixed(1)}% × ETS €${etsEur}
+    </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
       <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300">
         <div class="text-[11px] font-bold text-emerald-900">買家採購中鋼 vs 🇨🇳 中國每噸淨省碳費</div>
@@ -4936,7 +4993,8 @@ function calcA4CbamCompare() {
 function applyA4CbamToSandpit() {
   const val = Number(window.__A4_LAST_CSC_CBAM_EUR__ || 0);
   const el = document.getElementById("ddp-cbam");
-  if (el) el.value = String(Math.round(val * 10) / 10);
+  if (el) el.value = String(Math.round(val * 100) / 100);
+  updateA4CbamSourceBadge("table", Math.round(val * 100) / 100);
   calcEUDDP();
   calcEUReverse();
   const st = document.getElementById("a4B3SyncStatus");
@@ -4945,6 +5003,7 @@ function applyA4CbamToSandpit() {
 
 window.onCbamYearChange = onCbamYearChange;
 window.calcA4CbamCompare = calcA4CbamCompare;
+window.updateA4CbamSourceBadge = updateA4CbamSourceBadge;
 window.applyA4CbamToSandpit = applyA4CbamToSandpit;
 window.setA4QuotaPct = setA4QuotaPct;
 window.applyA4Preset = applyA4Preset;
@@ -6726,6 +6785,83 @@ async function resolveAvailableGeminiModel(apiKey) {
   return { preferred, fallbackList: validModels };
 }
 
+// 共用 Gemini generateContent 呼叫（含 AbortController timeout、429/503/網路錯誤重試 1 次與最多 4 模型輪替）
+window.callGeminiGenerateWithFallback = async function (apiKey, requestBody, options = {}) {
+  const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 30000;
+  const retryWaitMs = Number(options.retryWaitMs) >= 0 ? Number(options.retryWaitMs) : 2800;
+  const onStatus = typeof options.onStatus === "function" ? options.onStatus : null;
+  let modelsToTry = [];
+  let attempts = 0;
+
+  try {
+    const resolved = await resolveAvailableGeminiModel(apiKey);
+    const pref = resolved?.preferred || "gemini-2.5-flash";
+    const fallbacks = Array.isArray(resolved?.fallbackList) ? resolved.fallbackList : [];
+    modelsToTry = Array.from(new Set([pref, ...fallbacks])).slice(0, 4);
+  } catch (err) {
+    return { ok: false, data: null, usedModel: "", attempts: 0, error: err?.message || "無法取得可用 Gemini 模型清單" };
+  }
+
+  let lastError = "Gemini API 呼叫失敗";
+  for (let mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
+    const model = modelsToTry[mIdx];
+    for (let attempt = 0; attempt < 2; attempt++) {
+      attempts++;
+      if (onStatus) {
+        onStatus({ stage: attempt === 0 ? (mIdx === 0 ? "calling" : "fallback") : "retry", model, attempt: attempt + 1, waitSec: 0, modelIndex: mIdx + 1, modelTotal: modelsToTry.length });
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      let resp = null;
+      try {
+        resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestBody),
+            signal: controller.signal
+          }
+        );
+      } catch (netErr) {
+        clearTimeout(timer);
+        const isTimeout = netErr?.name === "AbortError";
+        lastError = isTimeout ? `請求逾時（超過 ${Math.round(timeoutMs / 1000)} 秒）` : `網路連線異常：${netErr?.message || netErr}`;
+        if (attempt === 0) {
+          if (onStatus) onStatus({ stage: "wait", model, attempt: 1, waitSec: Math.round(retryWaitMs / 1000), reason: isTimeout ? "逾時" : "網路異常", modelIndex: mIdx + 1, modelTotal: modelsToTry.length });
+          await new Promise(r => setTimeout(r, retryWaitMs));
+          continue;
+        }
+        break;
+      } finally {
+        clearTimeout(timer);
+      }
+
+      if (resp.ok) {
+        const data = await safeReadResponseJson(resp, options.label || "Gemini API");
+        return { ok: true, data, usedModel: model, attempts, error: null };
+      }
+
+      const errTxt = await resp.text().catch(() => "");
+      if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+        const reason = resp.status === 401 || resp.status === 403
+          ? "API Key 無效或無權限"
+          : "請求格式或圖片內容無效";
+        return { ok: false, data: null, usedModel: model, attempts, error: `HTTP ${resp.status}（${reason}）：${errTxt.slice(0, 140)}` };
+      }
+
+      lastError = `HTTP ${resp.status}（${model}）：${errTxt.slice(0, 140)}`;
+      if ((resp.status === 429 || resp.status === 503) && attempt === 0) {
+        if (onStatus) onStatus({ stage: "wait", model, attempt: 1, waitSec: Math.round(retryWaitMs / 1000), reason: `HTTP ${resp.status} 限流／忙碌`, modelIndex: mIdx + 1, modelTotal: modelsToTry.length });
+        await new Promise(r => setTimeout(r, retryWaitMs));
+        continue;
+      }
+      break;
+    }
+  }
+  return { ok: false, data: null, usedModel: modelsToTry[modelsToTry.length - 1] || "", attempts, error: lastError };
+};
+
 async function generateSummaryViaLocalGemini(compactNewsText, reportDate, fileName, sourceTag = "FM") {
   const apiKey = getLocalGeminiApiKey();
   if (!apiKey || !compactNewsText) return null;
@@ -7357,6 +7493,7 @@ function renderPriceTrendChart() {
 
   const CHART_SYMBOL_ALIAS = {
     "US-CRC": "MB-STE-0185",
+    "STRRI00": "MB-STE-0185",
     "CN-EXP-CRC": "MB-STE-0145",
     "EU-N-CRC": "MB-STE-0026",
     "US-HRC": "MB-STE-0184",
@@ -7366,7 +7503,7 @@ function renderPriceTrendChart() {
   };
 
   let filtered = history.filter(h => {
-    const priceVal = h.price_mt ?? h.priceMt;
+    const priceVal = h.price_mt ?? h.priceMt ?? h.valueMt;
     return h.product === currentChartProduct
       && h.currency === curCurr
       && priceVal != null
@@ -7376,7 +7513,7 @@ function renderPriceTrendChart() {
 
   const bySymbol = {};
   filtered.forEach(item => {
-    const priceVal = item.price_mt ?? item.priceMt;
+    const priceVal = item.price_mt ?? item.priceMt ?? item.valueMt;
     if (priceVal == null || Number.isNaN(Number(priceVal))) return;
     const canonicalSym = CHART_SYMBOL_ALIAS[item.symbol] || item.symbol;
     if (!bySymbol[canonicalSym]) {
@@ -7833,12 +7970,101 @@ window.getB3LatestAndPrevBySymbol = function () {
   return result;
 };
 
+// 單一基準價格來源（統一讀 getAllPriceHistory() -> normalizePriceHistoryItem()）
+window.getCanonicalBenchmark = function (kind) {
+  const BENCH_SPECS = {
+    US_CRC:     { priority: ["MB-STE-0185", "STRRI00", "US-CRC"], unit: "USD", fallback: 1808, fallbackDate: "2026-12-10", fallbackSymbol: "MB-STE-0185" },
+    US_IMP_DDP: { priority: ["MB-STE-0181"], unit: "USD", fallback: 1328, fallbackDate: "2026-12-02", fallbackSymbol: "MB-STE-0181" },
+    US_HRC:     { priority: ["MB-STE-0184", "STRRH00", "US-HRC"], unit: "USD", fallback: 1050, fallbackDate: "2026-12-11", fallbackSymbol: "MB-STE-0184" },
+    EU_CRC_EXW: { priority: ["MB-STE-0026", "STRRE00", "EU-N-CRC"], unit: "EUR", fallback: 915, fallbackDate: "2026-12-09", fallbackSymbol: "MB-STE-0026" },
+    EU_HRC_EXW: { priority: ["MB-STE-0028", "STHRE00", "EU-N-HRC-IDX"], unit: "EUR", fallback: 670, fallbackDate: "2026-12-04", fallbackSymbol: "MB-STE-0028" },
+    EU_IMP_CFR: { priority: ["MB-STE-0044"], unit: "EUR", fallback: 725, fallbackDate: "2026-12-02", fallbackSymbol: "MB-STE-0044" }
+  };
+  const spec = BENCH_SPECS[kind];
+  if (!spec) return { value: 0, date: "-", symbol: kind || "-", source: "未知", unit: "USD", isFallback: true, latest: null, prev: null, diff: null, pct: null };
+
+  const hist = typeof getAllPriceHistory === "function" ? getAllPriceHistory() : (window.DB?.priceHistory || []);
+  const priIdx = (sym) => {
+    const idx = spec.priority.indexOf(sym);
+    return idx === -1 ? 999 : idx;
+  };
+  const candidates = hist
+    .filter(h => h && spec.priority.includes(h.symbol) && h.date)
+    .map(h => {
+      const val = Number(h.price_mt ?? h.priceMt ?? h.valueMt);
+      return Number.isFinite(val) && val > 0 ? { ...h, _val: val } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => {
+      const dc = String(b.date || "").localeCompare(String(a.date || ""));
+      if (dc !== 0) return dc;
+      return priIdx(a.symbol) - priIdx(b.symbol);
+    });
+
+  if (candidates.length === 0) {
+    return {
+      value: spec.fallback,
+      date: spec.fallbackDate,
+      symbol: spec.fallbackSymbol,
+      source: "備援基準",
+      unit: spec.unit,
+      isFallback: true,
+      latest: null,
+      prev: null,
+      diff: null,
+      pct: null
+    };
+  }
+
+  const latest = candidates[0];
+  const symMap = window.getB3LatestAndPrevBySymbol();
+  const rec = symMap[latest.symbol] || null;
+  const prev = rec?.prev || candidates.find(c => c.date < latest.date) || null;
+  const prevVal = prev ? Number(prev.price_mt ?? prev.priceMt ?? prev.valueMt ?? 0) : 0;
+  const diff = (prev && prevVal > 0) ? Math.round((latest._val - prevVal) * 10) / 10 : null;
+  const pct = (diff !== null && prevVal > 0) ? Number(((diff / prevVal) * 100).toFixed(2)) : null;
+
+  return {
+    value: latest._val,
+    date: latest.date,
+    symbol: latest.symbol,
+    source: latest.source || (String(latest.symbol).startsWith("MB-STE-") ? "Fastmarkets" : (String(latest.symbol).startsWith("STR") ? "SBB/Platts" : "muse_price_history")),
+    unit: latest.currency || spec.unit,
+    isFallback: false,
+    latest,
+    prev,
+    prevVal,
+    diff,
+    pct
+  };
+};
+
 function formatB3PrevLine(rec, symChar) {
   if (!rec || !rec.prev) return rec?.latest?.rawPrice ? `${rec.latest.date}｜${rec.latest.rawPrice}` : "尚無前期比較資料";
   const mmdd = String(rec.prev.date || "").slice(5);
   const sign = rec.diff > 0 ? "+" : "";
   const diffStr = rec.diff !== null ? `（${sign}${symChar}${rec.diff} / ${sign}${rec.pct}%）` : "";
   return `前期 ${mmdd}：${symChar}${Number(rec.prevVal).toLocaleString()}${diffStr}`;
+}
+
+function getB3FreshnessBadgeHtml(dateStr, status) {
+  if (status === "no_public_price") {
+    return `<span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold whitespace-nowrap">無公開價</span>`;
+  }
+  const m = String(dateStr || "").match(/\d{4}-\d{2}-\d{2}/);
+  if (!m) return "";
+  const refMs = Date.parse(`${m[0]}T00:00:00`);
+  if (!Number.isFinite(refMs)) return "";
+  const now = new Date();
+  const todayMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.floor((todayMs - refMs) / 86400000);
+  if (days > 14) {
+    return `<span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-bold whitespace-nowrap">⚠ 逾 ${days} 天</span>`;
+  }
+  if (days > 7) {
+    return `<span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold whitespace-nowrap">⚠ 逾 ${days} 天</span>`;
+  }
+  return "";
 }
 
 function renderB3Top4KpiCards() {
@@ -7854,34 +8080,35 @@ function renderB3Top4KpiCards() {
     return null;
   };
   const fx = (typeof window.numOrDefault === "function" ? window.numOrDefault("ddp-fx", 1.07) : 1.07) || 1.07;
-  const usCrcRec = pickRec(["MB-STE-0185", "STRR100"]);
-  const euCrcRec = pickRec(["MB-STE-0026", "STRRE00"]);
-  const usHrcRec = pickRec(["MB-STE-0184", "STRRH00"]);
-  const euHrcRec = pickRec(["MB-STE-0028", "STHRE00"]);
-  const usImpRec = pickRec(["MB-STE-0181"]);
-  const euImpRec = pickRec(["MB-STE-0044"]);
+  const usCrcB = window.getCanonicalBenchmark("US_CRC");
+  const euCrcB = window.getCanonicalBenchmark("EU_CRC_EXW");
+  const usHrcB = window.getCanonicalBenchmark("US_HRC");
+  const euHrcB = window.getCanonicalBenchmark("EU_HRC_EXW");
+  const usImpB = window.getCanonicalBenchmark("US_IMP_DDP");
+  const euImpB = window.getCanonicalBenchmark("EU_IMP_CFR");
 
-  const usCrc = usCrcRec?.latestVal || 1808;
-  const euCrcEur = euCrcRec?.latestVal || 920;
-  const euCrcDate = euCrcRec?.latest?.date || maxDate || "-";
+  const usCrc = usCrcB.value;
+  const euCrcEur = euCrcB.value;
+  const euCrcDate = euCrcB.date || maxDate || "-";
   const euCrcUsd = Math.round(euCrcEur * fx);
-  const usHrc = usHrcRec?.latestVal || 1050;
-  const euHrcEur = euHrcRec?.latestVal || 670;
+  const usHrc = usHrcB.value;
+  const euHrcEur = euHrcB.value;
   const usSpread = Math.round(usCrc - usHrc);
   const euSpreadEur = Math.round(euCrcEur - euHrcEur);
-  const usImpSpread = Math.round(usCrc - (usImpRec?.latestVal || 1328));
-  const euImpSpread = Math.round(euCrcEur - (euImpRec?.latestVal || 725));
+  const usImpSpread = Math.round(usCrc - usImpB.value);
+  const euImpSpread = Math.round(euCrcEur - euImpB.value);
+  const fmtSrcTag = (b) => b.isFallback ? `${b.symbol} / ${b.date}｜備援基準` : `${b.symbol} / ${b.date}`;
 
   grid.innerHTML = `
     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
-      <div class="text-[11px] font-bold text-slate-500">🇺🇸 美國 CRC 主力指標 (${escapeHtml(usCrcRec?.latest?.date || maxDate || "-")})</div>
+      <div class="text-[11px] font-bold text-slate-500">🇺🇸 美國 CRC 主力指標 (${escapeHtml(fmtSrcTag(usCrcB))})${getB3FreshnessBadgeHtml(usCrcB.date)}</div>
       <div class="text-2xl font-black text-blue-950 font-mono">$${Number(usCrc).toLocaleString()} <span class="text-xs font-normal text-slate-500">USD/MT</span></div>
-      <div class="text-[11px] text-slate-500 truncate">${escapeHtml(formatB3PrevLine(usCrcRec, "$"))}</div>
+      <div class="text-[11px] text-slate-500 truncate">${escapeHtml(usCrcB.isFallback ? `⚠️ 備援基準 (${usCrcB.date})` : formatB3PrevLine(usCrcB, "$"))}</div>
     </div>
     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
-      <div class="text-[11px] font-bold text-slate-500">🇪🇺 北歐 CRC 主力指標 (${escapeHtml(euCrcDate)})</div>
+      <div class="text-[11px] font-bold text-slate-500">🇪🇺 北歐 CRC 主力指標 (${escapeHtml(fmtSrcTag(euCrcB))})${getB3FreshnessBadgeHtml(euCrcB.date)}</div>
       <div class="text-2xl font-black text-emerald-900 font-mono">€${Number(euCrcEur).toLocaleString()} <span class="text-xs font-normal text-slate-500">EUR/MT</span></div>
-      <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(formatB3PrevLine(euCrcRec, "€"))}｜約 $${euCrcUsd.toLocaleString()}</div>
+      <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(euCrcB.isFallback ? `⚠️ 備援基準 (${euCrcDate})` : formatB3PrevLine(euCrcB, "€"))}｜約 $${euCrcUsd.toLocaleString()}</div>
     </div>
     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
       <div class="text-[11px] font-bold text-slate-500">⚖️ 美歐冷熱軋價差 (CR–HR Spread)</div>
@@ -7891,7 +8118,7 @@ function renderB3Top4KpiCards() {
     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
       <div class="text-[11px] font-bold text-slate-500">🚢 美歐本土 vs 進口套利價差</div>
       <div class="text-xl font-black text-amber-900 font-mono">US +$${usImpSpread.toLocaleString()} <span class="text-xs font-normal text-slate-400">|</span> EU +€${euImpSpread.toLocaleString()}</div>
-      <div class="text-[11px] text-slate-500">本土鋼廠出廠價 − 進口到岸報價（基準日：${escapeHtml(maxDate || "-")}）</div>
+      <div class="text-[11px] text-slate-500">${escapeHtml(usCrcB.symbol)}/${escapeHtml(usCrcB.date)} − ${escapeHtml(usImpB.symbol)}/${escapeHtml(usImpB.date)}${getB3FreshnessBadgeHtml(usImpB.date)}</div>
     </div>
   `;
 }
@@ -7914,10 +8141,16 @@ function renderMarketSummaries() {
   const prevVal = selectEl.value;
   selectEl.innerHTML = summaries.map((s) => {
     const rawSrc = String(s.source || "FM");
-    const shortSrc = /gemini/i.test(rawSrc) ? "Gemini"
-      : (/sbb|platts/i.test(rawSrc) ? "SBB"
-      : (/pptx/i.test(rawSrc) ? "PPTX"
-      : (/自動萃取|offline/i.test(rawSrc) ? "草稿" : "FM")));
+    const hasGemini = /gemini/i.test(rawSrc);
+    let baseSrc = "";
+    if (/fastmarkets|\bfm\b/i.test(rawSrc)) baseSrc = "FM";
+    else if (/sbb|platts/i.test(rawSrc)) baseSrc = "SBB";
+    else if (/steelorbis|\bsmu\b/i.test(rawSrc)) baseSrc = "SteelOrbis/SMU";
+    else if (/pptx/i.test(rawSrc)) baseSrc = "PPTX";
+    else if (/自動萃取|offline/i.test(rawSrc)) baseSrc = "草稿";
+    const shortSrc = baseSrc
+      ? (hasGemini && (baseSrc === "FM" || baseSrc === "SBB" || baseSrc === "SteelOrbis/SMU") ? `${baseSrc}·Gemini` : baseSrc)
+      : (hasGemini ? "Gemini" : "FM");
     return `<option value="${escapeHtml(s.date)}">${escapeHtml(s.date)}（${shortSrc}）</option>`;
   }).join("");
   if (prevVal && summaries.some(s => s.date === prevVal)) {
@@ -8354,7 +8587,7 @@ const B3_REGION_PRIORITY_LIST = [
   { id: "UK",  label: "🇬🇧 英國", rank: 3, match: r => (r.region || "").includes("英") || (r.country || "").includes("英") },
   { id: "CA",  label: "🇨🇦 加拿大", rank: 4, match: r => (r.country || "").includes("加") },
   { id: "SA",  label: "🇧🇷 中南美/巴西", rank: 5, match: r => (r.region || "").includes("中南美") || (r.country || "").includes("巴") || (r.country || "").includes("南美") },
-  { id: "KR",  label: "🇰🇷 韓國", rank: 6, match: r => (r.region || "").includes("韓") || (r.country || "").includes("韓") },
+  { id: "KR",  label: "🇰🇷 韓國", rank: 6, match: r => (r.region || "").includes("韓") || (r.country || "").includes("韓") || /posco|現代製鐵|hyundai\s*steel|kg\s*steel/i.test(`${r.mill || ""} ${r.label || ""} ${r.title || ""} ${r.note || ""}`) },
   { id: "OTH", label: "🌏 中國/亞洲/其他", rank: 7, match: r => !["美", "歐", "德", "比", "英", "加", "巴", "南美", "韓"].some(k => `${r.region || ""}${r.country || ""}`.includes(k)) }
 ];
 
@@ -8422,7 +8655,7 @@ function updateMarketDateBadge() {
   const localMeta = JSON.parse(localStorage.getItem("p15_market_meta") || "null");
   const dbSource = localMeta?.source || window.DB?.marketSource || "data/db.json 線上資料庫";
   const histCount = getAllPriceHistory().length;
-  badgeEl.innerText = `📅 目前最新基準日：${maxDate}（歷史庫已累積 ${histCount} 筆｜${dbSource}）`;
+  badgeEl.innerHTML = `📅 目前最新基準日：${escapeHtml(maxDate)}${getB3FreshnessBadgeHtml(maxDate)}（歷史庫已累積 ${histCount} 筆｜${escapeHtml(dbSource)}）`;
 }
 
 function toggleB3CoreFlatOnly() {
@@ -8489,17 +8722,23 @@ function renderMarketPrices() {
   if (currentMarketTableMode === "HISTORY") {
     const hist = getAllPriceHistory().slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     baseRows = hist.map(h => {
-      const pv = h.price_mt ?? h.priceMt;
+      const pv = h.price_mt ?? h.priceMt ?? h.valueMt;
       const rawUnitStr = h.rawUnit ? ` (${h.rawUnit})` : "";
       const priceStr = h.rawPrice !== undefined && h.rawPrice !== null && h.rawPrice !== ""
         ? `${h.rawPrice}${rawUnitStr}${pv != null ? ` → $${Number(pv).toLocaleString()}/MT` : ""}`
         : (pv != null ? `${h.currency === "EUR" ? "€" : "$"}${Number(pv).toLocaleString()}/MT` : "-");
+      const symStr = String(h.symbol || "");
+      const roleTag = symStr === "KR-IMP-CRC"
+        ? " 【銷售市場】"
+        : (symStr === "KR-POSCO-HRC" ? " 【競品鋼廠參考】" : "");
       return {
         region: h.region || "其他",
         country: h.country || "-",
-        mill: h.label || h.symbol || "-",
+        mill: `${h.label || h.symbol || "-"}${roleTag}`,
         product: h.rawProduct || h.product || "-",
         price: priceStr,
+        status: h.status || (pv == null && (symStr === "EG-REF" || symStr === "ES-GOES-REF") ? "no_public_price" : ""),
+        date: h.date || "",
         note: `[${h.date}] ${h.change ?? h.source ?? ""}`
       };
     });
@@ -8610,16 +8849,17 @@ function renderMarketPrices() {
       const absStr = numStr.replace(/^[+-]/, "");
       return `漲跌 ${sign}${curr}${absStr}${unit}`;
     });
+    const freshBadge = getB3FreshnessBadgeHtml(item?.date || s, item?.status);
     if (/漲跌\s*0(?:\/|\b|\s)|\(0\.00%\)|持平/.test(s)) {
-      return `<span class="text-slate-400">${escapeHtml(s)}</span>`;
+      return `<span class="text-slate-400">${escapeHtml(s)}</span>${freshBadge}`;
     }
     if (/漲跌\s*-|-\d+\.\d+%/.test(s)) {
-      return `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">${escapeHtml(s)}</span>`;
+      return `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">${escapeHtml(s)}</span>${freshBadge}`;
     }
     if (/漲跌\s*[+1-9]|\+\d+\.\d+%/.test(s)) {
-      return `<span class="inline-block px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 font-semibold">${escapeHtml(s)}</span>`;
+      return `<span class="inline-block px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 font-semibold">${escapeHtml(s)}</span>${freshBadge}`;
     }
-    return escapeHtml(s);
+    return `${escapeHtml(s)}${freshBadge}`;
   };
 
   let lastGroup = "";
@@ -8697,7 +8937,7 @@ function parsePlattsSbbPage1Snapshot(page1Text, reportDate) {
 
   const sbbCatalog = [
     { code: "STRRE00", region: "歐洲", country: "北歐", product: "CR", label: "Platts SBB Northern Europe CRC ex-works (STRRE00)" },
-    { code: "STRR100", region: "北美", country: "美國", product: "CR", label: "Platts SBB US Midwest CRC ex-works (STRR100)" },
+    { code: "STRRI00", region: "北美", country: "美國", product: "CR", label: "Platts SBB US Midwest CRC ex-works (STRRI00)" },
     { code: "STRRH00", region: "北美", country: "美國", product: "HR", label: "Platts SBB US Midwest HRC ex-works (STRRH00)" },
     { code: "STHRE00", region: "歐洲", country: "北歐", product: "HR", label: "Platts SBB Northern Europe HRC ex-works (STHRE00)" }
   ];
@@ -9001,7 +9241,7 @@ async function handleFastmarketsPdfUpload(event) {
 
     const page1Text = pagesTextArray[0] || "";
     const fullProbe = (fname + " " + page1Text).toUpperCase();
-    const isSbbPdf = fullProbe.includes("SBB") || fullProbe.includes("PLATTS") || fullProbe.includes("STRRE00") || fullProbe.includes("STRR100") || fullProbe.includes("STEEL BUSINESS BRIEFING");
+    const isSbbPdf = fullProbe.includes("SBB") || fullProbe.includes("PLATTS") || fullProbe.includes("STRRE00") || fullProbe.includes("STRRI00") || fullProbe.includes("STEEL BUSINESS BRIEFING");
     const sourceTag = isSbbPdf ? "SBB" : "FM";
     const reportDate = extractReportDateFromFileOrText(file.name, page1Text);
     const prevMaxDate = getLatestMarketAssessmentDate();
@@ -9935,7 +10175,8 @@ window.runC1QuickAiNote = async function () {
   if (apiKey) {
     try {
       if (statusEl) statusEl.innerText = "🤖 AI 解析歸戶中...";
-      const model = typeof resolveAvailableGeminiModel === "function" ? await resolveAvailableGeminiModel(apiKey) : "gemini-2.5-flash";
+      const resolvedModel = typeof resolveAvailableGeminiModel === "function" ? await resolveAvailableGeminiModel(apiKey) : { preferred: "gemini-2.5-flash" };
+      const model = (typeof resolvedModel === "string" ? resolvedModel : resolvedModel?.preferred) || "gemini-2.5-flash";
       const prompt = `你是中鋼/中貿 P15 冷軋外銷助理，請將以下拜訪/通話隨手筆記拆解為純 JSON 物件（不要 Markdown）：\n{"customerName":"客戶公司名","region":"北美/歐洲/英國/中南美/韓國","country":"國家名","demandLine":"① 採購與規格需求(一行)","competitorLine":"② 對手與價格態度(一行)","nextAction":"③ 下一步待辦(一行)","dueDate":"YYYY-MM-DD","summary":"精簡摘要"}\n筆記內容：\n${rawText}`;
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: "POST",
@@ -10703,9 +10944,12 @@ function renderS0NetBackCompass() {
         ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 font-extrabold text-[10px] whitespace-nowrap">🟡 邊緣</span>`
         : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 font-extrabold text-[10px] whitespace-nowrap">🔴 倒掛</span>`);
 
+    const euAssumNote = r.id === "EU"
+      ? `<div class="text-[10px] text-slate-500 font-mono mt-0.5">當前假設：EXW €${r.localPrice}${r.exwAutoNote ? `（${escapeHtml(r.exwAutoNote)}）` : ""}｜貼水 €${r.buyerDiscount}｜AD ${r.tariffPct}%｜CBAM €72｜海運 $${r.freightUsd}｜利潤 $5（僅報 FOB/CFR，AD/CBAM 買方自理）</div>`
+      : "";
     return `
       <tr class="hover:bg-blue-50/40">
-        <td class="py-2 px-2.5 font-extrabold text-slate-900 whitespace-nowrap text-[11px]">${escapeHtml(r.market)}</td>
+        <td class="py-2 px-2.5 font-extrabold text-slate-900 text-[11px]">${escapeHtml(r.market)}${euAssumNote}</td>
         <td class="py-2 px-2.5 text-right whitespace-nowrap">
           <span class="text-slate-400 mr-0.5">${currSym}</span>
           <input type="number" value="${r.localPrice}" step="5" oninput="updateS0NetBackField('${r.id}', 'localPrice', this.value)" class="w-14 text-right font-mono font-bold border border-amber-300 bg-amber-50/60 rounded px-1 py-0.5 text-[11px]" />
@@ -11090,13 +11334,18 @@ function renderS0MonitorPanel() {
     const qData = (window.DB?.quotas?.[0]?.rows) || [];
     box.innerHTML = `
       <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-        ${qData.map((r, i) => `
-          <div class="p-3 rounded-xl border ${i === 3 ? "bg-rose-50 border-rose-300" : "bg-slate-50 border-slate-200"}">
+        ${qData.map((r, i) => {
+          const isNeg = String(r.remain || r.quota || "").trim().startsWith("-");
+          const negTag = isNeg
+            ? (String(r.cat || "").includes("結算") ? "結算仍短缺" : "額度已透支／超用")
+            : "";
+          return `
+          <div class="p-3 rounded-xl border ${isNeg || i === 3 ? "bg-rose-50 border-rose-300" : "bg-slate-50 border-slate-200"}">
             <div class="text-[11px] font-bold text-slate-600">${escapeHtml(r.cat || "")}｜${escapeHtml(r.name || "")}</div>
-            <div class="text-lg font-black ${i === 3 ? "text-rose-900" : "text-blue-950"} mt-0.5">${escapeHtml(r.remain || r.quota || "-")}</div>
+            <div class="text-lg font-black ${isNeg || i === 3 ? "text-rose-900" : "text-blue-950"} mt-0.5">${escapeHtml(r.remain || r.quota || "-")}${negTag ? ` <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-200 text-rose-950 font-bold align-middle">${negTag}</span>` : ""}</div>
             <div class="text-[11px] text-slate-500 mt-0.5">核配：${escapeHtml(r.quota || "-")}｜已用：${escapeHtml(r.used || "-")}</div>
-          </div>
-        `).join("")}
+          </div>`;
+        }).join("")}
       </div>
       <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 flex flex-wrap justify-between items-center gap-2">
         <div class="space-y-0.5">
@@ -11657,14 +11906,21 @@ function formatP15ListText(val) {
 }
 
 function mergeP15PrivateCustomers(incomingRaw) {
-  const incoming = Array.isArray(incomingRaw) ? incomingRaw : (incomingRaw && typeof incomingRaw === "object" ? [incomingRaw] : []);
+  let normalizedInput = incomingRaw;
+  if (incomingRaw && typeof incomingRaw === "object" && !Array.isArray(incomingRaw) && Array.isArray(incomingRaw.customers)) {
+    normalizedInput = incomingRaw.customers;
+  }
+  const incoming = Array.isArray(normalizedInput)
+    ? normalizedInput
+    : (normalizedInput && typeof normalizedInput === "object" ? [normalizedInput] : []);
   if (!incoming.length) return { added: 0, updated: 0, skipped: 0, total: readP15PrivateCustomers().length };
   const store = readP15PrivateCustomers();
   let added = 0, updated = 0, skipped = 0;
 
   incoming.forEach(raw => {
     if (!raw || typeof raw !== "object") { skipped++; return; }
-    const norm = normalizeP15PrivateKey(raw);
+    const resolvedName = String(raw.name || raw.companyZh || raw.companyEn || "").trim();
+    const norm = normalizeP15PrivateKey({ code: raw.code, name: resolvedName });
     if (!norm.name && !norm.code) { skipped++; return; }
 
     const idx = store.findIndex(existing => {
@@ -11697,9 +11953,11 @@ function mergeP15PrivateCustomers(incomingRaw) {
     if (idx >= 0) {
       const cur = store[idx];
       const merged = { ...cur };
-      ["name", "code", "region", "contact", "products", "specs", "competitors", "pain_points", "next_action", "next_due"].forEach(k => {
+      ["name", "code", "region", "contact", "products", "specs", "competitors", "pain_points", "next_action", "next_due", "companyZh", "companyEn"].forEach(k => {
         if (raw[k] !== undefined && raw[k] !== null && raw[k] !== "") merged[k] = raw[k];
       });
+      if (!merged.name && resolvedName) merged.name = resolvedName;
+      if (Array.isArray(raw.contacts) && raw.contacts.length > 0) merged.contacts = raw.contacts;
       merged.tags = Array.from(new Set([...normTags(cur.tags), ...normTags(raw.tags)]));
       merged.interactions = dedupeAndSortInteractions([...normInteractions(cur.interactions), ...normInteractions(raw.interactions)]);
       merged.updatedAt = new Date().toISOString();
@@ -11708,8 +11966,11 @@ function mergeP15PrivateCustomers(incomingRaw) {
     } else {
       store.unshift({
         id: `pc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        name: String(raw.name || raw.code || "").trim(),
+        name: String(resolvedName || raw.code || "").trim(),
         code: String(raw.code || "").trim(),
+        ...(raw.companyZh ? { companyZh: raw.companyZh } : {}),
+        ...(raw.companyEn ? { companyEn: raw.companyEn } : {}),
+        ...(Array.isArray(raw.contacts) ? { contacts: raw.contacts } : {}),
         region: String(raw.region || "").trim(),
         contact: raw.contact ?? "",
         products: raw.products ?? "",
@@ -11881,7 +12142,8 @@ function renderP15PrivateCustomerPanel() {
         <span class="text-[11px] font-semibold text-indigo-700 whitespace-nowrap">展開匯入／管理 ▾</span>
       </summary>
       <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-3">
-        <div class="text-[11px] text-slate-500 leading-relaxed">支援 NotebookLM 或手動整理之單一物件 <code>{...}</code> 或批次陣列 <code>[...]</code>。依 <b>code / name</b>（忽略大小寫與空白）合併，<code>interactions</code> 採<b>只增不覆蓋</b>並依日期＋摘要去重、由新到舊排序。所有資料只寫入瀏覽器 <code>localStorage["p15_private_customers_v1"]</code>。</div>
+        <div class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 font-semibold">此區僅吃 JSON 檔或貼上 JSON（支援單筆、陣列，或 <code>{ meta, customers }</code>）；若要上傳名片照片，請點下方「三步名片歸戶精靈」。</div>
+        <div class="text-[11px] text-slate-500 leading-relaxed">支援 NotebookLM 或手動整理之單一物件 <code>{...}</code>、批次陣列 <code>[...]</code> 或統一格式 <code>{ meta, customers }</code>。依 <b>code / name</b>（含 <code>companyZh || companyEn</code>，忽略大小寫與空白）合併，<code>interactions</code> 採<b>只增不覆蓋</b>並依日期＋摘要去重、由新到舊排序。所有資料只寫入瀏覽器 <code>localStorage["p15_private_customers_v1"]</code>。</div>
         <div ondragover="event.preventDefault()" ondrop="event.preventDefault(); handleP15PrivateJsonFiles(event.dataTransfer.files)" class="border-2 border-dashed border-indigo-300 bg-indigo-50/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
           <span class="text-[11px] font-bold text-indigo-900">📂 拖曳 <code>.json</code> 檔案至此，或點右側選擇檔案</span>
           <input type="file" accept=".json,application/json" onchange="handleP15PrivateJsonFiles(this.files); this.value='';" class="text-[11px] max-w-full" />
@@ -13586,13 +13848,18 @@ function renderS0CockpitIntelligenceRow() {
 
   const sums = typeof window.getAllMarketSummaries === "function" ? window.getAllMarketSummaries() : (window.DB?.marketSummaries || []);
   const latestSum = sums[0] || {};
-  const symMap = typeof window.getB3LatestAndPrevBySymbol === "function" ? window.getB3LatestAndPrevBySymbol() : {};
-  const usCr = symMap["MB-STE-0185"]?.latestVal || 1808;
-  const usHr = symMap["MB-STE-0184"]?.latestVal || 1050;
-  const usImp = symMap["MB-STE-0181"]?.latestVal || 1328;
-  const euCr = symMap["MB-STE-0026"]?.latestVal || 920;
-  const euHr = symMap["MB-STE-0028"]?.latestVal || 670;
-  const euImp = symMap["MB-STE-0044"]?.latestVal || 725;
+  const usCrB = window.getCanonicalBenchmark("US_CRC");
+  const usHrB = window.getCanonicalBenchmark("US_HRC");
+  const usImpB = window.getCanonicalBenchmark("US_IMP_DDP");
+  const euCrB = window.getCanonicalBenchmark("EU_CRC_EXW");
+  const euHrB = window.getCanonicalBenchmark("EU_HRC_EXW");
+  const euImpB = window.getCanonicalBenchmark("EU_IMP_CFR");
+  const usCr = usCrB.value;
+  const usHr = usHrB.value;
+  const usImp = usImpB.value;
+  const euCr = euCrB.value;
+  const euHr = euHrB.value;
+  const euImp = euImpB.value;
   const usArb = Math.round(usCr - usImp);
   const euArb = Math.round(euCr - euImp);
 
@@ -13629,6 +13896,7 @@ function renderS0CockpitIntelligenceRow() {
         <div class="p-2.5 rounded-xl bg-blue-50/60 border border-blue-200">
           <div class="text-[10px] text-blue-800 font-bold">⚖️ 美歐本土 vs 進口套利價差</div>
           <div class="font-mono font-black text-blue-950 mt-0.5">US +$${usArb}/MT ｜ EU +€${euArb}/MT</div>
+          <div class="text-[10px] text-slate-500 font-mono mt-0.5">${escapeHtml(usCrB.symbol)}/${escapeHtml(usCrB.date)}${usCrB.isFallback ? " (備援基準)" : ""} − ${escapeHtml(usImpB.symbol)}/${escapeHtml(usImpB.date)}</div>
         </div>
         <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200">
           <div class="text-[10px] text-stone-700 font-bold">⛏️ 原料籃 (1.6鐵+0.7煤)</div>
@@ -13769,8 +14037,15 @@ function updateHeaderSyncStatusBadge() {
   const museDate = liveDate || cachedFresh?.date || "-";
   const museTime = liveTime || cachedFresh?.time || "";
   const publicLabel = `${museDate}${museTime ? ` ${museTime}` : ""}`;
+  const draftRaw = localStorage.getItem("p15_db_draft");
+  let draftObj = null;
+  if (draftRaw) {
+    try { draftObj = JSON.parse(draftRaw); } catch (e) {}
+  }
+  const hasDraft = Boolean(draftRaw);
+  const manualFromDraft = Boolean(draftObj?.orderSummary?.updatedAt || draftObj?.marketUpdatedAt || draftObj?.c54WeeklyDate);
   const manualDate = window.DB?.orderSummary?.updatedAt || window.DB?.marketUpdatedAt || window.DB?.c54WeeklyDate || "-";
-  const hasDraft = Boolean(localStorage.getItem("p15_db_draft"));
+  const manualSrcLabel = manualFromDraft ? "(本機草稿)" : "(公開庫)";
   const isMobileRo = window.innerWidth < 768 && !window.__P15_MOBILE_EDIT_UNLOCKED__;
   const localLabel = hasDraft
     ? `<button type="button" onclick="document.getElementById('publishBar')?.classList.toggle('hidden')" class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-300/60 text-amber-200 hover:bg-amber-500/30 font-bold cursor-pointer" title="點擊展開/收合草稿操作面板">💻 有未存草稿</button>`
@@ -13778,7 +14053,7 @@ function updateHeaderSyncStatusBadge() {
   const mobileBadge = isMobileRo
     ? `<button type="button" onclick="window.__P15_MOBILE_EDIT_UNLOCKED__=true; updateHeaderSyncStatusBadge();" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] text-amber-200">📱 手機唯讀</button>`
     : "";
-  el.innerHTML = `<span>📡 公開情報：${escapeHtml(publicLabel)}</span><span>｜</span><span>✍️ 手動基準：${escapeHtml(String(manualDate).slice(0, 10))}</span>${localLabel ? `<span>｜</span>${localLabel}` : ""}${mobileBadge ? `<span>｜</span>${mobileBadge}` : ""}`;
+  el.innerHTML = `<span>📡 公開情報：${escapeHtml(publicLabel)}</span><span>｜</span><span>✍️ 手動基準：${escapeHtml(String(manualDate).slice(0, 10))} ${manualSrcLabel}</span>${localLabel ? `<span>｜</span>${localLabel}` : ""}${mobileBadge ? `<span>｜</span>${mobileBadge}` : ""}`;
 }
 
 function openSyncConflictModal(cloudTs, draftTs) {
@@ -14039,6 +14314,33 @@ async function loadMuseIntelData() {
     }
     if (histRes.status === "fulfilled" && histRes.value && typeof histRes.value === "object") {
       window.__MUSE_PRICE_HISTORY__ = histRes.value;
+    }
+
+    if (!window.__P15_EU_EXW_AUTO_SYNCED__ && typeof window.getCanonicalBenchmark === "function") {
+      const eu = window.getCanonicalBenchmark("EU_CRC_EXW");
+      if (eu && !eu.isFallback && Number(eu.value) > 0) {
+        window.__P15_EU_EXW_AUTO_SYNCED__ = true;
+        const autoNote = `自動帶入 ${eu.symbol} ${eu.date}`;
+        // 1) S-0 Net-Back 歐洲列：只更新 EXW 基價
+        const euRow = Array.isArray(window.__S0_NETBACK_ROWS__)
+          ? window.__S0_NETBACK_ROWS__.find(r => r.id === "EU")
+          : null;
+        if (euRow && Number(euRow.localPrice) === 915) {
+          euRow.localPrice = Number(eu.value);
+          euRow.exwAutoNote = autoNote;
+        }
+        if (typeof renderS0NetBackCompass === "function") renderS0NetBackCompass();
+        // 2) A-4 逆推 FOB：只更新 #ddp-local-mill-price（若仍為靜態預設 915）
+        const millEl = document.getElementById("ddp-local-mill-price");
+        if (millEl && Number(millEl.value) === 915) {
+          millEl.value = String(eu.value);
+          if (typeof applyLocalMillToTarget === "function") applyLocalMillToTarget();
+          const stEl = document.getElementById("a4B3SyncStatus");
+          if (stEl && !stEl.innerText.trim()) {
+            stEl.innerText = `ℹ️ ${autoNote}（EXW €${eu.value}/MT）`;
+          }
+        }
+      }
     }
 
     if (typeof updateHeaderSyncStatusBadge === "function") updateHeaderSyncStatusBadge();
@@ -14721,6 +15023,13 @@ function renderCustomers() {
     const summaryText = (c.latestSummary || (latest && latest.summary) || "尚無近期動態摘要，點擊展開 360° 戰情抽屜").trim();
     const dateStr = (c.visitDate || (latest && latest.date) || "未紀錄").trim();
     const overdueTag = daysSince > 60 && daysSince < 9000 ? `<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">逾${daysSince}天</span>` : "";
+    const todayIsoCard = new Date().toISOString().slice(0, 10);
+    const nextPlanned = logs
+      .filter(l => l && (l.type === "planned" || (l.date && String(l.date).slice(0, 10) > todayIsoCard)) && /^\d{4}-\d{2}-\d{2}/.test(String(l.date || "")))
+      .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")))[0] || null;
+    const nextMeetBadge = nextPlanned
+      ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 border border-indigo-200 text-[10px] font-bold shrink-0">📅 ${escapeHtml(String(nextPlanned.date).slice(5, 10).replace("-", "/"))} 見面</span>`
+      : "";
 
     return `
       <div onclick="openCustomerModal(${realIndex})" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-blue-600 hover:shadow-md cursor-pointer transition space-y-2">
@@ -14730,7 +15039,7 @@ function renderCustomers() {
             <h3 class="text-sm font-black text-slate-900 truncate">${escapeHtml(c.name || "未命名客戶")}</h3>
             <div class="text-[11px] font-semibold text-blue-900 truncate">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}${specLine ? " ｜ " + escapeHtml(specLine.slice(0, 26)) : ""}</div>
           </div>
-          ${gradeTag}
+          <div class="flex flex-col items-end gap-1 shrink-0">${gradeTag}${nextMeetBadge}</div>
         </div>
         <!-- 第 2 行：最新動態一句話摘要 -->
         <p class="text-xs text-slate-600 line-clamp-2 leading-snug min-h-[2.25rem]">${escapeHtml(summaryText)}</p>
@@ -14790,19 +15099,36 @@ window.renderB1DrawerBody = function () {
   const tab = window.B1_STATE.drawerTab || "TIMELINE";
 
   if (tab === "TIMELINE") {
-    const logs = (Array.isArray(c.interactions) ? c.interactions : []).slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const rawLogs = Array.isArray(c.interactions) ? c.interactions : [];
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayMs = Date.parse(`${todayIso}T00:00:00`);
+    const isPlannedEntry = (l) => l?.type === "planned" || (Boolean(l?.date) && String(l.date).slice(0, 10) > todayIso);
+    const upcomingLogs = rawLogs.filter(isPlannedEntry).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+    const pastLogs = rawLogs.filter(l => !isPlannedEntry(l)).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const logs = [...upcomingLogs, ...pastLogs];
     const openFollowUps = [];
-    logs.forEach((l, lIdx) => {
+    rawLogs.forEach((l, lIdx) => {
       (Array.isArray(l.followUps) ? l.followUps : []).forEach((f, fIdx) => {
         if (!f.done) openFollowUps.push({ text: f.text, due: f.dueDate || "", lIdx, fIdx });
       });
     });
-    const recentLogs = logs.slice(0, 2);
-    const olderLogs = logs.slice(2);
-    const renderLogCard = (l, lIdx) => `
-      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-        <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-blue-950">
-          <span>${escapeHtml(l.date || "")} ${escapeHtml(l.mode || "")} ${l.location ? "＠ " + escapeHtml(l.location) : ""}</span>
+    const recentPast = pastLogs.slice(0, 2);
+    const olderPast = pastLogs.slice(2);
+    const formatPlannedCountdown = (dStr) => {
+      const m = String(dStr || "").match(/\d{4}-\d{2}-\d{2}/);
+      if (!m) return "";
+      const diff = Math.round((Date.parse(`${m[0]}T00:00:00`) - todayMs) / 86400000);
+      if (diff === 0) return `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-bold">就是今天</span>`;
+      if (diff > 0) return `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[10px] font-bold">剩 ${diff} 天</span>`;
+      return `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">已過期 ${Math.abs(diff)} 天</span>`;
+    };
+    const renderLogCard = (l, lIdx, isUpcoming = false) => `
+      <div class="p-3 rounded-xl ${isUpcoming ? "bg-indigo-50/70 border border-indigo-200" : "bg-slate-50 border border-slate-200"} space-y-1.5">
+        <div class="flex flex-wrap justify-between items-center gap-2 font-bold ${isUpcoming ? "text-indigo-950" : "text-blue-950"}">
+          <span class="flex flex-wrap items-center gap-1.5">
+            <span>${escapeHtml(l.date || "")} ${escapeHtml(l.mode || (l.type === "planned" ? "📅 預計見面" : l.type || ""))} ${l.location ? "＠ " + escapeHtml(l.location) : ""}</span>
+            ${isUpcoming ? formatPlannedCountdown(l.date) : ""}
+          </span>
           ${(() => {
             const localNb = typeof window.getLocalNotebookLink === "function" ? window.getLocalNotebookLink(`cust_${c.id || c.name || idx}`) : "";
             const url = localNb || (l.notebookUrl && String(l.notebookUrl).startsWith("http") ? l.notebookUrl : "");
@@ -14823,18 +15149,39 @@ window.renderB1DrawerBody = function () {
         ${openFollowUps.length > 0 ? `<div class="pt-1.5 border-t border-blue-200 text-[11px] text-rose-800 font-bold">📌 未完成待辦 (${openFollowUps.length})：${openFollowUps.map(x => escapeHtml(x.text)).join("；")}</div>` : ""}
       </div>
       <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-        <div class="font-extrabold text-emerald-950">＋ 記一筆快訊（同步寫入 C-1 時間軸與大資料庫）</div>
-        <textarea id="b1QuickNoteInput" rows="2" placeholder="輸入本次通話／Mail／會議摘要（可含待跟進事項）..." class="w-full border border-emerald-300 rounded-lg p-2 bg-white text-xs"></textarea>
+        <div class="font-extrabold text-emerald-950">＋ 記一筆快訊 / 預約下次見面（同步寫入 C-1 時間軸與大資料庫）</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="b1QuickDate" type="date" value="${todayIso}" onchange="if(this.value>'${todayIso}'){const t=document.getElementById('b1QuickType');if(t)t.value='planned';}" class="border border-emerald-300 rounded-lg px-2 py-1 bg-white text-xs" />
+          <select id="b1QuickType" class="border border-emerald-300 rounded-lg px-2 py-1 bg-white text-xs font-bold">
+            <option value="past">過往互動</option>
+            <option value="planned">預計見面</option>
+          </select>
+          <select id="b1QuickMode" class="border border-emerald-300 rounded-lg px-2 py-1 bg-white text-xs">
+            <option value="">場合／方式（選填）</option>
+            <option value="拜訪">拜訪</option>
+            <option value="展覽">展覽</option>
+            <option value="視訊">視訊</option>
+            <option value="電話">電話</option>
+            <option value="Email">Email</option>
+            <option value="名片交換">名片交換</option>
+          </select>
+        </div>
+        <textarea id="b1QuickNoteInput" rows="2" placeholder="輸入本次通話／Mail／會議摘要或預計拜訪議題..." class="w-full border border-emerald-300 rounded-lg p-2 bg-white text-xs"></textarea>
         <div class="flex flex-wrap items-center gap-2">
           <input id="b1QuickFollowInput" type="text" placeholder="📌 順便新增待辦（選填）" class="flex-1 min-w-[160px] border border-emerald-300 rounded-lg px-2.5 py-1.5 bg-white text-xs" />
           <input id="b1QuickFollowDue" type="date" class="border border-emerald-300 rounded-lg px-2 py-1.5 bg-white text-xs" />
           <button type="button" onclick="addB1QuickNote(${idx})" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg">💾 寫入快訊</button>
         </div>
       </div>
+      ${upcomingLogs.length > 0 ? `
       <div class="space-y-2">
-        <div class="font-extrabold text-slate-800">🗓️ 拜訪與互動時間軸（共 ${logs.length} 筆）</div>
-        ${recentLogs.length > 0 ? recentLogs.map((l, i) => renderLogCard(l, i)).join("") : `<p class="text-slate-400">尚無互動紀錄。</p>`}
-        ${olderLogs.length > 0 ? `<details class="mt-2"><summary class="cursor-pointer font-bold text-slate-600 hover:text-blue-900 select-none">📂 展開較早歷史紀錄（${olderLogs.length} 筆）</summary><div class="space-y-2 mt-2">${olderLogs.map((l, i) => renderLogCard(l, i + 2)).join("")}</div></details>` : ""}
+        <div class="font-extrabold text-indigo-950">📅 預計／即將見面（${upcomingLogs.length} 筆，由近到遠 ↑）</div>
+        ${upcomingLogs.map((l, i) => renderLogCard(l, i, true)).join("")}
+      </div>` : ""}
+      <div class="space-y-2">
+        <div class="font-extrabold text-slate-800">🗓️ 過往互動紀錄（${pastLogs.length} 筆，由新到舊 ↓）</div>
+        ${recentPast.length > 0 ? recentPast.map((l, i) => renderLogCard(l, i, false)).join("") : `<p class="text-slate-400">尚無過往互動紀錄。</p>`}
+        ${olderPast.length > 0 ? `<details class="mt-2"><summary class="cursor-pointer font-bold text-slate-600 hover:text-blue-900 select-none">📂 展開較早歷史紀錄（${olderPast.length} 筆）</summary><div class="space-y-2 mt-2">${olderPast.map((l, i) => renderLogCard(l, i + 2, false)).join("")}</div></details>` : ""}
       </div>
     `;
     return;
@@ -14947,17 +15294,24 @@ window.addB1QuickNote = function (idx) {
     return;
   }
   const today = new Date().toISOString().slice(0, 10);
+  const pickedDate = (document.getElementById("b1QuickDate")?.value || today).trim();
+  const rawType = document.getElementById("b1QuickType")?.value || "past";
+  const pickedType = pickedDate > today ? "planned" : rawType;
+  const pickedMode = (document.getElementById("b1QuickMode")?.value || "").trim();
   if (!Array.isArray(c.interactions)) c.interactions = [];
   const entry = {
-    date: today,
-    mode: "⚡ 日常通話快訊",
+    date: pickedDate,
+    type: pickedType,
+    mode: pickedMode || (pickedType === "planned" ? "📅 預計見面" : "⚡ 日常通話快訊"),
     location: c.country || "",
     summary: noteText || `新增待辦：${followText}`,
-    followUps: followText ? [{ text: followText, dueDate: followDue || today, done: false }] : []
+    followUps: followText ? [{ text: followText, dueDate: followDue || pickedDate, done: false }] : []
   };
   c.interactions.unshift(entry);
-  c.visitDate = today;
-  if (noteText) c.latestSummary = noteText;
+  if (pickedType !== "planned" && (!c.visitDate || pickedDate >= c.visitDate)) {
+    c.visitDate = pickedDate;
+  }
+  if (noteText && pickedType !== "planned") c.latestSummary = noteText;
   saveDraftToLocal();
   renderB1DrawerBody();
   renderCustomers();
@@ -15180,6 +15534,12 @@ function handleBizCardImageSelect(e) {
 
 function compressImageToJpegBase64(file, maxDim = 1600) {
   return new Promise((resolve, reject) => {
+    const fName = String(file?.name || "");
+    const fType = String(file?.type || "").toLowerCase();
+    if (/\.heic$|\.heif$/i.test(fName) || fType.includes("heic") || fType.includes("heif")) {
+      reject(new Error("此照片格式（如 HEIC）瀏覽器無法直接解碼，請改用 JPG/PNG 或截圖後上傳"));
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
@@ -15203,12 +15563,163 @@ function compressImageToJpegBase64(file, maxDim = 1600) {
         const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
         resolve(dataUrl.split(",")[1]);
       };
-      img.onerror = reject;
+      img.onerror = () => reject(new Error("此照片格式（如 HEIC）瀏覽器無法直接解碼，請改用 JPG/PNG 或截圖後上傳"));
       img.src = reader.result;
     };
-    reader.onerror = reject;
+    reader.onerror = () => reject(new Error("讀取照片檔案失敗，請重試或改選其他圖片"));
     reader.readAsDataURL(file);
   });
+}
+
+window.__FAILED_BIZ_CARDS__ = [];
+
+function showBizCardBanner(kind, msg) {
+  const el = document.getElementById("bizCardBannerMsg");
+  if (!el) return;
+  if (!msg) { el.classList.add("hidden"); el.innerText = ""; return; }
+  el.className = kind === "err"
+    ? "p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs font-semibold"
+    : (kind === "warn"
+      ? "p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold"
+      : "p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-semibold");
+  el.innerText = msg;
+  el.classList.remove("hidden");
+}
+
+function setBizCardProgress(pct, text) {
+  const wrap = document.getElementById("bizCardProgressWrap");
+  const bar = document.getElementById("bizCardProgressBar");
+  const txt = document.getElementById("bizCardProgressText");
+  if (wrap) wrap.classList.remove("hidden");
+  const safePct = Math.max(0, Math.min(100, Math.round(pct)));
+  if (bar) bar.style.width = `${safePct}%`;
+  if (txt) txt.innerText = text || `${safePct}%`;
+}
+
+function buildBizCardRequestBody(base64List, dualSide) {
+  const prompt = dualSide
+    ? [
+        "這 2 張照片是同一位聯絡人的商務名片正反面（如正面中文、背面英文）。",
+        "請合併輸出 1 筆完整聯絡人物件的純 JSON 陣列（長度為 1，不要包含 markdown 或多餘說明），同時保留中英文姓名、職稱、公司、電話、Email 與地址，格式如下：",
+        '[{"company":"公司全名（可並列中英文）","country":"國家(如 美國/加拿大/英國/德國/巴西/韓國)","region":"區域(北美/歐洲/英國/韓國/中南美)","name":"姓名（可保留中英文）","title":"職稱（可保留中英文）","role":"EXEC或PROC或TECH或LOGI","email":"Email","phone":"手機或公司電話（多支請合併）","address":"公司地址（可保留中英文）","note":"其他備註"}]'
+      ].join("\n")
+    : [
+        "請辨識這張商務名片照片中的所有聯絡人資訊（若一張照片內有多張名片，請全部列出）。",
+        "請嚴格輸出純 JSON 陣列（不要包含 markdown 或多餘說明），格式如下：",
+        '[{"company":"公司英文或原文全名","country":"國家(如 美國/加拿大/英國/德國/巴西/韓國)","region":"區域(北美/歐洲/英國/韓國/中南美)","name":"姓名(保留原文並可附中文)","title":"職稱","role":"EXEC或PROC或TECH或LOGI","email":"Email","phone":"手機或公司電話","address":"公司地址","note":"其他備註"}]'
+      ].join("\n");
+  const parts = [{ text: prompt }];
+  base64List.forEach(b64 => parts.push({ inline_data: { mime_type: "image/jpeg", data: b64 } }));
+  return {
+    contents: [{ parts }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+  };
+}
+window.buildBizCardRequestBody = buildBizCardRequestBody;
+
+function renderFailedBizCardsList() {
+  const box = document.getElementById("bizCardFailedList");
+  if (!box) return;
+  const list = window.__FAILED_BIZ_CARDS__ || [];
+  if (list.length === 0) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  box.classList.remove("hidden");
+  box.innerHTML = `
+    <div class="text-[11px] font-extrabold text-rose-800">⚠️ 以下 ${list.length} 組照片辨識失敗（可單獨重試或手動補填，不影響已成功項目）：</div>
+    ${list.map((f, idx) => `
+      <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div class="flex items-center gap-2 min-w-0">
+          ${f.previewUrl ? `<img src="${escapeHtml(f.previewUrl)}" alt="" class="w-10 h-10 object-cover rounded border border-rose-200 shrink-0" />` : ""}
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 truncate">${escapeHtml(f.label)}</div>
+            <div class="text-rose-700 truncate">${escapeHtml(f.error)}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="retryFailedBizCard(${idx})" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold">🔄 重試此張</button>
+          <button type="button" onclick="manualFillFailedBizCard(${idx})" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold">✍️ 手動補填</button>
+        </div>
+      </div>
+    `).join("")}
+  `;
+}
+
+function manualFillFailedBizCard(failIdx) {
+  const list = window.__FAILED_BIZ_CARDS__ || [];
+  const item = list[failIdx];
+  if (item?.previewUrl) { try { URL.revokeObjectURL(item.previewUrl); } catch (e) {} }
+  list.splice(failIdx, 1);
+  renderFailedBizCardsList();
+  addEmptyBizCardRow(false);
+  showBizCardBanner("ok", "已新增一筆空白聯絡人列，請於下方清單手動補填。");
+}
+
+async function retryFailedBizCard(failIdx) {
+  const list = window.__FAILED_BIZ_CARDS__ || [];
+  const item = list[failIdx];
+  if (!item || !item.files?.length) return;
+  const apiKey = typeof getLocalGeminiApiKey === "function" ? getLocalGeminiApiKey() : "";
+  if (!apiKey) {
+    showBizCardBanner("err", "尚未設定本機 Gemini API Key！請先至「B-3 競品情報」設定，或點「手動補填」。");
+    return;
+  }
+  const stEl = document.getElementById("bizCardScanStatus");
+  setBizCardProgress(20, `重試 ${item.label}…`);
+  try {
+    const b64List = [];
+    for (const f of item.files) b64List.push(await compressImageToJpegBase64(f, 1600));
+    const reqBody = buildBizCardRequestBody(b64List, item.dualSide);
+    const res = await window.callGeminiGenerateWithFallback(apiKey, reqBody, {
+      label: "名片辨識 API",
+      onStatus: (info) => {
+        if (!stEl) return;
+        if (info.stage === "wait") stEl.innerText = `⏳ ${item.label}：${info.reason}，等待 ${info.waitSec} 秒後重試（${info.model}）...`;
+        else if (info.stage === "fallback") stEl.innerText = `🔁 ${item.label}：切換備援模型 ${info.model} (${info.modelIndex}/${info.modelTotal})...`;
+        else stEl.innerText = `⏳ 正在重試 ${item.label}（${info.model}）...`;
+      }
+    });
+    if (!res.ok) {
+      item.error = res.error || "重試失敗";
+      renderFailedBizCardsList();
+      setBizCardProgress(0, "重試失敗");
+      showBizCardBanner("err", `${item.label} 重試仍失敗：${item.error}`);
+      return;
+    }
+    const rawText = res.data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+    const parsed = safeParseAiJsonWithRecovery(rawText);
+    const arr = Array.isArray(parsed) ? parsed : [parsed];
+    const added = [];
+    arr.forEach(it => {
+      if (!it || (!it.name && !it.company)) return;
+      added.push({
+        targetCustId: matchExistingCustomerIdByCompanyName(it.company, window.__DEFAULT_CARD_CUST_ID__),
+        company: it.company || "",
+        country: it.country || "",
+        region: it.region || "北美",
+        name: it.name || "",
+        title: it.title || "",
+        role: B1_ROLE_META[it.role] ? it.role : inferContactRole(it.title),
+        email: it.email || "",
+        phone: it.phone || "",
+        address: it.address || "",
+        note: it.note || `AI 名片辨識 (${new Date().toISOString().slice(0, 10)})`
+      });
+    });
+    window.__PENDING_BIZ_CARDS__ = [...window.__PENDING_BIZ_CARDS__.filter(x => x.name || x.company || x.email), ...added];
+    if (item.previewUrl) { try { URL.revokeObjectURL(item.previewUrl); } catch (e) {} }
+    list.splice(failIdx, 1);
+    renderFailedBizCardsList();
+    renderPendingBizCardsList();
+    setBizCardProgress(100, `100% 完成（模型：${res.usedModel}）`);
+    showBizCardBanner("ok", `✅ 重試成功，已加入 ${added.length} 筆聯絡人（模型：${res.usedModel}）。`);
+  } catch (err) {
+    item.error = err?.message || String(err);
+    renderFailedBizCardsList();
+    showBizCardBanner("err", `${item.label} 重試失敗：${item.error}`);
+  }
 }
 
 function matchExistingCustomerIdByCompanyName(compName, hintId) {
@@ -15226,56 +15737,70 @@ function matchExistingCustomerIdByCompanyName(compName, hintId) {
 async function processBizCardImages(fileList) {
   const apiKey = typeof getLocalGeminiApiKey === "function" ? getLocalGeminiApiKey() : "";
   if (!apiKey) {
-    alert("⚠️ 尚未設定本機 Gemini API Key！\n請先至「B-3 競品情報」貼上並儲存您的 Gemini API Key，或直接在下方手動新增名片。");
+    showBizCardBanner("err", "⚠️ 尚未設定本機 Gemini API Key！請先至「B-3 競品情報」貼上並儲存您的 Gemini API Key，或直接在下方手動新增名片。");
     return;
   }
 
-  const images = Array.from(fileList).filter(f => f.type.startsWith("image/"));
+  const images = Array.from(fileList).filter(f => (f.type && f.type.startsWith("image/")) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name || ""));
   if (images.length === 0) {
-    alert("⚠️ 請選取圖片檔案（JPG / PNG / WEBP）。");
+    showBizCardBanner("warn", "⚠️ 請選取圖片檔案（JPG / PNG / WEBP）。");
     return;
   }
 
+  const dualSide = Boolean(document.getElementById("bizCardDualSideToggle")?.checked);
+  if (dualSide && images.length !== 2) {
+    showBizCardBanner("warn", "正反合併模式請一次選擇 2 張照片；若要批次分開辨識請取消勾選");
+    return;
+  }
+
+  showBizCardBanner("", "");
   const stEl = document.getElementById("bizCardScanStatus");
-  if (stEl) stEl.innerText = `⏳ 正在壓縮並呼叫 Gemini 辨識 ${images.length} 張名片（每張自動拆解公司、人名、職稱、電話與 Email）...`;
+  const jobs = dualSide
+    ? [{ files: [images[0], images[1]], label: `正反雙面合併（${images[0].name} + ${images[1].name}）`, dualSide: true }]
+    : images.map(f => ({ files: [f], label: f.name, dualSide: false }));
 
-  try {
-    const { preferred } = await resolveAvailableGeminiModel(apiKey);
-    const recognizedAll = [];
+  const recognizedAll = [];
+  const failedThisRun = [];
+  let lastUsedModel = "";
 
-    for (let i = 0; i < images.length; i++) {
-      if (stEl) stEl.innerText = `⏳ 正在辨識第 ${i + 1} / ${images.length} 張名片（${images[i].name}）...`;
-      const b64 = await compressImageToJpegBase64(images[i], 1600);
-      const prompt = [
-        "請辨識這張商務名片照片中的所有聯絡人資訊（若一張照片內有多張名片，請全部列出）。",
-        "請嚴格輸出純 JSON 陣列（不要包含 markdown 或多餘說明），格式如下：",
-        '[{"company":"公司英文或原文全名","country":"國家(如 美國/加拿大/英國/德國/巴西/韓國)","region":"區域(北美/歐洲/英國/韓國/中南美)","name":"姓名(保留原文並可附中文)","title":"職稱","role":"EXEC或PROC或TECH或LOGI","email":"Email","phone":"手機或公司電話","address":"公司地址","note":"其他備註"}]'
-      ].join("\n");
+  setBizCardProgress(5, `準備辨識 ${jobs.length} 組任務…`);
+  for (let i = 0; i < jobs.length; i++) {
+    const job = jobs[i];
+    const basePct = Math.round((i / jobs.length) * 100);
+    setBizCardProgress(Math.max(5, basePct), `處理中 ${i + 1} / ${jobs.length}（${job.label}）`);
+    if (stEl) stEl.innerText = `⏳ 正在辨識第 ${i + 1} / ${jobs.length} 組（${job.label}）...`;
 
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferred)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: "image/jpeg", data: b64 } }
-              ]
-            }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
-          })
+    try {
+      const b64List = [];
+      for (const f of job.files) b64List.push(await compressImageToJpegBase64(f, 1600));
+      const reqBody = buildBizCardRequestBody(b64List, job.dualSide);
+      const res = await window.callGeminiGenerateWithFallback(apiKey, reqBody, {
+        label: "名片辨識 API",
+        onStatus: (info) => {
+          if (!stEl) return;
+          if (info.stage === "wait") {
+            stEl.innerText = `⏳ 第 ${i + 1} / ${jobs.length} 組：${info.reason}，等待 ${info.waitSec} 秒後重試（${info.model}）...`;
+          } else if (info.stage === "fallback") {
+            stEl.innerText = `🔁 第 ${i + 1} / ${jobs.length} 組：切換備援模型 ${info.model} (${info.modelIndex}/${info.modelTotal})...`;
+          } else {
+            stEl.innerText = `⏳ 正在辨識第 ${i + 1} / ${jobs.length} 組（${info.model}）...`;
+          }
         }
-      );
+      });
 
-      if (!resp.ok) {
-        const errTxt = await resp.text();
-        throw new Error(`第 ${i + 1} 張辨識失敗 (HTTP ${resp.status})：${errTxt.slice(0, 140)}`);
+      if (!res.ok) {
+        failedThisRun.push({
+          files: job.files,
+          label: job.label,
+          dualSide: job.dualSide,
+          error: res.error || "辨識失敗",
+          previewUrl: (() => { try { return URL.createObjectURL(job.files[0]); } catch (e) { return ""; } })()
+        });
+        continue;
       }
 
-      const data = await safeReadResponseJson(resp, "名片辨識 API");
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+      lastUsedModel = res.usedModel || lastUsedModel;
+      const rawText = res.data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
       const parsed = safeParseAiJsonWithRecovery(rawText);
       const arr = Array.isArray(parsed) ? parsed : [parsed];
       arr.forEach(item => {
@@ -15294,19 +15819,32 @@ async function processBizCardImages(fileList) {
           note: item.note || `AI 名片辨識 (${new Date().toISOString().slice(0, 10)})`
         });
       });
+    } catch (err) {
+      failedThisRun.push({
+        files: job.files,
+        label: job.label,
+        dualSide: job.dualSide,
+        error: err?.message || String(err),
+        previewUrl: (() => { try { return URL.createObjectURL(job.files[0]); } catch (e) { return ""; } })()
+      });
     }
+  }
 
-    // 移除空白預設列並加入辨識結果
-    window.__PENDING_BIZ_CARDS__ = [
-      ...window.__PENDING_BIZ_CARDS__.filter(x => x.name || x.company || x.email),
-      ...recognizedAll
-    ];
-    renderPendingBizCardsList();
+  window.__PENDING_BIZ_CARDS__ = [
+    ...window.__PENDING_BIZ_CARDS__.filter(x => x.name || x.company || x.email),
+    ...recognizedAll
+  ];
+  window.__FAILED_BIZ_CARDS__ = [...(window.__FAILED_BIZ_CARDS__ || []), ...failedThisRun];
+  renderPendingBizCardsList();
+  renderFailedBizCardsList();
+
+  setBizCardProgress(100, `100% 完成｜成功 ${recognizedAll.length} 筆｜失敗 ${failedThisRun.length} 組${lastUsedModel ? `｜模型：${lastUsedModel}` : ""}`);
+  if (failedThisRun.length > 0) {
+    if (stEl) stEl.innerText = `⚠️ 已辨識成功 ${recognizedAll.length} 筆，另有 ${failedThisRun.length} 組失敗（可單獨重試或手動補填）。`;
+    showBizCardBanner("warn", `部分照片辨識失敗（${failedThisRun.length} 組），已保留於下方失敗清單供重試或手動補填。`);
+  } else {
     if (stEl) stEl.innerText = `✅ 已成功辨識 ${recognizedAll.length} 張名片！請核對下方公司歸屬後點擊「✅ 確認全部歸戶入庫」。`;
-  } catch (err) {
-    console.error("名片辨識失敗:", err);
-    if (stEl) stEl.innerText = "❌ 辨識失敗：" + err.message;
-    alert("❌ 名片辨識發生錯誤：" + err.message);
+    showBizCardBanner("ok", `✅ 辨識完成，共 ${recognizedAll.length} 筆聯絡人已加入待確認清單。`);
   }
 }
 
@@ -16916,9 +17454,11 @@ function renderTrackers() {
 
   grid.innerHTML = filtered.map(t => {
     const meta = B4_OPP_TYPES.find(x => x.id === t.oppType) || B4_OPP_TYPES[1];
-    const isEuOrUk = t.region === "歐洲" || t.region === "英國";
-    const calcTarget = isEuOrUk ? "calc-eu" : "calc";
-    const calcBtnLabel = isEuOrUk ? "🧮 A-2 歐洲試算" : "🧮 A-1 美加試算";
+    const regStr = String(t.region || "");
+    const isEuOrUk = regStr === "歐洲" || regStr === "英國";
+    const isNa = /北美|美國|美加|加拿大/.test(regStr);
+    const calcTarget = isEuOrUk ? "calc-eu" : (isNa ? "calc" : "calc-batch");
+    const calcBtnLabel = isEuOrUk ? "🧮 A-2 歐洲試算" : (isNa ? "🧮 A-1 美加試算" : "🧮 A-3 通用批次／參考");
 
     return `
       <div class="bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 shadow-sm flex flex-col justify-between space-y-3 text-xs">
@@ -17163,12 +17703,27 @@ function toggleB5TripRouteLayer() {
   renderTripRouteOverlay();
 }
 
+function normalizeB5CustKey(raw) {
+  const rawLow = String(raw || "").toLowerCase().trim();
+  const base = String(raw || "")
+    .replace(/\([^)]*\)|（[^）]*）/g, " ")
+    .toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fff]+/g, " ")
+    .trim();
+  if (!base) return "";
+  if (base.startsWith("salzgitter")) return "salzgitter";
+  if (base.startsWith("thyssen") || base.includes("tkmpe")) return "thyssen";
+  if (base === "jfe shoji" || base.startsWith("jfe shoji america")) return "jfe shoji";
+  if (base === "hyundai" || rawLow.includes("現代綜合商事") || rawLow.includes("hyundai corporation")) return "hyundai";
+  return base;
+}
+
 function getCustomerOrderVolumeMap() {
   const map = new Map();
   const addRows = (arr) => {
     (Array.isArray(arr) ? arr : []).forEach(r => {
       const sum = numVal(r.q1_2027) + numVal(r.q4_2026) + numVal(r.q3_2026) + numVal(r.q2_2026) + numVal(r.q1_2026);
-      const key = String(r.customer || "").toLowerCase().trim();
+      const key = normalizeB5CustKey(r.customer);
       if (key) map.set(key, (map.get(key) || 0) + sum);
     });
   };
@@ -17462,6 +18017,7 @@ function renderMapMarkers() {
   const b5FilterAllByCountry = document.getElementById("b5FilterAllLayersByCountry")?.checked !== false;
 
   if (showCust) {
+    const seenGroupKeys = new Set();
     customers.forEach((c, cIdx) => {
       if (b5CountryCode !== "ALL" && !matchesB5Country(b5CountryCode, `${c.country || ""} ${c.address || ""} ${c.name || ""}`)) return;
       if (kw && !`${c.name || ""} ${c.country || ""} ${c.address || ""}`.toLowerCase().includes(kw)) return;
@@ -17470,9 +18026,11 @@ function renderMapMarkers() {
       if (isNaN(lat) || isNaN(lng)) return;
       [lat, lng] = jitterCoord(lat, lng);
 
-      const cLow = (c.name || "").toLowerCase();
-      let matchedMt = 0;
-      volMap.forEach((mt, k) => { if (cLow.includes(k) || k.includes(cLow.split("(")[0].trim())) matchedMt += mt; });
+      const groupKey = normalizeB5CustKey(c.name);
+      const matchedMt = groupKey ? (volMap.get(groupKey) || 0) : 0;
+      const isSecondaryGroupDot = Boolean(groupKey && matchedMt > 0 && seenGroupKeys.has(groupKey));
+      if (groupKey && matchedMt > 0) seenGroupKeys.add(groupKey);
+      const groupNote = isSecondaryGroupDot ? "（集團合計，總量不重複計入）" : "";
       const isExisting = matchedMt > 0 || !/潛在|開發|市場情報/i.test(String(c.type || ""));
       if (roleFilter === "EXISTING" && !isExisting) return;
       if (roleFilter === "PROSPECT" && isExisting) return;
@@ -17490,12 +18048,12 @@ function renderMapMarkers() {
       const riskBorder = barrierLv === "RED" ? "#dc2626" : (contactInfo.days > 60 ? "#f59e0b" : "#16a34a");
       const contacts = typeof getSortedContacts === "function" ? getSortedContacts(c) : [];
       const mainGrades = (String(c.annualDemand || "").match(/(?:CR|HR|EG|ES|SPP|DC0\d|CS|HSLAS|SPCC)/gi) || []).slice(0, 3).join("/") || "冷軋/泛用";
-      const tooltipText = `<div style="min-width:170px;line-height:1.35;"><b>${escapeHtml(c.name || "")}</b><br/><span style="color:#475569;">${escapeHtml(c.country || "")}</span><br/>近四季：<b>${matchedMt > 0 ? matchedMt.toLocaleString() + " MT" : "潛在開發"}</b>｜鋼種：${escapeHtml(mainGrades)}<br/>上次聯絡：${escapeHtml(contactInfo.lastDate)}${contactInfo.days > 60 ? " <span style='color:#d97706;font-weight:bold;'>(逾60天)</span>" : ""}</div>`;
+      const tooltipText = `<div style="min-width:170px;line-height:1.35;"><b>${escapeHtml(c.name || "")}</b><br/><span style="color:#475569;">${escapeHtml(c.country || "")}</span><br/>近四季：<b>${matchedMt > 0 ? matchedMt.toLocaleString() + " MT" : "潛在開發"}</b>${groupNote ? `<br/><span style="color:#b45309;font-size:10px;">${groupNote}</span>` : ""}｜鋼種：${escapeHtml(mainGrades)}<br/>上次聯絡：${escapeHtml(contactInfo.lastDate)}${contactInfo.days > 60 ? " <span style='color:#d97706;font-weight:bold;'>(逾60天)</span>" : ""}</div>`;
       points.push({
         regKey: `CUST_${cIdx}`,
         lat, lng, sz, color: pinColor, borderColor: riskBorder, shape: "circle", emoji: isExisting ? "🏢" : "🟠",
-        kind: "CUST", isExisting, matchedMt, daysSinceContact: contactInfo.days, barrierLv, country: c.country || "",
-        title: c.name, sub: `${c.country || ""}｜${matchedMt > 0 ? matchedMt.toLocaleString() + " MT" : (c.type || "潛在開發")}`,
+        kind: "CUST", isExisting, matchedMt, groupKey, isSecondaryGroupDot, daysSinceContact: contactInfo.days, barrierLv, country: c.country || "",
+        title: c.name, sub: `${c.country || ""}｜${matchedMt > 0 ? matchedMt.toLocaleString() + " MT" + groupNote : (c.type || "潛在開發")}`,
         tooltipHtml: tooltipText,
         drawerItem: {
           badge: `${isExisting ? "🔵 既有客戶" : "🟠 潛在開發"}｜${c.region || ""} • ${c.country || ""}`,
@@ -17625,7 +18183,7 @@ function renderMapMarkers() {
         openB5DetailDrawer(pt.drawerItem);
       });
       marker.addTo(mapMarkersLayer);
-      window.__B5_MARKER_REGISTRY__.set(pt.regKey, { marker, lat: pt.lat, lng: pt.lng, kind: pt.kind, title: pt.title, sub: pt.sub, isEaf: pt.isEaf, isNewExp: pt.isNewExp, matchedMt: pt.matchedMt || 0, daysSinceContact: pt.daysSinceContact || 0, barrierLv: pt.barrierLv || "GREEN", country: pt.country || "", drawerItem: pt.drawerItem });
+      window.__B5_MARKER_REGISTRY__.set(pt.regKey, { marker, lat: pt.lat, lng: pt.lng, kind: pt.kind, title: pt.title, sub: pt.sub, isEaf: pt.isEaf, isNewExp: pt.isNewExp, matchedMt: pt.matchedMt || 0, groupKey: pt.groupKey || "", isSecondaryGroupDot: Boolean(pt.isSecondaryGroupDot), daysSinceContact: pt.daysSinceContact || 0, barrierLv: pt.barrierLv || "GREEN", country: pt.country || "", drawerItem: pt.drawerItem });
     });
   });
 
@@ -17648,11 +18206,19 @@ function renderB5SidebarList() {
   let inViewCust = 0;
   let inViewMill = 0;
   let inViewMt = 0;
+  const countedKeys = new Set();
 
   window.__B5_MARKER_REGISTRY__.forEach((val, key) => {
     if (bounds && !bounds.contains([val.lat, val.lng])) return;
     if (kw && !`${val.title} ${val.sub}`.toLowerCase().includes(kw)) return;
-    if (val.kind === "CUST") { inViewCust++; inViewMt += Number(val.matchedMt || 0); }
+    if (val.kind === "CUST") {
+      inViewCust++;
+      const gKey = val.groupKey || normalizeB5CustKey(val.title) || key;
+      if (!countedKeys.has(gKey)) {
+        countedKeys.add(gKey);
+        inViewMt += Number(val.matchedMt || 0);
+      }
+    }
     if (val.kind === "MILL") inViewMill++;
     items.push({ key, ...val });
   });
@@ -17977,15 +18543,20 @@ function renderQuotas() {
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 bg-white">
-            ${(q.rows || []).map(r => `
+            ${(q.rows || []).map(r => {
+              const isNeg = String(r.remain || r.quota || "").trim().startsWith("-");
+              const negTag = isNeg
+                ? (String(r.cat || "").includes("結算") ? "結算仍短缺" : "額度已透支／超用")
+                : "";
+              return `
               <tr class="hover:bg-slate-50">
                 <td class="py-2.5 px-4 font-bold text-slate-800">${escapeHtml(r.cat || "-")}</td>
                 <td class="py-2.5 px-4 text-slate-600">${escapeHtml(r.name || "-")}</td>
                 <td class="py-2.5 px-4 text-right font-mono font-semibold">${escapeHtml(r.quota || "-")}</td>
                 <td class="py-2.5 px-4 text-right font-mono text-slate-600">${escapeHtml(r.used || "-")}</td>
-                <td class="py-2.5 px-4 text-right font-mono font-extrabold text-emerald-700 bg-emerald-50/50">${escapeHtml(r.remain || "-")}</td>
-              </tr>
-            `).join("")}
+                <td class="py-2.5 px-4 text-right font-mono font-extrabold ${isNeg ? "text-rose-700 bg-rose-50/70" : "text-emerald-700 bg-emerald-50/50"}">${escapeHtml(r.remain || "-")}${negTag ? ` <span class="ml-1 inline-block text-[10px] px-1.5 py-0.5 rounded bg-rose-200 text-rose-950 font-bold">${negTag}</span>` : ""}</td>
+              </tr>`;
+            }).join("")}
           </tbody>
         </table>
       </div>
@@ -18576,13 +19147,10 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function getCmeFuturesSummary() {
-  const hist = Array.isArray(window.DB?.priceHistory) ? window.DB.priceHistory : [];
-  const latestBySym = {};
-  hist.forEach(h => {
-    if (!latestBySym[h.symbol] || h.date >= latestBySym[h.symbol].date) latestBySym[h.symbol] = h;
-  });
-  const usCrc = Number(latestBySym["MB-STE-0185"]?.valueMt || latestBySym["MB-STE-0185"]?.priceMt || 1764);
-  const usHrc = Number(latestBySym["MB-STE-0184"]?.valueMt || latestBySym["MB-STE-0184"]?.priceMt || 1050);
+  const usCrcB = typeof window.getCanonicalBenchmark === "function" ? window.getCanonicalBenchmark("US_CRC") : { value: 1808 };
+  const usHrcB = typeof window.getCanonicalBenchmark === "function" ? window.getCanonicalBenchmark("US_HRC") : { value: 1050 };
+  const usCrc = Number(usCrcB.value || 1808);
+  const usHrc = Number(usHrcB.value || 1050);
   const usSpread = Math.max(0, usCrc - usHrc);
 
   const list = Array.isArray(window.DB?.cmeHrcForward) ? window.DB.cmeHrcForward : [];
