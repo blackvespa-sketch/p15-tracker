@@ -720,8 +720,141 @@
     return " ｜ 運費水位：待補（可至散裝運費表記錄）";
   };
 
+  // =========================================================================
+  // 7. D-3 多產品線切換膠囊（僅更新顯示標籤與提示，不覆寫既有試算公式／預設）
+  // =========================================================================
+  const D3_PRODUCT_LINES = [
+    { key: "CR", label: "CR 冷軋", hint: "附價重點：厚度/寬度/表面/塗油｜EU 配額：Cat. 2（Order No. 09.9817）｜AD 基準：20.7%" },
+    { key: "ES", label: "ES 電磁鋼", hint: "附價重點：鐵損/磁通/絕緣塗膜/PSR 認證｜EU 配額：Cat. 3.B（Order No. 09.9831）" },
+    { key: "EGGI", label: "EG·GI 鍍面", hint: "附價重點：鍍層重量/鋅花/耐蝕加工｜EU 配額：Cat. 4.A（09.9841；EG 另依稅則查核）" },
+    { key: "SPP", label: "SPP 高值鋼", hint: "附價重點：客製高強度/車用認證/交期穩定｜非公開標準價，改看 B-2 接單與 Win/Loss" },
+    { key: "HR", label: "HR 熱軋(預留)", hint: "預留底座｜EU 配額：Cat. 1.A（Order No. 09.9801）｜未來可擴充熱軋獨立算盤" }
+  ];
+  let __d3ActiveKey = "CR";
+
+  window.setD3ProductLine = function (key) {
+    __d3ActiveKey = key;
+    renderD3ProductLineBar();
+  };
+
+  function renderD3ProductLineBar() {
+    const mount = document.getElementById("d3ProductLineBarMount");
+    if (!mount) return;
+    const cur = D3_PRODUCT_LINES.find(p => p.key === __d3ActiveKey) || D3_PRODUCT_LINES[0];
+    const btns = D3_PRODUCT_LINES.map(p => {
+      const active = p.key === cur.key;
+      const cls = active
+        ? "bg-indigo-900 text-white border-indigo-900 shadow-sm"
+        : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300";
+      return `<button type="button" onclick="window.setD3ProductLine('${p.key}')" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold transition ${cls}">${esc(p.label)}</button>`;
+    }).join("");
+
+    mount.innerHTML = `
+      <div class="bg-white px-3.5 py-2 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-[11px] font-extrabold text-indigo-900 whitespace-nowrap shrink-0">D-3 產品線：</span>
+        <div class="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1.5 pb-0.5 sm:pb-0 max-w-full">${btns}</div>
+        <span class="text-[11px] text-slate-600 lg:ml-auto"><b>提示：</b>${esc(cur.hint)}</span>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 8. E-1 談判攻防與週報工作室（精簡版：4 類英文異議回覆 + 5 行週報草稿）
+  // =========================================================================
+  const E1_OBJECTIONS = [
+    {
+      key: "price",
+      label: "💰 報價太高",
+      en: "We understand price sensitivity in the current market. Our FOB offer reflects full Taiwan-origin traceability, consistent coil quality, and reliable shipment scheduling—helping avoid hidden quality claims or out-of-quota surcharges."
+    },
+    {
+      key: "quota",
+      label: "🇪🇺 配額風險",
+      en: "Our Taiwan-origin shipments remain structured with close quota monitoring and early vessel booking. We recommend confirming your allocation window early so cargo clears smoothly within the designated tariff-rate quota."
+    },
+    {
+      key: "leadtime",
+      label: "🚢 交期考量",
+      en: "We can align mill rolling slots with the earliest reliable vessel schedule from Kaohsiung. Once order specifications and L/C terms are finalized, we will lock in the target production and shipment window."
+    },
+    {
+      key: "cbam",
+      label: "🌿 CBAM 疑慮",
+      en: "To support your compliance filing, our offers are provided on an FOB basis with documented Melt & Pour MTC and traceable CBAM emissions data available for your reporting team. Import duties and CBAM certificates remain buyer's account."
+    }
+  ];
+
+  window.copyE1Objection = function (idx) {
+    const item = E1_OBJECTIONS[idx];
+    if (!item) return;
+    copyPlainText(item.en, `「${item.label}」英文回覆`);
+  };
+
+  window.copyE1WeeklyDraft = function () {
+    const el = document.getElementById("e1WeeklyDraftText");
+    if (!el) return;
+    copyPlainText(el.value || el.textContent || "", " 5 行週報草稿");
+  };
+
+  async function renderE1NegotiationStudio() {
+    const mount = document.getElementById("e1NegotiationStudioMount");
+    if (!mount) return;
+    const daily = await loadMuseDailyCached();
+    const dt = daily.date || new Date().toISOString().slice(0, 10);
+    const cards = Array.isArray(daily.action_cards) ? daily.action_cards : [];
+    const topAction = cards[0] ? `${cards[0].market}｜${cards[0].action_type}：${cards[0].headline}` : "維持穩健報價與客戶週頻追蹤";
+    const greenCnt = (daily.trade_remedies || []).filter(r => r && r.taiwan_signal === "green").length;
+    const alertCnt = (daily.policy_alerts || []).filter(a => a && (a.level === "red" || a.level === "yellow")).length;
+    const compCnt = (daily.competitor_watch || []).length;
+    const usPrice = (daily.steel_prices || []).find(p => p && p.symbol === "US-CRC");
+    const euPrice = (daily.steel_prices || []).find(p => p && p.symbol === "EU-CRC");
+    const priceHint = [
+      usPrice && usPrice.price != null ? `US CRC ${usPrice.currency || "$"}${usPrice.price}` : null,
+      euPrice && euPrice.price != null ? `EU CRC ${euPrice.currency || "€"}${euPrice.price}` : null
+    ].filter(Boolean).join(" / ") || "詳見 B-3 公開參考價";
+
+    const draft = [
+      `1. 【本週市場｜${dt}】公開參考：${priceHint}。`,
+      `2. 【核心行動】${topAction}。`,
+      `3. 【貿易壁壘】紅黃燈政策警戒 ${alertCnt} 則｜綠燈轉單機會 ${greenCnt} 件。`,
+      `4. 【競廠動態】本週追蹤 ${compCnt} 則競廠動態（詳見 D-1 戰情卡與 A-3 復盤）。`,
+      `5. 【下週重點】鎖定配額內出貨與可追溯 MTC/CBAM 文件，推進待開 L/C 與議價中案件。`
+    ].join("\n");
+
+    const objHtml = E1_OBJECTIONS.map((o, i) => `
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-extrabold text-slate-900">${esc(o.label)}</span>
+          <button type="button" onclick="window.copyE1Objection(${i})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10.5px] font-bold">📋 複製英文</button>
+        </div>
+        <div class="text-[11px] text-slate-700 leading-relaxed bg-white p-2 rounded-lg border border-slate-200">${esc(o.en)}</div>
+      </div>
+    `).join("");
+
+    mount.innerHTML = `
+      <details class="bg-white rounded-2xl shadow-sm border border-indigo-200 text-xs">
+        <summary class="cursor-pointer px-4 py-3 font-extrabold text-indigo-950 flex flex-wrap items-center justify-between gap-2 select-none">
+          <span>💬 E-1 談判攻防與週報工作室（精簡版｜4 類英文異議回覆 ＋ 5 行週報草稿）</span>
+          <span class="text-[11px] font-bold text-indigo-700">展開工具 ▾</span>
+        </summary>
+        <div class="px-4 pb-4 pt-3 border-t border-indigo-100 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${objHtml}</div>
+          <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-indigo-950">📝 5 行純文字週報草稿（自動彙整 S-0 / B-3 公開摘要）</span>
+              <button type="button" onclick="window.copyE1WeeklyDraft()" class="px-3 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-[11px]">📋 一鍵複製週報</button>
+            </div>
+            <textarea id="e1WeeklyDraftText" rows="5" class="w-full p-2.5 rounded-lg border border-indigo-200 bg-white text-[11.5px] leading-relaxed font-sans">${esc(draft)}</textarea>
+          </div>
+        </div>
+      </details>
+    `;
+  }
+
   function bootAll() {
+    renderD3ProductLineBar();
     renderS0ThreeBaskets();
+    renderE1NegotiationStudio();
     renderC1OpportunityMatrix();
     renderA3WinLossPanel();
     renderB2FunnelPanel();
