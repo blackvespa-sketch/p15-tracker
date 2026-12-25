@@ -649,7 +649,7 @@
         <div class="result-big">€${landedEur.toFixed(1)}/MT</div>
         <div>明細：CIF €${cifEur.toFixed(1)} + AD €${adEur.toFixed(1)}（${adPct}%）+ 超額稅 €${overEur.toFixed(1)}（${overPct}%）+ CBAM €${cbamEur.toFixed(1)}</div>
         <div>對比歐洲 EXW €${mktEur.toFixed(0)}/MT：<b>${gap >= 0 ? `空間 +€${gap.toFixed(1)}/MT` : `倒掛 -€${Math.abs(gap).toFixed(1)}/MT`}</b></div>
-        <div style="font-size:11px;color:#475569;margin-top:4px;">CBAM 雙端對照：簡化 5% 參考 ~€${cfg.CBAM?.linear2027HintEurMt ?? 4}（非底價）｜2034 全額曝險 €${cfg.CBAM?.defaultEurMt ?? 72}｜買方自理</div>
+        <div style="font-size:11px;color:#475569;margin-top:4px;">CBAM 雙端對照：簡化 5% 參考 ~€${cfg.CBAM?.linear2027HintEurMt ?? 4}（不含基準超標差額）｜2034 全額曝險 €${cfg.CBAM?.defaultEurMt ?? 72}｜買方自理</div>
         ${cbamWarn}
       `;
     }

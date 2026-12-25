@@ -20,8 +20,8 @@
       defaultEurMt: 72,
       defaultLabel: "2034 無免費額度全額曝險參考上限",
       linear2027HintEurMt: 4,
-      linear2027HintLabel: "約 €4/MT（€72×5% 簡化線性參考；未含超過免費基準線之排放差額，實付通常高於此值）",
-      transitional2026Note: "2026 漸進期 2.5% 參考式：超過基準線碳排×2.5%×€85（A-4 範例為 €1.02/MT）",
+      linear2027HintLabel: "簡化 5% 參考 ~€4（不含基準超標差額）｜2034 全額曝險 €72｜買方自理",
+      transitional2026Note: "僅供 2026 漸進期 2.5% 基準超標參考：(1.85−1.37)×2.5%×€85＝€1.02/MT；非共用預設 €72／2034 全額上限，亦非 2027 實付值",
       buyerResponsibilityNote: "CBAM 一律買方自理（非我方 FOB/CFR 報價內含項目）"
     },
     US_FALLBACK: {
