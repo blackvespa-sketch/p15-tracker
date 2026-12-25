@@ -1705,19 +1705,11 @@
 
       <!-- B-5 全球互動戰情沙盤（V6.52 零打字雙欄聯動 ＋ 周邊雷達 ＋ 航線動線） -->
       <section id="view-map" class="hidden space-y-3">
-        <!-- 頂部標題與圖層/動線工具列 -->
+        <!-- 頂部標題列 -->
         <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2 min-w-0">
-            <h2 class="text-base font-bold text-slate-900">B-5 | 全球互動戰情沙盤（零打字雙欄聯動 ＋ 周邊雷達）</h2>
+            <h2 class="text-base font-bold text-slate-900">B-5 | 全球互動戰情沙盤（散裝運費表 ＋ 客戶地圖）</h2>
             <span id="b5LayerSummaryBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900 border border-blue-200"></span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-xs">
-            <button type="button" id="b5-kh-route-btn" onclick="toggleB5KaohsiungRoutes()" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 rounded-lg font-bold">🚢 高雄港輻射航線</button>
-            <button type="button" id="b5-trip-line-btn" onclick="toggleB5TripRouteLayer()" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 rounded-lg font-bold">🧭 出差動線連線</button>
-            <button type="button" id="b5-route-toggle-btn" onclick="toggleTripRoutePanel()" class="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-lg font-bold">✈️ 出差站點 (<span id="b5RouteCount">0</span>)</button>
-            <button type="button" onclick="clearTripRoute()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg font-semibold">清空動線</button>
-            <button type="button" onclick="clearMapRadiusRings()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold">⭕ 清除運輸圈</button>
-            <button type="button" onclick="openAddMillModal()" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-600 text-white rounded-lg font-bold shadow-sm">🏭 AI 新增鋼廠</button>
           </div>
         </div>
 
@@ -1784,6 +1776,15 @@
 
         <!-- Tab 2：客戶戰情地圖（原封保留所有篩選列、側欄與地圖 DOM id） -->
         <div id="b5MapSubPanel" class="hidden space-y-3">
+        <!-- 純地圖操作工具列 -->
+        <div class="bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center gap-1.5 text-xs">
+          <button type="button" id="b5-kh-route-btn" onclick="toggleB5KaohsiungRoutes()" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 rounded-lg font-bold">🚢 高雄港輻射航線</button>
+          <button type="button" id="b5-trip-line-btn" onclick="toggleB5TripRouteLayer()" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 rounded-lg font-bold">🧭 出差動線連線</button>
+          <button type="button" id="b5-route-toggle-btn" onclick="toggleTripRoutePanel()" class="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-lg font-bold">✈️ 出差站點 (<span id="b5RouteCount">0</span>)</button>
+          <button type="button" onclick="clearTripRoute()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg font-semibold">清空動線</button>
+          <button type="button" onclick="clearMapRadiusRings()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold">⭕ 清除運輸圈</button>
+          <button type="button" onclick="openAddMillModal()" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-600 text-white rounded-lg font-bold shadow-sm">🏭 AI 新增鋼廠</button>
+        </div>
         <!-- 兩排零打字快篩膠囊 ＋ 輔助搜尋 -->
         <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 space-y-2 text-xs">
           <!-- 第一排：角色列 ＋ 區域快飛 ＋ 國家 ＋ 輔助搜尋 -->
@@ -18437,6 +18438,9 @@ function initMap() {
     applyB5TileLayer(leafletMap, 0);
   }
   renderMapMarkers();
+  if (window.__B5_SHOW_KH_ROUTES__ && typeof renderB5KaohsiungRoutes === "function") {
+    renderB5KaohsiungRoutes();
+  }
 }
 
 function renderMapMarkers() {
