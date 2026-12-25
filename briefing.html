@@ -243,6 +243,32 @@
   </header>
 
   <main class="container">
+    <!-- 歷史日報回看與跨日 Delta 工具列 -->
+    <div id="archiveToolbar" class="card" style="padding:12px 14px; display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12px;">
+      <label style="font-weight:700; color:#0f172a; display:inline-flex; align-items:center; gap:6px;">
+        📅 檢視日期
+        <select id="viewDateSelect" onchange="onArchiveDateChange()" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:8px; font-weight:700; background:#fff;">
+          <option value="__LATEST__">最新日報</option>
+        </select>
+      </label>
+      <label style="font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:6px;">
+        對照基準日
+        <select id="baseDateSelect" onchange="onArchiveDateChange()" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:8px; background:#fff;">
+          <option value="__NONE__">不對照</option>
+        </select>
+      </label>
+      <span id="archiveStatusBadge" style="font-size:11px; color:#64748b; margin-left:auto;"></span>
+    </div>
+
+    <!-- 跨日異動摘要（Delta，只列有異動或新增項目） -->
+    <div id="deltaSummaryCard" class="card hidden" style="padding:12px 14px; border-left:4px solid #2563eb;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <h2 style="margin:0; font-size:14px;">📊 跨日異動摘要（Delta）</h2>
+        <span id="deltaMetaLabel" style="font-size:11px; color:#64748b;"></span>
+      </div>
+      <div id="deltaSummaryBody" style="margin-top:8px; font-size:12px;"></div>
+    </div>
+
     <!-- Tab 1: 今日快報 -->
     <section id="tab-brief">
       <div class="card opp-banner">
@@ -685,29 +711,233 @@
       ).join("");
     }
 
+    let __MANIFEST__ = null;
+
+    function fmtRange(p) {
+      if (!p) return "—";
+      if (p.price_min != null && p.price_max != null) {
+        return p.price_min === p.price_max ? `${p.price_min}` : `${p.price_min}–${p.price_max}`;
+      }
+      if (p.price != null) return `${p.price}`;
+      return "—";
+    }
+
+    function computeBriefingDelta(curr, prev) {
+      const sections = { prices: [], fxRm: [], actionsNews: [], remediesComp: [] };
+      const cDaily = curr?.daily || {};
+      const pDaily = prev?.daily || {};
+      const cNews = curr?.news || null;
+      const pNews = prev?.news || null;
+
+      // 1. 鋼價異動 (symbol)
+      const pPriceMap = new Map((pDaily.steel_prices || []).filter(x => x?.symbol).map(x => [x.symbol, x]));
+      (cDaily.steel_prices || []).forEach(c => {
+        if (!c?.symbol) return;
+        const p = pPriceMap.get(c.symbol);
+        if (!p) {
+          sections.prices.push(`[新增] ${c.symbol} ${c.product || ""}：${fmtRange(c)} ${c.currency || ""} (${c.as_of || "—"})`);
+        } else {
+          const oldR = fmtRange(p), newR = fmtRange(c);
+          if (oldR !== newR || String(p.as_of || "") !== String(c.as_of || "")) {
+            sections.prices.push(`${c.symbol} ${c.product || ""}：${oldR} → ${newR} ${c.currency || ""} (${p.as_of || "—"} → ${c.as_of || "—"})`);
+          }
+        }
+      });
+
+      // 2. 匯率與原物料 + daily_news (cmeHrc / euTaricCat2)
+      const pFxMap = new Map((pDaily.fx || []).filter(x => x?.pair).map(x => [x.pair, x]));
+      (cDaily.fx || []).forEach(c => {
+        if (!c?.pair) return;
+        const p = pFxMap.get(c.pair);
+        if (!p) sections.fxRm.push(`[新增匯率] ${c.pair}：${c.rate}`);
+        else if (String(p.rate) !== String(c.rate) || String(p.as_of || "") !== String(c.as_of || "")) {
+          sections.fxRm.push(`匯率 ${c.pair}：${p.rate} → ${c.rate}`);
+        }
+      });
+      const pRmMap = new Map((pDaily.raw_materials || []).filter(x => x?.item).map(x => [x.item, x]));
+      (cDaily.raw_materials || []).forEach(c => {
+        if (!c?.item) return;
+        const p = pRmMap.get(c.item);
+        if (!p) sections.fxRm.push(`[新增原料] ${c.item}：${c.price} ${c.currency || ""}`);
+        else if (String(p.price) !== String(c.price) || String(p.as_of || "") !== String(c.as_of || "")) {
+          sections.fxRm.push(`原料 ${c.item}：${p.price} → ${c.price} ${c.currency || ""}`);
+        }
+      });
+      if (cNews && pNews) {
+        if (JSON.stringify(cNews.cmeHrc || null) !== JSON.stringify(pNews.cmeHrc || null)) {
+          sections.fxRm.push(`CME HRC 期貨已更新`);
+        }
+        if (JSON.stringify(cNews.euTaricCat2 || null) !== JSON.stringify(pNews.euTaricCat2 || null)) {
+          sections.fxRm.push(`EU TARIC Cat.2 數據已更新`);
+        }
+      }
+
+      // 3. 行動卡與重點新聞
+      const pActMap = new Map((pDaily.action_cards || []).filter(x => x?.id).map(x => [x.id, x]));
+      (cDaily.action_cards || []).forEach(c => {
+        if (!c?.id) return;
+        const p = pActMap.get(c.id);
+        if (!p) sections.actionsNews.push(`[新增行動卡] ${c.headline || c.id}`);
+        else if (String(p.headline || "") !== String(c.headline || "") || String(p.direction || "") !== String(c.direction || "")) {
+          sections.actionsNews.push(`行動卡 ${c.id}：${p.headline || ""} → ${c.headline || ""}`);
+        }
+      });
+      const pHlSet = new Set((pDaily.highlights || []).map(x => String(x?.title || "").trim()).filter(Boolean));
+      (cDaily.highlights || []).forEach(c => {
+        const t = String(c?.title || "").trim();
+        if (t && !pHlSet.has(t)) sections.actionsNews.push(`[新增重點] ${t}`);
+      });
+      if (cNews && pNews) {
+        const pRssKeys = new Set((pNews.rssBriefs || []).map(x => x?.link || x?.title).filter(Boolean));
+        (cNews.rssBriefs || []).forEach(c => {
+          const k = c?.link || c?.title;
+          if (k && !pRssKeys.has(k)) sections.actionsNews.push(`[新增] ${c.title || k}`);
+        });
+      }
+
+      // 4. 貿易救濟與競品
+      const remKey = (x) => `${x?.importing_country || ""}||${x?.product || ""}||${x?.stage || ""}`;
+      const pRemMap = new Map((pDaily.trade_remedies || []).map(x => [remKey(x), x]));
+      (cDaily.trade_remedies || []).forEach(c => {
+        const k = remKey(c);
+        if (!k.replace(/\|/g, "")) return;
+        const p = pRemMap.get(k);
+        if (!p) sections.remediesComp.push(`[新增救濟] ${c.importing_country || ""} ${c.product || ""}（${c.stage || ""}）${c.duty_rate || ""}`);
+        else if (
+          String(p.duty_rate || "") !== String(c.duty_rate || "") ||
+          String(p.deadline || "") !== String(c.deadline || "") ||
+          String(p.taiwan_signal || "") !== String(c.taiwan_signal || "")
+        ) {
+          sections.remediesComp.push(`${c.importing_country || ""} ${c.product || ""}：稅率 ${p.duty_rate || "—"} → ${c.duty_rate || "—"}｜期限 ${p.deadline || "—"} → ${c.deadline || "—"}`);
+        }
+      });
+      const cmpKey = (x) => `${x?.country || ""}||${x?.mill || ""}||${x?.product || ""}`;
+      const pCmpMap = new Map((pDaily.competitor_watch || []).map(x => [cmpKey(x), x]));
+      (cDaily.competitor_watch || []).forEach(c => {
+        const k = cmpKey(c);
+        if (!k.replace(/\|/g, "")) return;
+        const p = pCmpMap.get(k);
+        if (!p) sections.remediesComp.push(`[新增競品] ${c.mill || ""}（${c.country || ""} ${c.product || ""}）`);
+        else if (String(p.move || "") !== String(c.move || "")) {
+          sections.remediesComp.push(`競品 ${c.mill || ""} 動態已更新`);
+        }
+      });
+
+      const totalCount = sections.prices.length + sections.fxRm.length + sections.actionsNews.length + sections.remediesComp.length;
+      return { totalCount, sections };
+    }
+    window.computeBriefingDelta = computeBriefingDelta;
+
+    function renderDeltaCard(curr, prev, viewLabel, baseLabel) {
+      const card = document.getElementById("deltaSummaryCard");
+      const meta = document.getElementById("deltaMetaLabel");
+      const body = document.getElementById("deltaSummaryBody");
+      if (!card || !body) return;
+      if (!prev || !curr?.daily || !prev?.daily) {
+        card.classList.add("hidden");
+        return;
+      }
+      const { totalCount, sections } = computeBriefingDelta(curr, prev);
+      if (meta) meta.textContent = `${baseLabel} → ${viewLabel}（異動 ${totalCount} 項）`;
+      if (totalCount === 0) {
+        body.innerHTML = `<div style="color:#64748b;">與基準日相比無欄位異動</div>`;
+      } else {
+        const block = (title, arr) => arr.length
+          ? `<div style="margin-bottom:6px;"><b>${title}（${arr.length}）</b><ul style="margin:4px 0 0 18px; padding:0;">${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`
+          : "";
+        body.innerHTML =
+          block("鋼價異動", sections.prices) +
+          block("匯率與原物料", sections.fxRm) +
+          block("行動卡與重點新聞", sections.actionsNews) +
+          block("貿易救濟與競品", sections.remediesComp);
+      }
+      card.classList.remove("hidden");
+    }
+
+    async function fetchJsonOrNull(url) {
+      try {
+        const r = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) return null;
+        return await r.json();
+      } catch (e) { return null; }
+    }
+
+    async function loadDayBundle(dateVal) {
+      if (dateVal === "__LATEST__") {
+        const [daily, inds, news] = await Promise.all([
+          fetchJsonOrNull("data/muse_daily.json"),
+          fetchJsonOrNull("data/muse_indicators.json"),
+          fetchJsonOrNull("data/daily_news.json")
+        ]);
+        return { daily, inds, news, missing: [!daily ? "muse_daily" : null, !inds ? "muse_indicators" : null, !news ? "daily_news" : null].filter(Boolean) };
+      }
+      const base = `data/archive/${dateVal}`;
+      const [daily, inds, news] = await Promise.all([
+        fetchJsonOrNull(`${base}/muse_daily.json`),
+        fetchJsonOrNull(`${base}/muse_indicators.json`),
+        fetchJsonOrNull(`${base}/daily_news.json`)
+      ]);
+      return { daily, inds, news, missing: [!daily ? "muse_daily" : null, !inds ? "muse_indicators" : null, !news ? "daily_news" : null].filter(Boolean) };
+    }
+
+    async function onArchiveDateChange() {
+      const viewSel = document.getElementById("viewDateSelect");
+      const baseSel = document.getElementById("baseDateSelect");
+      const statusEl = document.getElementById("archiveStatusBadge");
+      const viewVal = viewSel?.value || "__LATEST__";
+      const baseVal = baseSel?.value || "__NONE__";
+
+      const curr = await loadDayBundle(viewVal);
+      const prev = baseVal !== "__NONE__" ? await loadDayBundle(baseVal) : null;
+
+      if (statusEl) {
+        statusEl.textContent = curr.missing.length
+          ? `⚠️ 此日缺檔：${curr.missing.join(", ")}`
+          : (viewVal === "__LATEST__" ? "目前顯示：最新日報" : `目前顯示：歷史歸檔 ${viewVal}`);
+      }
+
+      const daily = curr.daily || {};
+      const inds = curr.inds || {};
+      document.getElementById("headerDate").innerHTML = `<b>${esc(daily.date || (viewVal === "__LATEST__" ? "—" : viewVal))}</b><br/>資料至 ${esc(daily.data_through || "—")}`;
+      renderOpps(daily);
+      renderKpis(inds);
+      renderActions(daily);
+      renderRadars(daily);
+      renderPrices(daily);
+      renderQuota();
+      renderEn(daily);
+
+      const vLbl = viewVal === "__LATEST__" ? (daily.date || "最新") : viewVal;
+      const bLbl = baseVal === "__NONE__" ? "" : baseVal;
+      renderDeltaCard(curr, prev, vLbl, bLbl);
+    }
+
     async function init() {
       const params = new URLSearchParams(window.location.search);
       if (params.get("tab")) switchTab(params.get("tab"));
       calcUs();
       calcEu();
       try {
-        const [dailyRes, indRes, dbRes] = await Promise.allSettled([
-          fetch("data/muse_daily.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
-          fetch("data/muse_indicators.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
-          fetch("data/db.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json())
+        const [manifest, db] = await Promise.all([
+          fetchJsonOrNull("data/archive/manifest.json"),
+          fetchJsonOrNull("data/db.json")
         ]);
-        const daily = dailyRes.status === "fulfilled" ? dailyRes.value : {};
-        const inds = indRes.status === "fulfilled" ? indRes.value : {};
-        const db = dbRes.status === "fulfilled" ? dbRes.value : {};
         if (db && db.euQuota2027) quotaData = db.euQuota2027;
-        document.getElementById("headerDate").innerHTML = `<b>${esc(daily.date || "—")}</b><br/>資料至 ${esc(daily.data_through || "—")}`;
-        renderOpps(daily);
-        renderKpis(inds);
-        renderActions(daily);
-        renderRadars(daily);
-        renderPrices(daily);
-        renderQuota();
-        renderEn(daily);
+        __MANIFEST__ = manifest && Array.isArray(manifest.dates) ? manifest : null;
+
+        const viewSel = document.getElementById("viewDateSelect");
+        const baseSel = document.getElementById("baseDateSelect");
+        if (viewSel && baseSel) {
+          const days = (__MANIFEST__?.dates || []).map(d => d.date).filter(Boolean);
+          viewSel.innerHTML = `<option value="__LATEST__">最新日報</option>` + days.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+          baseSel.innerHTML = `<option value="__NONE__">不對照</option>` + days.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+          if (days.length >= 2) {
+            baseSel.value = days[1];
+          } else {
+            baseSel.value = "__NONE__";
+          }
+        }
+        await onArchiveDateChange();
       } catch (err) {
         document.getElementById("headerDate").textContent = "離線模式";
         renderQuota();
