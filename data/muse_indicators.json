@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "date": "2026-12-23",
-  "generated_at": "2026-12-23T08:51:35+08:00",
+  "date": "2026-12-25",
+  "generated_at": "2026-12-25T08:49:40+08:00",
   "indicators": {
     "aisi": {
       "name": "AISI 美國粗鋼產能利用率",
@@ -163,18 +163,18 @@
     },
     "eu_taric_cat2": {
       "name": "歐盟 TARIC Category 2 冷軋配額（台灣）",
-      "as_of": "2026-12-22",
+      "as_of": "2026-12-24",
       "order_number": "09.9817",
       "origin": "Taiwan",
       "period": "2026-10-01_2026-12-31",
       "denominator_mt": 56677.36058,
       "quota_total_mt": 33586.54,
-      "remaining_mt": 56602.7,
-      "remaining_pct": 99.9,
-      "used_pct": 0.1,
+      "remaining_mt": 56602.69568,
+      "remaining_pct": 99.87,
+      "used_pct": 0.13,
       "critical": false,
-      "source": "https://ec.europa.eu/taxation_customs/dds2/taric/quota_tariff_details.jsp?Lang=en&StartDate=2026-10-01&Code=099817 (EU TARIC quota consultation, last TARIC update 2026-12-22, last import date 2026-12-18); cross-check https://quotaleft.eu/steel/category-2.html",
-      "note": "2026/27 Q2（EU 配額年度 7/1–6/30，10/1–12/31 為 Q2，非 2026 Q3）；法定季配額 33,586.54 噸加上季結轉 23,090.82 噸，可用池 denominator_mt=56,677.36 噸，剩餘 56,602.7 噸（99.9%），幾乎未動用，未進入 Critical。剩餘量與 2026-12-15 前值相同；本次以官方 TARIC 補正 period 格式與 denominator_mt。對照 quotaleft（2026-12-23 抓取）：韓國 Cat 2（09.9819）已用完、巴西（09.9708）已用完。"
+      "source": "https://ec.europa.eu/taxation_customs/dds2/taric/quota_tariff_details.jsp?Lang=en&StartDate=2026-10-01&Code=099817 (EU TARIC quota consultation, last TARIC update 2026-12-24, last import date 2026-12-18, last allocation date 2026-12-22); cross-check https://quotaleft.eu/steel/category-2.html (checked 2026-12-25)",
+      "note": "2026/27 Q2（EU 配額年度 7/1–6/30，10/1–12/31 為 Q2，非 2026 Q3）；法定季配額 33,586.54 噸加上季結轉 23,090.82 噸，可用池 denominator_mt=56,677.36 噸，剩餘 56,602.70 噸（99.87%），幾乎未動用，未進入 Critical。2026-12-25 複查官方 TARIC（last TARIC update 2026-12-24、last import 2026-12-18），Balance 與前值相同、無新動用；quotaleft 交叉核對同為 56,602.7 噸、99.9%。對照 quotaleft（2026-12-25 抓取）：韓國 Cat 2（09.9819）僅剩 19.63 噸（blocked）、巴西（09.9708）已用完。本季 2026-12-31 到期，剩餘量將結轉下季（依配額規則）。"
     },
     "msci": {
       "name": "MSCI 北美金屬服務中心庫存（扁平材）",
