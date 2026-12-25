@@ -14,6 +14,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}</script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="./js/p15-shared-config.js"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; }
     #map { height: 500px; width: 100%; border-radius: 0.75rem; z-index: 1; }
@@ -686,8 +687,8 @@
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div class="space-y-1">
-                  <div class="flex justify-between"><label class="font-semibold text-rose-300">台灣 CRC AD (%)</label><span class="text-[10px] text-amber-300">假設參考</span></div>
-                  <input id="ddp-ad-pct" type="number" value="0" step="0.1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-rose-950 text-rose-300 font-bold text-right outline-none ring-1 ring-rose-800" />
+                  <div class="flex justify-between"><label class="font-semibold text-rose-300">台灣 CRC AD (%)</label><span class="text-[10px] text-amber-300">(EU) 2026/2547 基準</span></div>
+                  <input id="ddp-ad-pct" type="number" value="20.7" step="0.1" oninput="calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-rose-950 text-rose-300 font-bold text-right outline-none ring-1 ring-rose-800" />
                 </div>
                 <div class="space-y-1">
                   <div class="flex justify-between items-center">
@@ -702,8 +703,8 @@
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div class="space-y-1">
-                  <div class="flex justify-between items-center gap-1"><label class="font-semibold text-slate-300">CBAM 預估費 (EUR/MT)</label><span id="ddp-cbam-source-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-900/80 text-amber-200 border border-amber-500/50 whitespace-nowrap">手動預設 (€15)</span></div>
-                  <input id="ddp-cbam" type="number" value="15" step="1" oninput="if(typeof updateA4CbamSourceBadge==='function') updateA4CbamSourceBadge('manual'); calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
+                  <div class="flex justify-between items-center gap-1"><label class="font-semibold text-slate-300">CBAM 預估費 (EUR/MT)</label><span id="ddp-cbam-source-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-900/80 text-amber-200 border border-amber-500/50 whitespace-nowrap">共用預設 (€72｜2034上限)</span></div>
+                  <input id="ddp-cbam" type="number" value="72" step="1" oninput="if(typeof updateA4CbamSourceBadge==='function') updateA4CbamSourceBadge('manual'); calcEUDDP(); calcEUReverse();" class="w-full border-none p-2 rounded bg-slate-900 text-white text-right outline-none ring-1 ring-slate-600" />
                 </div>
                 <div class="space-y-1">
                   <div class="flex justify-between"><label class="font-semibold text-slate-300">利潤/資金 (€)</label><span class="text-[10px] text-slate-400">[€15–€45 / 3%]</span></div>
@@ -1913,7 +1914,7 @@
               <span id="c1QuickAiStatus" class="text-[11px] font-bold text-indigo-800"></span>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
-              <textarea id="c1QuickAiNoteInput" rows="2" placeholder="例如：今日與美國 Worthington 採購討論 Q1 CS Type A 1.2mm 需求約 2,000 MT，對手報價約 $930/st，下週五前須回覆報價與交期..." class="flex-1 border border-indigo-300 rounded-lg p-2 bg-white text-xs"></textarea>
+              <textarea id="c1QuickAiNoteInput" rows="2" placeholder="例如：今日與美國某客戶採購討論 Q1 CS Type A 1.2mm 需求約 2,000 MT，對手報價約 $930/st（範例值，非報價），下週五前須回覆報價與交期..." class="flex-1 border border-indigo-300 rounded-lg p-2 bg-white text-xs"></textarea>
               <button type="button" onclick="runC1QuickAiNote()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-lg shadow-sm shrink-0">🤖 AI 拆解歸戶</button>
             </div>
           </div>
@@ -4775,11 +4776,15 @@ function setA4QuotaPct(val) {
 }
 
 function applyA4Preset(preset) {
+  const cfg = window.P15_SHARED_CONFIG || {};
+  const euDef = cfg.EU_DEFAULTS || {};
+  const cbamDef = cfg.CBAM?.defaultEurMt ?? 72;
+  const adDef = euDef.adRatePct ?? 20.7;
   const presets = {
-    NORD_IN:  { fx: 1.07, freight: 85, ins: 0.25, ad: 0, quota: 0,  cbam: 15, port: 28, clear: 5, inland: 35, margin: 25 },
-    NORD_OUT: { fx: 1.07, freight: 85, ins: 0.25, ad: 0, quota: 25, cbam: 15, port: 28, clear: 5, inland: 35, margin: 25 },
-    SOUTH_IN: { fx: 1.07, freight: 92, ins: 0.25, ad: 0, quota: 0,  cbam: 15, port: 26, clear: 5, inland: 40, margin: 25 },
-    DEFAULT:  { fx: 1.07, freight: 85, ins: 0.25, ad: 0, quota: 0,  cbam: 15, port: 28, clear: 5, inland: 35, margin: 25 }
+    NORD_IN:  { fx: euDef.fxEurUsd ?? 1.07, freight: euDef.freightUsdMt ?? 85, ins: 0.25, ad: adDef, quota: 0,  cbam: cbamDef, port: 28, clear: 5, inland: 35, margin: 25 },
+    NORD_OUT: { fx: euDef.fxEurUsd ?? 1.07, freight: euDef.freightUsdMt ?? 85, ins: 0.25, ad: adDef, quota: 25, cbam: cbamDef, port: 28, clear: 5, inland: 35, margin: 25 },
+    SOUTH_IN: { fx: euDef.fxEurUsd ?? 1.07, freight: 92, ins: 0.25, ad: adDef, quota: 0,  cbam: cbamDef, port: 26, clear: 5, inland: 40, margin: 25 },
+    DEFAULT:  { fx: euDef.fxEurUsd ?? 1.07, freight: euDef.freightUsdMt ?? 85, ins: 0.25, ad: adDef, quota: 0,  cbam: cbamDef, port: 28, clear: 5, inland: 35, margin: 25 }
   };
   const p = presets[preset] || presets.DEFAULT;
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
@@ -4943,9 +4948,20 @@ function calcEUReverse() {
   if (document.getElementById("rev-fob-usd")) document.getElementById("rev-fob-usd").innerText = fobRangeStr;
   const assumEl = document.getElementById("rev-fob-assumptions");
   if (assumEl) {
-    const exwVal = numOrDefault("ddp-local-mill-price", 915);
+    const cfg = window.P15_SHARED_CONFIG || {};
+    const adDef = cfg.EU_DEFAULTS?.adRatePct ?? 20.7;
+    const cbamDef = cfg.CBAM?.defaultEurMt ?? 72;
+    const cbamHint = cfg.CBAM?.linear2027HintEurMt ?? 4;
+    const exwVal = numOrDefault("ddp-local-mill-price", 920);
     const discVal = numOrDefault("ddp-import-discount", 40);
-    assumEl.innerText = `當前假設：EXW €${exwVal}｜貼水 €${discVal}｜AD ${totalDutyPct}%｜CBAM €${cbam}｜海運 $${freightUsd}｜利潤 €${marginEur}（註：只報 FOB/CFR，AD/CBAM 買方自理）`;
+    const isNonCons = Math.abs(adPct - adDef) > 0.01 || cbam < cbamDef;
+    const warnHtml = isNonCons
+      ? `<div class="mt-1 px-2 py-1 rounded bg-amber-100 border border-amber-400 text-amber-950 font-bold">⚠ 非保守預設參數（可能高估可報 FOB），請確認適用稅率與年份情境</div>`
+      : "";
+    assumEl.innerHTML =
+      `<div>假設：EXW €${exwVal}｜貼水 €${discVal}｜FX ${fx}｜海運 $${freightUsd}｜AD ${totalDutyPct}%｜CBAM €${cbam}｜配額 ${quotaPct > 0 ? "超額+" + quotaPct + "%" : "內"}｜利潤 €${marginEur}＋保險 ${insPct}%（與 S-0 差約 $19 屬利潤/保險定義差異）</div>` +
+      `<div class="text-[10px] text-slate-500 mt-0.5">CBAM 雙端對照：簡化 5% 參考 ~€${cbamHint}（非底價）｜2034 全額曝險 €${cbamDef}｜買方自理</div>` +
+      warnHtml;
   }
 }
 function onCbamYearChange() {
@@ -5002,7 +5018,7 @@ function calcA4CbamCompare() {
 
   box.innerHTML = `
     <div class="px-3 py-1.5 rounded-lg bg-indigo-50/80 border border-indigo-200 text-[11px] text-indigo-950 font-mono">
-      單位：<b>EUR/MT</b>（${escapeHtml(yr)} 漸進期 <b>${(phasePct * 100).toFixed(1)}%</b> 試算）｜公式：(排放 − 基準 ${benchmark.toFixed(2)}) × ${(phasePct * 100).toFixed(1)}% × ETS €${etsEur}
+      單位：<b>EUR/MT</b>｜<b>僅供 ${escapeHtml(yr)} 漸進期 ${(phasePct * 100).toFixed(1)}% 試算參考，非 2027/2034 預設值</b>｜公式：(排放 − 基準 ${benchmark.toFixed(2)}) × ${(phasePct * 100).toFixed(1)}% × ETS €${etsEur}
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
       <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300">
@@ -6603,7 +6619,7 @@ window.clearSmartRfqImage = clearSmartRfqImage;
 // js/intel-barriers.js - V6.16 全球行情長期趨勢圖 (Chart.js) + 每日新聞摘要庫 + Fastmarkets PDF 拖曳自動擷取 + 本機 Gemini API Key + 各國貿易壁壘庫
 
 const DEFAULT_FAST_PRICES = [
-  { region: "北美", country: "美國", mill: "Steel cold-rolled coil, fob mill US (MB-STE-0185)", product: "CR", price: "$1,764/MT (原 $80/cwt)", note: "[2026-12-03] 漲跌 1 (1.27%)" },
+  { region: "北美", country: "美國", mill: "Steel cold-rolled coil, fob mill US (MB-STE-0185)", product: "CR", price: "$1,764/MT (原 $80/cwt) [舊資料參考]", note: "[2026-12-03] 漲跌 1 (1.27%)" },
   { region: "北美", country: "美國", mill: "Steel cold-rolled coil, import, ddp Houston (MB-STE-0181)", product: "CR", price: "$1,301–$1,356/MT (原 $1,180–$1,230/ST)", note: "[2026-12-02] 漲跌 -30 (-2.43%)" },
   { region: "歐洲", country: "北歐", mill: "Steel cold-rolled coil domestic, exw Northern Europe (MB-STE-0026)", product: "CR", price: "€910–€920/MT", note: "[2026-12-02] 漲跌 0 (0.00%)" },
   { region: "歐洲", country: "北歐", mill: "Steel cold-rolled coil import, cfr main port Northern Europe (MB-STE-0044)", product: "CR", price: "€720–€730/MT", note: "[2026-12-02] 漲跌 12.5 (1.75%)" }
@@ -8092,11 +8108,24 @@ window.getCanonicalBenchmark = function (kind) {
   const diff = (prev && prevVal > 0) ? Math.round((latest._val - prevVal) * 10) / 10 : null;
   const pct = (diff !== null && prevVal > 0) ? Number(((diff / prevVal) * 100).toFixed(2)) : null;
 
+  // 交叉比對 muse_daily.json 真實 as_of，避免沿用紀錄 date 冒充評估日
+  const musePrices = Array.isArray(window.__MUSE_DAILY__?.steel_prices) ? window.__MUSE_DAILY__.steel_prices : [];
+  const museMatch = musePrices.find(mp => mp && mp.symbol === latest.symbol) || null;
+  const realAsOf = (museMatch?.as_of && /^\d{4}-\d{2}-\d{2}/.test(String(museMatch.as_of)))
+    ? String(museMatch.as_of).slice(0, 10)
+    : latest.date;
+  const carriedFrom = realAsOf !== latest.date ? latest.date : "";
+
   return {
     value: latest._val,
-    date: latest.date,
+    date: realAsOf,
+    historyDate: latest.date,
+    carriedFrom,
+    rawPrice: museMatch?.price ?? museMatch?.raw_price ?? latest.rawPrice ?? null,
+    rawUnit: museMatch?.unit || latest.rawUnit || "",
+    basis: museMatch?.basis || "",
     symbol: latest.symbol,
-    source: latest.source || (String(latest.symbol).startsWith("MB-STE-") ? "Fastmarkets" : (String(latest.symbol).startsWith("STR") ? "SBB/Platts" : "muse_price_history")),
+    source: museMatch?.source || latest.source || (String(latest.symbol).startsWith("MB-STE-") ? "Fastmarkets" : (String(latest.symbol).startsWith("STR") ? "SBB/Platts" : "muse_price_history")),
     unit: latest.currency || spec.unit,
     isFallback: false,
     latest,
@@ -8165,7 +8194,11 @@ function renderB3Top4KpiCards() {
   const euSpreadEur = Math.round(euCrcEur - euHrcEur);
   const usImpSpread = Math.round(usCrc - usImpB.value);
   const euImpSpread = Math.round(euCrcEur - euImpB.value);
-  const fmtSrcTag = (b) => b.isFallback ? `${b.symbol} / ${b.date}｜備援基準` : `${b.symbol} / ${b.date}`;
+  const fmtSrcTag = (b) => {
+    if (b.isFallback) return `${b.symbol} / ${b.date}｜未查證／離線預設`;
+    const carry = b.carriedFrom ? `（歷史庫沿用紀錄至 ${String(b.carriedFrom).slice(5)}）` : "";
+    return `${b.symbol} / 評估日 ${b.date}${carry}`;
+  };
 
   grid.innerHTML = `
     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1">
@@ -8190,6 +8223,18 @@ function renderB3Top4KpiCards() {
     </div>
   `;
 }
+
+window.routeB3CalcByAction = function (btn) {
+  const txt = String(btn?.dataset?.actionText || "");
+  if (/韓|KR|Korea/i.test(txt)) {
+    switchView("calc-batch");
+    if (typeof showP15Toast === "function") showP15Toast("ℹ️ 尚無韓國專屬試算器，暫導 A-3 通用批次參考");
+  } else if (/美|US|北美|加拿大|CA/i.test(txt)) {
+    switchView("calc");
+  } else {
+    switchView("calc-ddp");
+  }
+};
 
 function renderMarketSummaries() {
   syncLocalGeminiKeyInput();
@@ -8344,7 +8389,7 @@ function renderMarketSummaries() {
         <div><span class="font-extrabold text-rose-800 mr-1">🎯 P15 業務行動建議：</span>${escapeHtml(chosen.p15Action)}</div>
         <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-rose-200/70">
           <span class="text-[11px] font-bold text-rose-800">⚡ 跨模組捷徑：</span>
-          <button type="button" onclick="switchView('calc-ddp')" class="px-2.5 py-1 rounded bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 text-[11px] font-bold">&rarr; 開啟 A-4 買方自理稅後參考</button>
+          <button type="button" onclick="window.routeB3CalcByAction(this)" data-action-text="${escapeHtml(chosen.p15Action || "")}" class="px-2.5 py-1 rounded bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 text-[11px] font-bold">&rarr; 依市場前往試算</button>
           <button type="button" onclick="switchView('calc')" class="px-2.5 py-1 rounded bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 text-[11px] font-bold">&rarr; 開啟 A-1 北美報價</button>
           <button type="button" onclick="setRegionFilter('北美'); switchView('customers');" class="px-2.5 py-1 rounded bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 text-[11px] font-bold">&rarr; 查看 B-1 美洲客戶</button>
         </div>
@@ -9677,7 +9722,7 @@ const C1_MARKET_PROFILES = {
     baseTariff: "232 關稅 50%（所有國家一致）",
     twAdvantage: "台灣冷軋 (CR) AD/CVD 0%（零反傾銷稅），鍍面舊案中鋼 0.71%；中國 CR 合計逾 531%、日本 CR 121.35%、韓國銷美暴增遭提告調查。",
     weakness: "50% 232 關稅墊高資金成本；HR 有 29.14% AD、ES 有 27.54% AD；中鋼不擔任 IOR。",
-    opportunity: "美國本土 CR 高達 $1,764/MT 且交期延至 Q1，資料中心機櫃與超寬冷軋（如 SDI 鏽皮轉單）缺口極大，台灣 CR 為進口首選。",
+    opportunity: "美國本土 CR 高達 $1,764/MT [舊資料參考／待核最新公告] 且交期延至 Q1，資料中心機櫃與超寬冷軋（如 SDI 鏽皮轉單）缺口極大，台灣 CR 為進口首選。",
     threat: "美國商務部強化 PMS（特殊市場狀況）認定與反規避查核（嚴防中國底材轉運）。",
     priority: "HIGH"
   },
@@ -9686,7 +9731,7 @@ const C1_MARKET_PROFILES = {
     baseTariff: "Cat.2 配額內 0%（超額 50%）＋ CBAM",
     twAdvantage: "台灣享有獨立國家配額（含中鴻轉讓與自由額度），且一貫高爐製程具備 Melt & Pour 原產地優勢；SGS 查證 CBAM Actual Value 遠低於預設值 €96。",
     weakness: "冷軋面臨 20.7% AD 稅（中鋼/中鴻），配額總量縮減且 2026/7 新制若超額將面臨 AD + 50% SG 疊加。",
-    opportunity: "俄白鋼材禁入且日韓受限，北歐進口 CR 報價回升至 €720–730/MT；高品級冷軋、電鍍鋅 EG（無 AD）與電磁鋼 ES（3B 國家配額）具高毛利空間。",
+    opportunity: "俄白鋼材禁入且日韓受限，北歐進口 CR 報價回升至 €720–730/MT [舊資料參考／待核最新公告]；高品級冷軋、電鍍鋅 EG（無 AD）與電磁鋼 ES（3B 國家配額）具高毛利空間。",
     threat: "配額搶報關時程緊迫（3/1 前裝船期限），且買方要求提供經第三方查證之 CBAM 實際排碳數據。",
     priority: "MEDIUM"
   },
@@ -9703,7 +9748,7 @@ const C1_MARKET_PROFILES = {
     region: "北美",
     baseTariff: "非 FTA 國 TRQ 配額（超額 50%）＋ 中國熔鑄 25%",
     twAdvantage: "台灣冷軋無 AD/CVD（中國 CR 103.5%、越南 CR 105.7%、韓國 CR 64.3% 均遭重課）；加拿大對中國熔鑄鋼材加徵 25% 附加稅。",
-    weakness: "非 FTA 國季配額縮減（冷軋單國季上限約 3,454 MT）採先搶先贏，超出課 50%；鍍面 CG/EG 台灣 Others 稅率 33.2%。",
+    weakness: "非 FTA 國季配額縮減（冷軋單國季上限約 3,454 MT [舊資料參考／待核最新公告]）採先搶先贏，超出課 50%；鍍面 CG/EG 台灣 Others 稅率 33.2%。",
     opportunity: "加西服務中心（Cascadia 等）因 Stelco 關停產線與資料中心專案，對 16G×60\"、12G×72\" 寬薄冷軋需求強勁，可搶占每季初免稅配額窗口。",
     threat: "加拿大政府擬縮短複查週期並推動 Buy Canadian 國產優先政策。",
     priority: "MEDIUM"
@@ -10757,7 +10802,7 @@ window.__S0_NETBACK_ROWS__ = [
     id: "US",
     market: "🇺🇸 美國 (Houston / LA)",
     currency: "USD",
-    localPrice: 1722,
+    localPrice: 1857.4,
     buyerDiscount: 400,
     freightUsd: 110,
     tariffDesc: "50% Sec.232 (扣約 $372) + 0% AD",
@@ -10784,14 +10829,14 @@ window.__S0_NETBACK_ROWS__ = [
     id: "EU",
     market: "🇪🇺 歐盟 (Antwerp / Duisburg)",
     currency: "EUR",
-    localPrice: 915,
-    buyerDiscount: 40,
-    freightUsd: 80,
-    tariffDesc: "20.7% 台灣 CR 終裁 AD｜配額內0%/超額50%",
+    localPrice: 920,
+    buyerDiscount: (window.P15_SHARED_CONFIG?.EU_DEFAULTS?.discountEur ?? 40),
+    freightUsd: (window.P15_SHARED_CONFIG?.EU_DEFAULTS?.freightUsdMt ?? 85),
+    tariffDesc: "20.7% 台灣 CR 終裁 AD (EU) 2026/2547｜配額內0%/超額50%",
     tariffType: "EU_AD",
-    tariffPct: 20.7,
-    extraEur: 117,
-    extraDesc: "CBAM €72 + 港雜清關 €20 + 內陸 €25",
+    tariffPct: (window.P15_SHARED_CONFIG?.EU_DEFAULTS?.adRatePct ?? 20.7),
+    extraEur: (window.P15_SHARED_CONFIG?.CBAM?.defaultEurMt ?? 72) + (window.P15_SHARED_CONFIG?.EU_DEFAULTS?.portCustomsEur ?? 33) + (window.P15_SHARED_CONFIG?.EU_DEFAULTS?.inlandEur ?? 35),
+    extraDesc: "CBAM（買方自理｜2034上限）＋港雜清關＋內陸",
     quotaNote: "歐盟冷軋可用額度請見 S-0／配額專區（雙口徑分列），務必集中配置給 DC06 深衝與車用高毛利規格。"
   },
   {
@@ -10978,9 +11023,9 @@ function resetS0NetBackDefaults() {
   const fxEl = document.getElementById("nb-eur-usd");
   if (fxEl) fxEl.value = "1.07";
   const defaults = {
-    US: { localPrice: 1722, buyerDiscount: 400, freightUsd: 110 },
+    US: { localPrice: 1857.4, buyerDiscount: 400, freightUsd: 110 },
     CA: { localPrice: 1500, buyerDiscount: 120, freightUsd: 80 },
-    EU: { localPrice: 915, buyerDiscount: 40, freightUsd: 80 },
+    EU: { localPrice: (window.P15_SHARED_CONFIG?.EU_FALLBACK?.crcEurMt ?? 920), buyerDiscount: (window.P15_SHARED_CONFIG?.EU_DEFAULTS?.discountEur ?? 40), freightUsd: (window.P15_SHARED_CONFIG?.EU_DEFAULTS?.freightUsdMt ?? 85) },
     UK: { localPrice: 885, buyerDiscount: 35, freightUsd: 85 },
     BR: { localPrice: 940, buyerDiscount: 95, freightUsd: 95 },
     ME: { localPrice: 775, buyerDiscount: 25, freightUsd: 62 },
@@ -11012,8 +11057,15 @@ function renderS0NetBackCompass() {
         ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 font-extrabold text-[10px] whitespace-nowrap">🟡 邊緣</span>`
         : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 font-extrabold text-[10px] whitespace-nowrap">🔴 倒掛</span>`);
 
-    const euAssumNote = r.id === "EU"
-      ? `<div class="text-[10px] text-slate-500 font-mono mt-0.5">當前假設：EXW €${r.localPrice}${r.exwAutoNote ? `（${escapeHtml(r.exwAutoNote)}）` : ""}｜貼水 €${r.buyerDiscount}｜AD ${r.tariffPct}%｜CBAM €72｜海運 $${r.freightUsd}｜利潤 $5（僅報 FOB/CFR，AD/CBAM 買方自理）</div>`
+      const euCfg = window.P15_SHARED_CONFIG || {};
+      const cbamDef = euCfg.CBAM?.defaultEurMt ?? 72;
+      const cbamHint = euCfg.CBAM?.linear2027HintEurMt ?? 4;
+      const adDef = euCfg.EU_DEFAULTS?.adRatePct ?? 20.7;
+      const isNonCons = r.id === "EU" && Math.abs((r.tariffPct ?? adDef) - adDef) > 0.01;
+      const euAssumNote = r.id === "EU"
+      ? `<div class="text-[10px] text-slate-500 font-mono mt-0.5">假設：EXW €${r.localPrice}${r.exwAutoNote ? `（${escapeHtml(r.exwAutoNote)}）` : ""}｜貼水 €${r.buyerDiscount}｜FX ${eurUsd}｜海運 $${r.freightUsd}｜AD ${r.tariffPct}%｜CBAM €${cbamDef}｜利潤 $5 USD、無保險（與 A-4 差約 $19 屬利潤/保險定義差異）</div>` +
+        `<div class="text-[10px] text-slate-500 mt-0.5">CBAM 雙端對照：簡化 5% 參考 ~€${cbamHint}（非底價）｜2034 全額曝險 €${cbamDef}｜買方自理</div>` +
+        (isNonCons ? `<div class="text-[10px] mt-0.5 px-1.5 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-950 font-bold inline-block">⚠ 非保守預設參數</div>` : "")
       : "";
     return `
       <tr class="hover:bg-blue-50/40">
@@ -11431,7 +11483,7 @@ function renderS0MonitorPanel() {
 
   if (tab === "CA") {
     const caQuotas = [
-      { cat: "冷軋鋼捲 (CR / 7209)", cap: "5,671 MT / 季 (部分時期緊縮至 3,454 MT)", penalty: "超額課徵 50% 附加稅", status: "中鋼 2026 Q4 美加冷軋接單 4,560 MT，須嚴控船期報關順序" },
+      { cat: "冷軋鋼捲 (CR / 7209)", cap: "5,671 MT / 季 (部分時期緊縮至 3,454 MT [舊資料參考／待核最新公告])", penalty: "超額課徵 50% 附加稅", status: "中鋼 2026 Q4 美加冷軋接單 4,560 MT，須嚴控船期報關順序" },
       { cat: "中厚鋼板 (Plate / 7208)", cap: "1,872 MT / 季 (非 FTA 20% 額度)", penalty: "超額 50% ＋ 中鋼 7% AD (依 NV 地板價)", status: "Varsteel / Russel / Price Steel 須提前對齊季度開艙日" },
       { cat: "熱軋鋼捲 (HR / 7208)", cap: "972 MT / 季 (部分時期僅 758 MT)", penalty: "超額課徵 50% 附加稅", status: "非 FTA 額度極小，多數買家改以厚規冷軋或完稅專案操作" },
       { cat: "塗鍍鋼品 (GI/GL / 7210)", cap: "6,931 MT / 季", penalty: "超額 50% ＋ 台灣鍍面 33.2% AD (CSVC 4.7%)", status: "非汽車鍍面稅負高，優先以 CSVC 或豁免項目操作" }
@@ -12400,6 +12452,16 @@ function renderS0ActionCards() {
         if (card.check_horizon_days != null) reconParts.push(`驗證期：${card.check_horizon_days}天`);
         if (card.falsification_rule) reconParts.push(`證偽：${card.falsification_rule}`);
         const affectedHtml = renderAffectedCustomersHtml(matchAffectedCustomersForAlert(card.market, `${card.headline || ""} ${card.rationale || ""}`));
+        const taricInd = window.__MUSE_INDICATORS__?.indicators?.eu_taric_cat2 || null;
+        const taricRemPct = taricInd && taricInd.remaining_pct != null ? Number(taricInd.remaining_pct) : null;
+        const hasQuotaFullWord = /配額滿|額度滿/.test(`${card.headline || ""} ${card.rationale || ""}`);
+        const quotaConflictBadge = (hasQuotaFullWord && taricRemPct !== null && taricRemPct >= 80)
+          ? `<div class="text-[10px] px-2 py-1 rounded bg-amber-100 border border-amber-400 text-amber-950 font-bold">⚠ 來源標題與餘額數據矛盾（目前餘額 ${taricRemPct.toFixed(2)}%，請以實際通關與廠內核對為準）</div>`
+          : "";
+        const isKrCard = /韓|KR|Korea/i.test(`${card.market || ""} ${card.headline || ""}`);
+        const krSplitNote = isKrCard
+          ? `<div class="text-[10px] space-y-1 bg-slate-50 border border-slate-200 rounded-lg p-2"><div><span class="px-1 py-0.5 rounded bg-sky-100 text-sky-900 font-bold">市場面</span> KR-IMP-CRC（$567／海關均價／as_of 2026-10-31）</div><div><span class="px-1 py-0.5 rounded bg-rose-100 text-rose-900 font-bold">競品面</span> POSCO 動態請見下方競品雷達分欄</div></div>`
+          : "";
         return `
           <div class="bg-white rounded-2xl border ${isHigh ? "border-slate-300 shadow-sm" : "border-slate-200"} p-3.5 flex flex-col justify-between gap-2.5 h-auto overflow-visible min-w-0">
             <div class="space-y-1.5 min-w-0 overflow-visible">
@@ -12411,6 +12473,8 @@ function renderS0ActionCards() {
                 ${isHigh ? `<span class="text-[10px] font-extrabold text-rose-700">● 高優先</span>` : ""}
               </div>
               <div class="text-xs font-black text-slate-950 leading-snug whitespace-normal break-words overflow-visible">${escapeHtml(card.headline || "")}</div>
+              ${quotaConflictBadge}
+              ${krSplitNote}
               <p class="text-[11px] text-slate-700 leading-relaxed whitespace-normal break-words overflow-visible">${escapeHtml(card.rationale || "")}</p>
               ${reconParts.length ? `<div class="text-[10px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 leading-snug whitespace-normal break-words overflow-visible">${escapeHtml(reconParts.join(" ｜ "))}</div>` : ""}
               ${card.en_ammo ? `<div class="text-[11px] italic text-blue-950 bg-blue-50/70 border border-blue-200 rounded-lg p-2 leading-relaxed whitespace-normal break-words overflow-visible">${escapeHtml(card.en_ammo)}</div>` : ""}
@@ -12959,8 +13023,9 @@ function renderS0Zone3OrdersQuota() {
 
   const custs = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
   const staleTop3 = custs
+    .filter(c => !/^(?:Sample|Example)\s|示範/i.test(String(c?.name || "").trim()))
     .map(c => ({ cust: c, days: typeof getB1CustomerDaysSinceVisit === "function" ? getB1CustomerDaysSinceVisit(c) : 0 }))
-    .filter(x => x.days > 60 && !/市場情報源/.test(String(x.cust.type || "")))
+    .filter(x => x.days > 60 && x.days < 999 && !/市場情報源/.test(String(x.cust.type || "")))
     .sort((a, b) => b.days - a.days)
     .slice(0, 3);
 
@@ -13397,13 +13462,20 @@ function renderS0TrafficAlertBar() {
   if (!container) return;
   const pills = [];
 
-  // 1. 歐盟配額消耗 > 80%
-  const euRow = window.DB?.quotas?.[0]?.rows?.[0];
-  const quotaNum = parseFloat(String(euRow?.quota || "109035").replace(/[^0-9.]/g, "")) || 109035;
-  const usedNum = parseFloat(String(euRow?.used || "104358").replace(/[^0-9.]/g, "")) || 104358;
-  const euPct = quotaNum > 0 ? Math.round((usedNum / quotaNum) * 100) : 95;
-  if (euPct > 80) {
-    pills.push(`<button type="button" onclick="switchView('orders')" class="px-2.5 py-1 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 font-extrabold">🔴 歐盟配額已用 ${euPct}% (&gt;80%)</button>`);
+  // 1. 歐盟配額帳務總覽（109,035 + 13,424 + 5,738 = 128,197；負剩餘 -20,088 + 13,424 + 5,738 = -926）
+  const qRows = Array.isArray(window.DB?.quotas?.[0]?.rows) ? window.DB.quotas[0].rows : [];
+  const parseNum = (v) => {
+    const n = parseFloat(String(v || "0").replace(/[^0-9.\-]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const rBase = parseNum(qRows.find(r => r.cat === "中鋼額度")?.quota) || 109035;
+  const rRem = parseNum(qRows.find(r => r.cat === "剩餘")?.quota);
+  const rCsc = parseNum(qRows.find(r => r.cat === "中鴻轉讓")?.quota);
+  const rFree = parseNum(qRows.find(r => r.cat === "可申請自由額度")?.quota);
+  const totalCap = rBase + rCsc + rFree;
+  const netSettle = rRem + rCsc + rFree;
+  if (netSettle < 0) {
+    pills.push(`<button type="button" onclick="switchView('policy')" class="px-2.5 py-1 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 font-extrabold" title="中鋼原額度 ${rBase.toLocaleString()} + 中鴻轉讓 ${rCsc.toLocaleString()} + 自由額度 ${rFree.toLocaleString()} = 總上限 ${totalCap.toLocaleString()} MT">🔴 歐盟配額結算短缺 ${netSettle.toLocaleString()} MT（負剩餘 ${rRem.toLocaleString()}＋轉讓 ${rCsc.toLocaleString()}＋自由 ${rFree.toLocaleString()}）</button>`);
   }
 
   // 2. 匯率波動 > 2%
@@ -14986,6 +15058,7 @@ function renderCustomers() {
   }
 
   let filtered = regionCustomers.filter(c => {
+    if (/^(?:Sample|Example)\s|示範/i.test(String(c?.name || "").trim())) return false;
     if (!matchesGlobalFilter(c, `${c.region || ""} ${c.country || ""}`)) return false;
     if (activeCountry !== "ALL" && normalizeB1CountryLabel(c.country) !== activeCountry) return false;
     if (quickFilter === "A_GRADE") {
@@ -15093,7 +15166,16 @@ function renderCustomers() {
     const specLine = (c.annualDemand || c.type || "").trim();
     const summaryText = (c.latestSummary || (latest && latest.summary) || "尚無近期動態摘要，點擊展開 360° 戰情抽屜").trim();
     const dateStr = (c.visitDate || (latest && latest.date) || "未紀錄").trim();
-    const overdueTag = daysSince > 60 && daysSince < 9000 ? `<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">逾${daysSince}天</span>` : "";
+    const overdueTag = daysSince >= 999
+      ? `<span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">尚無拜訪紀錄</span>`
+      : (daysSince > 60 ? `<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">逾${daysSince}天</span>` : "");
+    const cIdStr = String(c.id || "");
+    const entityTag = cIdStr === "CUST-NA-02" ? "美加"
+      : (cIdStr === "INTEL-20261126-SALZGITTER" ? "歐陸"
+      : (cIdStr === "CUST-EU-SALZGITTER-ARANIA" ? "Arania 專案"
+      : (cIdStr === "CUST-UK-STEEL-ALLOY" ? "單體"
+      : (cIdStr === "CUST-UK-STEEL-ALLOY-WK" ? "UK 群組" : ""))));
+    const entityBadge = entityTag ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold">${entityTag}</span>` : "";
     const todayIsoCard = new Date().toISOString().slice(0, 10);
     const nextPlanned = logs
       .filter(l => l && (l.type === "planned" || (l.date && String(l.date).slice(0, 10) > todayIsoCard)) && /^\d{4}-\d{2}-\d{2}/.test(String(l.date || "")))
@@ -15107,7 +15189,7 @@ function renderCustomers() {
         <!-- 第 1 行：公司名稱 ＋ 國別 ＋ 分級/主力標籤 -->
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <h3 class="text-sm font-black text-slate-900 truncate">${escapeHtml(c.name || "未命名客戶")}</h3>
+            <h3 class="text-sm font-black text-slate-900 truncate">${escapeHtml(c.name || "未命名客戶")}${entityBadge}</h3>
             <div class="text-[11px] font-semibold text-blue-900 truncate">${escapeHtml(c.region || "")} • ${escapeHtml(c.country || "")}${specLine ? " ｜ " + escapeHtml(specLine.slice(0, 26)) : ""}</div>
           </div>
           <div class="flex flex-col items-end gap-1 shrink-0">${gradeTag}${nextMeetBadge}</div>
@@ -17746,7 +17828,9 @@ const B5_KH_ROUTE_HUBS = [
   { id: "ROUTE-KH-UK", region: "英國", country: "英國", name: "🇬🇧 Bristol / Immingham", lat: 51.45, lng: -2.58, days: "約 32–37 天" },
   { id: "ROUTE-KH-BR", region: "中南美", country: "巴西", name: "🇧🇷 Santos / Manaus", lat: -23.96, lng: -46.33, days: "約 35–42 天" },
   { id: "ROUTE-KH-ME", region: "中東", country: "阿聯酋/沙烏地", name: "🇦🇪 Jebel Ali / Dammam", lat: 25.01, lng: 55.06, days: "約 16–20 天" },
-  { id: "ROUTE-KH-IN", region: "印度", country: "印度", name: "🇮🇳 Mumbai / Chennai", lat: 18.95, lng: 72.83, days: "約 12–15 天" }
+  { id: "ROUTE-KH-IN", region: "印度", country: "印度", name: "🇮🇳 Mumbai / Chennai", lat: 18.95, lng: 72.83, days: "約 12–15 天" },
+  { id: "ROUTE-KH-KR-BUS", region: "韓國", country: "韓國", name: "🇰🇷 釜山港 Busan (KR)", lat: 35.10, lng: 129.04, days: "待補" },
+  { id: "ROUTE-KH-KR-INC", region: "韓國", country: "韓國", name: "🇰🇷 仁川港 Incheon (KR)", lat: 37.46, lng: 126.62, days: "待補" }
 ];
 
 function renderB5KaohsiungRoutes() {
@@ -17962,7 +18046,7 @@ function renderB5BulkFreightPanel() {
     return;
   }
 
-  tbody.innerHTML = filtered.map(r => {
+  const renderRowHtml = (r) => {
     const hasPrice = Number.isFinite(r.actualUsdMt) && r.actualUsdMt > 0;
     const statusHtml = !hasPrice && !r.quotedAt
       ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold whitespace-nowrap">待詢實價</span>`
@@ -17992,7 +18076,18 @@ function renderB5BulkFreightPanel() {
         </td>
       </tr>
     `;
-  }).join("");
+  };
+  const activeRows = filtered.filter(r => (Number.isFinite(r.actualUsdMt) && r.actualUsdMt > 0) || r.isCustom);
+  const emptyBaseRows = filtered.filter(r => !((Number.isFinite(r.actualUsdMt) && r.actualUsdMt > 0) || r.isCustom));
+  const emptyToggleRow = emptyBaseRows.length > 0
+    ? `<tr><td colspan="9" class="p-0 bg-slate-50">
+         <details ${activeRows.length === 0 ? "" : ""} class="group">
+           <summary class="cursor-pointer px-3 py-2 text-[11px] font-bold text-slate-600 hover:text-blue-900 select-none">尚無報價之基準航線（${emptyBaseRows.length} 條，點擊展開填寫實價）</summary>
+           <table class="w-full text-left border-collapse text-xs"><tbody class="divide-y divide-slate-200 bg-white">${emptyBaseRows.map(renderRowHtml).join("")}</tbody></table>
+         </details>
+       </td></tr>`
+    : "";
+  tbody.innerHTML = (activeRows.length > 0 ? activeRows.map(renderRowHtml).join("") : "") + emptyToggleRow;
 }
 
 function openB5FreightEditor(rowId) {
@@ -18706,7 +18801,8 @@ function renderB5SidebarList() {
   }
 
   box.innerHTML = items.map(it => {
-    const riskDot = it.barrierLv === "RED" ? "🔴" : (it.daysSinceContact > 60 ? "🟡" : "🟢");
+    const riskDot = it.barrierLv === "RED" ? "🔴" : (it.daysSinceContact > 60 && it.daysSinceContact < 999 ? "🟡" : "🟢");
+    const staleHint = it.daysSinceContact >= 999 ? "｜尚無拜訪紀錄" : "";
     const tag = it.kind === "MILL"
       ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-900">🏭鋼廠</span>`
       : (it.kind === "PORT"
@@ -18722,7 +18818,7 @@ function renderB5SidebarList() {
           </div>
           ${it.matchedMt > 0 ? `<span class="font-mono text-[10px] font-extrabold text-blue-900 shrink-0">${it.matchedMt.toLocaleString()} MT</span>` : ""}
         </div>
-        <div class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(it.sub || "")}</div>
+        <div class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(it.sub || "")}${staleHint}</div>
       </div>
     `;
   }).join("") || `<div class="p-4 text-center text-slate-400">目前地圖視野內無符合據點，請縮遠或重置篩選</div>`;
