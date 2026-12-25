@@ -1718,6 +1718,69 @@
           </div>
         </div>
 
+        <!-- 子頁籤切換列 -->
+        <div id="b5SubTabBar" class="bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="b5-subtab-FREIGHT" onclick="setB5SubTab('FREIGHT')" class="px-3.5 py-1.5 rounded-lg font-extrabold bg-blue-900 text-white shadow-sm transition">🚢 散裝／雜貨運費表</button>
+            <button type="button" id="b5-subtab-MAP" onclick="setB5SubTab('MAP')" class="px-3.5 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🗺️ 客戶戰情地圖</button>
+          </div>
+          <span id="b5FreightSummaryBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">航線 0 條｜已記實價 0 條｜逾 7 天待重詢 0 條</span>
+        </div>
+
+        <!-- Tab 1（預設顯示）：散裝／雜貨船航線與運費搜尋表 -->
+        <div id="b5BulkFreightPanel" class="space-y-3">
+          <div class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900 font-semibold leading-relaxed">
+            費用邊界：僅供散裝／雜貨船（Bulk / Breakbulk）CFR 報價粗抓，不含目的港拆櫃雜費（LSD）與出口報關費；實際運價以船東／貨代當次報盤為準。自記實價僅存本機 <code>localStorage</code>，不寫入公開 repo。
+          </div>
+
+          <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="b5FreightSearchInput" type="text" oninput="renderB5BulkFreightPanel()" placeholder="🔎 搜尋區域、國家、港口、船東、備註..." class="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+              <select id="b5FreightRegionSelect" onchange="renderB5BulkFreightPanel()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold">
+                <option value="ALL">🌐 全部區域</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer font-semibold text-slate-700">
+                <input id="b5FreightOnlyQuoted" type="checkbox" onchange="renderB5BulkFreightPanel()" class="rounded text-blue-900" />
+                <span>僅看已記實價</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer font-semibold text-slate-700">
+                <input id="b5FreightOnlyStale" type="checkbox" onchange="renderB5BulkFreightPanel()" class="rounded text-amber-700" />
+                <span>僅看逾 7 天待重詢</span>
+              </label>
+              <button type="button" onclick="openB5FreightEditor('__NEW__')" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold shadow-sm">＋ 新增航線／港口</button>
+              <button type="button" onclick="exportB5BulkFreightJson()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">↓ 匯出實價 JSON</button>
+              <label class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold cursor-pointer">
+                ↑ 匯入實價 JSON
+                <input type="file" accept=".json,application/json" onchange="importB5BulkFreightJsonFiles(this.files); this.value='';" class="hidden" />
+              </label>
+            </div>
+
+            <div id="b5FreightEditorBox" class="hidden p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2.5"></div>
+            <div id="b5FreightMsgBar" class="hidden px-3 py-1.5 rounded-lg text-[11px] font-semibold"></div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="min-w-[980px] w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="py-2 px-3">區域</th>
+                    <th class="py-2 px-3">卸貨港（國家）</th>
+                    <th class="py-2 px-3">船型／航線</th>
+                    <th class="py-2 px-3 text-right">粗估航程（天）</th>
+                    <th class="py-2 px-3 text-right">最新自記實價（USD/MT）</th>
+                    <th class="py-2 px-3">報價日</th>
+                    <th class="py-2 px-3">狀態燈號</th>
+                    <th class="py-2 px-3">船東／條件備註</th>
+                    <th class="py-2 px-3 text-center">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="b5FreightTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2：客戶戰情地圖（原封保留所有篩選列、側欄與地圖 DOM id） -->
+        <div id="b5MapSubPanel" class="hidden space-y-3">
         <!-- 兩排零打字快篩膠囊 ＋ 輔助搜尋 -->
         <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 space-y-2 text-xs">
           <!-- 第一排：角色列 ＋ 區域快飛 ＋ 國家 ＋ 輔助搜尋 -->
@@ -1819,6 +1882,7 @@
               <div id="b5DrawerBody" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs"></div>
             </aside>
           </div>
+        </div>
         </div>
       </section>
 
@@ -14451,10 +14515,13 @@ function switchView(viewId) {
   if (viewId === "market" && typeof renderMarketPrices === "function") renderMarketPrices();
   if (viewId === "tracker") renderTrackers();
   if (viewId === "map") {
-    setTimeout(() => {
-      initMap();
-      if (leafletMap) leafletMap.invalidateSize();
-    }, 100);
+    if (typeof renderB5BulkFreightPanel === "function") renderB5BulkFreightPanel();
+    if (window.__B5_ACTIVE_SUBTAB__ === "MAP") {
+      setTimeout(() => {
+        initMap();
+        if (leafletMap) leafletMap.invalidateSize();
+      }, 100);
+    }
   }
   if (viewId === "policy") {
     if (typeof renderTradeBarriers === "function") renderTradeBarriers();
@@ -17668,22 +17735,23 @@ function toggleB5KaohsiungRoutes() {
   renderB5KaohsiungRoutes();
 }
 
+const B5_KH_ROUTE_HUBS = [
+  { id: "ROUTE-KH-US", region: "北美", country: "美國", name: "🇺🇸 Houston / LA", lat: 29.76, lng: -95.36, days: "約 22–28 天" },
+  { id: "ROUTE-KH-CA", region: "北美", country: "加拿大", name: "🇨🇦 Vancouver", lat: 49.28, lng: -123.12, days: "約 15–18 天" },
+  { id: "ROUTE-KH-EU", region: "歐洲", country: "比利時/荷蘭", name: "🇪🇺 Antwerp / Rotterdam", lat: 51.22, lng: 4.40, days: "約 30–35 天" },
+  { id: "ROUTE-KH-UK", region: "英國", country: "英國", name: "🇬🇧 Bristol / Immingham", lat: 51.45, lng: -2.58, days: "約 32–37 天" },
+  { id: "ROUTE-KH-BR", region: "中南美", country: "巴西", name: "🇧🇷 Santos / Manaus", lat: -23.96, lng: -46.33, days: "約 35–42 天" },
+  { id: "ROUTE-KH-ME", region: "中東", country: "阿聯酋/沙烏地", name: "🇦🇪 Jebel Ali / Dammam", lat: 25.01, lng: 55.06, days: "約 16–20 天" },
+  { id: "ROUTE-KH-IN", region: "印度", country: "印度", name: "🇮🇳 Mumbai / Chennai", lat: 18.95, lng: 72.83, days: "約 12–15 天" }
+];
+
 function renderB5KaohsiungRoutes() {
   if (!mapKhRouteLayer) return;
   mapKhRouteLayer.clearLayers();
   if (!window.__B5_SHOW_KH_ROUTES__) return;
   const kh = [22.55, 120.31];
-  const hubs = [
-    { name: "🇺🇸 Houston / LA", lat: 29.76, lng: -95.36, days: "約 22–28 天" },
-    { name: "🇨🇦 Vancouver", lat: 49.28, lng: -123.12, days: "約 15–18 天" },
-    { name: "🇪🇺 Antwerp / Rotterdam", lat: 51.22, lng: 4.40, days: "約 30–35 天" },
-    { name: "🇬🇧 Bristol / Immingham", lat: 51.45, lng: -2.58, days: "約 32–37 天" },
-    { name: "🇧🇷 Santos / Manaus", lat: -23.96, lng: -46.33, days: "約 35–42 天" },
-    { name: "🇦🇪 Jebel Ali / Dammam", lat: 25.01, lng: 55.06, days: "約 16–20 天" },
-    { name: "🇮🇳 Mumbai / Chennai", lat: 18.95, lng: 72.83, days: "約 12–15 天" }
-  ];
   L.circleMarker(kh, { radius: 6, color: "#0369a1", fillColor: "#38bdf8", fillOpacity: 1 }).bindTooltip("🇹🇼 高雄港 (Kaohsiung Port 起運點)").addTo(mapKhRouteLayer);
-  hubs.forEach(h => {
+  B5_KH_ROUTE_HUBS.forEach(h => {
     const midLat = (kh[0] + h.lat) / 2 + 6;
     const midLng = (kh[1] + h.lng) / 2;
     L.polyline([kh, [midLat, midLng], [h.lat, h.lng]], { color: "#0284c7", weight: 2, dashArray: "6, 6", opacity: 0.75 })
@@ -17691,6 +17759,398 @@ function renderB5KaohsiungRoutes() {
       .addTo(mapKhRouteLayer);
   });
 }
+
+// ==================== B-5 Tab 1：散裝／雜貨船航線與運費搜尋表 ====================
+const P15_B5_BULK_FREIGHT_KEY = "p15_b5_bulk_freight_v1";
+window.__B5_ACTIVE_SUBTAB__ = "FREIGHT";
+
+function readB5BulkFreightStore() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(P15_B5_BULK_FREIGHT_KEY) || "null");
+    if (raw && typeof raw === "object") {
+      return {
+        schemaVersion: "1.0",
+        updatedAt: raw.updatedAt || "",
+        overridesById: (raw.overridesById && typeof raw.overridesById === "object") ? raw.overridesById : {},
+        customRows: Array.isArray(raw.customRows) ? raw.customRows : []
+      };
+    }
+  } catch (e) {}
+  return { schemaVersion: "1.0", updatedAt: "", overridesById: {}, customRows: [] };
+}
+
+function writeB5BulkFreightStore(store) {
+  const safe = {
+    schemaVersion: "1.0",
+    updatedAt: new Date().toISOString(),
+    overridesById: (store?.overridesById && typeof store.overridesById === "object") ? store.overridesById : {},
+    customRows: Array.isArray(store?.customRows) ? store.customRows : []
+  };
+  try {
+    localStorage.setItem(P15_B5_BULK_FREIGHT_KEY, JSON.stringify(safe));
+  } catch (e) {}
+  return safe;
+}
+
+function buildB5BulkFreightBaseRows() {
+  const rows = [];
+  const ports = typeof getB5PortsWarehouses === "function" ? getB5PortsWarehouses() : [];
+  ports.forEach(p => {
+    if (!p || !p.id) return;
+    rows.push({
+      id: p.id,
+      region: p.region || "其他",
+      country: p.country || "-",
+      portName: p.name || p.id,
+      vesselNote: "散裝／雜貨船 (Bulk / Breakbulk)",
+      days: "",
+      actualUsdMt: null,
+      quotedAt: "",
+      carrier: "",
+      termNote: p.freightNote ? `舊文字參考（未附報價日）：${p.freightNote}` : "",
+      source: "港口庫",
+      isCustom: false
+    });
+  });
+  B5_KH_ROUTE_HUBS.forEach(h => {
+    rows.push({
+      id: h.id,
+      region: h.region || "其他",
+      country: h.country || "-",
+      portName: `高雄 → ${h.name}`,
+      vesselNote: "散裝／雜貨船 (Bulk / Breakbulk)",
+      days: h.days || "",
+      actualUsdMt: null,
+      quotedAt: "",
+      carrier: "",
+      termNote: "",
+      source: "輻射航線",
+      isCustom: false
+    });
+  });
+  return rows;
+}
+
+function getMergedB5BulkFreightRows() {
+  const store = readB5BulkFreightStore();
+  const base = buildB5BulkFreightBaseRows().map(r => {
+    const ov = store.overridesById[r.id];
+    if (!ov || typeof ov !== "object") return { ...r, hasOverride: false };
+    return {
+      ...r,
+      days: ov.days !== undefined && ov.days !== "" ? ov.days : r.days,
+      vesselNote: ov.vesselNote || r.vesselNote,
+      actualUsdMt: (ov.actualUsdMt !== undefined && ov.actualUsdMt !== null && ov.actualUsdMt !== "") ? Number(ov.actualUsdMt) : null,
+      quotedAt: ov.quotedAt || "",
+      carrier: ov.carrier || "",
+      termNote: ov.termNote !== undefined && ov.termNote !== "" ? ov.termNote : r.termNote,
+      hasOverride: true
+    };
+  });
+  const customs = (store.customRows || []).filter(r => r && r.id).map(r => ({
+    id: r.id,
+    region: r.region || "其他",
+    country: r.country || "-",
+    portName: r.portName || r.id,
+    vesselNote: r.vesselNote || "散裝／雜貨船 (Bulk / Breakbulk)",
+    days: r.days || "",
+    actualUsdMt: (r.actualUsdMt !== undefined && r.actualUsdMt !== null && r.actualUsdMt !== "") ? Number(r.actualUsdMt) : null,
+    quotedAt: r.quotedAt || "",
+    carrier: r.carrier || "",
+    termNote: r.termNote || "",
+    source: "自訂",
+    isCustom: true,
+    hasOverride: false
+  }));
+  return [...base, ...customs];
+}
+
+function setB5SubTab(tab) {
+  const target = tab === "MAP" ? "MAP" : "FREIGHT";
+  window.__B5_ACTIVE_SUBTAB__ = target;
+  const fPanel = document.getElementById("b5BulkFreightPanel");
+  const mPanel = document.getElementById("b5MapSubPanel");
+  const fBtn = document.getElementById("b5-subtab-FREIGHT");
+  const mBtn = document.getElementById("b5-subtab-MAP");
+  if (fPanel) fPanel.classList.toggle("hidden", target !== "FREIGHT");
+  if (mPanel) mPanel.classList.toggle("hidden", target !== "MAP");
+  if (fBtn) fBtn.className = target === "FREIGHT"
+    ? "px-3.5 py-1.5 rounded-lg font-extrabold bg-blue-900 text-white shadow-sm transition"
+    : "px-3.5 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+  if (mBtn) mBtn.className = target === "MAP"
+    ? "px-3.5 py-1.5 rounded-lg font-extrabold bg-blue-900 text-white shadow-sm transition"
+    : "px-3.5 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+  if (target === "MAP") {
+    setTimeout(() => {
+      initMap();
+      if (leafletMap) leafletMap.invalidateSize();
+    }, 100);
+  } else {
+    renderB5BulkFreightPanel();
+  }
+}
+
+function getB5FreightDaysAge(dateStr) {
+  const m = String(dateStr || "").match(/\d{4}-\d{2}-\d{2}/);
+  if (!m) return null;
+  const refMs = Date.parse(`${m[0]}T00:00:00`);
+  if (!Number.isFinite(refMs)) return null;
+  const now = new Date();
+  const todayMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.floor((todayMs - refMs) / 86400000);
+}
+
+function showB5FreightMsg(kind, msg) {
+  const el = document.getElementById("b5FreightMsgBar");
+  if (!el) return;
+  if (!msg) { el.classList.add("hidden"); el.innerText = ""; return; }
+  el.className = kind === "err"
+    ? "px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold"
+    : "px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold";
+  el.innerText = msg;
+  el.classList.remove("hidden");
+}
+
+function renderB5BulkFreightPanel() {
+  const tbody = document.getElementById("b5FreightTableBody");
+  if (!tbody) return;
+  const allRows = getMergedB5BulkFreightRows();
+  const quotedCount = allRows.filter(r => Number.isFinite(r.actualUsdMt) && r.actualUsdMt > 0).length;
+  const staleCount = allRows.filter(r => {
+    if (!r.quotedAt) return false;
+    const age = getB5FreightDaysAge(r.quotedAt);
+    return age !== null && age > 7;
+  }).length;
+  const badge = document.getElementById("b5FreightSummaryBadge");
+  if (badge) {
+    badge.innerText = `航線 ${allRows.length} 條｜已記實價 ${quotedCount} 條｜逾 7 天待重詢 ${staleCount} 條`;
+  }
+
+  const regSel = document.getElementById("b5FreightRegionSelect");
+  if (regSel) {
+    const prevReg = regSel.value || "ALL";
+    const regions = Array.from(new Set(allRows.map(r => r.region).filter(Boolean)));
+    regSel.innerHTML = `<option value="ALL">🌐 全部區域</option>` + regions.map(rg => `<option value="${escapeHtml(rg)}">${escapeHtml(rg)}</option>`).join("");
+    regSel.value = regions.includes(prevReg) ? prevReg : "ALL";
+  }
+
+  const kw = (document.getElementById("b5FreightSearchInput")?.value || "").trim().toLowerCase();
+  const regFilter = regSel?.value || "ALL";
+  const onlyQuoted = Boolean(document.getElementById("b5FreightOnlyQuoted")?.checked);
+  const onlyStale = Boolean(document.getElementById("b5FreightOnlyStale")?.checked);
+
+  const filtered = allRows.filter(r => {
+    if (regFilter !== "ALL" && r.region !== regFilter) return false;
+    if (onlyQuoted && !(Number.isFinite(r.actualUsdMt) && r.actualUsdMt > 0)) return false;
+    if (onlyStale) {
+      const age = r.quotedAt ? getB5FreightDaysAge(r.quotedAt) : null;
+      if (age === null || age <= 7) return false;
+    }
+    if (kw) {
+      const hay = `${r.region} ${r.country} ${r.portName} ${r.vesselNote} ${r.carrier} ${r.termNote} ${r.source}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">目前篩選條件下無符合航線。</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => {
+    const hasPrice = Number.isFinite(r.actualUsdMt) && r.actualUsdMt > 0;
+    const statusHtml = !hasPrice && !r.quotedAt
+      ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold whitespace-nowrap">待詢實價</span>`
+      : (typeof getB3FreshnessBadgeHtml === "function" && r.quotedAt
+        ? (getB3FreshnessBadgeHtml(r.quotedAt) || `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-bold whitespace-nowrap">有效</span>`)
+        : `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold whitespace-nowrap">未附日期</span>`);
+    const noteDisp = [r.carrier ? `船東：${r.carrier}` : "", r.termNote || ""].filter(Boolean).join("｜") || "-";
+    return `
+      <tr class="hover:bg-blue-50/40 align-top">
+        <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(r.region)}</td>
+        <td class="py-2.5 px-3">
+          <div class="font-bold text-slate-900">${escapeHtml(r.portName)}</div>
+          <div class="text-[10px] text-slate-500">${escapeHtml(r.country)}｜<span class="px-1 py-0.5 rounded bg-slate-100 border border-slate-200">${escapeHtml(r.source)}</span></div>
+        </td>
+        <td class="py-2.5 px-3 text-[11px] text-slate-700 whitespace-nowrap">${escapeHtml(r.vesselNote)}</td>
+        <td class="py-2.5 px-3 text-right font-mono text-slate-700 whitespace-nowrap">${escapeHtml(r.days || "-")}</td>
+        <td class="py-2.5 px-3 text-right font-mono font-extrabold whitespace-nowrap ${hasPrice ? "text-blue-950" : "text-slate-400"}">${hasPrice ? `$${Number(r.actualUsdMt).toLocaleString()}` : "待詢實價"}</td>
+        <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">${escapeHtml(r.quotedAt || "-")}</td>
+        <td class="py-2.5 px-3 whitespace-nowrap">${statusHtml}</td>
+        <td class="py-2.5 px-3 text-[11px] text-slate-600 max-w-[260px] leading-snug">${escapeHtml(noteDisp)}</td>
+        <td class="py-2.5 px-3 text-center whitespace-nowrap">
+          <div class="inline-flex flex-wrap justify-center gap-1">
+            <button type="button" onclick="openB5FreightEditor('${escapeHtml(r.id)}')" class="px-2 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-[10px] font-bold">編輯實價</button>
+            <button type="button" onclick="copyB5FreightSummary('${escapeHtml(r.id)}', this)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold">複製摘要</button>
+            ${r.isCustom ? `<button type="button" onclick="deleteB5CustomFreightRow('${escapeHtml(r.id)}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold">刪除</button>` : ""}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function openB5FreightEditor(rowId) {
+  const box = document.getElementById("b5FreightEditorBox");
+  if (!box) return;
+  const isNew = rowId === "__NEW__";
+  const row = isNew
+    ? { id: "__NEW__", region: "韓國", country: "", portName: "", vesselNote: "散裝／雜貨船 (Bulk / Breakbulk)", days: "", actualUsdMt: "", quotedAt: new Date().toISOString().slice(0, 10), carrier: "", termNote: "", isCustom: true, hasOverride: false }
+    : getMergedB5BulkFreightRows().find(r => r.id === rowId);
+  if (!row) return;
+
+  box.innerHTML = `
+    <div class="flex flex-wrap justify-between items-center gap-2">
+      <div class="font-extrabold text-indigo-950">${isNew ? "➕ 新增自訂航線／港口" : `✏️ 編輯實價：${escapeHtml(row.portName)}`}</div>
+      <button type="button" onclick="document.getElementById('b5FreightEditorBox')?.classList.add('hidden')" class="text-slate-500 hover:text-slate-800 font-bold text-sm">&times;</button>
+    </div>
+    <input id="b5fe-id" type="hidden" value="${escapeHtml(row.id)}" />
+    <input id="b5fe-isCustom" type="hidden" value="${row.isCustom ? "1" : "0"}" />
+    <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-[11px]">
+      <div><label class="font-bold text-slate-600">區域</label><input id="b5fe-region" type="text" value="${escapeHtml(row.region || "")}" ${!row.isCustom ? "readonly" : ""} class="w-full border border-slate-300 rounded px-2 py-1 ${!row.isCustom ? "bg-slate-100" : "bg-white"}" /></div>
+      <div><label class="font-bold text-slate-600">國家</label><input id="b5fe-country" type="text" value="${escapeHtml(row.country || "")}" ${!row.isCustom ? "readonly" : ""} class="w-full border border-slate-300 rounded px-2 py-1 ${!row.isCustom ? "bg-slate-100" : "bg-white"}" /></div>
+      <div class="sm:col-span-2"><label class="font-bold text-slate-600">卸貨港／航線名稱 *</label><input id="b5fe-portName" type="text" value="${escapeHtml(row.portName || "")}" ${!row.isCustom ? "readonly" : ""} class="w-full border border-slate-300 rounded px-2 py-1 ${!row.isCustom ? "bg-slate-100" : "bg-white"}" /></div>
+      <div><label class="font-bold text-slate-600">船型／航線</label><input id="b5fe-vesselNote" type="text" value="${escapeHtml(row.vesselNote || "")}" class="w-full border border-slate-300 rounded px-2 py-1 bg-white" /></div>
+      <div><label class="font-bold text-slate-600">粗估航程（天）</label><input id="b5fe-days" type="text" value="${escapeHtml(row.days || "")}" placeholder="如 約 15–20 天" class="w-full border border-slate-300 rounded px-2 py-1 bg-white" /></div>
+      <div><label class="font-bold text-slate-600">自記實價 (USD/MT)</label><input id="b5fe-price" type="number" step="0.5" value="${row.actualUsdMt !== null && row.actualUsdMt !== undefined ? escapeHtml(String(row.actualUsdMt)) : ""}" placeholder="留空為待詢實價" class="w-full border border-slate-300 rounded px-2 py-1 bg-white font-mono" /></div>
+      <div><label class="font-bold text-slate-600">報價日</label><input id="b5fe-quotedAt" type="date" value="${escapeHtml(row.quotedAt || "")}" class="w-full border border-slate-300 rounded px-2 py-1 bg-white" /></div>
+      <div><label class="font-bold text-slate-600">船東／貨代</label><input id="b5fe-carrier" type="text" value="${escapeHtml(row.carrier || "")}" class="w-full border border-slate-300 rounded px-2 py-1 bg-white" /></div>
+      <div class="sm:col-span-3"><label class="font-bold text-slate-600">條件備註（FIOS / FLT / 最低噸數）</label><input id="b5fe-termNote" type="text" value="${escapeHtml(row.termNote || "")}" class="w-full border border-slate-300 rounded px-2 py-1 bg-white" /></div>
+    </div>
+    <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+      ${!row.isCustom && row.hasOverride ? `<button type="button" onclick="resetB5FreightOverride('${escapeHtml(row.id)}')" class="px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold hover:bg-amber-50">還原預設</button>` : ""}
+      <button type="button" onclick="document.getElementById('b5FreightEditorBox')?.classList.add('hidden')" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold">取消</button>
+      <button type="button" onclick="saveB5FreightEditor()" class="px-3.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold">💾 儲存至本機</button>
+    </div>
+  `;
+  box.classList.remove("hidden");
+}
+
+function saveB5FreightEditor() {
+  const id = document.getElementById("b5fe-id")?.value || "";
+  const isCustom = document.getElementById("b5fe-isCustom")?.value === "1";
+  const region = (document.getElementById("b5fe-region")?.value || "其他").trim();
+  const country = (document.getElementById("b5fe-country")?.value || "-").trim();
+  const portName = (document.getElementById("b5fe-portName")?.value || "").trim();
+  const vesselNote = (document.getElementById("b5fe-vesselNote")?.value || "散裝／雜貨船 (Bulk / Breakbulk)").trim();
+  const days = (document.getElementById("b5fe-days")?.value || "").trim();
+  const rawPrice = (document.getElementById("b5fe-price")?.value || "").trim();
+  const actualUsdMt = rawPrice === "" ? null : Number(rawPrice);
+  const quotedAt = (document.getElementById("b5fe-quotedAt")?.value || "").trim();
+  const carrier = (document.getElementById("b5fe-carrier")?.value || "").trim();
+  const termNote = (document.getElementById("b5fe-termNote")?.value || "").trim();
+
+  if (isCustom && !portName) {
+    showB5FreightMsg("err", "請填寫卸貨港／航線名稱。");
+    return;
+  }
+  const store = readB5BulkFreightStore();
+  if (id === "__NEW__") {
+    const newId = `CUSTOM-${Date.now()}`;
+    store.customRows.push({ id: newId, region, country, portName, vesselNote, days, actualUsdMt, quotedAt, carrier, termNote });
+  } else if (isCustom) {
+    const idx = store.customRows.findIndex(r => r.id === id);
+    if (idx >= 0) store.customRows[idx] = { id, region, country, portName, vesselNote, days, actualUsdMt, quotedAt, carrier, termNote };
+  } else {
+    store.overridesById[id] = { actualUsdMt, quotedAt, days, vesselNote, carrier, termNote };
+  }
+  writeB5BulkFreightStore(store);
+  document.getElementById("b5FreightEditorBox")?.classList.add("hidden");
+  showB5FreightMsg("ok", "✅ 已儲存至本機 localStorage（p15_b5_bulk_freight_v1）。");
+  renderB5BulkFreightPanel();
+}
+
+function resetB5FreightOverride(rowId) {
+  const store = readB5BulkFreightStore();
+  delete store.overridesById[rowId];
+  writeB5BulkFreightStore(store);
+  document.getElementById("b5FreightEditorBox")?.classList.add("hidden");
+  showB5FreightMsg("ok", "已還原該基準列預設值。");
+  renderB5BulkFreightPanel();
+}
+
+function deleteB5CustomFreightRow(rowId) {
+  const store = readB5BulkFreightStore();
+  store.customRows = (store.customRows || []).filter(r => r.id !== rowId);
+  writeB5BulkFreightStore(store);
+  showB5FreightMsg("ok", "已刪除自訂航線。");
+  renderB5BulkFreightPanel();
+}
+
+function copyB5FreightSummary(rowId, btn) {
+  const r = getMergedB5BulkFreightRows().find(x => x.id === rowId);
+  if (!r) return;
+  const pricePart = (Number.isFinite(r.actualUsdMt) && r.actualUsdMt > 0)
+    ? `參考 ~$${r.actualUsdMt}/MT${r.quotedAt ? ` (報價日 ${r.quotedAt})` : ""}`
+    : "待詢實價";
+  const daysPart = r.days ? `｜航程約 ${r.days}` : "";
+  const notePart = [r.carrier ? `船東 ${r.carrier}` : "", r.termNote || ""].filter(Boolean).join(" / ");
+  const text = `[${r.region}/${r.portName}] 散裝/雜貨 ${pricePart}${daysPart}${notePart ? `｜${notePart}` : ""}；不含 LSD 與出口報關費`;
+  const markCopied = () => {
+    if (!btn) return;
+    const orig = btn.innerText;
+    btn.innerText = "已複製";
+    setTimeout(() => { btn.innerText = orig; }, 1600);
+  };
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(markCopied).catch(() => { showB5FreightMsg("ok", text); markCopied(); });
+  } else {
+    showB5FreightMsg("ok", text);
+    markCopied();
+  }
+}
+
+function exportB5BulkFreightJson() {
+  const store = readB5BulkFreightStore();
+  const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `p15_b5_bulk_freight_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showB5FreightMsg("ok", "✅ 已匯出本機實價 JSON 備份。");
+}
+
+function importB5BulkFreightJsonFiles(fileList) {
+  const file = fileList?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || "{}"));
+      if (!parsed || typeof parsed !== "object") throw new Error("JSON 結構無效");
+      const cur = readB5BulkFreightStore();
+      const merged = {
+        schemaVersion: "1.0",
+        updatedAt: new Date().toISOString(),
+        overridesById: { ...(cur.overridesById || {}), ...((parsed.overridesById && typeof parsed.overridesById === "object") ? parsed.overridesById : {}) },
+        customRows: (() => {
+          const map = new Map();
+          (cur.customRows || []).forEach(r => { if (r?.id) map.set(r.id, r); });
+          (Array.isArray(parsed.customRows) ? parsed.customRows : []).forEach(r => { if (r?.id) map.set(r.id, r); });
+          return Array.from(map.values());
+        })()
+      };
+      writeB5BulkFreightStore(merged);
+      showB5FreightMsg("ok", `✅ 匯入完成：自記覆寫 ${Object.keys(merged.overridesById).length} 筆、自訂航線 ${merged.customRows.length} 條。`);
+      renderB5BulkFreightPanel();
+    } catch (e) {
+      showB5FreightMsg("err", `匯入失敗：${e?.message || e}`);
+    }
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+window.setB5SubTab = setB5SubTab;
+window.renderB5BulkFreightPanel = renderB5BulkFreightPanel;
+window.openB5FreightEditor = openB5FreightEditor;
+window.saveB5FreightEditor = saveB5FreightEditor;
+window.resetB5FreightOverride = resetB5FreightOverride;
+window.deleteB5CustomFreightRow = deleteB5CustomFreightRow;
+window.copyB5FreightSummary = copyB5FreightSummary;
+window.exportB5BulkFreightJson = exportB5BulkFreightJson;
+window.importB5BulkFreightJsonFiles = importB5BulkFreightJsonFiles;
 
 function toggleB5TripRouteLayer() {
   window.__B5_SHOW_TRIP_LINE__ = !window.__B5_SHOW_TRIP_LINE__;
