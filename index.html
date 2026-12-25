@@ -1716,14 +1716,14 @@
         <!-- 子頁籤切換列 -->
         <div id="b5SubTabBar" class="bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" id="b5-subtab-FREIGHT" onclick="setB5SubTab('FREIGHT')" class="px-3.5 py-1.5 rounded-lg font-extrabold bg-blue-900 text-white shadow-sm transition">🚢 散裝／雜貨運費表</button>
-            <button type="button" id="b5-subtab-MAP" onclick="setB5SubTab('MAP')" class="px-3.5 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🗺️ 客戶戰情地圖</button>
+            <button type="button" id="b5-subtab-MAP" onclick="setB5SubTab('MAP')" class="px-3.5 py-1.5 rounded-lg font-extrabold bg-blue-900 text-white shadow-sm transition">🗺️ 客戶戰情地圖</button>
+            <button type="button" id="b5-subtab-FREIGHT" onclick="setB5SubTab('FREIGHT')" class="px-3.5 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🚢 散裝／雜貨運費表</button>
           </div>
           <span id="b5FreightSummaryBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">航線 0 條｜已記實價 0 條｜逾 7 天待重詢 0 條</span>
         </div>
 
-        <!-- Tab 1（預設顯示）：散裝／雜貨船航線與運費搜尋表 -->
-        <div id="b5BulkFreightPanel" class="space-y-3">
+        <!-- Tab 2（預設隱藏）：散裝／雜貨船航線與運費搜尋表 -->
+        <div id="b5BulkFreightPanel" class="hidden space-y-3">
           <div class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900 font-semibold leading-relaxed">
             費用邊界：僅供散裝／雜貨船（Bulk / Breakbulk）CFR 報價粗抓，不含目的港拆櫃雜費（LSD）與出口報關費；實際運價以船東／貨代當次報盤為準。自記實價僅存本機 <code>localStorage</code>，不寫入公開 repo。
           </div>
@@ -1774,8 +1774,8 @@
           </div>
         </div>
 
-        <!-- Tab 2：客戶戰情地圖（原封保留所有篩選列、側欄與地圖 DOM id） -->
-        <div id="b5MapSubPanel" class="hidden space-y-3">
+        <!-- Tab 1（預設顯示）：客戶戰情地圖（原封保留所有篩選列、側欄與地圖 DOM id） -->
+        <div id="b5MapSubPanel" class="space-y-3">
         <!-- 純地圖操作工具列 -->
         <div class="bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center gap-1.5 text-xs">
           <button type="button" id="b5-kh-route-btn" onclick="toggleB5KaohsiungRoutes()" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 rounded-lg font-bold">🚢 高雄港輻射航線</button>
@@ -17766,7 +17766,7 @@ function renderB5KaohsiungRoutes() {
 
 // ==================== B-5 Tab 1：散裝／雜貨船航線與運費搜尋表 ====================
 const P15_B5_BULK_FREIGHT_KEY = "p15_b5_bulk_freight_v1";
-window.__B5_ACTIVE_SUBTAB__ = "FREIGHT";
+window.__B5_ACTIVE_SUBTAB__ = "MAP";
 
 function readB5BulkFreightStore() {
   try {
@@ -17870,7 +17870,7 @@ function getMergedB5BulkFreightRows() {
 }
 
 function setB5SubTab(tab) {
-  const target = tab === "MAP" ? "MAP" : "FREIGHT";
+  const target = tab === "FREIGHT" ? "FREIGHT" : "MAP";
   window.__B5_ACTIVE_SUBTAB__ = target;
   const fPanel = document.getElementById("b5BulkFreightPanel");
   const mPanel = document.getElementById("b5MapSubPanel");
