@@ -652,7 +652,7 @@
         <!-- A-2 固定懸浮結果條 -->
         <div id="a2StickyFooterBar" class="sticky bottom-14 md:bottom-2 z-20 bg-slate-900/95 backdrop-blur text-white px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span id="a2StickyStatus" class="font-bold text-emerald-300">115/4Q 檢核：待試算</span>
-          <span id="a2StickyPrices" class="font-mono font-black text-sm">FOB $760 ｜ CFR $840</span>
+          <span id="a2StickyPrices" class="font-mono font-black text-sm">FOB $760 ｜ CFR $845</span>
         </div>
       </section>
 
@@ -1685,6 +1685,9 @@
               <button type="button" onclick="copyB4ActionBrief()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold shadow-sm">📋 複製接單行動簡報</button>
               <button type="button" onclick="resetB4Filters()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium">重設條件</button>
             </div>
+          </div>
+          <div class="px-3 py-2 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-950">
+            確認買方自行負擔之 CBAM 申報義務與文件（非我方收付／分攤；下方涉及舊協商之原文為歷史紀錄）
           </div>
 
           <!-- 四大接單戰情 KPI 摘要卡片 -->
@@ -4693,8 +4696,6 @@ function resetEuCalculator() {
   const euFrEl = document.getElementById("eu-p-freight");
   if (euFrEl) euFrEl.value = String(window.P15_SHARED_CONFIG?.EU_DEFAULTS?.freightUsdMt ?? 85);
   document.querySelectorAll(".eu-proc-checkbox").forEach(cb => { cb.checked = false; });
-  const euFrEl = document.getElementById("eu-p-freight");
-  if (euFrEl) euFrEl.value = String(window.P15_SHARED_CONFIG?.EU_DEFAULTS?.freightUsdMt ?? 85);
   recalculateEuPrice(true);
   if (typeof window.syncAllSearchableComboboxes === "function") window.syncAllSearchableComboboxes();
 }
@@ -12296,9 +12297,16 @@ function renderP15PrivateCustomerPanel() {
     ${cardsHtml}`;
 }
 
+function isDemoCustomer(c) {
+  return /\b(?:sample|example)\b|示範/i.test(String(c?.name || c?.companyZh || c?.companyEn || ""));
+}
+window.isDemoCustomer = isDemoCustomer;
+
 function matchAffectedCustomersForAlert(regionHint, textHint) {
-  const pubCusts = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
-  const privCusts = typeof readP15PrivateCustomers === "function" ? readP15PrivateCustomers().map(c => ({ ...c, __isPrivate: true })) : [];
+  const pubCusts = (Array.isArray(window.DB?.customers) ? window.DB.customers : []).filter(c => !isDemoCustomer(c));
+  const privCusts = (typeof readP15PrivateCustomers === "function" ? readP15PrivateCustomers() : [])
+    .filter(c => !isDemoCustomer(c))
+    .map(c => ({ ...c, __isPrivate: true }));
   const custs = [...privCusts, ...pubCusts];
   if (!custs.length) return [];
   const r = String(regionHint || "").toUpperCase();
@@ -18816,7 +18824,16 @@ function renderB5SidebarList() {
   });
 
   if (statsBar) {
-    statsBar.innerText = `目前視野：${inViewCust} 家客戶｜${inViewMill} 家鋼廠｜近四季累計 ${inViewMt.toLocaleString()} MT`;
+    let totalCustAll = 0;
+    let totalMillAll = 0;
+    window.__B5_MARKER_REGISTRY__.forEach((val) => {
+      if (val.kind === "CUST") totalCustAll++;
+      if (val.kind === "MILL") totalMillAll++;
+    });
+    const edgeNote = (inViewCust !== totalCustAll || inViewMill !== totalMillAll)
+      ? `（總計 ${totalCustAll} 家／${totalMillAll} 座，平移縮遠可檢視全部）`
+      : "";
+    statsBar.innerText = `目前視野：${inViewCust} 家客戶｜${inViewMill} 家鋼廠｜近四季累計 ${inViewMt.toLocaleString()} MT${edgeNote}`;
   }
 
   box.innerHTML = items.map(it => {
