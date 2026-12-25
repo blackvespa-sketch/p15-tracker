@@ -14,6 +14,8 @@ backup_v6.50/
 backup_*/
 *.bak
 *Master_DB*.json
+*master*.json
+*_private*.json
 .env*
 *.msg
 *.key

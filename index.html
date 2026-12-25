@@ -166,6 +166,9 @@
         <!-- 第 2B 區｜雙雷達（政策與關稅 / 競廠動態，空陣列亦明確顯示） -->
         <div id="s0DualRadarSection" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
+        <!-- 第 2C 區｜三大情報籃子（政策與關稅 / 競廠動態 / 轉單機會） -->
+        <div id="s0ThreeIntelBasketsMount"></div>
+
         <!-- 第 3 區｜📊 國際領先指標燈號（AISI / SIMA / MSCI-SMU） -->
         <div id="s0LeadingIndicatorsStrip" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs"></div>
 
@@ -1110,6 +1113,7 @@
           </div>
         </div>
         <div id="p15-saved-quotes-a3"></div>
+        <div id="a3WinLossPanelMount"></div>
       </section>
 
       <!-- B-1 客戶概況、SWOT 與 C54 貿易救濟追蹤 -->
@@ -1318,6 +1322,7 @@
         </div>
 
         <!-- 多維度交叉篩選與決策分析器 -->
+        <div id="b2BottleneckFunnelMount"></div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -1668,6 +1673,7 @@
             <p class="mt-1.5 text-[11px] text-slate-600 leading-relaxed">電鍍鋅（EG）與電磁鋼（ES/GOES）缺乏公開每日基準評估價，請改參考 B-2 本季接單進度與歐盟 3B 配額動態。</p>
           </details>
         </div>
+        <div id="d1CompetitorWarRoomMount"></div>
       </section>
 
       <!-- B-4 跨市場接單商機與規格突破戰情引擎 -->
@@ -1988,6 +1994,7 @@
         </div>
 
         <!-- 第一區：哪個進口國 × 哪個產品 × 哪個出口國 → 多少稅率？快速查詢器 -->
+        <div id="c1OpportunityMatrixMount"></div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -9264,6 +9271,11 @@ async function processOmniRouterPptx(file) {
   if (st) st.textContent = "⏳ JSZip 拆解 .pptx 投影片 XML 中...";
   try {
     const res = await parsePptxBriefingFile(file);
+    if (typeof window.openPptxPreviewModal === "function") {
+      window.openPptxPreviewModal(res, file.name, "OMNI");
+      if (st) st.textContent = `👀 已解析 ${res.slideCount} 頁，請於預覽核對卡確認後寫入`;
+      return;
+    }
     const applied = applyPptxBriefingResult(res, file.name);
     if (ta) {
       ta.value = `[PPTX 早報解析完成｜${res.reportDate}｜${res.slideCount} 頁]\n` +
@@ -9299,6 +9311,13 @@ async function handleFastmarketsPdfUpload(event) {
     if (statusEl) statusEl.innerText = "⏳ 正在透過 JSZip 拆解 .pptx 投影片 XML 表格與重點卡片...";
     try {
       const res = await parsePptxBriefingFile(file);
+      if (typeof window.openPptxPreviewModal === "function") {
+        setB3PdfProgress(100, "③ 已開啟預覽核對卡，請確認分流寫入");
+        if (statusEl) statusEl.innerText = `👀 [PPTX] 已解析 ${res.slideCount} 頁（報價 ${res.priceItems.length} / 壁壘 ${res.barrierBullets.length} / 摘要 ${res.digestBullets.length}），請於核對卡確認寫入`;
+        window.openPptxPreviewModal(res, file.name, "B3");
+        if (event.target) event.target.value = "";
+        return;
+      }
       setB3PdfProgress(75, "③ 檢查覆蓋優先序防呆並寫入 B-3 / C-1 / S-0...");
       const applied = applyPptxBriefingResult(res, file.name);
       if (typeof renderMarketPrices === "function") renderMarketPrices();
@@ -17870,7 +17889,7 @@ function renderB5KaohsiungRoutes() {
     const midLat = (kh[0] + h.lat) / 2 + 6;
     const midLng = (kh[1] + h.lng) / 2;
     L.polyline([kh, [midLat, midLng], [h.lat, h.lng]], { color: "#0284c7", weight: 2, dashArray: "6, 6", opacity: 0.75 })
-      .bindTooltip(`🚢 高雄 → ${h.name}（海運航程 ${h.days}）`, { sticky: true })
+      .bindTooltip(`🚢 高雄 → ${h.name}（海運航程 ${h.days}${typeof window.getP15B5FreightTooltipExtra === "function" ? window.getP15B5FreightTooltipExtra(h.id) : ""}）`, { sticky: true })
       .addTo(mapKhRouteLayer);
   });
 }
@@ -20981,5 +21000,6 @@ if (document.readyState === "loading") {
 })();
 
   </script>
+  <script src="./js/p15-wishlist-upgrades.js"></script>
 </body>
 </html>
