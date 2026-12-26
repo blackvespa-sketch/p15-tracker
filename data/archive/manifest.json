@@ -1,20 +1,33 @@
 {
-    "schemaVersion":  "1.0",
-    "updatedAt":  "2026-12-25T06:56:58.0649261Z",
-    "dates":  [
-                  {
-                      "date":  "2026-12-25",
-                      "files":  [
-                                    "muse_daily",
-                                    "daily_news",
-                                    "muse_indicators"
-                                ],
-                      "summary":  {
-                                      "dataThrough":  "2026-12-24",
-                                      "steelPriceCount":  33,
-                                      "actionCardCount":  3,
-                                      "tradeRemedyCount":  9
-                                  }
-                  }
-              ]
+  "schemaVersion": "1.0",
+  "updatedAt": "2026-12-26T01:04:50.431854+00:00",
+  "dates": [
+    {
+      "date": "2026-12-26",
+      "files": [
+        "muse_daily",
+        "daily_news"
+      ],
+      "summary": {
+        "dataThrough": "2026-12-25",
+        "steelPriceCount": 33,
+        "actionCardCount": 3,
+        "tradeRemedyCount": 9
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "files": [
+        "muse_daily",
+        "daily_news",
+        "muse_indicators"
+      ],
+      "summary": {
+        "dataThrough": "2026-12-24",
+        "steelPriceCount": 33,
+        "actionCardCount": 3,
+        "tradeRemedyCount": 9
+      }
+    }
+  ]
 }

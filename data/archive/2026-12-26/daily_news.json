@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "6.50",
+  "updatedAt": "2026-12-26T07:55:29.128410+08:00",
+  "date": "2026-12-26",
+  "fx": {
+    "eurUsd": 1.0704,
+    "usdTwd": 33.03,
+    "gbpUsd": 1.2782,
+    "usdCad": 1.435,
+    "vol30dPct": 1.4,
+    "source": "open.er-api.com",
+    "updatedAt": "2026-12-26 07:55",
+    "status": "ok"
+  },
+  "cmeHrc": {
+    "priceUsdSt": 1466.0,
+    "priceUsdMt": 1616,
+    "contract": "HRC=F_front_month",
+    "currency": "USD",
+    "quoteDate": "2026-12-25",
+    "source": "Yahoo Finance (CME HRC)",
+    "updatedAt": "2026-12-26 07:55",
+    "status": "ok"
+  },
+  "rawMaterials": {
+    "ironOreUsdMt": null,
+    "ironOreStatus": "unavailable",
+    "cokingCoalUsdMt": 205.0,
+    "wtiCrudeUsd": 80.93,
+    "basketIndexUsdMt": null,
+    "updatedAt": "2026-12-26 07:55",
+    "ironOreError": "TIO=F: stale quote date: 2021-08-11 (1962.9d old)"
+  },
+  "euTaricCat2": {
+    "category": "Category 2 (Cold Rolled Flat Products)",
+    "origin": "TW",
+    "remainingText": "4,198 MT (淨空間)",
+    "critical": true,
+    "source": "EU TARIC",
+    "updatedAt": "2026-12-17 07:30",
+    "status": "ok",
+    "lastError": "The read operation timed out"
+  },
+  "rssBriefs": [
+    {
+      "title": "EU HRC Market Expects a Bullish Start to 2027 Despite Demand Concerns — WSD - GMK Center",
+      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPM3M2VUF2ZVdzaGJpRFFLWEdlZEpqT2hjTjd2Z0c4YzJVdHBkQmstX2x2VHpNeW5LUTdST1ZOX3R3bjMxQ0wyZS1NdExhOGcteXVNQlhERGhKX0hpejB2TTZ5NHRQRldDN3ZIZFRxbnhJQlVIMjVOME1NQTZVWGZfdnFtQlhhX0JSRUttS2tEVnllWUFqdG4zWUduY1hyYmZkeWVV0gGoAUFVX3lxTE8xLXZKQ21PX25hVk5YLWxKdnUzQXIzc1RLMmJwSjdXN3l5MlRPUFlmTzliVUFNY2lBTE5iOGFPYVk5dkszWnBqN1J5YkJ4R1JvTFlPWVNfY05oUmNsWlljUk1GMDFuUl9xNjBwdUdaWkdzcmtRRzE3bjN3QzRnWXJJR2VRVDN4a0NjVU15S1p6QmNzY1lQeC1RZE14b0I5OUFUUkZtdTNFeg?oc=5",
+      "pubDate": "Thu, 24 Dec 2026 06:00:45 GMT"
+    }
+  ]
+}
