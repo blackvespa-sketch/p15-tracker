@@ -12577,6 +12577,64 @@ function setP15SavedQuotes(arr) {
   } catch (e) {}
 }
 
+function getEuTaricQuotaMeta(taric) {
+  const scopeLabel = "EU Cat.2｜2026/27 Q2（10/1–12/31）";
+  if (!taric) {
+    return {
+      taric: null, scopeLabel, remainMtNum: null, remainPctNum: null,
+      remainMtText: null, remainPctText: null, asOf: "", ageDays: null,
+      isFresh: false, lampIcon: "⚪", lampText: "未載入",
+      lampCls: "bg-slate-200 text-slate-700", endDate: "2026-12-31",
+      rolloverText: "", effectiveCritical: false, staleWarn: ""
+    };
+  }
+  const remainMtNum = taric.remaining_mt != null && Number.isFinite(Number(taric.remaining_mt)) ? Number(taric.remaining_mt) : null;
+  const remainPctNum = taric.remaining_pct != null && Number.isFinite(Number(taric.remaining_pct)) ? Number(taric.remaining_pct) : null;
+  const remainMtText = remainMtNum !== null ? remainMtNum.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : null;
+  const remainPctText = remainPctNum !== null ? `${remainPctNum.toFixed(2)}%` : null;
+
+  const periodStr = String(taric.period || "2026-10-01_2026-12-31");
+  const mEnd = periodStr.match(/_(\d{4}-\d{2}-\d{2})/);
+  const endDate = mEnd ? mEnd[1] : "2026-12-31";
+  const endMmDd = endDate.slice(5).replace("-", "/").replace(/^0/, "");
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const endDt = new Date(`${endDate}T00:00:00`);
+  const rollDays = Math.ceil((endDt - now) / 86400000);
+  const rolloverText = rollDays > 0
+    ? `距 ${endMmDd} 結轉剩 ${rollDays} 天`
+    : (rollDays === 0 ? `今日 ${endMmDd} 本季到期結轉` : `${endMmDd} 已到期結轉`);
+
+  const asOf = String(taric.as_of || "").trim();
+  const mAsOf = asOf.match(/^(\d{4}-\d{2}-\d{2})/);
+  let ageDays = null;
+  if (mAsOf) {
+    const refDt = new Date(`${mAsOf[1]}T00:00:00`);
+    ageDays = Math.floor((now - refDt) / 86400000);
+  }
+  const isFresh = ageDays !== null && ageDays < 7;
+  let lampIcon = "🟡", lampText = "as_of 未標註", lampCls = "bg-amber-100 text-amber-900 border border-amber-300";
+  if (ageDays !== null) {
+    if (ageDays >= 14) {
+      lampIcon = "🔴"; lampText = `已 ${ageDays} 天未更新`; lampCls = "bg-rose-100 text-rose-900 border border-rose-300";
+    } else if (ageDays >= 7) {
+      lampIcon = "🟡"; lampText = `已 ${ageDays} 天未更新`; lampCls = "bg-amber-100 text-amber-900 border border-amber-300";
+    } else {
+      lampIcon = "🟢"; lampText = `新鮮（${ageDays <= 0 ? "今日" : ageDays + "天前"}）`; lampCls = "bg-emerald-100 text-emerald-900 border border-emerald-300";
+    }
+  }
+  // 強制防呆：只要資料屬過期舊值（>=7 天或 as_of 缺失），一律不得觸發 critical 紅警示
+  const effectiveCritical = isFresh && Boolean(taric.critical);
+  const staleWarn = (ageDays !== null && ageDays >= 7)
+    ? `配額資料已 ${ageDays} 天未更新，報價前請核對 TARIC`
+    : "";
+  return {
+    taric, scopeLabel, remainMtNum, remainPctNum, remainMtText, remainPctText,
+    asOf, ageDays, isFresh, lampIcon, lampText, lampCls, endDate, rolloverText,
+    effectiveCritical, staleWarn
+  };
+}
+
 function renderP15MarketAnchorBar(tabCode) {
   const idMap = { "A-1": "p15-anchor-a1", "A-2": "p15-anchor-a2", "A-3": "p15-anchor-a3", "A-4": "p15-anchor-a4" };
   const el = document.getElementById(idMap[tabCode]);
@@ -12600,9 +12658,22 @@ function renderP15MarketAnchorBar(tabCode) {
     : `<span class="text-slate-400">無公開價，勿以空白誤讀</span>`;
 
   const taric = window.__MUSE_INDICATORS__?.indicators?.eu_taric_cat2 || null;
-  const taricText = taric && taric.remaining_mt != null
-    ? `${escapeHtml(taric.order_number || "09.9817")} 餘 <b>${Number(taric.remaining_mt).toLocaleString()} MT</b> (${escapeHtml(String(taric.remaining_pct ?? "-"))}%)｜基準 ${escapeHtml(taric.as_of || "-")}`
+  const taricMeta = getEuTaricQuotaMeta(taric);
+  const taricText = taricMeta.taric && taricMeta.remainMtText !== null
+    ? `${escapeHtml(taricMeta.scopeLabel)}（${escapeHtml(taricMeta.taric.order_number || "09.9817")}）餘 <b>${escapeHtml(taricMeta.remainMtText)} MT</b> (${escapeHtml(taricMeta.remainPctText || "-")})｜${escapeHtml(taricMeta.rolloverText)}｜as_of ${escapeHtml(taricMeta.asOf || "-")} ${taricMeta.lampIcon}`
     : `<span class="text-slate-400">無公開價，勿以空白誤讀</span>`;
+  const euQuotaTopStrip = isEu ? `
+    <div class="mb-2 px-3 py-2 rounded-xl border ${taricMeta.effectiveCritical ? "bg-rose-50 border-rose-300 text-rose-950" : (taricMeta.staleWarn ? "bg-amber-50 border-amber-300 text-amber-950" : "bg-emerald-50/70 border-emerald-200 text-slate-900")} text-[11px] flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span class="font-extrabold">🇪🇺 ${escapeHtml(taricMeta.scopeLabel)}</span>
+      ${taricMeta.remainMtText !== null ? `
+        <span>剩餘：<b>${escapeHtml(taricMeta.remainMtText)} MT (${escapeHtml(taricMeta.remainPctText || "—")})</b></span>
+        <span>${escapeHtml(taricMeta.rolloverText)}</span>
+        <span class="font-mono">as_of ${escapeHtml(taricMeta.asOf || "—")}</span>
+        <span class="px-1.5 py-0.5 rounded-full font-bold text-[10px] ${taricMeta.lampCls}">${taricMeta.lampIcon} ${escapeHtml(taricMeta.lampText)}</span>
+        ${taricMeta.effectiveCritical ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-200 text-rose-950 font-bold text-[10px]">🔴 Critical</span>` : ""}
+        ${taricMeta.staleWarn ? `<span class="w-full font-bold text-amber-900">⚠️ ${escapeHtml(taricMeta.staleWarn)}</span>` : ""}
+      ` : `<span class="text-slate-500">尚未載入 data/muse_indicators.json eu_taric_cat2</span>`}
+    </div>` : "";
   const quota0 = Array.isArray(window.DB?.quotas) && window.DB.quotas[0] ? window.DB.quotas[0] : null;
   const cscRemainRow = Array.isArray(quota0?.rows) ? quota0.rows.find(r => String(r.cat || "").includes("剩餘") || String(r.name || "").includes("剩餘")) : null;
   const cscQuotaText = cscRemainRow ? escapeHtml(cscRemainRow.remain || cscRemainRow.quota || "依內部結算表") : "依內部結算表";
@@ -12626,7 +12697,7 @@ function renderP15MarketAnchorBar(tabCode) {
 
   const marketLabel = tabCode === "A-1" ? "北美" : (tabCode === "A-2" ? "歐洲" : (tabCode === "A-4" ? "歐盟沙盤" : "批次"));
 
-  el.innerHTML = `
+  el.innerHTML = `${euQuotaTopStrip}
     <details class="bg-slate-50 border border-slate-200 rounded-xl text-xs">
       <summary class="cursor-pointer px-4 py-2.5 font-bold text-slate-800 hover:bg-slate-100 rounded-xl select-none flex flex-wrap items-center justify-between gap-2">
         <span class="flex flex-wrap items-center gap-2 min-w-0">
@@ -12923,10 +12994,13 @@ function renderS0Zone1UrgentBar() {
   const alerts = [];
   const todayIso = new Date().toISOString().slice(0, 10);
 
-  // 0) 配額低水位／Critical 或政策紅燈常駐警示條
+  // 0) 配額低水位／Critical 或政策紅燈常駐警示條（單一真相：data/muse_indicators.json eu_taric_cat2）
   const taricUrgent = window.__MUSE_INDICATORS__?.indicators?.eu_taric_cat2 || null;
-  if (taricUrgent && (taricUrgent.critical === true || (taricUrgent.remaining_pct != null && Number(taricUrgent.remaining_pct) < 10))) {
-    alerts.push(`<button type="button" onclick="switchView('policy')" class="px-2.5 py-1 rounded-full bg-rose-700 hover:bg-rose-800 text-white font-extrabold whitespace-nowrap">🇪🇺 TARIC ${escapeHtml(taricUrgent.order_number || "09.9817")} 剩 ${escapeHtml(taricUrgent.remaining_pct)}%（警戒）</button>`);
+  const taricUrgentMeta = getEuTaricQuotaMeta(taricUrgent);
+  if (taricUrgentMeta.ageDays !== null && taricUrgentMeta.ageDays >= 7) {
+    alerts.push(`<button type="button" onclick="switchView('policy')" class="px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold whitespace-nowrap">⚠️ ${escapeHtml(taricUrgentMeta.staleWarn)}</button>`);
+  } else if (taricUrgentMeta.effectiveCritical || (taricUrgentMeta.isFresh && taricUrgentMeta.remainPctNum !== null && taricUrgentMeta.remainPctNum < 10)) {
+    alerts.push(`<button type="button" onclick="switchView('policy')" class="px-2.5 py-1 rounded-full bg-rose-700 hover:bg-rose-800 text-white font-extrabold whitespace-nowrap">🇪🇺 ${escapeHtml(taricUrgentMeta.scopeLabel)} 剩 ${escapeHtml(taricUrgentMeta.remainPctText || "-")}（警戒）</button>`);
   }
   const redPolicies = (Array.isArray(window.__MUSE_DAILY__?.policy_alerts) ? window.__MUSE_DAILY__.policy_alerts : []).filter(a => String(a?.level || "").toLowerCase() === "red");
   redPolicies.forEach(rp => {
@@ -13065,9 +13139,10 @@ function renderS0Zone3OrdersQuota() {
   const cscNote = quota0?.note || "";
 
   const taric = window.__MUSE_INDICATORS__?.indicators?.eu_taric_cat2 || null;
-  const taricRemainMt = taric && taric.remaining_mt != null ? Number(taric.remaining_mt).toLocaleString() : null;
-  const taricRemainPct = taric && taric.remaining_pct != null ? `${taric.remaining_pct}%` : "-";
-  const taricCritical = Boolean(taric?.critical);
+  const taricMeta = getEuTaricQuotaMeta(taric);
+  const taricRemainMt = taricMeta.remainMtText;
+  const taricRemainPct = taricMeta.remainPctText || "-";
+  const taricCritical = taricMeta.effectiveCritical;
 
   const custs = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
   const staleTop3 = custs
@@ -13114,18 +13189,19 @@ function renderS0Zone3OrdersQuota() {
         <div class="text-[10px] text-amber-900 font-semibold leading-snug">⚠️ 海關核銷與內部已接單存在船期／報關時間差</div>
       </div>
 
-      <div class="p-3 rounded-xl ${taricCritical ? "bg-rose-50 border-rose-300" : "bg-emerald-50/70 border-emerald-200"} border space-y-1 min-w-0">
+      <div class="p-3 rounded-xl ${taricCritical ? "bg-rose-50 border-rose-300" : (taricMeta.staleWarn ? "bg-amber-50/70 border-amber-300" : "bg-emerald-50/70 border-emerald-200")} border space-y-1 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <div class="text-[11px] font-extrabold ${taricCritical ? "text-rose-950" : "text-emerald-950"}">🇪🇺 ${escapeHtml(taric?.order_number || "09.9817")} 官方海關剩餘（公域 TARIC）</div>
-          <span class="text-[10px] font-mono text-slate-600">基準 ${escapeHtml(taric?.as_of || "未載入")}</span>
+          <div class="text-[11px] font-extrabold ${taricCritical ? "text-rose-950" : (taricMeta.staleWarn ? "text-amber-950" : "text-emerald-950")}">🇪🇺 ${escapeHtml(taricMeta.scopeLabel)}（${escapeHtml(taric?.order_number || "09.9817")}）</div>
+          <span class="text-[10px] font-mono text-slate-600">as_of ${escapeHtml(taricMeta.asOf || "未載入")}</span>
         </div>
         ${taric ? `
           <div class="flex flex-wrap items-baseline gap-2">
             <span class="text-base font-black font-mono text-slate-950">${taricRemainMt} MT</span>
-            <span class="text-xs font-extrabold ${taricCritical ? "text-rose-700" : "text-emerald-700"}">(${escapeHtml(taricRemainPct)})</span>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${taricCritical ? "bg-rose-200 text-rose-950" : "bg-emerald-200 text-emerald-950"}">${taricCritical ? "🔴 Critical" : "🟢 非 Critical"}</span>
+            <span class="text-xs font-extrabold ${taricCritical ? "text-rose-700" : (taricMeta.staleWarn ? "text-amber-800" : "text-emerald-700")}">(${escapeHtml(taricRemainPct)})</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${taricCritical ? "bg-rose-200 text-rose-950" : taricMeta.lampCls}">${taricCritical ? "🔴 Critical" : `${taricMeta.lampIcon} ${escapeHtml(taricMeta.lampText)}`}</span>
           </div>
-          <div class="text-[10px] text-slate-700 leading-snug break-words">${taric.period ? `區間：${escapeHtml(taric.period)}｜` : ""}${taric.denominator_mt != null ? `分母：${Number(taric.denominator_mt).toLocaleString()} MT｜` : ""}含上季結轉、海關報關核銷口徑</div>
+          ${taricMeta.staleWarn ? `<div class="text-[10px] text-amber-900 bg-amber-100 border border-amber-300 rounded px-2 py-0.5 font-bold">⚠️ ${escapeHtml(taricMeta.staleWarn)}</div>` : ""}
+          <div class="text-[10px] text-slate-700 leading-snug break-words">${escapeHtml(taricMeta.rolloverText)}｜${taric.denominator_mt != null ? `分母：${Number(taric.denominator_mt).toLocaleString()} MT｜` : ""}含上季結轉、海關報關核銷口徑</div>
           ${taric.quotaleft_note ? `<div class="text-[10px] text-slate-700 bg-white/80 border border-slate-200 rounded px-2 py-1 leading-snug break-words">🔍 交叉核對：${escapeHtml(taric.quotaleft_note)}</div>` : ""}
         ` : `<div class="text-[11px] text-slate-500">尚未載入 muse_indicators.json TARIC 數據。</div>`}
       </div>

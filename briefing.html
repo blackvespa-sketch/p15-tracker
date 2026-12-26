@@ -339,6 +339,7 @@
 
       <div class="card">
         <h2>🇪🇺 歐盟 20.7% AD + CBAM 落地試算（通用）</h2>
+        <div id="euQuotaTopBar" style="margin:6px 0 12px;padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-size:12px;line-height:1.5;color:#1e293b;"></div>
         <div class="form-grid">
           <div class="field">
             <label>假設 FOB 報價（USD/MT）</label>
@@ -502,6 +503,93 @@
       document.getElementById("oppZone").innerHTML = items.map(x => `<div class="opp-item">${x}</div>`).join("");
     }
 
+    function getEuTaricMeta(inds) {
+      const eu = (inds && inds.indicators && inds.indicators.eu_taric_cat2) || null;
+      const scopeLabel = "EU Cat.2｜2026/27 Q2（10/1–12/31）";
+      if (!eu) {
+        return {
+          eu: null, scopeLabel, remainMtText: null, remainPctText: null,
+          asOf: "", ageDays: null, isFresh: false, lampIcon: "⚪",
+          lampText: "資料未載入", lampColor: "#64748b", lampBg: "#f1f5f9",
+          endDate: "2026-12-31", rolloverText: "", effectiveCritical: false, staleWarn: ""
+        };
+      }
+      const remainMtNum = eu.remaining_mt != null && Number.isFinite(Number(eu.remaining_mt)) ? Number(eu.remaining_mt) : null;
+      const remainPctNum = eu.remaining_pct != null && Number.isFinite(Number(eu.remaining_pct)) ? Number(eu.remaining_pct) : null;
+      const remainMtText = remainMtNum !== null ? remainMtNum.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : null;
+      const remainPctText = remainPctNum !== null ? remainPctNum.toFixed(2) + "%" : null;
+
+      const periodStr = String(eu.period || "2026-10-01_2026-12-31");
+      const mEnd = periodStr.match(/_(\d{4}-\d{2}-\d{2})/);
+      const endDate = mEnd ? mEnd[1] : "2026-12-31";
+      const endMmDd = endDate.slice(5).replace("-", "/").replace(/^0/, "");
+      const rollDays = daysUntil(endDate);
+      const rolloverText = rollDays > 0
+        ? `距 ${endMmDd} 結轉剩 ${rollDays} 天`
+        : (rollDays === 0 ? `今日 ${endMmDd} 本季到期結轉` : `${endMmDd} 已到期結轉`);
+
+      const asOf = String(eu.as_of || "").trim();
+      const mAsOf = asOf.match(/^(\d{4}-\d{2}-\d{2})/);
+      let ageDays = null;
+      if (mAsOf) {
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        const ref = new Date(mAsOf[1] + "T00:00:00");
+        ageDays = Math.floor((now - ref) / 86400000);
+      }
+      const isFresh = ageDays !== null && ageDays < 7;
+      let lampIcon = "🟡", lampText = "as_of 未標註", lampColor = "#92400e", lampBg = "#fef3c7";
+      if (ageDays !== null) {
+        if (ageDays >= 14) {
+          lampIcon = "🔴"; lampText = `已 ${ageDays} 天未更新`; lampColor = "#991b1b"; lampBg = "#fee2e2";
+        } else if (ageDays >= 7) {
+          lampIcon = "🟡"; lampText = `已 ${ageDays} 天未更新`; lampColor = "#92400e"; lampBg = "#fef3c7";
+        } else {
+          lampIcon = "🟢"; lampText = `新鮮（${ageDays <= 0 ? "今日" : ageDays + "天前"}）`; lampColor = "#065f46"; lampBg = "#d1fae5";
+        }
+      }
+      // 強制防呆：只要屬過期舊值（>=7 天或 as_of 缺失），一律不得觸發 critical 紅警示
+      const effectiveCritical = isFresh && Boolean(eu.critical);
+      const staleWarn = (ageDays !== null && ageDays >= 7)
+        ? `配額資料已 ${ageDays} 天未更新，報價前請核對 TARIC`
+        : "";
+      return {
+        eu, scopeLabel, remainMtText, remainPctText, asOf, ageDays, isFresh,
+        lampIcon, lampText, lampColor, lampBg, endDate, rolloverText,
+        effectiveCritical, staleWarn
+      };
+    }
+
+    function renderEuQuotaTopBar(inds) {
+      const box = document.getElementById("euQuotaTopBar");
+      if (!box) return;
+      const m = getEuTaricMeta(inds);
+      if (!m.eu || m.remainMtText === null) {
+        box.style.background = "#f8fafc";
+        box.style.borderColor = "#cbd5e1";
+        box.innerHTML = `<b>${esc(m.scopeLabel)}</b>｜配額資料載入中或離線（單一真相來源：data/muse_indicators.json eu_taric_cat2）`;
+        return;
+      }
+      const critBadge = m.effectiveCritical
+        ? `<span style="padding:1px 6px;border-radius:999px;background:#fee2e2;color:#991b1b;font-weight:700;">🔴 Critical</span>`
+        : "";
+      const staleHtml = m.staleWarn
+        ? `<div style="margin-top:4px;padding:4px 8px;border-radius:6px;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-weight:700;">⚠️ ${esc(m.staleWarn)}</div>`
+        : "";
+      box.style.background = m.effectiveCritical ? "#fef2f2" : (m.ageDays !== null && m.ageDays >= 7 ? "#fffbeb" : "#f0fdf4");
+      box.style.borderColor = m.effectiveCritical ? "#fca5a5" : (m.ageDays !== null && m.ageDays >= 7 ? "#fcd34d" : "#86efac");
+      box.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;">
+          <b>🇪🇺 ${esc(m.scopeLabel)}</b>
+          <span>剩餘：<b>${esc(m.remainMtText)} MT (${esc(m.remainPctText || "—")})</b> ${critBadge}</span>
+          <span>${esc(m.rolloverText)}</span>
+          <span style="font-family:monospace;">as_of ${esc(m.asOf || "—")}</span>
+          <span style="padding:1px 6px;border-radius:999px;background:${m.lampBg};color:${m.lampColor};font-weight:700;">${m.lampIcon} ${esc(m.lampText)}</span>
+        </div>
+        ${staleHtml}
+      `;
+    }
+
     function renderKpis(inds) {
       const d = (inds && inds.indicators) || {};
       const aisi = d.aisi || {};
@@ -512,7 +600,7 @@
       const msci = d.msci || {};
       const smu = msci.smu_proxy || {};
       const months = msci.flat_rolled_months_on_hand != null ? msci.flat_rolled_months_on_hand : smu.flat_rolled_months_of_supply;
-      const eu = d.eu_taric_cat2 || {};
+      const euMeta = getEuTaricMeta(inds);
       const aisiArrow = aisi.production_wow_pct > 0 ? "▲" : (aisi.production_wow_pct < 0 ? "▼" : "→");
 
       const cards = [
@@ -532,9 +620,11 @@
           sub: `前月 ${smu.prev_month_months_of_supply != null ? smu.prev_month_months_of_supply.toFixed(2) : "—"} · &lt;2.2 偏多`
         },
         {
-          name: "🇪🇺 EU 配額餘額",
-          val: eu.remaining_pct != null ? Number(eu.remaining_pct).toFixed(1) + "%" : "—",
-          sub: `剩 ${eu.remaining_mt != null ? Math.round(eu.remaining_mt).toLocaleString() : "—"} MT · ${esc(eu.order_number || "")}`
+          name: `🇪🇺 ${esc(euMeta.scopeLabel)}`,
+          val: euMeta.remainPctText || "—",
+          sub: euMeta.staleWarn
+            ? `⚠️ ${esc(euMeta.staleWarn)} · as_of ${esc(euMeta.asOf || "—")}`
+            : `剩 ${euMeta.remainMtText || "—"} MT · ${euMeta.lampIcon} as_of ${esc(euMeta.asOf || "—")}`
         }
       ];
       document.getElementById("kpiGrid").innerHTML = cards.map(c =>
@@ -750,7 +840,7 @@
         }
       });
 
-      // 2. 匯率與原物料 + daily_news (cmeHrc / euTaricCat2)
+      // 2. 匯率與原物料 + daily_news (cmeHrc；euTaricCat2 已停用)
       const pFxMap = new Map((pDaily.fx || []).filter(x => x?.pair).map(x => [x.pair, x]));
       (cDaily.fx || []).forEach(c => {
         if (!c?.pair) return;
@@ -773,9 +863,7 @@
         if (JSON.stringify(cNews.cmeHrc || null) !== JSON.stringify(pNews.cmeHrc || null)) {
           sections.fxRm.push(`CME HRC 期貨已更新`);
         }
-        if (JSON.stringify(cNews.euTaricCat2 || null) !== JSON.stringify(pNews.euTaricCat2 || null)) {
-          sections.fxRm.push(`EU TARIC Cat.2 數據已更新`);
-        }
+        // 已停用，配額單一真相以 data/muse_indicators.json eu_taric_cat2 為準
       }
 
       // 3. 行動卡與重點新聞
@@ -914,6 +1002,7 @@
       document.getElementById("headerDate").innerHTML = `<b>${esc(daily.date || (viewVal === "__LATEST__" ? "—" : viewVal))}</b><br/>資料至 ${esc(daily.data_through || "—")}`;
       renderOpps(daily);
       renderKpis(inds);
+      renderEuQuotaTopBar(inds);
       renderActions(daily);
       renderRadars(daily);
       renderPrices(daily);
@@ -978,6 +1067,7 @@
         await onArchiveDateChange();
       } catch (err) {
         document.getElementById("headerDate").textContent = "離線模式";
+        renderEuQuotaTopBar(null);
         renderQuota();
       }
     }
