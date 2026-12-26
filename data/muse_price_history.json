@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-25T07:45:00+08:00",
+  "updated_at": "2026-12-26T07:40:00+08:00",
   "note": "公開鋼價與匯率每日歷史。每日追加當日紀錄，同日期覆寫當日，歷史不刪除。price_mt 為公噸價：短噸（ST）以 raw_price × 1.10231 換算（小數點後一位）；區間報價取中點、raw_price 保留區間；匯率等非重量指標 price_mt 為 null。鋼價紀錄 symbol 為穩定代碼（如 CN-CRC-SPOT、US-CRC、EU-N-CRC），前端依 symbol 畫時間序列；種子紀錄（MB-STE-*）為 p15 db.json priceHistory 匯入。 2026-12-20 新增 US-HRC-SPOT。2026-12-21 新增 EU-N-HDG、EU-IT-HDG、VN-FHS-HRC、VN-HDG-EXP-ES、IN-HDG-EXP、BR-HRC-IMP。",
   "records": [
     {
@@ -4565,36 +4565,6 @@
     },
     {
       "date": "2026-12-25",
-      "symbol": "EU-N-HRC-IDX",
-      "product": "熱軋指數 HRC",
-      "region": "歐洲（北歐）",
-      "country": null,
-      "label": "歐洲（北歐） 熱軋指數 HRC",
-      "price_mt": 810,
-      "currency": "EUR",
-      "raw_price": 810,
-      "raw_unit": "t",
-      "change": null,
-      "change_pct": 0,
-      "source": "Fastmarkets"
-    },
-    {
-      "date": "2026-12-25",
-      "symbol": "EU-IT-HRC",
-      "product": "熱軋 HRC",
-      "region": "歐洲（義大利）",
-      "country": null,
-      "label": "歐洲（義大利） 熱軋 HRC",
-      "price_mt": 803.33,
-      "currency": "EUR",
-      "raw_price": 803.33,
-      "raw_unit": "t",
-      "change": -1.67,
-      "change_pct": null,
-      "source": "Fastmarkets"
-    },
-    {
-      "date": "2026-12-25",
       "symbol": "US-CRC",
       "product": "冷軋 CRC 評估價",
       "region": "美國",
@@ -5027,6 +4997,38 @@
       "change": null,
       "change_pct": null,
       "source": null
+    },
+    {
+      "date": "2026-12-25",
+      "as_of": "2026-12-25",
+      "symbol": "EU-N-HRC-IDX",
+      "product": "熱軋指數 HRC",
+      "region": "歐洲（北歐）",
+      "country": null,
+      "label": "歐洲（北歐） 熱軋指數 HRC",
+      "price_mt": 820,
+      "currency": "EUR",
+      "raw_price": 820,
+      "raw_unit": "t",
+      "change": 14,
+      "change_pct": null,
+      "source": "SMM 週評引述"
+    },
+    {
+      "date": "2026-12-25",
+      "as_of": "2026-12-25",
+      "symbol": "EU-IT-HRC",
+      "product": "熱軋 HRC",
+      "region": "歐洲（義大利）",
+      "country": null,
+      "label": "歐洲（義大利） 熱軋 HRC",
+      "price_mt": 815,
+      "currency": "EUR",
+      "raw_price": 815,
+      "raw_unit": "t",
+      "change": 5,
+      "change_pct": null,
+      "source": "SMM 週評引述"
     }
   ]
 }
