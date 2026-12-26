@@ -861,6 +861,9 @@
     renderD1CompetitorWarRoom();
   }
 
+  window.renderA3WinLossPanel = renderA3WinLossPanel;
+  window.renderB2FunnelPanel = renderB2FunnelPanel;
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", bootAll);
   } else {

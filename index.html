@@ -19623,11 +19623,66 @@ async function bindMasterDbFileHandle() {
   }
 }
 
+const P15_WISHLIST_LOCAL_KEYS = [
+  "p15_a3_winloss_v1",
+  "p15_b1_winloss_mirror_v1",
+  "p15_b2_funnel_v1"
+];
+
+function readP15WishlistLocalBackup() {
+  const extras = {};
+  P15_WISHLIST_LOCAL_KEYS.forEach(k => {
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw === null) return;
+      try {
+        extras[k] = JSON.parse(raw);
+      } catch (_) {
+        extras[k] = raw;
+      }
+    } catch (_) {}
+  });
+  return extras;
+}
+
+function buildMasterDbExportPayload() {
+  const base = Object.assign({ cmeHrcForward: [] }, window.DB || {});
+  const extras = readP15WishlistLocalBackup();
+  if (Object.keys(extras).length > 0) {
+    base.p15WishlistLocal = extras;
+  }
+  return base;
+}
+
+function restoreP15WishlistLocalBackup(parsedObj) {
+  const restoredKeys = [];
+  if (!parsedObj || typeof parsedObj !== "object") return restoredKeys;
+  // 優先讀取 payload.p15WishlistLocal，亦相容頂層直接攜帶同名 key；舊備份檔無此鍵時直接略過、不清空既有資料
+  const src = (parsedObj.p15WishlistLocal && typeof parsedObj.p15WishlistLocal === "object" && !Array.isArray(parsedObj.p15WishlistLocal))
+    ? parsedObj.p15WishlistLocal
+    : parsedObj;
+  P15_WISHLIST_LOCAL_KEYS.forEach(k => {
+    if (!Object.prototype.hasOwnProperty.call(src, k) || src[k] === undefined || src[k] === null) return;
+    try {
+      const val = src[k];
+      localStorage.setItem(k, typeof val === "string" ? val : JSON.stringify(val));
+      restoredKeys.push(k);
+    } catch (_) {}
+  });
+  if (restoredKeys.length > 0) {
+    try {
+      if (typeof window.renderA3WinLossPanel === "function") window.renderA3WinLossPanel();
+      if (typeof window.renderB2FunnelPanel === "function") window.renderB2FunnelPanel();
+    } catch (_) {}
+  }
+  return restoredKeys;
+}
+
 async function autoSyncMasterDbFile() {
   const handle = window.__P15_MASTER_FILE_HANDLE__;
   if (!handle || !window.DB) return false;
   try {
-    const payload = Object.assign({ cmeHrcForward: [] }, window.DB);
+    const payload = buildMasterDbExportPayload();
     const writable = await handle.createWritable();
     await writable.write(JSON.stringify(payload, null, 2));
     await writable.close();
@@ -19639,7 +19694,7 @@ async function autoSyncMasterDbFile() {
 }
 
 function triggerMasterDbDownload(filename) {
-  const payload = Object.assign({ cmeHrcForward: [] }, window.DB || {});
+  const payload = buildMasterDbExportPayload();
   const jsonStr = JSON.stringify(payload, null, 2);
   const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
@@ -19680,11 +19735,16 @@ async function processMasterDbRestoreFile(file) {
   try {
     const raw = await file.text();
     const parsed = safeParseAiJsonWithRecovery(raw);
+    const cleanIncoming = Object.assign({}, parsed);
+    delete cleanIncoming.p15WishlistLocal;
+    P15_WISHLIST_LOCAL_KEYS.forEach(k => { delete cleanIncoming[k]; });
     const isOverwrite = Boolean(document.getElementById("masterDbOverwriteMode")?.checked);
-    window.DB = isOverwrite ? Object.assign({ cmeHrcForward: [] }, parsed) : mergeMasterDatabase(window.DB, parsed);
+    window.DB = isOverwrite ? Object.assign({ cmeHrcForward: [] }, cleanIncoming) : mergeMasterDatabase(window.DB, cleanIncoming);
     saveDraftToLocal();
+    const restoredWishlistKeys = restoreP15WishlistLocalBackup(parsed);
     renderAllViews();
-    if (statusEl) statusEl.innerText = `✅ 已${isOverwrite ? "覆蓋" : "增量合併"}還原「${file.name}」（共 ${window.DB.customers?.length || 0} 家客戶）`;
+    const extraNote = restoredWishlistKeys.length > 0 ? `，含許願池本機鍵值 ${restoredWishlistKeys.length} 項` : "";
+    if (statusEl) statusEl.innerText = `✅ 已${isOverwrite ? "覆蓋" : "增量合併"}還原「${file.name}」（共 ${window.DB.customers?.length || 0} 家客戶${extraNote}）`;
   } catch (err) {
     if (statusEl) statusEl.innerText = "❌ 還原失敗：" + err.message;
   }
