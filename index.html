@@ -79,6 +79,7 @@
             <div id="globalSpotlightDropdown" class="hidden absolute left-0 top-full mt-1.5 w-full md:w-[440px] bg-white text-slate-900 border border-slate-300 rounded-xl shadow-2xl z-[1200] max-h-96 overflow-y-auto text-xs"></div>
           </div>
           <button onclick="openOmniRouterModal()" title="貼上任意情報、會議紀錄或日報，一鍵多點分流寫入各模組" class="px-2.5 py-1.5 text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-lg whitespace-nowrap shadow-sm">⚡ 萬能情報投遞箱</button>
+          <button type="button" id="navGeminiStatusPill" onclick="jumpToGeminiKeySettings()" title="Gemini API 連線狀態（點擊前往 B-3 本機 Key 設定區）" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/25 whitespace-nowrap shrink-0 transition cursor-pointer">⚪ Gemini 未連</button>
           <button onclick="openMasterDbSyncModal()" title="綁定本機或 Google Drive P15_Master_DB.json 自動直寫與匯出還原" class="relative px-2.5 py-1.5 text-xs bg-indigo-700 hover:bg-indigo-600 text-white font-semibold rounded-lg whitespace-nowrap shadow-sm">💾 大資料庫同步<span id="masterDbDirtyBadge" class="hidden -top-1.5 -right-1.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-orange-600 text-white text-[10px] font-black items-center justify-center shadow">0</span></button>
           <button onclick="openModal('importReportModal')" title="支援直接將 .json 拖曳至網頁任意處入庫" class="px-2.5 py-1.5 text-xs bg-emerald-700 hover:bg-emerald-600 text-white font-semibold rounded-lg whitespace-nowrap shadow-sm">📥 拖曳 JSON 入庫</button>
           <button onclick="hardResetBrowserCache()" title="若按鈕異常或快取卡住，點此清除本機暫存並重載" class="px-2.5 py-1.5 text-xs bg-amber-700 hover:bg-amber-600 text-white font-semibold rounded-lg whitespace-nowrap">🔄 重整快取</button>
@@ -1590,7 +1591,7 @@
             </div>
           </div>
 
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div id="localGeminiKeySection" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="space-y-0.5">
               <div class="font-bold text-slate-800">🔑 本機 Gemini API Key（僅存於瀏覽器 localStorage，不會上傳 GitHub）</div>
               <div id="localGeminiKeyStatus" class="text-[11px] text-slate-500"></div>
@@ -6824,6 +6825,150 @@ function safeParseAiJsonWithRecovery(rawText) {
 window.safeReadResponseJson = safeReadResponseJson;
 window.safeParseAiJsonWithRecovery = safeParseAiJsonWithRecovery;
 
+function formatGeminiShortError(errOrMsg, explicitStatus) {
+  const statusNum = Number(explicitStatus || errOrMsg?.status || 0);
+  if (statusNum >= 400 && statusNum < 600) return String(statusNum);
+  const txt = String(errOrMsg?.message || errOrMsg || "");
+  if (errOrMsg?.name === "AbortError" || /逾時|timeout|timed out|abort/i.test(txt)) return "逾時";
+  const httpMatch = txt.match(/HTTP\s*(\d{3})/i) || txt.match(/\b(400|401|403|404|408|429|500|502|503|504)\b/);
+  if (httpMatch) return httpMatch[1];
+  if (/failed to fetch|network|offline|斷線|網路/i.test(txt)) return "離線";
+  return "";
+}
+
+function getGeminiStatusMeta() {
+  const hasApiKey = Boolean(getLocalGeminiApiKey());
+  const rawState = window.__B3_GEMINI_STATUS__ || (hasApiKey ? "ready" : "unset");
+  const errDetail = String(window.__B3_GEMINI_ERROR_DETAIL__ || "").trim();
+  if (rawState === "connecting") {
+    return {
+      state: "connecting",
+      badgeCls: "bg-amber-100 text-amber-900 border-amber-300",
+      badgeLabel: "🟡 Gemini API：連線中...",
+      navCls: "bg-amber-500/25 hover:bg-amber-500/35 text-amber-100 border-amber-300/60",
+      navLabel: "🟡 Gemini 連線中",
+      navTitle: "Gemini API 連線中（點擊前往 B-3 本機 Key 設定區）"
+    };
+  }
+  if (rawState === "error") {
+    const isTimeout = errDetail === "逾時";
+    const badgeLabel = isTimeout
+      ? "🔴 Gemini API：逾時"
+      : (errDetail ? `🔴 Gemini API：異常 (${errDetail})` : "🔴 Gemini API：異常");
+    const navLabel = isTimeout
+      ? "🔴 Gemini 逾時"
+      : (errDetail ? `🔴 Gemini 異常 (${errDetail})` : "🔴 Gemini 異常");
+    const navTitle = isTimeout
+      ? "Gemini API 請求逾時（點擊前往 B-3 檢查或補跑 AI 摘要）"
+      : (errDetail ? `Gemini API 異常：${errDetail}（點擊前往 B-3 檢查或補跑 AI 摘要）` : "Gemini API 連線異常（點擊前往 B-3 本機 Key 設定區檢查）");
+    return {
+      state: "error",
+      badgeCls: "bg-rose-100 text-rose-900 border-rose-300",
+      badgeLabel,
+      navCls: "bg-rose-500/25 hover:bg-rose-500/35 text-rose-100 border-rose-300/60",
+      navLabel,
+      navTitle
+    };
+  }
+  if (hasApiKey) {
+    return {
+      state: rawState === "connected" ? "connected" : "ready",
+      badgeCls: "bg-emerald-100 text-emerald-900 border-emerald-300",
+      badgeLabel: "🟢 Gemini API：已連線",
+      navCls: "bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-100 border-emerald-300/60",
+      navLabel: "🟢 Gemini",
+      navTitle: "Gemini API 已連線（點擊前往 B-3 本機 Key 設定區）"
+    };
+  }
+  return {
+    state: "unset",
+    badgeCls: "bg-amber-100 text-amber-900 border-amber-300",
+    badgeLabel: "🟡 Gemini API：未設定",
+    navCls: "bg-white/10 hover:bg-white/20 text-slate-100 border-white/25",
+    navLabel: "⚪ Gemini 未連",
+    navTitle: "Gemini API 未連線／未設定 Key（點擊前往 B-3 設定）"
+  };
+}
+
+function syncNavGeminiStatusPill() {
+  const pill = document.getElementById("navGeminiStatusPill");
+  if (!pill) return;
+  const meta = getGeminiStatusMeta();
+  pill.className = `inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold border whitespace-nowrap shrink-0 transition cursor-pointer ${meta.navCls}`;
+  pill.textContent = meta.navLabel;
+  pill.title = meta.navTitle;
+}
+
+function setB3GeminiStatus(state, detail = "") {
+  window.__B3_GEMINI_STATUS__ = state;
+  window.__B3_GEMINI_ERROR_DETAIL__ = state === "error" ? String(detail || "").trim() : "";
+  syncNavGeminiStatusPill();
+}
+
+async function fetchGeminiWithRetry(url, fetchOptions = {}, retryOptions = {}) {
+  const maxRetries = Number.isInteger(retryOptions.retries) ? retryOptions.retries : 2;
+  const baseDelayMs = Number(retryOptions.baseDelayMs) > 0 ? Number(retryOptions.baseDelayMs) : 2000;
+  const timeoutMs = Number(retryOptions.timeoutMs) > 0 ? Number(retryOptions.timeoutMs) : 30000;
+  const onRetry = typeof retryOptions.onRetry === "function" ? retryOptions.onRetry : null;
+  let lastErr = null;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let resp = null;
+    try {
+      resp = await fetch(url, Object.assign({}, fetchOptions, { signal: controller.signal }));
+    } catch (netErr) {
+      clearTimeout(timer);
+      const isTimeout = netErr?.name === "AbortError";
+      lastErr = new Error(isTimeout ? `請求逾時（超過 ${Math.round(timeoutMs / 1000)} 秒）` : `網路連線異常：${netErr?.message || netErr}`);
+      lastErr.name = isTimeout ? "AbortError" : (netErr?.name || "NetworkError");
+      if (attempt < maxRetries) {
+        const waitMs = baseDelayMs * (attempt + 1);
+        if (onRetry) onRetry({ attempt: attempt + 1, maxRetries, status: 0, reason: isTimeout ? "逾時" : "網路異常", waitMs });
+        await new Promise(r => setTimeout(r, waitMs));
+        continue;
+      }
+      throw lastErr;
+    } finally {
+      clearTimeout(timer);
+    }
+
+    if ((resp.status === 429 || resp.status === 503) && attempt < maxRetries) {
+      const waitMs = baseDelayMs * (attempt + 1);
+      if (onRetry) onRetry({ attempt: attempt + 1, maxRetries, status: resp.status, reason: `HTTP ${resp.status}`, waitMs });
+      await new Promise(r => setTimeout(r, waitMs));
+      continue;
+    }
+    return resp;
+  }
+  throw lastErr || new Error("Gemini API 重試失敗");
+}
+
+window.formatGeminiShortError = formatGeminiShortError;
+window.fetchGeminiWithRetry = fetchGeminiWithRetry;
+
+function jumpToGeminiKeySettings() {
+  if (typeof switchView === "function") switchView("market");
+  setTimeout(() => {
+    const target = document.getElementById("localGeminiKeySection") || document.getElementById("localGeminiApiKeyInput");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.classList.add("ring-2", "ring-amber-400", "transition");
+      setTimeout(() => target.classList.remove("ring-2", "ring-amber-400"), 1800);
+    }
+    const input = document.getElementById("localGeminiApiKeyInput");
+    if (input && typeof input.focus === "function") {
+      setTimeout(() => input.focus({ preventScroll: true }), 450);
+    }
+  }, 80);
+}
+
+window.getGeminiStatusMeta = getGeminiStatusMeta;
+window.syncNavGeminiStatusPill = syncNavGeminiStatusPill;
+window.setB3GeminiStatus = setB3GeminiStatus;
+window.jumpToGeminiKeySettings = jumpToGeminiKeySettings;
+
 function syncLocalGeminiKeyInput() {
   const input = document.getElementById("localGeminiApiKeyInput");
   const status = document.getElementById("localGeminiKeyStatus");
@@ -6839,6 +6984,7 @@ function syncLocalGeminiKeyInput() {
     if (key) copyAiBtn.classList.add("hidden");
     else copyAiBtn.classList.remove("hidden");
   }
+  syncNavGeminiStatusPill();
 }
 
 function saveLocalGeminiApiKey() {
@@ -6846,17 +6992,20 @@ function saveLocalGeminiApiKey() {
   const val = (input?.value || "").trim();
   if (!val) {
     localStorage.removeItem(LOCAL_GEMINI_KEY_STORAGE);
+    window.__B3_GEMINI_STATUS__ = "";
     syncLocalGeminiKeyInput();
     alert("已清除本機 Gemini API Key。");
     return;
   }
   localStorage.setItem(LOCAL_GEMINI_KEY_STORAGE, val);
+  window.__B3_GEMINI_STATUS__ = "";
   syncLocalGeminiKeyInput();
   alert("✅ 已儲存本機 Gemini API Key（僅存於此瀏覽器 localStorage，不會寫入 GitHub）。");
 }
 
 function clearLocalGeminiApiKey() {
   localStorage.removeItem(LOCAL_GEMINI_KEY_STORAGE);
+  window.__B3_GEMINI_STATUS__ = "";
   syncLocalGeminiKeyInput();
   alert("已移除本機 Gemini API Key。");
 }
@@ -6992,8 +7141,8 @@ async function generateSummaryViaLocalGemini(compactNewsText, reportDate, fileNa
   let lastError = null;
   for (const model of modelsToTry) {
     let resp = null;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      resp = await fetch(
+    try {
+      resp = await fetchGeminiWithRetry(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
           method: "POST",
@@ -7002,15 +7151,26 @@ async function generateSummaryViaLocalGemini(compactNewsText, reportDate, fileNa
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
           })
+        },
+        {
+          retries: 2,
+          baseDelayMs: 2000,
+          timeoutMs: 30000,
+          onRetry: ({ attempt, maxRetries, reason, waitMs }) => {
+            const stEl = document.getElementById("pdfParseStatus");
+            if (stEl) {
+              stEl.innerHTML = `<span class="text-amber-700 font-bold">⏳ Gemini ${escapeHtml(reason)}，自動退避等待 ${Math.round(waitMs / 1000)} 秒後重試（${attempt}/${maxRetries}）...</span>`;
+            }
+          }
         }
       );
-      if ((resp.status === 429 || resp.status === 503) && attempt === 0) {
-        const stEl = document.getElementById("pdfParseStatus");
-        if (stEl) stEl.innerHTML = `<span class="text-amber-700 font-bold">⏳ Gemini HTTP ${resp.status} 限流／忙碌，自動等待 3 秒後重試 1 次...</span>`;
-        await new Promise(r => setTimeout(r, 3000));
-        continue;
-      }
-      break;
+    } catch (netErr) {
+      lastError = netErr;
+      const code = formatGeminiShortError(netErr);
+      setB3GeminiStatus("error", code);
+      const stEl = document.getElementById("pdfParseStatus");
+      if (stEl) stEl.innerHTML = `<span class="text-rose-700 font-bold">🔴 Gemini 呼叫失敗（${escapeHtml(code || "網路異常")}）：${escapeHtml(String(netErr?.message || "未知錯誤").slice(0, 140))}</span>`;
+      throw lastError;
     }
 
     if (resp && resp.ok) {
@@ -7022,7 +7182,9 @@ async function generateSummaryViaLocalGemini(compactNewsText, reportDate, fileNa
     const errBody = resp ? await resp.text() : "No response";
     const statusCode = resp ? resp.status : "ERR";
     lastError = new Error(`模型 ${model} 回應 HTTP ${statusCode}：${errBody.slice(0, 180)}`);
+    if (resp) lastError.status = resp.status;
     if (statusCode !== 400 && statusCode !== 404) {
+      setB3GeminiStatus("error", formatGeminiShortError(lastError, statusCode));
       const stEl = document.getElementById("pdfParseStatus");
       if (stEl) stEl.innerHTML = `<span class="text-rose-700 font-bold">🔴 Gemini 呼叫失敗（HTTP ${statusCode}）：${escapeHtml(String(errBody || "未知錯誤").slice(0, 140))}</span>`;
       throw lastError;
@@ -8336,18 +8498,17 @@ function renderMarketSummaries() {
     }).join("")}</ul>`;
   };
 
-  const hasApiKey = Boolean(getLocalGeminiApiKey());
-  const apiStatusState = window.__B3_GEMINI_STATUS__ || (hasApiKey ? "ready" : "unset");
-  const geminiStatusBadge = apiStatusState === "error"
-    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-900 border border-rose-300">🔴 Gemini API：異常</span>`
-    : (hasApiKey
-      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">🟢 Gemini API：已連線</span>`
-      : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">🟡 Gemini API：未設定</span>`);
-  const isOfflineParsed = Boolean(chosen.isOfflineFallback) || String(chosen.source || "").includes("自動萃取");
+  const geminiMeta = getGeminiStatusMeta();
+  const geminiStatusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${geminiMeta.badgeCls}">${geminiMeta.badgeLabel}</span>`;
+  syncNavGeminiStatusPill();
+  const isOfflineParsed = Boolean(chosen.isOfflineFallback) || String(chosen.source || "").includes("自動萃取") || String(chosen.source || "").includes("待 AI 摘要");
   const autoNotice = isOfflineParsed
     ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex flex-wrap items-center justify-between gap-2">
-        <span>⚠️ <b>離線規則解析（尚未經 AI 翻譯提煉）</b>：目前僅依規則分欄呈現原文重點，設定並連線 Gemini API Key 後拖曳 PDF 即可自動翻譯提煉為完整台灣繁體中文摘要。</span>
-        ${geminiStatusBadge}
+        <span>⚠️ <b>離線規則解析（尚未經 AI 翻譯提煉）</b>：目前僅依規則分欄呈現原文重點，設定並連線 Gemini API Key 後可點右側「補跑 AI 摘要」直接重試。</span>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          ${geminiStatusBadge}
+          <button type="button" id="btnRetryB3AiSummary" onclick="retryB3PendingAiSummary(this)" class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold shadow-sm whitespace-nowrap transition cursor-pointer">🔄 補跑 AI 摘要</button>
+        </div>
        </div>`
     : `<div class="flex flex-wrap items-center justify-end gap-2">${geminiStatusBadge}</div>`;
 
@@ -9435,9 +9596,13 @@ async function handleFastmarketsPdfUpload(event) {
 
     let aiSummaryGenerated = false;
     let geminiTimer = null;
+    if (compactNewsText) {
+      window.__B3_LAST_PENDING_AI__ = { compactNewsText, reportDate, fileName: file.name, sourceTag };
+    }
     if (getLocalGeminiApiKey() && compactNewsText) {
       const startTs = Date.now();
       let timeoutWarned = false;
+      setB3GeminiStatus("connecting");
       setB3PdfProgress(80, "③ Gemini 摘要生成中（0s）...");
       geminiTimer = setInterval(() => {
         const sec = Math.floor((Date.now() - startTs) / 1000);
@@ -9453,7 +9618,7 @@ async function handleFastmarketsPdfUpload(event) {
       try {
         const aiObj = await generateSummaryViaLocalGemini(compactNewsText, reportDate, file.name, sourceTag);
         if (aiObj) {
-          window.__B3_GEMINI_STATUS__ = "connected";
+          setB3GeminiStatus("connected");
           upsertMarketSummaryObject({
             date: aiObj.assessmentDate || aiObj.date || reportDate,
             assessmentDate: aiObj.assessmentDate || aiObj.date || reportDate,
@@ -9471,9 +9636,10 @@ async function handleFastmarketsPdfUpload(event) {
           aiSummaryGenerated = true;
         }
       } catch (aiErr) {
-        window.__B3_GEMINI_STATUS__ = "error";
+        const errCode = formatGeminiShortError(aiErr);
+        setB3GeminiStatus("error", errCode);
         console.warn("本機 Gemini 摘要呼叫略過（保留離線規則解析）:", aiErr);
-        if (statusEl) statusEl.innerHTML = `<span class="text-rose-700 font-bold">🔴 Gemini 失敗（${escapeHtml(aiErr.message || "未知原因")}），已保留離線摘要</span>`;
+        if (statusEl) statusEl.innerHTML = `<span class="text-rose-700 font-bold">🔴 Gemini 失敗（${escapeHtml(errCode || aiErr.message || "未知原因")}），已保留離線摘要，可點「補跑 AI 摘要」重試</span>`;
       } finally {
         if (geminiTimer) clearInterval(geminiTimer);
       }
@@ -10110,6 +10276,37 @@ async function processC1TradeExcelFiles(fileList) {
   }
 }
 
+function matchB2CrOrderForSwotMarket(row, mName, prof) {
+  const hay = `${row?.region || ""} ${row?.subRegion || ""}`.trim();
+  const hayLower = hay.toLowerCase();
+  const cleanKey = mName.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
+  if (cleanKey && hay.includes(cleanKey)) return true;
+
+  // 統一歐盟市場別名映射（EU / 歐盟 / 歐洲 / Europe / EU27 及歐盟成員國）
+  const isEuMarket = /^(?:eu|eu27|europe|歐盟|歐洲)$/i.test(cleanKey) || cleanKey.includes("歐盟");
+  if (isEuMarket) {
+    const euZhAliases = [
+      "歐盟", "歐洲", "德國", "法國", "義大利", "義國", "荷蘭", "比利時", "西班牙",
+      "波蘭", "捷克", "奧地利", "瑞典", "芬蘭", "丹麥", "愛爾蘭", "葡萄牙", "希臘",
+      "匈牙利", "羅馬尼亞", "斯洛伐克", "保加利亞", "克羅埃西亞", "斯洛維尼亞",
+      "立陶宛", "拉脫維亞", "愛沙尼亞", "盧森堡", "賽普勒斯", "馬爾他"
+    ];
+    if (euZhAliases.some(a => hay.includes(a))) return true;
+    const euEnRegex = /\b(eu|eu27|europe|germany|france|italy|netherlands|belgium|spain|poland|czech|austria|sweden|finland|denmark|ireland|portugal|greece|hungary|romania|slovakia|bulgaria|croatia|slovenia|lithuania|latvia|estonia|luxembourg|cyprus|malta|de|fr|it|nl|be|es|pl|cz|at|se|fi|dk|ie|pt|gr|hu|ro|sk|bg|hr|si|lt|lv|ee|lu|cy|mt)\b/i;
+    if (euEnRegex.test(hayLower)) return true;
+  }
+
+  // 其他主力市場別名兜底
+  const aliasMap = {
+    "美國": /\b(us|usa|united states)\b/i,
+    "英國": /\b(gb|uk|united kingdom)\b/i,
+    "加拿大": /\b(ca|canada)\b/i
+  };
+  if (aliasMap[cleanKey] && aliasMap[cleanKey].test(hayLower)) return true;
+
+  return false;
+}
+
 function renderC1DecisionAndSwot() {
   const swotBox = document.getElementById("c1SwotDashboard");
   if (!swotBox) return;
@@ -10130,11 +10327,9 @@ function renderC1DecisionAndSwot() {
       : (prof.priority === "MEDIUM" ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-slate-100 text-slate-700 border-slate-300");
     const badgeText = prof.priority === "HIGH" ? "🟢 優先強攻（高稅率差／高利基）" : (prof.priority === "MEDIUM" ? "🟡 配額內精準接單" : "⚪ 選擇性利基接單");
 
-    // 計算 B-2 該市場最新接單量
-    const cleanKey = mName.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
-    const matchedCr = crOrders.filter(r => `${r.region} ${r.subRegion}`.includes(cleanKey));
+    // 計算 B-2 該市場最新接單量（支援市場別名映射；無紀錄亦明確顯示 0 MT）
+    const matchedCr = crOrders.filter(r => matchB2CrOrderForSwotMarket(r, mName, prof));
     const q1Mt = matchedCr.reduce((s, r) => s + numVal(r.q1_2027), 0);
-    const q4Mt = matchedCr.reduce((s, r) => s + numVal(r.q4_2026), 0);
 
     return `
       <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-sm space-y-2.5 flex flex-col justify-between">
@@ -10145,7 +10340,7 @@ function renderC1DecisionAndSwot() {
           </div>
           <div class="text-[11px] text-slate-500 mt-1.5 flex justify-between">
             <span>基礎關稅/壁壘：<b>${prof.baseTariff}</b></span>
-            ${(q1Mt > 0 || q4Mt > 0) ? `<span class="text-blue-900 font-bold">B-2 CR 27Q1: ${q1Mt.toLocaleString()} MT</span>` : ""}
+            <span class="text-blue-900 font-bold">B-2 CR 27Q1: ${q1Mt.toLocaleString()} MT</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5 text-xs">
             <div class="p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-200">
@@ -12447,11 +12642,189 @@ function computeP15ActionFbStats(store) {
   return { done, useful, skip, daysCount: Object.keys(store.dailySnapshots || {}).length };
 }
 
+window.retryB3PendingAiSummary = async function (btnEl) {
+  if (!getLocalGeminiApiKey()) {
+    alert("⚠️ 尚未設定本機 Gemini API Key，請先貼上並儲存 Key 後再補跑 AI 摘要。");
+    if (typeof jumpToGeminiKeySettings === "function") jumpToGeminiKeySettings();
+    return;
+  }
+  const summaries = (typeof getAllMarketSummaries === "function" ? getAllMarketSummaries() : []);
+  const selectedDate = document.getElementById("summaryDateSelect")?.value || "";
+  const chosen = summaries.find(s => String(s.date) === String(selectedDate)) || summaries[0] || null;
+  const cached = window.__B3_LAST_PENDING_AI__ || null;
+
+  let compactText = "";
+  let reportDate = selectedDate || new Date().toISOString().slice(0, 10);
+  let fileName = "B3_Summary";
+  let sourceTag = "FM";
+
+  if (cached && cached.compactNewsText && (!selectedDate || String(cached.reportDate) === String(selectedDate))) {
+    compactText = cached.compactNewsText;
+    reportDate = cached.reportDate || reportDate;
+    fileName = cached.fileName || fileName;
+    sourceTag = cached.sourceTag || sourceTag;
+  } else if (chosen) {
+    reportDate = chosen.assessmentDate || chosen.date || reportDate;
+    fileName = String(chosen.source || fileName).replace(/\s*\([^)]*待 AI 摘要[^)]*\)\s*/g, "").trim() || fileName;
+    sourceTag = chosen.sourceTag || (/SBB/i.test(String(chosen.source || "")) ? "SBB" : "FM");
+    const stripTag = s => String(s || "").replace(/【待 AI 摘要】/g, "").trim();
+    const lines = [
+      ...(Array.isArray(chosen.macroPolicy) ? chosen.macroPolicy : []),
+      ...(Array.isArray(chosen.steelDynamics) ? chosen.steelDynamics : []),
+      ...(Array.isArray(chosen.competitorMoves) ? chosen.competitorMoves : []),
+      ...(Array.isArray(chosen.taiwanAsia) ? chosen.taiwanAsia : [])
+    ].map(stripTag).filter(s => s && !s.includes("尚未完成 Gemini 翻譯分類"));
+    compactText = lines.join("\n").trim();
+  }
+
+  if (!compactText) {
+    alert("⚠️ 找不到可補跑的原文內容，請重新拖曳 PDF 進行解析。");
+    return;
+  }
+
+  const origLabel = btnEl ? btnEl.innerHTML : "";
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.innerHTML = "⏳ 補跑中...";
+  }
+  const statusEl = document.getElementById("pdfParseStatus");
+  setB3GeminiStatus("connecting");
+  if (statusEl) statusEl.innerHTML = `<span class="text-amber-700 font-bold">🤖 正在補跑 ${escapeHtml(reportDate)} 的 Gemini 中文四大摘要...</span>`;
+  try {
+    const aiObj = await generateSummaryViaLocalGemini(compactText, reportDate, fileName, sourceTag);
+    if (aiObj) {
+      setB3GeminiStatus("connected");
+      upsertMarketSummaryObject({
+        date: aiObj.assessmentDate || aiObj.date || reportDate,
+        assessmentDate: aiObj.assessmentDate || aiObj.date || reportDate,
+        source: aiObj.source || `${fileName} (${sourceTag} Gemini 摘要)`,
+        sourceTag,
+        isOfflineFallback: false,
+        macroPolicy: Array.isArray(aiObj.macroPolicy) ? aiObj.macroPolicy : [],
+        steelDynamics: Array.isArray(aiObj.steelDynamics) ? aiObj.steelDynamics : [],
+        competitorMoves: Array.isArray(aiObj.competitorMoves) ? aiObj.competitorMoves : [],
+        taiwanAsia: Array.isArray(aiObj.taiwanAsia) ? aiObj.taiwanAsia : [],
+        quadrantSentiments: aiObj.quadrantSentiments || {},
+        p15Action: aiObj.p15Action || "",
+        negotiationAmmo: aiObj.negotiationAmmo || ""
+      });
+      if (typeof saveDraftToLocal === "function") saveDraftToLocal();
+      if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700 font-bold">✅ 已完成補跑並更新 ${escapeHtml(reportDate)} 的 Gemini 摘要！</span>`;
+      if (typeof renderMarketSummaries === "function") renderMarketSummaries();
+    }
+  } catch (err) {
+    const errCode = formatGeminiShortError(err);
+    setB3GeminiStatus("error", errCode);
+    if (statusEl) statusEl.innerHTML = `<span class="text-rose-700 font-bold">🔴 補跑失敗（${escapeHtml(errCode || err.message || "未知原因")}），請稍後再試</span>`;
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.innerHTML = origLabel || "🔄 補跑 AI 摘要";
+    }
+  }
+};
+
+function getAsOfAgeDays(asOfStr) {
+  const m = String(asOfStr || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (Number.isNaN(dt.getTime())) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.floor((today.getTime() - dt.getTime()) / 86400000);
+}
+
+function renderStalePriceBadge(asOfStr, thresholdDays = 7) {
+  const m = String(asOfStr || "").trim().match(/^(\d{4}-\d{2}-\d{2})/);
+  if (!m) return "";
+  const age = getAsOfAgeDays(m[1]);
+  if (age === null || age <= thresholdDays) return "";
+  return `<span title="資料基準日 ${escapeHtml(m[1])}（距今 ${age} 天，逾 ${thresholdDays} 天）" class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-200/90 text-amber-950 border border-amber-400 text-[10px] font-extrabold whitespace-nowrap">舊價 ${escapeHtml(m[1].slice(5, 10))}</span>`;
+}
+
+function getS0SettlementSummary() {
+  const museDaily = window.__MUSE_DAILY__ || {};
+  const museInd = window.__MUSE_INDICATORS__ || {};
+  const raw = museDaily.action_card_settlements
+    || museInd.action_card_settlements
+    || museInd.indicators?.action_card_settlements
+    || null;
+  if (!raw) {
+    return { hasData: false, openLabel: "—", todayLabel: "—", winRateLabel: "—", note: "尚無結算紀錄" };
+  }
+  if (Array.isArray(raw)) {
+    if (raw.length === 0) {
+      return { hasData: false, openLabel: "0", todayLabel: "0", winRateLabel: "—", note: "尚無結算紀錄" };
+    }
+    const refDate = String(museDaily.date || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    let openCnt = 0, todayCnt = 0, settledCnt = 0, winCnt = 0;
+    raw.forEach(item => {
+      const st = String(item?.status || "").toLowerCase();
+      if (st === "open" || st === "pending" || !st) {
+        openCnt++;
+      } else {
+        settledCnt++;
+        const sDate = String(item?.settled_at || item?.settled_date || "").slice(0, 10);
+        if (sDate === refDate) todayCnt++;
+        if (item?.win === true || /^(win|won|hit|correct|pass|true)$/.test(String(item?.result || item?.outcome || st).toLowerCase())) {
+          winCnt++;
+        }
+      }
+    });
+    return {
+      hasData: true,
+      openLabel: String(openCnt),
+      todayLabel: String(todayCnt),
+      winRateLabel: settledCnt > 0 ? `${Math.round((winCnt / settledCnt) * 100)}%` : "—",
+      note: settledCnt > 0 ? `累計結算 ${settledCnt} 筆` : "尚無已結算紀錄"
+    };
+  }
+  if (typeof raw === "object") {
+    const openVal = raw.open_count ?? raw.open ?? null;
+    const todayVal = raw.settled_today ?? raw.today_settled ?? raw.settled_today_count ?? null;
+    const rawRate = raw.win_rate ?? raw.cumulative_win_rate ?? null;
+    let rateLabel = "—";
+    if (rawRate !== null && rawRate !== undefined && rawRate !== "") {
+      const num = Number(rawRate);
+      if (Number.isFinite(num)) {
+        rateLabel = `${num <= 1 && num > 0 ? (num * 100).toFixed(0) : num.toFixed(0)}%`;
+      } else {
+        rateLabel = String(rawRate);
+      }
+    }
+    const hasAny = openVal !== null || todayVal !== null || rateLabel !== "—";
+    return {
+      hasData: hasAny,
+      openLabel: openVal !== null ? String(openVal) : "—",
+      todayLabel: todayVal !== null ? String(todayVal) : "—",
+      winRateLabel: rateLabel,
+      note: hasAny ? "" : "尚無結算紀錄"
+    };
+  }
+  return { hasData: false, openLabel: "—", todayLabel: "—", winRateLabel: "—", note: "尚無結算紀錄" };
+}
+
+function renderS0SettlementBarHtml() {
+  const s = getS0SettlementSummary();
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
+      <div class="flex flex-wrap items-center gap-2 font-bold">
+        <span class="text-slate-900">📊 行動卡結算</span>
+        <span>open <b class="font-mono text-indigo-800">${escapeHtml(s.openLabel)}</b></span>
+        <span class="text-slate-300">｜</span>
+        <span>本日結算 <b class="font-mono text-blue-800">${escapeHtml(s.todayLabel)}</b></span>
+        <span class="text-slate-300">｜</span>
+        <span>累計勝率 <b class="font-mono text-emerald-700">${escapeHtml(s.winRateLabel)}</b></span>
+      </div>
+      ${s.note ? `<span class="text-[10px] text-slate-500">${escapeHtml(s.note)}</span>` : ""}
+    </div>`;
+}
+
 function renderS0ActionCards() {
   const box = document.getElementById("s0ActionCardsSection");
   if (!box) return;
   const museDaily = window.__MUSE_DAILY__ || {};
   const cards = Array.isArray(museDaily.action_cards) ? museDaily.action_cards.slice(0, 3) : [];
+  const steelPrices = Array.isArray(museDaily.steel_prices) ? museDaily.steel_prices : [];
   const updatedLabel = museDaily.generated_at
     ? String(museDaily.generated_at).replace("T", " ").slice(0, 16)
     : (museDaily.date || "");
@@ -12459,6 +12832,7 @@ function renderS0ActionCards() {
   if (cards.length === 0) {
     window.__S0_ACTION_AMMO__ = [];
     box.innerHTML = `
+      ${renderS0SettlementBarHtml()}
       <div class="bg-white/90 border border-slate-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 shadow-sm">
         <div class="flex items-center gap-2 font-bold text-slate-800">
           <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-extrabold">今日行動卡</span>
@@ -12474,6 +12848,7 @@ function renderS0ActionCards() {
   const baseDate = String(museDaily.date || new Date().toISOString().slice(0, 10));
 
   box.innerHTML = `
+    ${renderS0SettlementBarHtml()}
     <div class="flex flex-wrap items-center justify-between gap-2 px-1">
       <div class="flex flex-wrap items-center gap-2">
         <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-900 text-amber-300">🎯 Today's Action Cards</span>
@@ -12508,8 +12883,13 @@ function renderS0ActionCards() {
         const isKrCard = /韓|KR|Korea/i.test(`${card.market || ""} ${card.headline || ""}`);
         const hasPoscoWatch = (window.__MUSE_DAILY__?.competitor_watch || []).some(w => /posco|kr|韓/i.test(`${w?.country || ""} ${w?.mill || ""}`));
         const krSplitNote = isKrCard
-          ? `<div class="text-[10px] space-y-1 bg-slate-50 border border-slate-200 rounded-lg p-2"><div><span class="px-1 py-0.5 rounded bg-sky-100 text-sky-900 font-bold">市場面</span> KR-IMP-CRC（$567／海關均價／as_of 2026-10-31）</div><div><span class="px-1 py-0.5 rounded bg-rose-100 text-rose-900 font-bold">競品面</span> ${hasPoscoWatch ? "POSCO 動態請見下方競品雷達分欄" : "今日競品雷達無 POSCO 新動態（僅 Baosteel）；歷史 POSCO 報價請至 B-3 篩選「韓國」"}</div></div>`
+          ? `<div class="text-[10px] space-y-1 bg-slate-50 border border-slate-200 rounded-lg p-2"><div><span class="px-1 py-0.5 rounded bg-sky-100 text-sky-900 font-bold">市場面</span> KR-IMP-CRC（$567／海關均價／as_of 2026-10-31）${renderStalePriceBadge("2026-10-31")}</div><div><span class="px-1 py-0.5 rounded bg-rose-100 text-rose-900 font-bold">競品面</span> ${hasPoscoWatch ? "POSCO 動態請見下方競品雷達分欄" : "今日競品雷達無 POSCO 新動態（僅 Baosteel）；歷史 POSCO 報價請至 B-3 篩選「韓國」"}</div></div>`
           : "";
+        const benchMatch = card.benchmark_symbol
+          ? steelPrices.find(sp => String(sp.symbol || "").toUpperCase() === String(card.benchmark_symbol).toUpperCase())
+          : null;
+        const cardAsOf = card.as_of || benchMatch?.as_of || "";
+        const cardStaleBadge = renderStalePriceBadge(cardAsOf);
         return `
           <div class="bg-white rounded-2xl border ${isHigh ? "border-slate-300 shadow-sm" : "border-slate-200"} p-3.5 flex flex-col justify-between gap-2.5 h-auto overflow-visible min-w-0">
             <div class="space-y-1.5 min-w-0 overflow-visible">
@@ -12517,6 +12897,7 @@ function renderS0ActionCards() {
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-full border text-[11px] font-extrabold ${badgeCls}">${escapeHtml(card.action_type || "建議")}</span>
                   <span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold">${escapeHtml(card.market || "Global")}</span>
+                  ${cardStaleBadge}
                 </div>
                 ${isHigh ? `<span class="text-[10px] font-extrabold text-rose-700">● 高優先</span>` : ""}
               </div>
@@ -13079,8 +13460,10 @@ function renderS0Zone2LeftFx() {
   const rawOre = museIronOre?.price ?? daily.rawMaterials?.ironOreUsdMt ?? daily.ironOre62?.priceUsdMt ?? null;
   const oreHasVal = rawOre !== null && rawOre !== undefined && rawOre !== "" && Number.isFinite(Number(rawOre));
   const oreVal = oreHasVal ? `$${Number(rawOre).toFixed(1)}` : `無公開價，勿以空白誤讀`;
-  const oreDate = String(museIronOre?.as_of || daily.rawMaterials?.updatedAt || museDaily.data_through || "12-18").slice(5, 10);
+  const oreAsOfFull = String(museIronOre?.as_of || daily.rawMaterials?.updatedAt || museDaily.data_through || "");
+  const oreDate = String(oreAsOfFull || "12-18").slice(5, 10);
   const oreProxyBadge = renderProxyBadge(museIronOre?.is_proxy);
+  const oreStaleBadge = renderStalePriceBadge(oreAsOfFull);
   const coalVal = Number(museCoal?.price || 253.3).toFixed(1);
   const etsVal = Number(document.getElementById("cbam-ets-eur")?.value || 85);
 
@@ -13088,7 +13471,7 @@ function renderS0Zone2LeftFx() {
     ? `<span><b>自填 CME CRC</b> $${cmeInfo.impliedCrcMt.toLocaleString()}</span>`
     : (museUsCrc
       ? (museUsCrc.price != null
-          ? `<span class="inline-flex flex-wrap items-center gap-1"><b>SMU 美冷軋</b> $${Number(museUsCrc.price).toLocaleString()}/ST ${renderProxyBadge(museUsCrc.is_proxy)} <span class="text-slate-500">(${escapeHtml(String(museUsCrc.as_of || "").slice(5, 10))})</span></span>`
+          ? `<span class="inline-flex flex-wrap items-center gap-1"><b>SMU 美冷軋</b> $${Number(museUsCrc.price).toLocaleString()}/ST ${renderProxyBadge(museUsCrc.is_proxy)} ${renderStalePriceBadge(museUsCrc.as_of)} <span class="text-slate-500">(${escapeHtml(String(museUsCrc.as_of || "").slice(5, 10))})</span></span>`
           : `<span><b>SMU 美冷軋</b> <span class="text-slate-400">無公開價，勿以空白誤讀</span></span>`)
       : `<span><b>硬焦煤 FOB</b> $${coalVal}</span>`);
 
@@ -13099,7 +13482,7 @@ function renderS0Zone2LeftFx() {
           <span class="px-2 py-0.5 rounded bg-emerald-700 text-white font-extrabold text-[11px]">FX 匯率底氣</span>
           <h3 class="text-sm font-bold text-slate-900">💱 匯率與原物料即時脈動</h3>
         </div>
-        <span class="text-[10px] text-slate-500 font-mono">${escapeHtml(fxAsOf)}</span>
+        <span class="inline-flex items-center gap-1 text-[10px] text-slate-500 font-mono">${escapeHtml(fxAsOf)}${renderStalePriceBadge(fxAsOf)}</span>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
@@ -13117,7 +13500,7 @@ function renderS0Zone2LeftFx() {
     </div>
     <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
       ${thirdTickerHtml}
-      <span class="inline-flex flex-wrap items-center gap-1"><b>鐵礦砂62%</b> <span class="${oreHasVal ? "" : "text-slate-400"}">${oreVal}</span> ${oreProxyBadge} <span class="text-slate-500">(${escapeHtml(oreDate)})</span></span>
+      <span class="inline-flex flex-wrap items-center gap-1"><b>鐵礦砂62%</b> <span class="${oreHasVal ? "" : "text-slate-400"}">${oreVal}</span> ${oreProxyBadge} ${oreStaleBadge} <span class="text-slate-500">(${escapeHtml(oreDate)})</span></span>
       <span><b>EU ETS</b> €${etsVal}/t</span>
     </div>`;
 }
