@@ -1,19 +1,61 @@
 {
   "action_card_settlements": {
-    "open": 9,
+    "open": 10,
     "settled_now": [],
     "settled_total": 0,
     "win_rate": null
   },
-  "action_cards": [],
+  "action_cards": [
+    {
+      "action_type": "挺價",
+      "benchmark_symbol": "VN-HRC-IMP",
+      "check_horizon_days": 7,
+      "direction": "up",
+      "en_ammo": "With Vietnamese mills expected to raise January prices and China export CRC holding at $548 FOB, our FOB offer remains firm for prompt confirmation.",
+      "falsification_rule": "VN-HRC-IMP 跌破 $535 則本卡判讀失效",
+      "headline": "越南和發醞釀漲價，亞洲FOB挺價",
+      "id": "act-1",
+      "market": "VN",
+      "priority": "medium",
+      "rationale": "SMM 12/28 和發預期 1 月漲約 VND200/kg、印尼 HRC CFR 越南 $542 持平，中國 FOB CRC $548（12/28）守住，亞洲成本錨未鬆。"
+    }
+  ],
   "audience": "中鋼外銷冷軋（Chang）",
   "competitor_watch": [
     {
+      "country": "KR",
+      "mill": "POSCO",
+      "move": "【最後更新 2026-12-23】泰國加工韓基材 CORE 被美認定規避（AD 8.31%／CVD 1.19% 保證金）；國內 HRC 基準 KRW925,000（12/11），出口 CRC 新報價未查到",
+      "product": "CRC",
+      "tip": "競品角度：對美 CORE 轉單窗口續開，台灣產地 FOB 搶單；與韓國市場面進口量價分開看"
+    },
+    {
+      "country": "JP",
+      "mill": "Nippon Steel／JFE",
+      "move": "【最後更新 2026-12-04】日本出口 CRC $660 FOB、HRC $570 FOB 為最新公開值，新價未查到；日本對韓中 HDG 終裁稅 29.2–55.3% 自 12/3 生效",
+      "product": "CRC",
+      "tip": "日系 FOB 高錨未鬆，台灣 CRC 守 $548 上方溢價、強調交期"
+    },
+    {
+      "country": "VN",
+      "mill": "Hoa Phat／Formosa Ha Tinh",
+      "move": "【最後更新 2026-12-28】和發預期 1 月 HRC 漲約 VND200/kg、河靜新盤待公布，買家觀望；越南 HDG 出口西班牙 $880–900 CFR（12/16）",
+      "product": "GI",
+      "tip": "東南亞錨上移，GI/CRC FOB 挺價、效期 7 天，河靜公布後再校準"
+    },
+    {
+      "country": "IN",
+      "mill": "Tata／JSW",
+      "move": "【最後更新 2026-12-24】印度孟買 CRC ₹72,500/t 週跌 ₹300、HRC ₹62,800 週跌 ₹100（BigMint）；印廠出口中東與越南報價續停、優先內銷",
+      "product": "CRC",
+      "tip": "印度出口供給未放量，歐洲與中東 FOB 挺價靠配額與交期"
+    },
+    {
       "country": "CN",
       "mill": "Baosteel（寶武）",
-      "move": "中國出口 FOB CRC $548 於 12/25 持平、週末無新評估；HRC 出口報價週跌 $5 至 $485 FOB Rizhao（SteelMint）",
+      "move": "【最後更新 2026-12-28】中國出口 FOB CRC $548、GI $568、HRC $470 持平（Mysteel 12/28）；巴西對寶武系 HRC 稅 $221.05/t",
       "product": "CRC",
-      "tip": "守 $548 上方品質與文件溢價，效期 7 天；12/28 開市看 CRC 是否鬆動再決定 FOB"
+      "tip": "守 $548 上方品質與文件溢價；南美對中貨落地成本上升，搶轉單"
     }
   ],
   "csc": {
@@ -35,87 +77,87 @@
       "yoy_pct": 26.39
     },
     "csc_share": {
-      "as_of": "2026-12-24",
-      "change_pct": 0,
-      "close_twd": 17.35,
-      "note": "12/25–27 假期週末休市，沿用 12/24 平盤 17.35 元、成交 10,206 張；12/28 開盤"
+      "as_of": "2026-12-28",
+      "change_pct": -1.15,
+      "close_twd": 17.15,
+      "note": "12/28 收 NT$17.15，跌 NT$0.20（-1.15%），開 17.35、高 17.45、低 17.10"
     }
   },
-  "data_through": "2026-12-27",
-  "date": "2026-12-28",
+  "data_through": "2026-12-28",
+  "date": "2026-12-29",
   "fx": [
     {
-      "as_of": "2026-12-27",
-      "note": "12/27 參考價 33.036，假期流動性低；報價假設 33.0–33.2",
+      "as_of": "2026-12-28",
+      "note": "12/28 銀行間收盤 33.031，升值 1.2 分、量縮；報價假設 33.0–33.2",
       "pair": "USD/TWD",
-      "rate": 33.036
+      "rate": 33.031
     },
     {
-      "as_of": "2026-12-27",
-      "note": "12/27 約 106.12，年漲約 8%",
+      "as_of": "2026-12-28",
+      "note": "12/28 約 106.386（+0.3%）",
       "pair": "DXY（美元指數）",
-      "rate": 106.12
+      "rate": 106.386
     },
     {
-      "as_of": "2026-12-27",
-      "note": "12/27 約 6.6833，人民幣走強",
+      "as_of": "2026-12-28",
+      "note": "12/28 中間價 6.7017，上調 13 點",
       "pair": "USD/CNY 中間價",
-      "rate": 6.6833
+      "rate": 6.7017
     },
     {
-      "as_of": "2026-12-27",
-      "note": "12/27 約 162.06",
+      "as_of": "2026-12-28",
+      "note": "12/28 收盤約 161.83（TBB）",
       "pair": "USD/JPY",
-      "rate": 162.06
+      "rate": 161.83
     },
     {
-      "as_of": "2026-12-27",
-      "note": "12/27 約 1.0704",
+      "as_of": "2026-12-28",
+      "note": "12/28 收盤約 1.0674（TBB）",
       "pair": "EUR/USD",
-      "rate": 1.0704
+      "rate": 1.0674
     }
   ],
-  "generated_at": "2026-12-28T07:26:38+08:00",
+  "generated_at": "2026-12-29T07:33:40+08:00",
   "highlights": [
     {
-      "detail": "12/27（週日）歐美與中國主要評估未更新：EU CRC €910–930（12/16）、US CRC $1,685、GI $1,695/短噸（12/23）、中國 FOB CRC $548（12/25）皆沿用真實 as_of。依 12/27 去重紀律，基準未更新不重發同主題行動卡，改一行維持判讀。",
-      "en_ammo": "With no new holiday assessments, our FOB offer remains firm and valid for a short window pending Monday's market reopening.",
-      "impact": "FOB 報價維持挺價、效期縮短；12/28 開市先確認中國 FOB 與歐美評估是否鬆動，再決定讓價。",
+      "detail": "Mysteel 12/28：中國出口 CRC SPCC $548、HRC $470、GI $568 FOB 皆持平；國內 CRC 全國均價 ¥3,627（-3）僅作背景。歐美評估仍沿用 EU CRC €910–930（12/16）、US CRC $1,685/GI $1,695/短噸（12/23）真實 as_of。",
+      "en_ammo": "China export CRC held at $548 FOB on 28 December, so our Taiwan-origin FOB offer remains firm on quality and shipment reliability.",
+      "impact": "亞洲與對韓 FOB 守品質溢價、不跟降；歐美挺價效期縮短，等新評估。",
       "rank": 1,
       "sentiment": "neutral",
-      "title": "週末無新鋼價評估，維持判讀等開市"
+      "title": "節後首日中國 FOB CRC $548 守住"
     },
     {
-      "detail": "2026/2819 自 2027-01-01 分配各國配額（配額年 Q3）；台灣 Cat.2（2026/27 Q2，10/1–12/31）餘 56,602.7 噸（99.87%，指標截至 12/24），超額 50% 由買方自理。CBAM 免費配額淘汰率 1/1 由 2.5% 升至 5.0%（公開引述）。",
-      "en_ammo": "With Taiwan's Category 2 quota 99.9% available into the 1 January allocation, we offer firm FOB pricing within quota for Q1 arrival.",
-      "impact": "配額內 FOB 挺價接 Q1 單；CBAM 買方自理（簡化 5% 參考 ~€4/MT 不含基準超標差額、2034 全額曝險 €72/MT），1/5 核對 09.9817 結轉。",
+      "detail": "SMM 12/28：印尼 HRC $520–522 FOB、CFR 越南 $542（2027 年 4 月船期）持平，越南買家等和發與河靜新盤，市場預期兩廠漲 VND200–300/kg；和發連兩月 VND14,410–14,440/kg 後預期 1 月漲約 VND200/kg。",
+      "en_ammo": "With Vietnamese mills expected to raise January prices, our FOB offer is firm and subject to prompt confirmation.",
+      "impact": "東南亞成本錨上移，CRC/GI FOB 挺價有支撐；河靜新盤公布前效期 7 天。",
       "rank": 2,
       "sentiment": "bullish",
-      "title": "歐盟配額與 CBAM 1/1 倒數 4 天，台 Cat.2 餘 99.87%"
+      "title": "越南和發醞釀 1 月漲 VND200/kg"
     },
     {
-      "detail": "截至 12/27 未查到對加拿大汽車、零件與鋼鐵升至 50% 的正式命令；美國 CRC/GI 高錨與 AISI 利用率 79.4%（12/19 週）未更新。",
+      "detail": "2026/2819 自 2027-01-01 分配各國配額（配額年 Q3，1/1–3/31）；台灣 Cat.2（2026/27 Q2，10/1–12/31）餘 56,602.7 噸（99.87%，指標截至 12/24），超額 50% 由買方自理。CBAM 免費配額淘汰率 1/1 由 2.5% 升至 5.0%、預設值加成升至 +20%（公開引述）。",
+      "en_ammo": "With Taiwan's Category 2 quota 99.9% available into the 1 January allocation, we offer firm FOB pricing within quota for Q1 arrival.",
+      "impact": "配額內 FOB 挺價接 Q1 單；CBAM 買方自理（簡化 5% 參考 ~€4/MT 不含基準超標差額、2034 全額曝險 €72/MT），1/5 核對 09.9817 結轉。",
+      "rank": 3,
+      "sentiment": "bullish",
+      "title": "歐盟配額與 CBAM 1/1 倒數 3 天，台 Cat.2 餘 99.87%"
+    },
+    {
+      "detail": "12/28 報導：對加拿大汽車、零件與鋼鐵升至 50% 的行政命令仍未簽署，鋼鐵安排談判卡關；美國 CRC/GI 高錨與 AISI 利用率 79.4%（12/19 週）未更新。",
       "en_ammo": "No formal order has yet raised tariffs on Canadian steel, so locking Q1 Taiwan-origin FOB tonnage now secures clear-origin delivery.",
       "impact": "Q1 台灣產地 FOB 鎖單不降，關稅由買方自理；1/1 前每日盯正式命令，成令即搶轉單。",
-      "rank": 3,
-      "sentiment": "neutral",
-      "title": "美加 1/1 關稅威脅仍無正式命令"
-    },
-    {
-      "detail": "SteelMint 週評：中國 HRC 出口報價週跌 $5 至 $485 FOB Rizhao（12/24，不同口徑，不取代 Mysteel $470 基準）；CRC FOB $548、GI $568（12/25）持平，鐵礦 62% 指數 $87.45 週跌 $1.25、港口庫存續增。",
-      "en_ammo": "China export CRC held at $548 FOB despite softer HRC offers, so our Taiwan-origin FOB offer holds firm on quality and delivery reliability.",
-      "impact": "競品 HRC 轉弱但 CRC 基準未降，對韓與遠國守品質溢價、不跟降 FOB；開市看 CRC 是否守 $548。",
       "rank": 4,
-      "sentiment": "bearish",
-      "title": "中國 HRC 出口週跌 $5，CRC FOB $548 未鬆"
+      "sentiment": "neutral",
+      "title": "美加 1/1 關稅威脅至 12/28 仍無正式命令"
     },
     {
-      "detail": "worldsteel 11 月：全球粗鋼年減 2.4% 至 1.376 億噸，中國年減 2.9%；印度年增 5.0%、越南年增 15.7%，1–11 月兩國合計增約 1,420 萬噸。韓國 11 月年減 1.1%、1–11 月年增 2.6%。",
-      "en_ammo": "Rising Indian and Vietnamese output keeps export competition keen, yet quota availability and reliable shipment support our firm FOB offer.",
-      "impact": "印度 HDG、越南鍍塗料出口供給續壓歐洲與遠國 FOB，挺價靠配額與交期、不靠供給收縮。",
+      "detail": "巴西 GECEX 988 號決議（12/2 生效、5 年）對中國熱軋扁鋼課 $221.05–530.37/t（寶武系 $221.05）；巴西 slab 出口基準 12 月漲 $20 至 $600 FOB。台灣未涉案。",
+      "en_ammo": "With Brazil's duties on Chinese HRC now in force, Taiwan-origin FOB tonnage offers a clear and reliable alternative for Q1 shipment.",
+      "impact": "南美買方落地成本對中貨大幅上升，台灣 FOB 可搶 HRC 轉單並帶動 CRC/GI 詢盤，關稅由買方自理。",
       "rank": 5,
-      "sentiment": "bearish",
-      "title": "印度越南產量續增，競品供給壓力未退"
+      "sentiment": "bullish",
+      "title": "巴西對中 HRC 終裁稅 $221–530，南美轉單窗口"
     }
   ],
   "policy_alerts": [
@@ -123,22 +165,22 @@
       "impact": "台灣冷軋配額內買方落地成本不變、超額 50% 與 CBAM 由買方自理，Q1 開季接單挺價",
       "level": "yellow",
       "region": "EU",
-      "topic": "配額新分配與 CBAM 淘汰率 2027-01-01 同日生效"
+      "topic": "配額新分配與 CBAM 淘汰率 2027-01-01 同日生效（倒數 3 天）"
     },
     {
       "impact": "若成行北美供給更緊，台灣產地 FOB 相對位置改善；買方自理關稅",
       "level": "yellow",
       "region": "US",
-      "topic": "對加拿大鋼鐵 1/1 升至 50% 威脅尚無正式命令"
+      "topic": "對加拿大鋼鐵 1/1 升至 50% 威脅至 12/28 尚無正式命令"
     }
   ],
   "raw_materials": [
     {
-      "as_of": "2026-12-25",
-      "change": -1.25,
+      "as_of": "2026-12-28",
+      "change": 0,
       "currency": "USD",
       "item": "62%鐵礦砂指數",
-      "note": "週跌 $1.25；35 港庫存 1.5903 億噸續增（SMM）",
+      "note": "Mysteel SEADEX 12/28 $87.45 持平；PORTDEX $89.15（-0.37），港口庫存續增",
       "price": 87.45,
       "unit": "dmt"
     },
@@ -196,17 +238,25 @@
       "unit": "long_ton"
     },
     {
-      "as_of": "2026-12-21",
-      "change": -300,
+      "as_of": "2026-12-28",
+      "change": 0,
       "currency": "TWD",
       "item": "台灣豐興廢鋼收購價",
-      "note": "連六週持平後下調",
+      "note": "豐興 12/28 廢鋼平盤（經濟日報）；美國貨櫃廢鋼 $344/t 小跌",
       "price": 9800,
       "unit": "t"
     }
   ],
   "schema_version": "1.1",
   "sources": [
+    "https://www.mysteel.net/mysteel-surveys/5155190-mysteel-daily-price-express-20261228",
+    "https://news.metal.com/newscontent/IDZVLHBI34OSMZD5B4OBV2SH72374TUTLGTJIPA-smm-steel-indonesian-hrc-holds-at-usd-520–522tonne-fob-as-vietnam-waits-for-hoa-phat-and-formosa-prices",
+    "https://www.bigmint.co/insights/detail/india-steel-index-rises-as-longs-prices-strengthen-but-cautious-trade-sentiment-caps-broader-recovery-822049",
+    "https://www.peacocktariffconsulting.com/tariff-deadline-2/",
+    "https://www.tigosteel.com/news/cold-rolled-steel-coil-europe-q1-2027-supply-gap/",
+    "https://www.cbc.gov.tw/tw/lp-645-1.html",
+    "https://money.udn.com/money/story/5612/9966795",
+    "https://www.yieh.com/en/News/brazil-imposes-final-ad-duties-on-chinese-hot-rolled-flat-steel/163885",
     "https://www.steelmint.in/china-weekly-steel-market-faces-seasonal-pressure-amid-mixed-price-movements-821863",
     "https://loharo.com/loharo-steel-market-brief-25-december-2026/",
     "https://loharo.com/world-crude-steel-november-2026-china-cut-india-viet-nam-growth/",
@@ -385,11 +435,12 @@
       "unit": "short_ton"
     },
     {
-      "as_of": "2026-12-25",
+      "as_of": "2026-12-28",
       "basis": "FOB",
+      "change": 0,
       "change_pct": 0,
       "currency": "USD",
-      "note": "Mysteel 12/25 FOB 持平；12/26–27 週末無新評估，沿用 12/25（海外買家假期、詢盤清淡）",
+      "note": "Mysteel 12/28 FOB 持平 $548（節後首日守住）",
       "price": 548,
       "product": "冷軋 SPCC",
       "region": "中國出口",
@@ -398,12 +449,13 @@
       "unit": "t"
     },
     {
-      "as_of": "2026-12-25",
+      "as_of": "2026-12-28",
       "basis": "FOB",
+      "change": 0,
       "change_pct": 0,
       "change_unit": "USD/t",
       "currency": "USD",
-      "note": "Mysteel 12/25 FOB 持平；12/26–27 週末無新評估，沿用 12/25（海外買家假期、詢盤清淡）",
+      "note": "Mysteel 12/28 FOB 持平 $470（節後首日守住）",
       "price": 470,
       "product": "熱軋 SS400",
       "region": "中國出口",
@@ -412,11 +464,12 @@
       "unit": "t"
     },
     {
-      "as_of": "2026-12-25",
+      "as_of": "2026-12-28",
       "basis": "FOB",
+      "change": 0,
       "change_pct": 0,
       "currency": "USD",
-      "note": "Mysteel 12/25 FOB 持平；12/26–27 週末無新評估，沿用 12/25（海外買家假期、詢盤清淡）",
+      "note": "Mysteel 12/28 FOB 持平 $568（節後首日守住）",
       "price": 568,
       "product": "鍍鋅 SGCC",
       "region": "中國出口",
@@ -425,12 +478,12 @@
       "unit": "t"
     },
     {
-      "as_of": "2026-12-25",
+      "as_of": "2026-12-28",
       "basis": "現貨（MeltValue）",
-      "change": -5,
+      "change": -3,
       "currency": "CNY",
-      "note": "全國 24 城均價 ¥3,630（12/25，-5）；上海 ¥3,510 週跌 ¥20；內銷僅作背景",
-      "price": 3630,
+      "note": "全國均價 ¥3,627（12/28，-3）；內銷僅作背景",
+      "price": 3627,
       "product": "冷軋現貨（背景）",
       "region": "中國",
       "source": "Mysteel",
@@ -444,7 +497,7 @@
       "change_pct": 0,
       "change_unit": "USD/t",
       "currency": "USD",
-      "note": "SMM 12/22 漲 $2 至 $543 CFR；印尼料守 $540–542，中國 Q195 $483 加 AD 後約 $595–617",
+      "note": "SMM 12/22 $543 CFR；12/28 印尼料 CFR 越南 $542（4 月船期）持平，和發預期漲 VND200/kg",
       "price": 543,
       "product": "熱軋評估價",
       "region": "越南進口",
@@ -495,7 +548,7 @@
       "basis": "鋼廠牌價",
       "change_pct": 0,
       "currency": "INR",
-      "note": "新評估未查到",
+      "note": "牌價帶沿用；孟買 CRC 評估 ₹72,500（12/24，週跌 ₹300，BigMint）",
       "price_max": 77550,
       "price_min": 72050,
       "product": "冷軋牌價（12 月交貨）",
@@ -508,7 +561,7 @@
       "basis": "鋼廠牌價",
       "change_pct": 0,
       "currency": "INR",
-      "note": "孟買一貫廠 HRC 12/26 平盤 ₹62,800，鋼坯 +₹450；區間為牌價帶",
+      "note": "牌價帶沿用；孟買 HRC ₹62,800（12/24，週跌 ₹100，BigMint）",
       "price_max": 66500,
       "price_min": 63650,
       "product": "熱軋牌價（12 月交貨）",
@@ -793,15 +846,28 @@
       "target_countries": [
         "全球（含台灣）"
       ]
+    },
+    {
+      "as_of": "2026-12-28",
+      "deadline": "5 年",
+      "detail": "GECEX 988 號決議 2026-12-02 生效；台灣未涉案，南美轉單機會",
+      "duty_rate": "$221.05–530.37/t（寶武系 $221.05，5 年）",
+      "importing_country": "巴西",
+      "product": "熱軋扁鋼 HRC",
+      "source": "GECEX 引述（SMM/Yieh）",
+      "stage": "終裁",
+      "taiwan_signal": "green",
+      "target_countries": [
+        "中國"
+      ]
     }
   ],
   "watch_today": [
-    "維持判讀：EU 挺價／US 鎖單不降／KR 守溢價（基準 as_of 未更新，依去重紀律不重發卡）",
-    "12/28 節後首個交易日：中國 FOB CRC $548 是否守住、歐美評估是否續漲",
+    "12/29：河靜／和發 1 月新盤是否公布、中國 FOB CRC $548 是否續守",
     "2027-01-01 歐盟配額新分配與 CBAM 淘汰率 5.0% 生效；Cat.2 結轉 1/5 核對（09.9817）",
     "2027-01-01 美加關稅威脅是否發布正式命令",
     "歐盟 GOES 防衛確定措施最遲 2027-02-26，ES 報價條款先行",
     "韓國對中鍍塗料最終規則（臨時稅至 2027-01-11）；Section 301 意見徵詢至 1/5",
-    "匯率：USD/TWD 33.036（12/27），假期流動性低"
+    "匯率：USD/TWD 33.031（12/28 收盤）"
   ]
 }
