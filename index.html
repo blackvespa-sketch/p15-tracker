@@ -78,7 +78,7 @@
             <button onclick="clearSearch()" class="px-2.5 py-1.5 text-xs bg-blue-800 hover:bg-blue-700 rounded-lg whitespace-nowrap shrink-0">清除</button>
             <div id="globalSpotlightDropdown" class="hidden absolute left-0 top-full mt-1.5 w-full md:w-[440px] bg-white text-slate-900 border border-slate-300 rounded-xl shadow-2xl z-[1200] max-h-96 overflow-y-auto text-xs"></div>
           </div>
-          <button onclick="openOmniRouterModal()" title="貼上任意情報、會議紀錄或日報，一鍵多點分流寫入各模組" class="px-2.5 py-1.5 text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-lg whitespace-nowrap shadow-sm">⚡ 萬能情報投遞箱</button>
+          <button onclick="window.P15SmartInbox ? window.P15SmartInbox.open() : openOmniRouterModal()" title="拖曳任意 PDF、Excel、.pptx、.json、圖片或貼上文字，先預覽分類、確認才寫入" class="px-2.5 py-1.5 text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-lg whitespace-nowrap shadow-sm">⚡ 萬能投遞箱</button>
           <button type="button" id="navGeminiStatusPill" onclick="jumpToGeminiKeySettings()" title="Gemini API 連線狀態（點擊前往 B-3 本機 Key 設定區）" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/25 whitespace-nowrap shrink-0 transition cursor-pointer">⚪ Gemini 未連</button>
           <button onclick="openMasterDbSyncModal()" title="綁定本機或 Google Drive P15_Master_DB.json 自動直寫與匯出還原" class="relative px-2.5 py-1.5 text-xs bg-indigo-700 hover:bg-indigo-600 text-white font-semibold rounded-lg whitespace-nowrap shadow-sm">💾 大資料庫同步<span id="masterDbDirtyBadge" class="hidden -top-1.5 -right-1.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-orange-600 text-white text-[10px] font-black items-center justify-center shadow">0</span></button>
           <button onclick="openModal('importReportModal')" title="支援直接將 .json 拖曳至網頁任意處入庫" class="px-2.5 py-1.5 text-xs bg-emerald-700 hover:bg-emerald-600 text-white font-semibold rounded-lg whitespace-nowrap shadow-sm">📥 拖曳 JSON 入庫</button>
@@ -21604,5 +21604,18 @@ if (document.readyState === "loading") {
 
   </script>
   <script src="./js/p15-wishlist-upgrades.js"></script>
+  <script>
+    if (typeof processB2OrdersExcelFile === "function") window.processB2OrdersExcelFile = processB2OrdersExcelFile;
+    if (typeof processC1TradeExcelFiles === "function") window.processC1TradeExcelFiles = processC1TradeExcelFiles;
+    if (typeof processBizCardImages === "function") window.processBizCardImages = processBizCardImages;
+    if (typeof handleFastmarketsPdfUpload === "function") window.handleFastmarketsPdfUpload = handleFastmarketsPdfUpload;
+    if (typeof renderC1DecisionAndSwot === "function") window.renderC1DecisionAndSwot = renderC1DecisionAndSwot;
+    if (typeof renderMarketPrices === "function") window.renderMarketPrices = renderMarketPrices;
+    if (typeof renderMarketSummaries === "function") window.renderMarketSummaries = renderMarketSummaries;
+    if (typeof renderC54WeeklySection === "function") window.renderC54WeeklySection = renderC54WeeklySection;
+    if (typeof renderC1TariffTable === "function") window.renderC1TariffTable = renderC1TariffTable;
+    if (typeof getLocalGeminiApiKey === "function") window.getLocalGeminiApiKey = getLocalGeminiApiKey;
+  </script>
+  <script src="./js/smart-inbox.js"></script>
 </body>
 </html>
