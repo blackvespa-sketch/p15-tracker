@@ -537,21 +537,19 @@
         const ref = new Date(mAsOf[1] + "T00:00:00");
         ageDays = Math.floor((now - ref) / 86400000);
       }
-      const isFresh = ageDays !== null && ageDays < 7;
+      const isFresh = ageDays !== null && ageDays <= 7;
       let lampIcon = "🟡", lampText = "as_of 未標註", lampColor = "#92400e", lampBg = "#fef3c7";
       if (ageDays !== null) {
-        if (ageDays >= 14) {
-          lampIcon = "🔴"; lampText = `已 ${ageDays} 天未更新`; lampColor = "#991b1b"; lampBg = "#fee2e2";
-        } else if (ageDays >= 7) {
-          lampIcon = "🟡"; lampText = `已 ${ageDays} 天未更新`; lampColor = "#92400e"; lampBg = "#fef3c7";
+        if (ageDays > 7) {
+          lampIcon = "🟡"; lampText = `已逾 7 天（${ageDays} 天前）`; lampColor = "#92400e"; lampBg = "#fef3c7";
         } else {
-          lampIcon = "🟢"; lampText = `新鮮（${ageDays <= 0 ? "今日" : ageDays + "天前"}）`; lampColor = "#065f46"; lampBg = "#d1fae5";
+          lampIcon = "🟢"; lampText = `最新（${ageDays <= 0 ? "今日" : ageDays + "天前"}）`; lampColor = "#065f46"; lampBg = "#d1fae5";
         }
       }
-      // 強制防呆：只要屬過期舊值（>=7 天或 as_of 缺失），一律不得觸發 critical 紅警示
+      // 強制防呆：只要屬過期舊值（逾 7 天或 as_of 缺失），一律不得觸發 critical 紅警示
       const effectiveCritical = isFresh && Boolean(eu.critical);
-      const staleWarn = (ageDays !== null && ageDays >= 7)
-        ? `配額資料已 ${ageDays} 天未更新，報價前請核對 TARIC`
+      const staleWarn = (ageDays !== null && ageDays > 7)
+        ? `配額資料已逾 7 天（as_of ${asOf}，距今 ${ageDays} 天），提醒資料已舊，報價前請核對 TARIC`
         : "";
       return {
         eu, scopeLabel, remainMtText, remainPctText, asOf, ageDays, isFresh,
@@ -567,7 +565,7 @@
       if (!m.eu || m.remainMtText === null) {
         box.style.background = "#f8fafc";
         box.style.borderColor = "#cbd5e1";
-        box.innerHTML = `<b>${esc(m.scopeLabel)}</b>｜配額資料載入中或離線（單一真相來源：data/muse_indicators.json eu_taric_cat2）`;
+        box.innerHTML = `<b>🇪🇺 ${esc(m.scopeLabel)}</b>｜<span style="color:#b45309;font-weight:700;">⚠️ 配額資料暫時無法讀取</span>（來源：data/muse_indicators.json eu_taric_cat2；未改用舊值）`;
         return;
       }
       const critBadge = m.effectiveCritical
@@ -576,8 +574,8 @@
       const staleHtml = m.staleWarn
         ? `<div style="margin-top:4px;padding:4px 8px;border-radius:6px;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-weight:700;">⚠️ ${esc(m.staleWarn)}</div>`
         : "";
-      box.style.background = m.effectiveCritical ? "#fef2f2" : (m.ageDays !== null && m.ageDays >= 7 ? "#fffbeb" : "#f0fdf4");
-      box.style.borderColor = m.effectiveCritical ? "#fca5a5" : (m.ageDays !== null && m.ageDays >= 7 ? "#fcd34d" : "#86efac");
+      box.style.background = m.effectiveCritical ? "#fef2f2" : (m.ageDays !== null && m.ageDays > 7 ? "#fffbeb" : "#f0fdf4");
+      box.style.borderColor = m.effectiveCritical ? "#fca5a5" : (m.ageDays !== null && m.ageDays > 7 ? "#fcd34d" : "#86efac");
       box.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;">
           <b>🇪🇺 ${esc(m.scopeLabel)}</b>
