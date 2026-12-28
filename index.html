@@ -12518,9 +12518,191 @@ function renderS0DailyNewsCard() {
   `;
 }
 
+function renderS0ThreeIntelBaskets() {
+  const mount = document.getElementById("s0ThreeIntelBasketsMount");
+  if (!mount) return;
+  const museDaily = window.__MUSE_DAILY__ || {};
+  const dailyNews = window.__DAILY_NEWS__ || {};
+  const euTaric = window.__MUSE_INDICATORS__?.indicators?.eu_taric_cat2 || null;
+
+  const fmtDateShort = (d) => {
+    const m = String(d || "").trim().match(/^(\d{4}-\d{2}-\d{2})/);
+    return m ? m[1] : "";
+  };
+
+  // 籃子 1：🏭 大廠動作與盤價
+  const b1 = [];
+  const csc = museDaily.csc || {};
+  if (csc.csc_monthly_2027_01) {
+    const cm = csc.csc_monthly_2027_01;
+    b1.push({
+      text: `中鋼 2027/01 盤價：熱軋 ${cm.hot_rolled_coil || "—"}、冷軋一般料 ${cm.cold_rolled_coil_general || "—"}；Q1 季盤 ${cm.q1_quarterly || "—"}`,
+      asOf: fmtDateShort(cm.announced)
+    });
+  }
+  if (csc.chunghung_2027_01) {
+    const ch = csc.chunghung_2027_01;
+    b1.push({
+      text: `中鴻 2027/01 內銷：${ch.domestic || "—"}；外銷 ${ch.export_feb || "—"}`,
+      asOf: fmtDateShort(ch.announced)
+    });
+  }
+  (Array.isArray(museDaily.competitor_watch) ? museDaily.competitor_watch : []).forEach(w => {
+    b1.push({
+      text: `${w.mill || "競廠"}${w.country ? ` (${w.country})` : ""}：${w.move || w.tip || "無公開新價"}`,
+      asOf: fmtDateShort(w.as_of)
+    });
+  });
+  const keySymbols = ["EU-N-CRC", "US-CRC", "EU-N-HRC", "US-GI"];
+  const prices = Array.isArray(museDaily.steel_prices) ? museDaily.steel_prices : [];
+  keySymbols.forEach(sym => {
+    const row = prices.find(p => String(p?.symbol || "").toUpperCase() === sym);
+    if (!row) return;
+    const priceLabel = row.price != null
+      ? `${row.currency || ""} ${Number(row.price).toLocaleString()}/${row.unit || "t"}`
+      : (row.price_min != null && row.price_max != null
+        ? `${row.currency || ""} ${row.price_min}–${row.price_max}/${row.unit || "t"}`
+        : "無公開價");
+    b1.push({
+      text: `${row.region || ""} ${row.product || sym}：${priceLabel.trim()}`,
+      asOf: fmtDateShort(row.as_of)
+    });
+  });
+
+  // 籃子 2：🚢 原料運價與 EUR/USD 週變動
+  const b2 = [];
+  const rawList = Array.isArray(museDaily.raw_materials) ? museDaily.raw_materials : [];
+  const pickRaw = (re) => rawList.find(r => re.test(String(r?.item || "")));
+  const ironOre = pickRaw(/62%鐵礦|鐵礦砂指數/);
+  const hccCoal = pickRaw(/硬焦煤|HCC/i);
+  const scrap = pickRaw(/HMS|廢鋼/);
+  if (ironOre && ironOre.price != null) {
+    const chg = ironOre.change != null ? `（週變動 ${ironOre.change >= 0 ? "+" : ""}${ironOre.change}）` : "";
+    b2.push({
+      text: `${ironOre.item}：${ironOre.currency || "USD"} ${ironOre.price}/${ironOre.unit || "dmt"}${chg}`,
+      asOf: fmtDateShort(ironOre.as_of)
+    });
+  }
+  if (hccCoal && hccCoal.price != null) {
+    const chg = hccCoal.change != null ? `（${hccCoal.change >= 0 ? "+" : ""}${hccCoal.change}）` : "";
+    b2.push({
+      text: `${hccCoal.item}：${hccCoal.currency || "USD"} ${hccCoal.price}/${hccCoal.unit || "t"}${chg}`,
+      asOf: fmtDateShort(hccCoal.as_of)
+    });
+  }
+  const fxList = Array.isArray(museDaily.fx) ? museDaily.fx : [];
+  const eurUsd = fxList.find(x => String(x?.pair || "").toUpperCase().includes("EUR/USD"));
+  const usdTwd = fxList.find(x => String(x?.pair || "").toUpperCase().includes("USD/TWD"));
+  if (eurUsd && eurUsd.rate != null) {
+    const hint = Number(eurUsd.rate) >= 1.07 ? "歐元偏穩，利於台灣 USD FOB 報價支撐" : "歐元偏弱，歐買方美元採購成本承壓";
+    b2.push({
+      text: `EUR/USD ${Number(eurUsd.rate).toFixed(4)}（${hint}）`,
+      asOf: fmtDateShort(eurUsd.as_of)
+    });
+  } else if (dailyNews.fx?.eurUsd) {
+    b2.push({
+      text: `EUR/USD ${Number(dailyNews.fx.eurUsd).toFixed(4)}（早報匯率基準）`,
+      asOf: fmtDateShort(dailyNews.fx.updatedAt)
+    });
+  }
+  if (usdTwd && usdTwd.rate != null) {
+    b2.push({
+      text: `USD/TWD ${Number(usdTwd.rate).toFixed(3)}${usdTwd.note ? `｜${usdTwd.note}` : ""}`,
+      asOf: fmtDateShort(usdTwd.as_of)
+    });
+  }
+  if (scrap && scrap.price != null) {
+    b2.push({
+      text: `${scrap.item}：${scrap.currency || "USD"} ${scrap.price}/${scrap.unit || "t"}`,
+      asOf: fmtDateShort(scrap.as_of)
+    });
+  }
+
+  // 籃子 3：🚨 歐美配額／CBAM／貿易壁壘急訊（EU Cat.2 單一真相來源：muse_indicators.json）
+  const b3 = [];
+  if (euTaric && euTaric.remaining_mt != null) {
+    const remMt = Number(euTaric.remaining_mt).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const remPct = euTaric.remaining_pct != null ? `${Number(euTaric.remaining_pct).toFixed(2)}%` : "—";
+    const endDateMatch = String(euTaric.period || "").match(/_(\d{4}-\d{2}-\d{2})/);
+    const endDate = endDateMatch ? endDateMatch[1] : "2026-12-31";
+    b3.push({
+      text: `EU Cat.2 台灣配額 (09.9817｜2026/27 Q2 10/1–12/31)：剩 ${remMt} MT（${remPct}），${endDate} 到期結轉`,
+      asOf: fmtDateShort(euTaric.as_of)
+    });
+  }
+  (Array.isArray(museDaily.policy_alerts) ? museDaily.policy_alerts : []).forEach(p => {
+    const lamp = String(p?.level || "").toLowerCase() === "red" ? "🔴" : (String(p?.level || "").toLowerCase() === "yellow" ? "🟡" : "🔵");
+    b3.push({
+      text: `${lamp} [${p.region || "全球"}] ${p.topic || p.impact || ""}`,
+      asOf: fmtDateShort(p.as_of || museDaily.date)
+    });
+  });
+  (Array.isArray(museDaily.trade_remedies) ? museDaily.trade_remedies : []).forEach(tr => {
+    const title = typeof tr === "string" ? tr : (tr.topic || tr.case || tr.measure || tr.summary || "");
+    if (!title) return;
+    b3.push({
+      text: `${tr.region || tr.country ? `[${tr.region || tr.country}] ` : ""}${title}`,
+      asOf: fmtDateShort(tr.as_of || tr.updated_at || museDaily.date)
+    });
+  });
+
+  const renderBasketCard = (title, accentCls, headerBg, items) => {
+    const visible = items.slice(0, 3);
+    const extras = items.slice(3);
+    const fmtLi = (it) => {
+      const stale = typeof renderStalePriceBadge === "function" ? renderStalePriceBadge(it.asOf) : "";
+      const dateSpan = it.asOf ? `<span class="text-[10px] font-mono text-slate-400 shrink-0">${escapeHtml(it.asOf.slice(5, 10))}</span>` : "";
+      return `
+        <li class="flex items-start justify-between gap-2 text-[11px] text-slate-700 leading-relaxed">
+          <span class="min-w-0 break-words">• ${escapeHtml(it.text)} ${stale}</span>
+          ${dateSpan}
+        </li>`;
+    };
+    const bodyHtml = visible.length > 0
+      ? `<ul class="space-y-1.5">${visible.map(fmtLi).join("")}</ul>`
+      : `<div class="text-[11px] text-slate-400 py-3 text-center">暫無新增重點，維持前次判讀</div>`;
+    const moreHtml = extras.length > 0
+      ? `<details class="pt-1.5 border-t border-slate-100">
+          <summary class="text-[10px] font-bold text-blue-900 cursor-pointer select-none hover:underline">▸ 查看更多（${extras.length} 則）</summary>
+          <ul class="space-y-1.5 mt-1.5">${extras.map(fmtLi).join("")}</ul>
+        </details>`
+      : "";
+    return `
+      <div class="bg-white rounded-2xl border ${accentCls} shadow-sm overflow-hidden flex flex-col min-w-0">
+        <div class="px-3.5 py-2 ${headerBg} flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold">${title}</span>
+          <span class="text-[10px] font-mono opacity-80">${items.length} 則</span>
+        </div>
+        <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+          ${bodyHtml}
+          ${moreHtml}
+        </div>
+      </div>`;
+  };
+
+  mount.innerHTML = `
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300">每日情報雷達</span>
+          <h3 class="text-xs font-extrabold text-slate-800">三大固定情報籃子（去雜訊精簡版）</h3>
+        </div>
+        <span class="text-[10px] text-slate-500">預設每籃最多 3 則重點；逾 7 天自動標記黃色「舊價」</span>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        ${renderBasketCard("🏭 大廠動作與盤價", "border-slate-200", "bg-slate-800 text-white", b1)}
+        ${renderBasketCard("🚢 原料運價與 EUR/USD 週變動", "border-emerald-200", "bg-emerald-800 text-white", b2)}
+        ${renderBasketCard("🚨 歐美配額／CBAM／貿易壁壘急訊", "border-rose-200", "bg-rose-900 text-white", b3)}
+      </div>
+    </div>`;
+}
+
+window.renderS0ThreeIntelBaskets = renderS0ThreeIntelBaskets;
+
 function renderExecutiveDashboard() {
   renderS0ActionCards();
   renderS0DualRadars();
+  renderS0ThreeIntelBaskets();
   renderS0Zone1UrgentBar();
   renderS0Zone2LeftFx();
   renderS0NetBackCompass();
