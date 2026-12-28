@@ -18312,6 +18312,115 @@ function copyB2QuerySummary() {
   navigator.clipboard.writeText(lines.join("\n")).then(() => alert("已複製接單統計摘要，可直接貼入產銷會議或信件！")).catch(() => alert(lines.join("\n")));
 }
 
+const B2_FUNNEL_STAGES = [
+  { id: "INQUIRY", label: "詢單", icon: "📨", cls: "border-slate-200 bg-slate-50 text-slate-800" },
+  { id: "QUOTED", label: "已報價", icon: "💬", cls: "border-sky-200 bg-sky-50 text-sky-900" },
+  { id: "WAIT_PSR", label: "等 PSR", icon: "📝", cls: "border-amber-300 bg-amber-50 text-amber-950" },
+  { id: "WAIT_LC", label: "待開 L/C", icon: "🏦", cls: "border-orange-300 bg-orange-50 text-orange-950" },
+  { id: "IN_PROD", label: "排產中", icon: "🏭", cls: "border-indigo-200 bg-indigo-50 text-indigo-950" },
+  { id: "SHIP_SOON", label: "裝船倒數", icon: "🚢", cls: "border-rose-300 bg-rose-50 text-rose-950" },
+  { id: "OTHER", label: "其他 / 未分類", icon: "📦", cls: "border-slate-300 bg-white text-slate-700" }
+];
+
+function classifyB2OrderFunnelStage(row) {
+  if (!row || typeof row !== "object") return { stage: "OTHER", badge: "", hasMeta: false };
+  const statusBlob = [
+    row.status, row.stage, row.orderStatus, row.lcStatus, row.psrStatus
+  ].map(v => String(v || "").trim()).filter(Boolean).join(" ");
+  const etdStr = String(row.etd || row.shipDate || "").trim();
+  const hasMeta = Boolean(statusBlob || etdStr);
+
+  if (etdStr) {
+    const m = etdStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) {
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const days = Math.floor((dt.getTime() - today.getTime()) / 86400000);
+      if (Number.isFinite(days) && days >= 0 && days <= 14) {
+        return { stage: "SHIP_SOON", badge: `ETD 剩 ${days} 天`, hasMeta: true };
+      }
+    }
+  }
+
+  if (!statusBlob) return { stage: "OTHER", badge: "", hasMeta };
+  const low = statusBlob.toLowerCase();
+  if (/裝船|出貨|ship|etd|vessel|sailing/.test(low)) return { stage: "SHIP_SOON", badge: "裝船倒數", hasMeta: true };
+  if (/l\/c|信用狀|開狀|\blc\b/.test(low)) return { stage: "WAIT_LC", badge: "待開 L/C", hasMeta: true };
+  if (/psr|規範|簽核/.test(low)) return { stage: "WAIT_PSR", badge: "等 PSR", hasMeta: true };
+  if (/排產|生產|rolling|prod|mill/.test(low)) return { stage: "IN_PROD", badge: "", hasMeta: true };
+  if (/已報價|報價|quoted|offer/.test(low)) return { stage: "QUOTED", badge: "", hasMeta: true };
+  if (/詢單|rfq|inquiry/.test(low)) return { stage: "INQUIRY", badge: "", hasMeta: true };
+  return { stage: "OTHER", badge: "", hasMeta: true };
+}
+
+function setB2FunnelStage(stageId) {
+  if (!window.B2_STATE) return;
+  const next = stageId || "ALL";
+  window.B2_STATE.funnelStage = (window.B2_STATE.funnelStage === next && next !== "ALL") ? "ALL" : next;
+  renderOrdersView();
+}
+
+function renderB2FunnelPanel(baseRowsArg, activeTimeKeysArg) {
+  const mount = document.getElementById("b2BottleneckFunnelMount");
+  if (!mount) return;
+  const prod = window.CURRENT_PRODUCT || "CR";
+  const orderKeyMap = { CR: "crOrders", ES: "esOrders", EG: "egOrders" };
+  const rows = Array.isArray(baseRowsArg) ? baseRowsArg : (Array.isArray(window.DB?.[orderKeyMap[prod]]) ? window.DB[orderKeyMap[prod]] : []);
+  const timeKeys = Array.isArray(activeTimeKeysArg) ? activeTimeKeysArg : (typeof getActiveTimeKeys === "function" ? getActiveTimeKeys() : ["q1_2027"]);
+  const activeStage = window.B2_STATE?.funnelStage || "ALL";
+
+  const stats = {};
+  B2_FUNNEL_STAGES.forEach(s => { stats[s.id] = { count: 0, mt: 0 }; });
+  let anyHasMeta = false;
+  let totalCount = 0;
+  let totalMt = 0;
+
+  rows.forEach(r => {
+    const info = classifyB2OrderFunnelStage(r);
+    if (info.hasMeta) anyHasMeta = true;
+    const rowMt = timeKeys.reduce((acc, k) => acc + numVal(r[k]), 0);
+    stats[info.stage].count++;
+    stats[info.stage].mt += rowMt;
+    totalCount++;
+    totalMt += rowMt;
+  });
+
+  const stageCards = B2_FUNNEL_STAGES.map(s => {
+    const st = stats[s.id];
+    const isActive = activeStage === s.id;
+    return `
+      <button type="button" onclick="setB2FunnelStage('${s.id}')" class="min-w-[116px] flex-1 text-left px-3 py-2 rounded-xl border transition cursor-pointer ${s.cls} ${isActive ? "ring-2 ring-blue-700 shadow-sm font-extrabold" : "hover:shadow-sm"}">
+        <div class="flex items-center justify-between gap-1 text-[11px] font-bold">
+          <span class="truncate">${s.icon} ${s.label}</span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between gap-1 font-mono">
+          <span class="text-sm font-black">${st.count} <span class="text-[10px] font-normal">筆</span></span>
+          <span class="text-[10px] font-bold opacity-80">${st.mt.toLocaleString()} MT</span>
+        </div>
+      </button>`;
+  }).join("");
+
+  mount.innerHTML = `
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 class="text-sm font-bold text-slate-900">🚦 訂單卡關漏斗視角（點擊階段一鍵篩選）</h3>
+          <span class="text-[11px] font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">對齊總計：<b>${totalCount}</b> 筆 / <b>${totalMt.toLocaleString()}</b> MT</span>
+        </div>
+        <div class="flex items-center gap-2">
+          ${activeStage !== "ALL" ? `<span class="text-[11px] font-bold text-blue-900">篩選中：${(B2_FUNNEL_STAGES.find(x => x.id === activeStage) || {}).label || activeStage}</span>` : ""}
+          <button type="button" onclick="setB2FunnelStage('ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${activeStage === "ALL" ? "bg-blue-900 text-white border-blue-900" : "bg-white hover:bg-slate-100 text-slate-700 border-slate-300"}">顯示全部</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">${stageCards}</div>
+      ${!anyHasMeta && totalCount > 0 ? `<div class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1">ℹ️ 目前 <code>${orderKeyMap[prod]}</code> 僅含地區與季／月噸數欄位，尚無 <code>status</code>／<code>stage</code>／<code>etd</code> 欄位；全數誠實歸入「其他 / 未分類」（總筆數與噸數與下方列表 100% 對齊，不編造假階段）。</div>` : ""}
+    </div>`;
+}
+
+window.setB2FunnelStage = setB2FunnelStage;
+window.renderB2FunnelPanel = renderB2FunnelPanel;
+
 function renderOrdersView() {
   renderB2AnalyticsDashboard();
 
@@ -18391,7 +18500,7 @@ function renderOrdersView() {
   );
   const activeTimeKeys = getActiveTimeKeys();
 
-  const filtered = rawRows.filter(r => {
+  const baseFiltered = rawRows.filter(r => {
     if (!matchesB2RegionAndSubRegion(r)) return false;
     if (selCusts.length > 0 && !selCusts.includes(r.customer)) return false;
     if (hideZero) {
@@ -18400,6 +18509,13 @@ function renderOrdersView() {
     }
     return true;
   });
+
+  renderB2FunnelPanel(baseFiltered, activeTimeKeys);
+
+  const activeFunnelStage = window.B2_STATE.funnelStage || "ALL";
+  const filtered = activeFunnelStage === "ALL"
+    ? baseFiltered
+    : baseFiltered.filter(r => classifyB2OrderFunnelStage(r).stage === activeFunnelStage);
 
   headEl.innerHTML = `
     <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
@@ -18427,11 +18543,16 @@ function renderOrdersView() {
     }).join("");
     grandTotal += rowSelectedRangeSum;
 
+    const funnelInfo = classifyB2OrderFunnelStage(r);
+    const funnelBadge = funnelInfo.badge
+      ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold whitespace-nowrap">${escapeHtml(funnelInfo.badge)}</span>`
+      : "";
+
     return `
       <tr class="hover:bg-blue-50/40">
         <td class="py-2 px-3 text-xs font-semibold text-slate-600">${escapeHtml(r.region || "-")}</td>
         <td class="py-2 px-3 text-xs text-slate-500">${escapeHtml(r.subRegion || "-")}</td>
-        <td class="py-2 px-3 text-xs font-bold text-slate-900">${escapeHtml(r.customer || "-")}</td>
+        <td class="py-2 px-3 text-xs font-bold text-slate-900">${escapeHtml(r.customer || "-")}${funnelBadge}</td>
         ${tds}
         <td class="py-2 px-3 text-right font-mono text-xs font-bold bg-blue-50/70 text-blue-950">${rowSelectedRangeSum.toLocaleString()}</td>
       </tr>
