@@ -14,6 +14,7 @@
 
   const SMART_INBOX_MODAL_ID = "smartInboxModal";
   const DROP_OVERLAY_ID = "smartInboxDropOverlay";
+  const ANNOTATOR_MODAL_ID = "smartInboxAnnotatorModal";
 
   const TARGET_OPTIONS = [
     { id: "B3_STEEL_PDF", label: "B-3 鋼市日報 (FM / SBB PDF)", tabs: ["B-3"], lsKeys: ["p15_db_draft", "p15_market_prices_extra", "p15_market_summaries_extra", "p15_price_history_extra"] },
@@ -471,10 +472,19 @@
       // 圖片（名片 / 情報截圖）
       if (file?.type?.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(fname)) {
         const imgObj = await fileToImageObj(file);
+        if (!item.originalImgUrl) item.originalImgUrl = imgObj.dataUrl;
         item.previewImgUrl = imgObj.dataUrl;
+        item.isImage = true;
         const isCardByName = /名片|card|biz|contact/i.test(fname);
-        item.detectedType = isCardByName ? "B1_BIZCARD" : "B1_BIZCARD";
-        item.countSummary = `圖片（${fmtSize(file.size)}）`;
+        item.detectedType = item.detectedType && item.detectedType !== "UNKNOWN" ? item.detectedType : (isCardByName ? "B1_BIZCARD" : "B1_BIZCARD");
+        item.countSummary = `圖片（${fmtSize(file.size)}）${item.isAnnotated ? " [已標註／遮罩]" : ""}`;
+        item.extracted = Object.assign({}, item.extracted || {}, { imgObj });
+        if (item.skipInitialAi) {
+          item.skipInitialAi = false;
+          item.warnings.push("已擷取螢幕，請先標註或遮蔽機密數值；套用後將以新圖片進行 AI 辨識。");
+          item.status = "ready";
+          return;
+        }
         const aiRes = await callAiClassifyUnstructured("image", file.name, "", imgObj);
         if (aiRes.ok && aiRes.data) {
           if (aiRes.data.type && TARGET_OPTIONS.some(t => t.id === aiRes.data.type)) {
@@ -727,14 +737,17 @@
 
         <div class="p-4 overflow-y-auto flex-1 space-y-3 bg-slate-50/70">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <label id="smartInboxDropZone" class="border-2 border-dashed border-blue-300 hover:border-blue-600 bg-white rounded-xl p-4 text-center cursor-pointer transition flex flex-col items-center justify-center gap-1.5">
-              <input id="smartInboxFileInput" type="file" multiple accept=".pdf,.xlsx,.xls,.pptx,.json,image/*" class="hidden" />
-              <div class="text-2xl">📂</div>
-              <div class="text-xs font-extrabold text-blue-950">點選或拖曳檔案至此（可多檔）</div>
-              <div class="text-[10px] text-slate-500">亦支援直接在此視窗按 <kbd class="px-1 py-0.5 rounded bg-slate-100 border">Ctrl+V</kbd> 貼上截圖</div>
-            </label>
+            <div class="flex flex-col gap-2">
+              <label id="smartInboxDropZone" class="border-2 border-dashed border-blue-300 hover:border-blue-600 bg-white rounded-xl p-4 text-center cursor-pointer transition flex flex-col items-center justify-center gap-1.5 flex-1">
+                <input id="smartInboxFileInput" type="file" multiple accept=".pdf,.xlsx,.xls,.pptx,.json,image/*" class="hidden" />
+                <div class="text-2xl">📂</div>
+                <div class="text-xs font-extrabold text-blue-950">點選或拖曳檔案至此（可多檔）</div>
+                <div class="text-[10px] text-slate-500">亦支援直接在此視窗按 <kbd class="px-1 py-0.5 rounded bg-slate-100 border">Ctrl+V</kbd> 貼上截圖</div>
+              </label>
+              <button type="button" id="smartInboxCaptureBtn" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">📸 擷取螢幕</button>
+            </div>
             <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col gap-2">
-              <textarea id="smartInboxTextInput" rows="3" placeholder="或直接貼上拜訪紀錄、會議紀要、日報文字..." class="w-full text-xs border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              <textarea id="smartInboxTextInput" rows="4" placeholder="或直接貼上拜訪紀錄、會議紀要、日報文字..." class="w-full flex-1 text-xs border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
               <div class="flex justify-end">
                 <button type="button" id="smartInboxAddTextBtn" class="px-3 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-[11px] font-bold cursor-pointer">➕ 加入文字待預覽</button>
               </div>
@@ -770,6 +783,7 @@
       addTextItem(txt);
       if (ta) ta.value = "";
     });
+    modal.querySelector("#smartInboxCaptureBtn")?.addEventListener("click", captureScreenToStaging);
     modal.addEventListener("click", (e) => {
       if (e.target === modal) closeInbox();
     });
@@ -827,6 +841,7 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              ${item.previewImgUrl ? `<button type="button" class="smart-inbox-annotate-btn px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer" data-item-id="${esc(item.id)}">✏️ 標註／遮罩</button>` : ""}
               <select class="smart-inbox-type-sel text-[11px] font-bold border border-slate-300 rounded-lg px-2 py-1 bg-white text-slate-800" data-item-id="${esc(item.id)}">${optsHtml}</select>
               ${isErr ? `<button type="button" class="smart-inbox-retry-btn px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold cursor-pointer" data-item-id="${esc(item.id)}">↻ 重試</button>` : ""}
               <button type="button" class="smart-inbox-remove-btn px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold cursor-pointer" data-item-id="${esc(item.id)}">移除</button>
@@ -858,6 +873,13 @@
         const id = e.target.dataset.itemId;
         state.items = state.items.filter(x => x.id !== id);
         renderModal();
+      });
+    });
+    wrap.querySelectorAll(".smart-inbox-annotate-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const id = e.target.dataset.itemId;
+        const it = state.items.find(x => x.id === id);
+        if (it) openImageAnnotator(it);
       });
     });
     wrap.querySelectorAll(".smart-inbox-retry-btn").forEach(btn => {
@@ -926,6 +948,364 @@
     analyzeItem(item);
   }
 
+  // ==================== 內建 Canvas 圖片標註與馬賽克遮罩編輯器 (Step 2) ====================
+  const annotatorState = {
+    item: null,
+    tool: "rect", // "rect" | "mosaic" | "crop"
+    history: [],
+    drawing: false,
+    startX: 0,
+    startY: 0,
+    snapshotBeforeDrag: null
+  };
+
+  function applyMosaicRect(ctx, x, y, w, h) {
+    const rx = Math.max(0, Math.round(x));
+    const ry = Math.max(0, Math.round(y));
+    const rw = Math.min(ctx.canvas.width - rx, Math.round(w));
+    const rh = Math.min(ctx.canvas.height - ry, Math.round(h));
+    if (rw <= 2 || rh <= 2) return;
+    const blockSize = Math.max(10, Math.round(Math.max(ctx.canvas.width, ctx.canvas.height) / 90));
+    const imgData = ctx.getImageData(rx, ry, rw, rh);
+    const data = imgData.data;
+    for (let by = 0; by < rh; by += blockSize) {
+      for (let bx = 0; bx < rw; bx += blockSize) {
+        const bw = Math.min(blockSize, rw - bx);
+        const bh = Math.min(blockSize, rh - by);
+        let r = 0, g = 0, b = 0, cnt = 0;
+        for (let py = by; py < by + bh; py++) {
+          for (let px = bx; px < bx + bw; px++) {
+            const idx = (py * rw + px) * 4;
+            r += data[idx];
+            g += data[idx + 1];
+            b += data[idx + 2];
+            cnt++;
+          }
+        }
+        if (cnt === 0) continue;
+        r = Math.round(r / cnt);
+        g = Math.round(g / cnt);
+        b = Math.round(b / cnt);
+        for (let py = by; py < by + bh; py++) {
+          for (let px = bx; px < bx + bw; px++) {
+            const idx = (py * rw + px) * 4;
+            data[idx] = r;
+            data[idx + 1] = g;
+            data[idx + 2] = b;
+            data[idx + 3] = 255;
+          }
+        }
+      }
+    }
+    ctx.putImageData(imgData, rx, ry);
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl || "").split(",");
+    const mimeMatch = (parts[0] || "").match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : "image/png";
+    const bstr = atob(parts[1] || "");
+    const u8 = new Uint8Array(bstr.length);
+    for (let i = 0; i < bstr.length; i++) u8[i] = bstr.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+
+  function ensureAnnotatorModal() {
+    let modal = document.getElementById(ANNOTATOR_MODAL_ID);
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = ANNOTATOR_MODAL_ID;
+    modal.className = "fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[2200] hidden items-center justify-center p-3 md:p-6";
+    modal.innerHTML = `
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-extrabold">✏️ 圖片標註／馬賽克遮罩編輯器</span>
+            <span class="text-[10px] text-slate-300">送交 Gemini AI 前先遮蔽機密單價／客戶名，或用紅框引導辨識重點</span>
+          </div>
+          <button type="button" id="siAnnotCloseBtn" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">✕ 取消</button>
+        </div>
+
+        <div class="px-4 py-2 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-tool="rect" class="si-annot-tool-btn px-2.5 py-1 rounded-lg font-bold border border-rose-500 bg-rose-600 text-white cursor-pointer">🟥 紅框標註</button>
+            <button type="button" data-tool="mosaic" class="si-annot-tool-btn px-2.5 py-1 rounded-lg font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">🧩 馬賽克遮罩</button>
+            <button type="button" data-tool="crop" class="si-annot-tool-btn px-2.5 py-1 rounded-lg font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">✂️ 簡易裁切</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="siAnnotUndoBtn" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">↩ 上一步</button>
+            <button type="button" id="siAnnotResetBtn" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">↺ 重設原圖</button>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-auto bg-slate-800 p-4 flex items-center justify-center">
+          <canvas id="siAnnotCanvas" class="max-w-full max-h-[62vh] bg-white shadow-xl rounded cursor-crosshair touch-none"></canvas>
+        </div>
+
+        <div class="px-4 py-3 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div id="siAnnotStatus" class="text-[11px] font-semibold text-slate-600">於畫布上拖曳即可繪製；套用後將以新圖片取代待送出版本。</div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="siAnnotApplyReanalyzeBtn" class="px-3.5 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold shadow-sm cursor-pointer">套用並重跑 AI 辨識</button>
+            <button type="button" id="siAnnotApplyBtn" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm cursor-pointer">✅ 套用標註</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+
+    const canvas = modal.querySelector("#siAnnotCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const updateToolButtons = () => {
+      modal.querySelectorAll(".si-annot-tool-btn").forEach(btn => {
+        const active = btn.dataset.tool === annotatorState.tool;
+        btn.className = `si-annot-tool-btn px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${active ? "border-rose-500 bg-rose-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`;
+      });
+    };
+
+    const getCanvasPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / (rect.width || 1)),
+        y: (clientY - rect.top) * (canvas.height / (rect.height || 1))
+      };
+    };
+
+    const pushHistory = () => {
+      annotatorState.history.push(canvas.toDataURL("image/png"));
+      if (annotatorState.history.length > 20) annotatorState.history.shift();
+    };
+
+    const loadDataUrlToCanvas = (dataUrl) => {
+      const img = new Image();
+      img.onload = () => {
+        canvas.width = img.naturalWidth || img.width;
+        canvas.height = img.naturalHeight || img.height;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+      };
+      img.src = dataUrl;
+    };
+
+    const onDown = (e) => {
+      if (!annotatorState.item) return;
+      e.preventDefault();
+      const pos = getCanvasPos(e);
+      annotatorState.drawing = true;
+      annotatorState.startX = pos.x;
+      annotatorState.startY = pos.y;
+      annotatorState.snapshotBeforeDrag = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    };
+
+    const onMove = (e) => {
+      if (!annotatorState.drawing || !annotatorState.snapshotBeforeDrag) return;
+      e.preventDefault();
+      const pos = getCanvasPos(e);
+      const x = Math.min(annotatorState.startX, pos.x);
+      const y = Math.min(annotatorState.startY, pos.y);
+      const w = Math.abs(pos.x - annotatorState.startX);
+      const h = Math.abs(pos.y - annotatorState.startY);
+      ctx.putImageData(annotatorState.snapshotBeforeDrag, 0, 0);
+      const lw = Math.max(2, Math.round(Math.max(canvas.width, canvas.height) / 280));
+      ctx.save();
+      if (annotatorState.tool === "rect") {
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = lw;
+        ctx.strokeRect(x, y, w, h);
+      } else if (annotatorState.tool === "mosaic") {
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = Math.max(2, Math.round(lw * 0.7));
+        ctx.setLineDash([8, 6]);
+        ctx.strokeRect(x, y, w, h);
+      } else if (annotatorState.tool === "crop") {
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = Math.max(2, Math.round(lw * 0.7));
+        ctx.setLineDash([8, 6]);
+        ctx.strokeRect(x, y, w, h);
+      }
+      ctx.restore();
+    };
+
+    const onUp = (e) => {
+      if (!annotatorState.drawing || !annotatorState.snapshotBeforeDrag) return;
+      annotatorState.drawing = false;
+      const clientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+      const clientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+      const rect = canvas.getBoundingClientRect();
+      const endX = (clientX - rect.left) * (canvas.width / (rect.width || 1));
+      const endY = (clientY - rect.top) * (canvas.height / (rect.height || 1));
+      const x = Math.min(annotatorState.startX, endX);
+      const y = Math.min(annotatorState.startY, endY);
+      const w = Math.abs(endX - annotatorState.startX);
+      const h = Math.abs(endY - annotatorState.startY);
+      ctx.putImageData(annotatorState.snapshotBeforeDrag, 0, 0);
+      annotatorState.snapshotBeforeDrag = null;
+      if (w < 6 || h < 6) return;
+
+      pushHistory();
+      const lw = Math.max(3, Math.round(Math.max(canvas.width, canvas.height) / 260));
+      if (annotatorState.tool === "rect") {
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = lw;
+        ctx.strokeRect(x, y, w, h);
+      } else if (annotatorState.tool === "mosaic") {
+        applyMosaicRect(ctx, x, y, w, h);
+      } else if (annotatorState.tool === "crop") {
+        const cx = Math.max(0, Math.round(x));
+        const cy = Math.max(0, Math.round(y));
+        const cw = Math.min(canvas.width - cx, Math.round(w));
+        const ch = Math.min(canvas.height - cy, Math.round(h));
+        if (cw > 10 && ch > 10) {
+          const cropped = ctx.getImageData(cx, cy, cw, ch);
+          canvas.width = cw;
+          canvas.height = ch;
+          ctx.putImageData(cropped, 0, 0);
+        }
+      }
+    };
+
+    canvas.addEventListener("mousedown", onDown);
+    canvas.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    canvas.addEventListener("touchstart", onDown, { passive: false });
+    canvas.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onUp);
+
+    modal.querySelectorAll(".si-annot-tool-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        annotatorState.tool = btn.dataset.tool || "rect";
+        updateToolButtons();
+      });
+    });
+    modal.querySelector("#siAnnotUndoBtn")?.addEventListener("click", () => {
+      if (annotatorState.history.length === 0) return;
+      const prev = annotatorState.history.pop();
+      loadDataUrlToCanvas(prev);
+    });
+    modal.querySelector("#siAnnotResetBtn")?.addEventListener("click", () => {
+      if (!annotatorState.item?.originalImgUrl) return;
+      pushHistory();
+      loadDataUrlToCanvas(annotatorState.item.originalImgUrl);
+    });
+    modal.querySelector("#siAnnotCloseBtn")?.addEventListener("click", () => {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      annotatorState.item = null;
+    });
+
+    const commitAnnotatedImage = (reanalyze) => {
+      const item = annotatorState.item;
+      if (!item) return;
+      const newDataUrl = canvas.toDataURL("image/png");
+      const newBlob = dataUrlToBlob(newDataUrl);
+      const safeName = String(item.name || "annotated.png").replace(/\.[^.]+$/, "") + ".png";
+      const newFile = new File([newBlob], safeName, { type: "image/png" });
+      item.file = newFile;
+      item.name = safeName;
+      item.previewImgUrl = newDataUrl;
+      item.isAnnotated = true;
+      const parts = newDataUrl.split(",");
+      item.extracted = Object.assign({}, item.extracted || {}, {
+        imgObj: { mimeType: "image/png", base64: parts[1] || "", dataUrl: newDataUrl, name: safeName }
+      });
+      item.countSummary = `圖片（${fmtSize(newFile.size)}） [已標註／遮罩]`;
+      item.warnings = (item.warnings || []).filter(w => !w.includes("已擷取螢幕"));
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      annotatorState.item = null;
+      renderModal();
+      if (reanalyze) analyzeItem(item);
+    };
+
+    modal.querySelector("#siAnnotApplyBtn")?.addEventListener("click", () => commitAnnotatedImage(false));
+    modal.querySelector("#siAnnotApplyReanalyzeBtn")?.addEventListener("click", () => commitAnnotatedImage(true));
+    modal._loadDataUrlToCanvas = loadDataUrlToCanvas;
+    modal._updateToolButtons = updateToolButtons;
+    return modal;
+  }
+
+  function openImageAnnotator(item) {
+    if (!item || !item.previewImgUrl) return;
+    if (!item.originalImgUrl) item.originalImgUrl = item.previewImgUrl;
+    const modal = ensureAnnotatorModal();
+    annotatorState.item = item;
+    annotatorState.tool = "rect";
+    annotatorState.history = [];
+    modal._updateToolButtons();
+    modal._loadDataUrlToCanvas(item.previewImgUrl);
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
+
+  // ==================== 內建「擷取螢幕」按鈕 (Step 2B) ====================
+  async function captureScreenToStaging() {
+    const statusEl = document.getElementById("smartInboxFooterStatus");
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== "function") {
+      const msg = "此瀏覽器環境不支援螢幕擷取 (getDisplayMedia)，請改用截圖後 Ctrl+V 貼上。";
+      if (statusEl) statusEl.textContent = `⚠ ${msg}`;
+      alert(msg);
+      return;
+    }
+
+    let stream = null;
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      const video = document.createElement("video");
+      video.srcObject = stream;
+      video.muted = true;
+      await new Promise((resolve, reject) => {
+        video.onloadedmetadata = () => resolve();
+        video.onerror = () => reject(new Error("螢幕串流讀取失敗"));
+      });
+      await video.play();
+      await new Promise(r => setTimeout(r, 150));
+
+      const w = video.videoWidth || 1280;
+      const h = video.videoHeight || 720;
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      off.getContext("2d").drawImage(video, 0, 0, w, h);
+
+      const blob = await new Promise((resolve, reject) => {
+        off.toBlob(b => (b ? resolve(b) : reject(new Error("無法轉存螢幕截圖"))), "image/png");
+      });
+      const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+      const file = new File([blob], `screen_capture_${ts}.png`, { type: "image/png" });
+
+      const item = {
+        id: makeId(),
+        sourceKind: "file",
+        file,
+        name: file.name,
+        detectedType: "B1_BIZCARD",
+        countSummary: "",
+        warnings: [],
+        blocked: false,
+        status: "analyzing",
+        error: "",
+        extracted: null,
+        skipInitialAi: true
+      };
+      state.items.push(item);
+      openInbox();
+      await analyzeItem(item);
+      openImageAnnotator(item);
+      if (statusEl) statusEl.textContent = "📸 已擷取螢幕單幀畫面（已自動停止串流），請先遮罩／標註後再送交辨識。";
+    } catch (err) {
+      const cancelled = err?.name === "NotAllowedError" || err?.name === "AbortError";
+      const msg = cancelled
+        ? "已取消螢幕擷取授權。"
+        : `螢幕擷取未完成：${err?.message || "瀏覽器未允許存取"}`;
+      if (statusEl) statusEl.textContent = `ℹ️ ${msg}`;
+    } finally {
+      if (stream) {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+      }
+    }
+  }
+
   // ==================== 全視窗拖曳監聽 ====================
   function hasDraggedFiles(e) {
     const types = e?.dataTransfer?.types;
@@ -974,6 +1354,8 @@
     commitAllReady,
     undoLastCommit,
     refreshDownstream,
+    openImageAnnotator,
+    captureScreenToStaging,
     getState: () => state
   };
 
