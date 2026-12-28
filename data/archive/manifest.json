@@ -1,7 +1,19 @@
 {
   "schemaVersion": "1.0",
-  "updatedAt": "2026-12-28T00:10:18.288065+00:00",
+  "updatedAt": "2026-12-28T23:52:49.587470+00:00",
   "dates": [
+    {
+      "date": "2026-12-29",
+      "files": [
+        "muse_daily"
+      ],
+      "summary": {
+        "dataThrough": "2026-12-28",
+        "steelPriceCount": 33,
+        "actionCardCount": 1,
+        "tradeRemedyCount": 10
+      }
+    },
     {
       "date": "2026-12-28",
       "files": [
