@@ -1,32 +1,32 @@
 {
   "schema_version": "1.0",
-  "date": "2026-12-25",
-  "generated_at": "2026-12-25T08:49:40+08:00",
+  "date": "2026-12-29",
+  "generated_at": "2026-12-29T08:52:48+08:00",
   "indicators": {
     "aisi": {
       "name": "AISI 美國粗鋼產能利用率",
-      "as_of": "2026-12-19",
-      "week_ending": "2026-12-19",
-      "capability_utilization_pct": 79.4,
-      "raw_steel_production_net_tons": 1833000,
-      "production_wow_pct": -0.7,
-      "prev_week_utilization_pct": 79.9,
-      "ytd_utilization_pct": 80.7,
-      "signal": "bullish",
+      "as_of": "2026-12-26",
+      "week_ending": "2026-12-26",
+      "capability_utilization_pct": 76.8,
+      "raw_steel_production_net_tons": 1773000,
+      "production_wow_pct": -3.3,
+      "prev_week_utilization_pct": 79.4,
+      "ytd_utilization_pct": 80.6,
+      "signal": "neutral",
       "signal_rule": ">=78 bullish, <=74 bearish, else neutral",
       "source": "https://www.steel.org/industry-data/",
-      "note": "79.4% >= 78%，維持 bullish；週產量 -0.7%，利用率較前週 79.9% 小幅回落，YTD 利用率 80.7%。"
+      "note": "76.8% 落在 74–78% 區間，燈號由 bullish 轉 neutral；週產量 -3.3%（前週 79.4%、1,833,000 net tons），YTD 利用率 80.6%。聖誕週產量回落屬季節性，判讀留意節後是否回升。"
     },
     "sima_crc": {
       "name": "美國 SIMA 冷軋鋼板進口（Carbon and Alloy Cold Rolled Sheets）",
-      "as_of": "2026-12-14",
+      "as_of": "2026-12-20",
       "product_group": "SIMA Group 48: Carbon and Alloy Cold Rolled Sheets (HTS 7209, 7211, 7225.50, 7226.92)",
       "source": "https://www.trade.gov/data-visualization/us-steel-import-monitor",
-      "note": "2026-10 為最終普查數據；2026-11、2026-12 為進口許可證（license）數據，收集至 2026-12-14，12 月為未滿月部分數據，勿與完整月份直接比較。許可數據為申請申報值，與日後普查最終值可能有差異。 2026-12-22 複查官方 U.S. Steel Import Monitor，Licensing Data 仍收集至 2026-12-14、Final Census 仍至 2026-10，無新數據，保留前值。",
+      "note": "2026-10 為最終普查數據；2026-11 已有初步普查（preliminary census）數據，本次以初步普查取代先前許可證值（11 月許可證世界總量 110,075.3 噸，僅供對照、勿與初步普查相加）；2026-12 為進口許可證（license）數據，收集至 2026-12-20，未滿月勿與完整月份直接比較。12 月至 12/20 越南許可量已達 37,264.0 噸（US$665.9/MT），遠高於 11 月初步普查 14,456.1 噸，為本期最大異動；台灣 12 月 11,738.0 噸（US$805.8/MT）與 12/14 快照相同、無新增。許可數據為申請申報值，與日後普查最終值可能有差異。",
       "world_total_mt": {
         "2026-10": 91915.1,
-        "2026-11": 110075.3,
-        "2026-12_partial": 75169.3
+        "2026-11": 103569.2,
+        "2026-12_partial": 102818.6
       },
       "countries": [
         {
@@ -41,14 +41,14 @@
             },
             {
               "period": "2026-11",
-              "data_type": "license",
-              "quantity_mt": 2923.0,
-              "customs_value_usd": 2057964.0,
-              "unit_value_usd_mt": 704.1
+              "data_type": "preliminary_census",
+              "quantity_mt": 8290.0,
+              "customs_value_usd": 5778611.0,
+              "unit_value_usd_mt": 697.1
             },
             {
               "period": "2026-12",
-              "data_type": "license_partial_through_2026-12-14",
+              "data_type": "license_partial_through_2026-12-20",
               "quantity_mt": 11738.0,
               "customs_value_usd": 9458395.7,
               "unit_value_usd_mt": 805.8
@@ -67,17 +67,17 @@
             },
             {
               "period": "2026-11",
-              "data_type": "license",
-              "quantity_mt": 9315.5,
-              "customs_value_usd": 7006924.8,
-              "unit_value_usd_mt": 752.2
+              "data_type": "preliminary_census",
+              "quantity_mt": 10721.5,
+              "customs_value_usd": 7949128.0,
+              "unit_value_usd_mt": 741.4
             },
             {
               "period": "2026-12",
-              "data_type": "license_partial_through_2026-12-14",
-              "quantity_mt": 11010.0,
-              "customs_value_usd": 7969387.7,
-              "unit_value_usd_mt": 723.8
+              "data_type": "license_partial_through_2026-12-20",
+              "quantity_mt": 12973.7,
+              "customs_value_usd": 9357649.4,
+              "unit_value_usd_mt": 721.3
             }
           ]
         },
@@ -93,17 +93,17 @@
             },
             {
               "period": "2026-11",
-              "data_type": "license",
-              "quantity_mt": 14920.6,
-              "customs_value_usd": 10079473.6,
-              "unit_value_usd_mt": 675.5
+              "data_type": "preliminary_census",
+              "quantity_mt": 14456.1,
+              "customs_value_usd": 9779910.0,
+              "unit_value_usd_mt": 676.5
             },
             {
               "period": "2026-12",
-              "data_type": "license_partial_through_2026-12-14",
-              "quantity_mt": 16724.4,
-              "customs_value_usd": 11141239.3,
-              "unit_value_usd_mt": 666.2
+              "data_type": "license_partial_through_2026-12-20",
+              "quantity_mt": 37264.0,
+              "customs_value_usd": 24813569.8,
+              "unit_value_usd_mt": 665.9
             }
           ]
         },
@@ -119,17 +119,17 @@
             },
             {
               "period": "2026-11",
-              "data_type": "license",
-              "quantity_mt": 1686.5,
-              "customs_value_usd": 1551349.6,
-              "unit_value_usd_mt": 919.8
+              "data_type": "preliminary_census",
+              "quantity_mt": 1588.3,
+              "customs_value_usd": 1457688.0,
+              "unit_value_usd_mt": 917.8
             },
             {
               "period": "2026-12",
-              "data_type": "license_partial_through_2026-12-14",
-              "quantity_mt": 249.1,
-              "customs_value_usd": 235979.8,
-              "unit_value_usd_mt": 947.3
+              "data_type": "license_partial_through_2026-12-20",
+              "quantity_mt": 489.4,
+              "customs_value_usd": 504543.9,
+              "unit_value_usd_mt": 1030.9
             }
           ]
         },
@@ -145,17 +145,17 @@
             },
             {
               "period": "2026-11",
-              "data_type": "license",
-              "quantity_mt": 9807.4,
-              "customs_value_usd": 11290598.9,
-              "unit_value_usd_mt": 1151.2
+              "data_type": "preliminary_census",
+              "quantity_mt": 9946.3,
+              "customs_value_usd": 10903321.0,
+              "unit_value_usd_mt": 1096.2
             },
             {
               "period": "2026-12",
-              "data_type": "license_partial_through_2026-12-14",
-              "quantity_mt": 6247.3,
-              "customs_value_usd": 6963306.4,
-              "unit_value_usd_mt": 1114.6
+              "data_type": "license_partial_through_2026-12-20",
+              "quantity_mt": 7319.3,
+              "customs_value_usd": 8223566.2,
+              "unit_value_usd_mt": 1123.5
             }
           ]
         }
