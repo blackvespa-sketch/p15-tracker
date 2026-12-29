@@ -85,6 +85,7 @@
     ports: [],
     mills: [],
     customers: [],
+    itemIndex: new Map(),
     activeStyle: "sea",
     projection: "mercator",
     region: "ALL",
@@ -158,12 +159,136 @@
     return null;
   }
 
+  function extractCoords(obj) {
+    if (!obj || typeof obj !== "object") return { lat: null, lng: null, hasCoords: false };
+    let lat = obj.lat != null && obj.lat !== "" ? Number(obj.lat) : null;
+    let lng = obj.lng != null && obj.lng !== "" ? Number(obj.lng) : null;
+    if ((lat === null || lng === null || isNaN(lat) || isNaN(lng)) && Array.isArray(obj.coordinates) && obj.coordinates.length >= 2) {
+      lng = Number(obj.coordinates[0]);
+      lat = Number(obj.coordinates[1]);
+    }
+    const ok = lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng) && isFinite(lat) && isFinite(lng);
+    return { lat: ok ? lat : null, lng: ok ? lng : null, hasCoords: ok };
+  }
+
+  function rebuildItemIndex() {
+    const idx = new Map();
+    state.ports.forEach(p => idx.set(`port:${p.port_id}`, p));
+    state.customers.forEach(c => idx.set(`customer:${c.id}`, c));
+    state.mills.forEach(m => idx.set(`mill:${m.id}`, m));
+    state.itemIndex = idx;
+  }
+
+  function syncDbEntities() {
+    const bench = state.benchRaw || {};
+    const benchMills = (Array.isArray(bench.mills_hidden_by_default) ? bench.mills_hidden_by_default : []).map((m, i) => {
+      const { lat, lng, hasCoords } = extractCoords(m);
+      return {
+        kind: "mill",
+        id: `MILL-BENCH-${i}-${m.port_id || "X"}`,
+        port_id: String(m.port_id || "").toUpperCase(),
+        name: m.name || "鋼廠",
+        country: m.country || "",
+        lng,
+        lat,
+        hasCoords,
+        process: m.process || "競爭鋼廠",
+        note: m.note || "",
+        search_text: [m.name, m.country, m.port_id, "mill", "鋼廠"].filter(Boolean).join(" ").toLowerCase()
+      };
+    });
+
+    const rawDbMills = typeof getB5SteelMills === "function"
+      ? getB5SteelMills()
+      : (Array.isArray(window.DB?.steelMills) ? window.DB.steelMills : []);
+    const dbMills = rawDbMills.map((m, i) => {
+      const { lat, lng, hasCoords } = extractCoords(m);
+      return {
+        kind: "mill",
+        id: `MILL-DB-${m.id || i}`,
+        port_id: String(m.port_id || "").toUpperCase(),
+        name: m.name || "鋼廠",
+        group: m.group || "",
+        country: m.country || "",
+        region: m.region || "",
+        lng,
+        lat,
+        hasCoords,
+        process: m.process || "",
+        capacity: m.capacity || "",
+        note: m.note || "",
+        search_text: [m.name, m.group, m.country, m.region, m.process, "mill", "鋼廠"].filter(Boolean).join(" ").toLowerCase()
+      };
+    });
+
+    const millSeen = new Set();
+    state.mills = [...benchMills, ...dbMills].filter(m => {
+      const k = String(m.name || "").trim().toLowerCase();
+      if (!k || millSeen.has(k)) return false;
+      millSeen.add(k);
+      return true;
+    });
+
+    // Match B-1 renderCustomers() schema exactly; keep customers WITHOUT coords in searchable index
+    const dbCustomers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
+    state.customers = dbCustomers.map((c, i) => {
+      const { lat, lng, hasCoords } = extractCoords(c);
+      const st = String(c.status || c.stage || c.type || "").toLowerCase();
+      const isDormant = /休眠|結案|dormant|closed|inactive|暫停|流失/.test(st);
+      const name = c.name || c.company || `客戶 ${i + 1}`;
+      const grades = Array.isArray(c.grades)
+        ? c.grades.join(" ")
+        : String(c.grades || c.products || c.annualDemand || "");
+      const contactsText = Array.isArray(c.contacts)
+        ? c.contacts.map(ct => [ct?.name, ct?.title, ct?.email].filter(Boolean).join(" ")).join(" ")
+        : "";
+      const logs = Array.isArray(c.interactions) ? c.interactions : [];
+      const latestLog = logs.length > 0 ? logs[0] : null;
+      const summary = c.latestSummary || (latestLog && latestLog.summary) || c.note || c.summary || "";
+      const visitDate = c.visitDate || (latestLog && latestLog.date) || "";
+      return {
+        kind: "customer",
+        id: `CUST-${c.id || i}`,
+        rawId: c.id || "",
+        b1Index: i,
+        name,
+        group: c.group || "",
+        shortName: c.shortName || "",
+        country: c.country || "",
+        region: c.region || "",
+        city: c.city || "",
+        type: c.type || "",
+        annualDemand: c.annualDemand || "",
+        port: c.port || c.dischargePort || "",
+        grades,
+        status: c.status || c.stage || (isDormant ? "休眠" : "進行中"),
+        is_dormant: isDormant,
+        visitDate,
+        note: summary,
+        lng,
+        lat,
+        hasCoords,
+        search_text: [
+          c.id, name, c.company, c.shortName, c.group,
+          Array.isArray(c.aliases) ? c.aliases.join(" ") : c.aliases,
+          c.country, c.region, c.city, c.port, c.dischargePort,
+          c.type, c.annualDemand, grades, c.status, c.stage,
+          summary, contactsText, "customer", "客戶"
+        ].filter(Boolean).join(" ").toLowerCase()
+      };
+    });
+
+    rebuildItemIndex();
+  }
+
   async function loadPortBenchAndAlerts() {
     let bench = { rules: { stale_days_threshold: BENCH_STALE_DAYS, dynamic_alert_stale_days: ALERT_STALE_DAYS }, ports: [], mills_hidden_by_default: [], watchlist_ports: [] };
     try {
-      const r = await fetch(`./data/freight_bench.json?v=20261229-b5`, { cache: "no-store" });
+      const r = await fetch(`./data/freight_bench.json?v=20261230-b5r3`, { cache: "no-store" });
       if (r.ok) bench = await r.json();
-    } catch (_) {}
+    } catch (err) {
+      console.error("[B-5 Map] 讀取 freight_bench.json 失敗:", err);
+    }
 
     let alerts = [];
     try {
@@ -172,7 +297,8 @@
         const j = await r2.json();
         alerts = Array.isArray(j?.alerts) ? j.alerts : (Array.isArray(j) ? j : []);
       }
-    } catch (_) {
+    } catch (err) {
+      console.error("[B-5 Map] 讀取 muse_port_alerts.json 失敗:", err);
       alerts = [];
     }
 
@@ -299,74 +425,7 @@
       .filter(Boolean);
 
     state.ports = [...basePorts, ...watchPorts];
-
-    const benchMills = (Array.isArray(bench.mills_hidden_by_default) ? bench.mills_hidden_by_default : []).map((m, i) => ({
-      kind: "mill",
-      id: `MILL-BENCH-${i}-${m.port_id || "X"}`,
-      port_id: String(m.port_id || "").toUpperCase(),
-      name: m.name || "鋼廠",
-      country: m.country || "",
-      lng: Number(m.coordinates?.[0] ?? 0),
-      lat: Number(m.coordinates?.[1] ?? 0),
-      process: m.process || "競爭鋼廠",
-      note: m.note || "",
-      search_text: [m.name, m.country, m.port_id, "mill", "鋼廠"].filter(Boolean).join(" ").toLowerCase()
-    }));
-
-    const dbMills = (typeof getB5SteelMills === "function" ? getB5SteelMills() : [])
-      .filter(m => m && m.lat != null && m.lng != null && !isNaN(Number(m.lat)) && !isNaN(Number(m.lng)))
-      .map((m, i) => ({
-        kind: "mill",
-        id: `MILL-DB-${m.id || i}`,
-        port_id: "",
-        name: m.name || "鋼廠",
-        group: m.group || "",
-        country: m.country || "",
-        region: m.region || "",
-        lng: Number(m.lng),
-        lat: Number(m.lat),
-        process: m.process || "",
-        capacity: m.capacity || "",
-        note: m.note || "",
-        search_text: [m.name, m.group, m.country, m.region, m.process, "mill", "鋼廠"].filter(Boolean).join(" ").toLowerCase()
-      }));
-
-    // Deduplicate mills by name
-    const millSeen = new Set();
-    state.mills = [...benchMills, ...dbMills].filter(m => {
-      const k = String(m.name || "").trim().toLowerCase();
-      if (!k || millSeen.has(k)) return false;
-      millSeen.add(k);
-      return true;
-    });
-
-    const dbCustomers = Array.isArray(window.DB?.customers) ? window.DB.customers : [];
-    state.customers = dbCustomers
-      .filter(c => c && c.lat != null && c.lng != null && !isNaN(Number(c.lat)) && !isNaN(Number(c.lng)))
-      .map((c, i) => {
-        const st = String(c.status || c.stage || "").toLowerCase();
-        const isDormant = /休眠|結案|dormant|closed|inactive|暫停|流失/.test(st);
-        const name = c.name || c.company || `客戶 ${i + 1}`;
-        const grades = Array.isArray(c.grades) ? c.grades.join(" ") : String(c.grades || c.products || "");
-        return {
-          kind: "customer",
-          id: `CUST-${c.id || i}`,
-          rawId: c.id || "",
-          name,
-          country: c.country || "",
-          region: c.region || "",
-          city: c.city || "",
-          port: c.port || c.dischargePort || "",
-          grades,
-          status: c.status || c.stage || (isDormant ? "休眠" : "進行中"),
-          is_dormant: isDormant,
-          note: c.note || c.summary || "",
-          lng: Number(c.lng),
-          lat: Number(c.lat),
-          search_text: [name, c.country, c.region, c.city, c.port, grades, c.status, "customer", "客戶"].filter(Boolean).join(" ").toLowerCase()
-        };
-      });
-
+    syncDbEntities();
     state.dataLoaded = true;
     return { ports: state.ports, alerts: state.alertsRaw };
   }
@@ -498,6 +557,7 @@
     }
 
     state.customers.forEach(c => {
+      if (!c.hasCoords) return;
       if (c.is_dormant && !state.layers.dormantCustomers) return;
       if (!c.is_dormant && !state.layers.activeCustomers) return;
       features.push({
@@ -516,6 +576,7 @@
 
     if (state.layers.mills) {
       state.mills.forEach(m => {
+        if (!m.hasCoords) return;
         features.push({
           type: "Feature",
           geometry: { type: "Point", coordinates: [m.lng, m.lat] },
@@ -535,6 +596,7 @@
 
   function findItemByUid(uid) {
     if (!uid) return null;
+    if (state.itemIndex.has(uid)) return state.itemIndex.get(uid);
     if (uid.startsWith("port:")) {
       const id = uid.slice(5);
       return state.ports.find(p => p.port_id === id) || null;
@@ -746,6 +808,7 @@
   }
 
   function refreshGeoJsonData() {
+    syncDbEntities();
     if (!state.map) return;
     const src = state.map.getSource("b5-points");
     if (src && typeof src.setData === "function") {
@@ -860,7 +923,9 @@
     const body = document.getElementById("b5DrawerBody");
     if (!drawer || !title || !body) return;
 
-    const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.lat},${item.lng}`)}`;
+    const gmapsUrl = item.hasCoords !== false && item.lat != null && item.lng != null
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.lat},${item.lng}`)}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.name || ""} ${item.country || ""}`)}`;
     let html = "";
 
     if (item.kind === "port") {
@@ -953,12 +1018,14 @@
     body.innerHTML = html;
 
     // Show drawer (desktop right slide, mobile bottom sheet)
+    drawer.classList.remove("hidden", "pointer-events-none", "translate-x-full", "md:translate-x-full", "translate-y-full", "md:translate-y-full");
+    drawer.classList.add("pointer-events-auto");
     if (state.isMobile()) {
-      drawer.classList.remove("translate-x-full", "translate-y-full");
+      drawer.classList.remove("translate-x-0", "md:translate-x-0");
       drawer.classList.add("translate-y-0");
     } else {
-      drawer.classList.remove("translate-x-full", "translate-y-full");
-      drawer.classList.add("translate-x-0");
+      drawer.classList.remove("translate-y-0");
+      drawer.classList.add("translate-x-0", "md:translate-x-0");
     }
 
     // Bind dynamic handlers
@@ -998,7 +1065,11 @@
       jumpWithReturn("policy", item.port_id);
     });
     body.querySelector("#b5ActionB1")?.addEventListener("click", () => {
-      jumpWithReturn("customers", item.name);
+      jumpWithReturn("customers", item.name, () => {
+        if (typeof window.openB1CustomerDrawer === "function" && typeof item.b1Index === "number") {
+          window.openB1CustomerDrawer(item.b1Index);
+        }
+      });
     });
     body.querySelector("#b5ActionB3")?.addEventListener("click", () => {
       jumpWithReturn("market", item.name);
@@ -1016,9 +1087,8 @@
     hideOverlapPicker();
     const drawer = document.getElementById("b5DetailDrawer");
     if (!drawer) return;
-    drawer.classList.remove("translate-x-0", "translate-y-0");
-    if (state.isMobile()) drawer.classList.add("translate-y-full");
-    else drawer.classList.add("translate-x-full");
+    drawer.classList.remove("translate-x-0", "md:translate-x-0", "translate-y-0", "pointer-events-auto");
+    drawer.classList.add("pointer-events-none", "translate-y-full", "md:translate-y-0", "md:translate-x-full");
   }
 
   function focusAndOpenItem(item) {
@@ -1035,7 +1105,7 @@
     syncLayerToggleButtons();
     refreshGeoJsonData();
 
-    if (state.map) {
+    if (state.map && item.hasCoords !== false && item.lat != null && item.lng != null) {
       const padding = state.isMobile()
         ? { top: 60, bottom: 220, left: 20, right: 20 }
         : { top: 80, bottom: 40, left: 40, right: 380 };
@@ -1120,13 +1190,14 @@
     input._b5Bound = true;
 
     const renderResults = (qRaw) => {
+      syncDbEntities();
       const q = String(qRaw || "").trim().toLowerCase();
       if (!q) {
         dd.classList.add("hidden");
         return;
       }
       const pHits = state.ports.filter(p => p.search_text.includes(q)).slice(0, 6);
-      const cHits = state.customers.filter(c => c.search_text.includes(q)).slice(0, 5);
+      const cHits = state.customers.filter(c => c.search_text.includes(q)).slice(0, 6);
       const mHits = state.mills.filter(m => m.search_text.includes(q)).slice(0, 5);
 
       const groupHtml = (label, arr, icon, uidFn, subFn) => {
@@ -1140,7 +1211,7 @@
 
       const content =
         groupHtml("港口（含觀察港）", pHits, "⚓", x => `port:${x.port_id}`, x => x.is_watchlist ? `${x.port_id}·觀察` : x.port_id) +
-        groupHtml("客戶", cHits, "🏢", x => `customer:${x.id}`, x => x.is_dormant ? "休眠" : x.country) +
+        groupHtml("客戶", cHits, "🏢", x => `customer:${x.id}`, x => !x.hasCoords ? "缺座標·開B-1" : (x.is_dormant ? "休眠" : x.country)) +
         groupHtml("鋼廠", mHits, "🏭", x => `mill:${x.id}`, x => x.country);
 
       dd.innerHTML = content || `<div class="p-3 text-xs text-slate-500 text-center">找不到符合「${safeEsc(qRaw)}」的港口／客戶／鋼廠</div>`;
@@ -1217,15 +1288,34 @@
     const hoverLayers = ["b5-ports", "b5-customers", "b5-mills"];
     map.on("mouseenter", "b5-clusters", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "b5-clusters", () => { map.getCanvas().style.cursor = ""; });
-    map.on("click", "b5-clusters", (e) => {
-      const f = e.features?.[0];
-      if (!f) return;
-      const cid = f.properties.cluster_id;
-      map.getSource("b5-points").getClusterExpansionZoom(cid, (err, zoom) => {
-        if (err) return;
-        map.easeTo({ center: f.geometry.coordinates, zoom: Math.min(10, zoom + 0.4), duration: 450 });
-      });
-    });
+
+    // MapLibre GL JS v5: getClusterExpansionZoom returns a Promise (callback removed!)
+    async function handleClusterClick(f, point) {
+      const cid = f?.properties?.cluster_id;
+      const src = map.getSource("b5-points");
+      if (!src || cid == null) return;
+      try {
+        const expZoom = await src.getClusterExpansionZoom(cid);
+        const curZoom = map.getZoom();
+        if (typeof expZoom === "number" && expZoom > curZoom + 0.3 && curZoom < 8.5) {
+          map.easeTo({ center: f.geometry.coordinates, zoom: Math.min(10, expZoom + 0.4), duration: 450 });
+          return;
+        }
+      } catch (err) {
+        console.error("[B-5 Map] getClusterExpansionZoom 失敗:", err);
+      }
+      // Fallback: coincident / high-zoom cluster -> open mini picker list
+      try {
+        const leaves = await src.getClusterLeaves(cid, 25, 0);
+        const items = (leaves || [])
+          .map(lf => findItemByUid(lf?.properties?.uid))
+          .filter(Boolean);
+        if (items.length === 1) focusAndOpenItem(items[0]);
+        else if (items.length > 1) showOverlapPicker(items, point);
+      } catch (err) {
+        console.error("[B-5 Map] getClusterLeaves 失敗:", err);
+      }
+    }
 
     hoverLayers.forEach(layerId => {
       map.on("mouseenter", layerId, (e) => {
@@ -1247,13 +1337,19 @@
       });
     });
 
+    // Single authoritative click handler to avoid same-tick close race condition
     map.on("click", (e) => {
-      const features = map.queryRenderedFeatures(e.point, { layers: ["b5-clusters", ...hoverLayers].filter(id => map.getLayer(id)) });
+      const interactiveLayers = ["b5-clusters", "b5-cluster-count", ...hoverLayers].filter(id => map.getLayer(id));
+      const features = map.queryRenderedFeatures(e.point, { layers: interactiveLayers });
       if (!features || features.length === 0) {
         closeDetailDrawer();
         return;
       }
-      if (features.some(f => f.layer.id === "b5-clusters")) return;
+      const clusterFeat = features.find(f => f.layer.id === "b5-clusters" || f.layer.id === "b5-cluster-count");
+      if (clusterFeat) {
+        handleClusterClick(clusterFeat, e.point);
+        return;
+      }
       const uniq = [];
       const seen = new Set();
       features.forEach(f => {
@@ -1363,6 +1459,7 @@
     init: initB5VectorMap,
     resize: resizeB5VectorMap,
     refresh: refreshGeoJsonData,
+    syncDb: () => { syncDbEntities(); refreshGeoJsonData(); },
     setStyle: setBasemapStyle,
     toggleProjection,
     focusRegion,
