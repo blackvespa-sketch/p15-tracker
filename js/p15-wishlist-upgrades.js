@@ -237,190 +237,452 @@
   };
 
   // =========================================================================
-  // 2. C-1「誰告誰 → 轉單機會速查矩陣」＆「30 秒老闆匯報卡」
+  // 2. C-1「誰告誰 → 轉單機會速查矩陣」＆「30 秒老闆匯報卡」（直接讀取公開 tradePolicies）
   // =========================================================================
-  const MATRIX_IMPORTERS = ["美國", "歐盟", "英國", "巴西", "台灣", "日本"];
-  const MATRIX_EXPORTERS = ["中國", "韓國", "日本", "越南", "印度", "台灣"];
+  const TP_IMPORTERS = ["美國", "歐盟", "英國", "巴西", "加拿大", "台灣", "日本"];
+  const TP_EXPORTERS = ["中國", "韓國", "日本", "越南", "印度", "台灣"];
+  window.__C1_TP_FILTER_MODE__ = "all"; // "all" | "remedy"
+  window.__C1_TP_SELECTED_CELL__ = null;
 
-  function normCountry(raw) {
-    const s = String(raw || "").trim();
-    if (/美國|US|USA/i.test(s)) return "美國";
-    if (/歐盟|EU|Europe/i.test(s)) return "歐盟";
-    if (/英國|UK|Britain/i.test(s)) return "英國";
-    if (/巴西|BR|Brazil/i.test(s)) return "巴西";
-    if (/台灣|TW|Taiwan/i.test(s)) return "台灣";
-    if (/日本|JP|Japan/i.test(s)) return "日本";
-    if (/中國|大陸|CN|China/i.test(s)) return "中國";
-    if (/韓國|KR|Korea/i.test(s)) return "韓國";
-    if (/越南|VN|Vietnam/i.test(s)) return "越南";
-    if (/印度|IN|India/i.test(s)) return "印度";
-    return s;
+  function getPublicTradePolicies() {
+    if (Array.isArray(window.DB?.tradePolicies) && window.DB.tradePolicies.length > 0) {
+      return window.DB.tradePolicies;
+    }
+    if (Array.isArray(window.__EMBEDDED_DB__?.tradePolicies)) {
+      return window.__EMBEDDED_DB__.tradePolicies;
+    }
+    return [];
   }
 
-  function buildBossCardText(item) {
-    const targets = (item.target_countries || []).join("、") || "相關進口來源";
-    const sigMap = { green: "🟢 綠燈（只告對手／轉單機會）", yellow: "🟡 黃燈（台灣也在調查／留意風險）", red: "🔴 紅燈（高關稅／配額吃緊）" };
-    const sigText = sigMap[item.taiwan_signal] || "⚪ 待確認";
-    const impact = item.taiwan_signal === "green"
-      ? `對手（${targets}）受阻，${item.importing_country}買家尋求替代料源，有利台灣 P15 FOB 溢價與搶轉單。`
-      : item.taiwan_signal === "red"
-        ? `台灣面臨高關稅或配額吃緊（${item.duty_rate || "依公告"}），直接壓縮對${item.importing_country}出貨毛利，須嚴控接單。`
-        : `台灣同步受調查或配額警戒，建議密切追蹤初判/終判與原產地熔鑄證明要求。`;
-    const action = item.taiwan_signal === "green"
-      ? `主動聯繫${item.importing_country}既有與潛在買家，強調台灣原產可追溯 MTC 與穩定交期，爭取試單。`
-      : item.taiwan_signal === "red"
-        ? `評估改走配額內規格、轉銷替代市場（如歐盟/英國/加拿大）並於報價單載明關稅買方自理。`
-        : `檢核涉案稅號與熔鑄地文件，同步備妥替代報價方案與客戶保持週頻溝通。`;
+  function extractPolicyDateTag(issue, detail) {
+    const s = `${issue || ""} ${detail || ""}`;
+    const m = s.match(/(202\d[\/\-\.]\d{1,2}(?:[\/\-\.]\d{1,2})?)/);
+    return m ? m[1] : "詳見條目內容";
+  }
+
+  function classifyPolicyImporters(marketStr) {
+    const m = String(marketStr || "");
+    const found = [];
+    if (/美國|\bUS\b|USA/i.test(m)) found.push("美國");
+    if (/歐盟|歐洲|\bEU\b|德國|\bDE\b/i.test(m)) found.push("歐盟");
+    if (/英國|\bUK\b/i.test(m)) found.push("英國");
+    if (/巴西|\bBR\b/i.test(m)) found.push("巴西");
+    if (/加拿大|\bCA\b/i.test(m)) found.push("加拿大");
+    if (/台灣|\bTW\b/i.test(m)) found.push("台灣");
+    if (/日本|\bJP\b/i.test(m)) found.push("日本");
+    return found.length > 0 ? Array.from(new Set(found)) : ["其他市場"];
+  }
+
+  function isCbamPolicy(tp) {
+    const blob = `${tp?.issue || ""} ${tp?.detail || ""}`;
+    const hasCbam = /CBAM|碳邊境|ETS/i.test(blob);
+    const hasRemedy = /反傾銷|AD|CVD|反補貼|防衛|TRQ|配額|232|MIP|終判|GECEX|2026\/2547/i.test(tp?.issue || "");
+    return hasCbam && !hasRemedy;
+  }
+
+  function detectMentionedExporters(tp) {
+    const blob = `${tp?.issue || ""} ${tp?.detail || ""}`;
+    const res = [];
+    if (/中國|大陸|\bCN\b|寶武|中貨/i.test(blob)) res.push("中國");
+    if (/韓國|\bKR\b|韓廠|POSCO/i.test(blob)) res.push("韓國");
+    if (/日本|\bJP\b|日廠|日系/i.test(blob)) res.push("日本");
+    if (/越南|\bVN\b|越廠/i.test(blob)) res.push("越南");
+    if (/印度|\bIN\b|印廠/i.test(blob)) res.push("印度");
+    if (/台灣|\bTW\b|台廠|中鋼/i.test(blob)) res.push("台灣");
+    return Array.from(new Set(res));
+  }
+
+  function classifyPolicySeverity(tp) {
+    const blob = `${tp?.issue || ""} ${tp?.detail || ""}`;
+    if (/終判|終裁|定案|生效|232|高關稅|MIP|砍\s*30%|無配額|50%\s*稅|超額|GECEX\s*988|2026\/2547|20\.7%/i.test(blob)) {
+      return "red";
+    }
+    if (/調查|立案|複查|警戒|觀察|門檻|溯源|聲明|Melt\s*&\s*Pour|CBAM|TRQ|配額|Q3|Q4|預估|待/i.test(blob)) {
+      return "yellow";
+    }
+    return "yellow";
+  }
+
+  function detectTaiwanRole(tp, mentionedExporters) {
+    const blob = `${tp?.issue || ""} ${tp?.detail || ""}`;
+    const twMentioned = mentionedExporters.includes("台灣");
+    if (/台灣.*(未涉|豁免|免稅|獨立|不受)/i.test(blob)) return "exempt";
+    if (twMentioned && /台灣.*(調查|課稅|反傾銷|終判|20\.7%|列管|被|涉案)/i.test(blob)) return "targeted";
+    if (twMentioned && /(調查|立案|複查)/i.test(tp?.issue || "")) return "watch";
+    if (!twMentioned && /反傾銷|AD|終判|終裁|GECEX|MIP/i.test(blob)) return "opportunity";
+    return twMentioned ? "watch" : "neutral";
+  }
+
+  function buildTpBossCardData(tp, idx, focusExp) {
+    const importers = classifyPolicyImporters(tp.market);
+    const exporters = detectMentionedExporters(tp);
+    const sev = classifyPolicySeverity(tp);
+    const twRole = detectTaiwanRole(tp, exporters);
+    const dateTag = extractPolicyDateTag(tp.issue, tp.detail);
+    const isUkCbam = /UK\s*CBAM|英國碳邊境|2026\/802/i.test(`${tp.issue || ""} ${tp.detail || ""}`);
+    const isEuCbam = !isUkCbam && /CBAM|碳邊境/i.test(`${tp.issue || ""} ${tp.detail || ""}`) && /歐盟|EU|2026\/2498/i.test(`${tp.market || ""} ${tp.detail || ""}`);
+    const cbamBadge = isUkCbam ? " [UK CBAM・獨立口徑]" : (isEuCbam ? " [EU CBAM・獨立口徑]" : "");
+    const targetText = exporters.length > 0 ? exporters.join("、") : "未點名特定出口國（全來源／規則面）";
+
+    let twSignal = "🟡 黃燈（需人工複核）";
+    let twAction = "請點閱原始條目核對稅號、配額剩餘與生效日，報價前建議加註關稅／配額由買方負擔。";
+    if (twRole === "opportunity") {
+      twSignal = "🟢 綠燈（對手受限，具潛在轉單空間）";
+      twAction = `對手（${exporters.filter(e => e !== "台灣").join("、") || "相關國"}）受限，可主動接洽 ${importers.join("／")} 買家爭取替代詢單，並確認台灣原產 MTC／配額。`;
+    } else if (twRole === "targeted") {
+      twSignal = "🔴 紅燈（台灣列入課稅／高風險）";
+      twAction = "嚴控毛利與接單條件，核實涉案稅號、課稅範圍與買方清關成本，評估改銷其他市場。";
+    } else if (twRole === "watch" && sev === "yellow") {
+      twSignal = "🟡 黃燈（台灣涉及觀察／調查警戒）";
+      twAction = "密切追蹤初判／終判與原產地證明要求，避免長約鎖死未明稅負風險。";
+    }
+
+    const detailShort = String(tp.detail || "").replace(/\s+/g, " ").trim().slice(0, 260);
+    const c1 = `市場：${tp.market || importers.join("/")}｜涉案／提及國：${targetText}｜規章：${tp.issue || "—"}${cbamBadge}`;
+    const c2 = `${twSignal}${focusExp && focusExp !== "台灣" ? `（檢視對象：${focusExp}）` : ""}`;
+    const c3 = twAction;
+    const c4 = `日期／生效參考：${dateTag}｜摘要：${detailShort}${String(tp.detail || "").length > 260 ? "…" : ""}`;
 
     return {
-      c1: `${item.importing_country} → ${targets}｜${item.product || "扁平材"}｜${item.stage || "進行中"}（${item.duty_rate || "稅率待定"}）`,
-      c2: sigText,
-      c3: impact,
-      c4: action,
-      plainText:
-        `【30 秒老闆匯報卡｜${item.importing_country} ${item.product || ""}】\n` +
-        `① 誰告誰與進度：${item.importing_country} → ${targets}｜${item.stage || "進行中"}（${item.duty_rate || "稅率待定"}）\n` +
-        `② 對台灣燈號：${sigText}\n` +
-        `③ P15 實質影響：${impact}\n` +
-        `④ 下一步對策：${action}`
+      title: `${tp.market || ""}｜${tp.issue || ""}${cbamBadge}`,
+      c1, c2, c3, c4, twRole,
+      plainText: [
+        `【30 秒老闆匯報卡｜${tp.market || ""}】`,
+        `① 誰告誰與現況進度：${c1}`,
+        `② 對台灣燈號與轉單機會：${c2}`,
+        `③ 建議行動／報價注意事項：${c3}`,
+        `④ 原始規章與查核日期：${c4}`
+      ].join("\n")
     };
   }
 
-  window.showC1BossCard = function (idx) {
-    const list = window.__P15_C1_MATRIX_CASES__ || [];
-    const item = list[idx];
-    const box = document.getElementById("c1BossCardBox");
-    if (!item || !box) return;
-    const card = buildBossCardText(item);
+  function ensureC1BossModal() {
+    let modal = document.getElementById("c1TpBossCardModal");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = "c1TpBossCardModal";
+    modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[2200] hidden items-center justify-center p-4";
+    modal.innerHTML = `
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+          <div class="text-sm font-extrabold">📑 30 秒老闆匯報卡（固定 4 格精簡摘要）</div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window.copyC1BossCard()" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">📋 一鍵複製純文字</button>
+            <button type="button" onclick="window.closeC1BossModal()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">✕ 關閉</button>
+          </div>
+        </div>
+        <div id="c1TpBossCardModalBody" class="p-4 space-y-3 text-xs overflow-y-auto"></div>
+      </div>`;
+    modal.addEventListener("click", (e) => { if (e.target === modal) window.closeC1BossModal(); });
+    if (!window.__C1_BOSS_ESC_BOUND__) {
+      window.__C1_BOSS_ESC_BOUND__ = true;
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const m = document.getElementById("c1TpBossCardModal");
+          if (m && !m.classList.contains("hidden")) {
+            window.closeC1BossModal();
+          }
+        }
+      });
+    }
+    document.body.appendChild(modal);
+    return modal;
+  }
+
+  window.closeC1BossModal = function () {
+    const m = document.getElementById("c1TpBossCardModal");
+    if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+  };
+
+  function copyWithFallback(text, label) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(() => {
+        toast(`✅ 已複製${label || ""}`);
+      }).catch(() => {
+        execCopyFallback(text, label);
+      });
+    } else {
+      execCopyFallback(text, label);
+    }
+  }
+
+  function execCopyFallback(text, label) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (ok) toast(`✅ 已複製${label || ""}`);
+      else toast("⚠️ 瀏覽器阻擋複製，請手動選取內容");
+    } catch (_) {
+      toast("⚠️ 瀏覽器不支援自動複製，請手動選取內容");
+    }
+  }
+
+  window.onC1BossSignalChange = function (val) {
+    const box = document.getElementById("c1BossSigBox");
+    if (!box) return;
+    const clsMap = {
+      red: "bg-rose-50 border-rose-300 text-rose-950",
+      yellow: "bg-amber-50 border-amber-300 text-amber-950",
+      green: "bg-emerald-50 border-emerald-300 text-emerald-950",
+      gray: "bg-slate-100 border-slate-300 text-slate-800"
+    };
+    box.className = `p-3 rounded-xl border space-y-1.5 ${clsMap[val] || clsMap.yellow}`;
+  };
+
+  window.showC1TpBossCard = function (tpIdx, focusExp) {
+    const list = getPublicTradePolicies();
+    const tp = list[tpIdx];
+    if (!tp) return;
+    const card = buildTpBossCardData(tp, tpIdx, focusExp || "");
+    const autoVal = card.twRole === "opportunity" ? "green" : (card.twRole === "targeted" ? "red" : (card.twRole === "neutral" ? "gray" : "yellow"));
+    window.__P15_LAST_BOSS_CARD_META__ = {
+      market: tp.market || "",
+      c1: card.c1,
+      c4: card.c4,
+      focusExp: focusExp || "",
+      autoVal
+    };
     window.__P15_LAST_BOSS_CARD_TEXT__ = card.plainText;
 
-    const sigBg = item.taiwan_signal === "green"
+    const modal = ensureC1BossModal();
+    const body = modal.querySelector("#c1TpBossCardModalBody");
+    const sigBg = autoVal === "green"
       ? "bg-emerald-50 border-emerald-300 text-emerald-950"
-      : item.taiwan_signal === "red"
-        ? "bg-rose-50 border-rose-300 text-rose-950"
-        : "bg-amber-50 border-amber-300 text-amber-950";
+      : (autoVal === "red" ? "bg-rose-50 border-rose-300 text-rose-950" : (autoVal === "gray" ? "bg-slate-100 border-slate-300 text-slate-800" : "bg-amber-50 border-amber-300 text-amber-950"));
 
-    box.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
-        <div class="font-extrabold text-slate-900">⚡ 30 秒老闆匯報卡（固定 4 格）</div>
-        <button type="button" onclick="window.copyC1BossCard()" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white font-bold text-[11px]">📋 一鍵複製純文字</button>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mt-2.5 text-xs">
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="text-[11px] font-extrabold text-slate-500 mb-1">① 誰告誰與進度</div>
+    body.innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="text-[11px] font-extrabold text-slate-500">① 誰告誰與現況進度</div>
           <div class="font-bold text-slate-900 leading-relaxed">${esc(card.c1)}</div>
+          <div class="text-[10px] text-slate-500 leading-relaxed pt-1 border-t border-slate-200/70">${esc(card.c4)}</div>
         </div>
-        <div class="p-3 rounded-xl border ${sigBg}">
-          <div class="text-[11px] font-extrabold opacity-80 mb-1">② 對台灣燈號</div>
-          <div class="font-extrabold leading-relaxed">${esc(card.c2)}</div>
+        <div id="c1BossSigBox" class="p-3 rounded-xl border ${sigBg} space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold opacity-80">② 對台灣燈號（自動初判，可手動切換）</span>
+          </div>
+          <select id="c1BossSigSelect" onchange="window.onC1BossSignalChange(this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold bg-white text-slate-900">
+            <option value="red" ${autoVal === "red" ? "selected" : ""}>🔴 紅燈（台灣列入課稅／高風險）</option>
+            <option value="yellow" ${autoVal === "yellow" ? "selected" : ""}>🟡 黃燈（觀察／調查警戒／需人工複核）</option>
+            <option value="green" ${autoVal === "green" ? "selected" : ""}>🟢 綠燈（對手受限，具潛在轉單空間）</option>
+            <option value="gray" ${autoVal === "gray" ? "selected" : ""}>⚪ 灰燈（規則面／無直接對比紀錄）</option>
+          </select>
+          <div class="text-[10px] opacity-80">檢視對象：${esc(focusExp || "台灣")}</div>
         </div>
-        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
-          <div class="text-[11px] font-extrabold text-blue-800 mb-1">③ P15 實質影響</div>
-          <div class="text-slate-800 leading-relaxed">${esc(card.c3)}</div>
+        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+          <div class="text-[11px] font-extrabold text-blue-900">③ 對 P15 實質影響與轉單／風險量體</div>
+          <div id="c1BossImpactPub" class="text-[11px] text-slate-800 leading-relaxed">${esc(card.c4)}</div>
+          <label class="block space-y-0.5 pt-1">
+            <span class="text-[10px] font-bold text-blue-900">內部估算量體／備註（僅本次複製用、不寫入公開 DB）</span>
+            <input id="c1BossVolumeInput" type="text" placeholder="例：潛在影響約 XXX MT／報價提醒（不儲存）" class="w-full border border-blue-300 rounded-lg px-2.5 py-1 text-[11px] bg-white" />
+          </label>
         </div>
-        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
-          <div class="text-[11px] font-extrabold text-indigo-800 mb-1">④ 下一步對策</div>
-          <div class="text-slate-800 leading-relaxed">${esc(card.c4)}</div>
+        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+          <div class="text-[11px] font-extrabold text-indigo-900">④ 下一步建議對策（可微調）</div>
+          <textarea id="c1BossActionInput" rows="4" class="w-full border border-indigo-300 rounded-lg p-2 text-[11px] bg-white text-slate-800 leading-relaxed">${esc(card.c3)}</textarea>
         </div>
       </div>
+      <div class="text-[10px] text-slate-500">※ 依現有公開 tradePolicies 條目關鍵字自動歸納；燈號手動切換與臨時量體備註僅供本次複製，不會寫入公開 data/db.json。按 Esc 或點遮罩空白處可關閉。</div>
     `;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
   };
 
   window.copyC1BossCard = function () {
-    if (!window.__P15_LAST_BOSS_CARD_TEXT__) {
+    const meta = window.__P15_LAST_BOSS_CARD_META__;
+    if (!meta) {
       toast("請先點選任一案件產生匯報卡");
       return;
     }
-    copyPlainText(window.__P15_LAST_BOSS_CARD_TEXT__, " 30 秒老闆匯報卡");
+    const sigSel = document.getElementById("c1BossSigSelect");
+    const sigText = sigSel ? (sigSel.options[sigSel.selectedIndex]?.text || "") : "";
+    const volText = (document.getElementById("c1BossVolumeInput")?.value || "").trim();
+    const actText = (document.getElementById("c1BossActionInput")?.value || meta.c3 || "").trim();
+    const pubImpact = (document.getElementById("c1BossImpactPub")?.textContent || meta.c4 || "").trim();
+    const today = new Date().toISOString().slice(0, 10);
+
+    const plainText = [
+      `【30 秒老闆匯報卡｜${meta.market}】`,
+      `① 誰告誰與現況進度：${meta.c1}`,
+      `② 對台灣燈號：${sigText}${meta.focusExp ? `（檢視對象：${meta.focusExp}）` : ""}`,
+      `③ 對 P15 實質影響與量體：${pubImpact}${volText ? `｜臨時估算備註：${volText}` : ""}`,
+      `④ 下一步建議對策：${actText}`,
+      `（匯報產出日期：${today}｜依公開 tradePolicies 歸納，對外報價前請人工覆核原始規章）`
+    ].join("\n");
+
+    copyWithFallback(plainText, " 30 秒老闆匯報卡");
   };
 
-  async function renderC1OpportunityMatrix() {
+  window.setC1TpFilterMode = function (mode) {
+    window.__C1_TP_FILTER_MODE__ = mode === "remedy" ? "remedy" : "all";
+    window.__C1_TP_SELECTED_CELL__ = null;
+    renderC1OpportunityMatrix();
+  };
+
+  window.selectC1TpCell = function (imp, exp) {
+    window.__C1_TP_SELECTED_CELL__ = { imp, exp };
+    renderC1OpportunityMatrix();
+  };
+
+  function isBlanketOrOriginRule(tp) {
+    const blob = `${tp?.issue || ""} ${tp?.detail || ""}`;
+    return /Section\s*232|\b232\b|US\s*Melt\s*&\s*Pour|Melt\s*&\s*Pour|所有來源|全球|所有國家/i.test(blob);
+  }
+
+  function renderC1OpportunityMatrix() {
     const mount = document.getElementById("c1OpportunityMatrixMount");
     if (!mount) return;
-    const daily = await loadMuseDailyCached();
-    const remedies = Array.isArray(daily.trade_remedies) ? daily.trade_remedies : [];
-    window.__P15_C1_MATRIX_CASES__ = remedies;
+    const allPolicies = getPublicTradePolicies();
+    const filterMode = window.__C1_TP_FILTER_MODE__ || "all";
+    const indexed = allPolicies
+      .map((tp, idx) => ({ tp, idx, isCbam: isCbamPolicy(tp), isBlanket: isBlanketOrOriginRule(tp), importers: classifyPolicyImporters(tp.market), exporters: detectMentionedExporters(tp), sev: classifyPolicySeverity(tp) }))
+      .filter(entry => filterMode === "all" || !entry.isCbam);
 
-    // 建立 進口國 x 競爭國 映射
+    const hasOther = indexed.some(e => e.importers.includes("其他市場"));
+    const rowMarkets = hasOther ? [...TP_IMPORTERS, "其他市場"] : TP_IMPORTERS;
+
     const cellMap = {};
-    remedies.forEach((r, idx) => {
-      const imp = normCountry(r.importing_country);
-      const targets = (r.target_countries || []).map(normCountry);
-      targets.forEach(exp => {
-        const key = `${imp}||${exp}`;
-        if (!cellMap[key]) cellMap[key] = [];
-        cellMap[key].push({ r, idx });
+    indexed.forEach(entry => {
+      entry.importers.forEach(imp => {
+        const targets = entry.exporters.length > 0 ? entry.exporters : ["台灣"];
+        targets.forEach(exp => {
+          const key = `${imp}||${exp}`;
+          if (!cellMap[key]) cellMap[key] = [];
+          cellMap[key].push(entry);
+        });
       });
     });
 
-    const rowsHtml = MATRIX_IMPORTERS.map(imp => {
-      const tds = MATRIX_EXPORTERS.map(exp => {
+    const marketHasRivalRestricted = (imp) => {
+      return indexed.some(e => e.importers.includes(imp) && e.exporters.some(x => x !== "台灣"));
+    };
+
+    const sel = window.__C1_TP_SELECTED_CELL__;
+    const rowsHtml = rowMarkets.map(imp => {
+      const rivalHit = marketHasRivalRestricted(imp);
+      const isAggRow = imp === "其他市場";
+      const tds = TP_EXPORTERS.map(exp => {
         if (imp === exp) return `<td class="py-2 px-2 text-center text-slate-300 bg-slate-50">—</td>`;
         const hits = cellMap[`${imp}||${exp}`] || [];
-        if (!hits.length) return `<td class="py-2 px-2 text-center text-slate-300">·</td>`;
-        // 優先顯示最嚴重或最有轉單機會燈號
-        const pick = hits.find(h => h.r.taiwan_signal === "red")
-          || hits.find(h => h.r.taiwan_signal === "yellow")
-          || hits[0];
-        const sig = pick.r.taiwan_signal;
-        const badge = sig === "green"
-          ? { icon: "🟢", cls: "bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border-emerald-300", lbl: "轉單" }
-          : sig === "red"
-            ? { icon: "🔴", cls: "bg-rose-100 hover:bg-rose-200 text-rose-950 border-rose-300", lbl: "高壓" }
-            : { icon: "🟡", cls: "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300", lbl: "留意" };
+        const isSel = sel && sel.imp === imp && sel.exp === exp;
+        const ringCls = isSel ? "ring-2 ring-blue-700 ring-offset-1" : "";
+
+        // 台灣欄：排除「其他市場」聚合列與全面性措施／原產地門檻（232、Melt & Pour、所有來源等），避免誤亮綠燈
+        if (exp === "台灣" && rivalHit) {
+          const twTargeted = hits.some(h => detectTaiwanRole(h.tp, h.exporters) === "targeted");
+          const twWatch = hits.some(h => detectTaiwanRole(h.tp, h.exporters) === "watch");
+          const oppHits = indexed.filter(e => e.importers.includes(imp));
+          const hasBlanket = oppHits.some(h => h.isBlanket);
+          const anyRed = oppHits.some(h => h.sev === "red");
+
+          if (twTargeted) {
+            return `<td class="py-1.5 px-1.5 text-center"><button type="button" onclick="window.selectC1TpCell('${esc(imp)}','台灣')" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold bg-rose-100 hover:bg-rose-200 text-rose-950 border-rose-300 ${ringCls}">🔴 列入(${hits.length})</button></td>`;
+          }
+          if (twWatch) {
+            return `<td class="py-1.5 px-1.5 text-center"><button type="button" onclick="window.selectC1TpCell('${esc(imp)}','台灣')" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300 ${ringCls}">🟡 觀望(${hits.length})</button></td>`;
+          }
+          cellMap[`${imp}||台灣`] = oppHits;
+          if (isAggRow) {
+            return `<td class="py-1.5 px-1.5 text-center"><button type="button" onclick="window.selectC1TpCell('${esc(imp)}','台灣')" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300 ${ringCls}" title="混合多個不同進口國，需逐國核對">🟡 需逐國核對(${oppHits.length})</button></td>`;
+          }
+          if (hasBlanket) {
+            const bCls = anyRed
+              ? "bg-rose-100 hover:bg-rose-200 text-rose-950 border-rose-300"
+              : "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300";
+            const bLbl = anyRed ? "🔴 高壓" : "🟡 觀察";
+            return `<td class="py-1.5 px-1.5 text-center"><button type="button" onclick="window.selectC1TpCell('${esc(imp)}','台灣')" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold ${bCls} ${ringCls}" title="含全面性措施／原產地門檻（如 232 或 Melt & Pour），不自動標記為綠燈空位">${bLbl}(${oppHits.length})</button></td>`;
+          }
+          return `<td class="py-1.5 px-1.5 text-center"><button type="button" onclick="window.selectC1TpCell('${esc(imp)}','台灣')" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border-emerald-300 ${ringCls}" title="相對對手可能具轉單空間，報價前請人工覆核">🟢 空位(${oppHits.length})</button></td>`;
+        }
+
+        if (!hits.length) return `<td class="py-2 px-2 text-center text-slate-300">—</td>`;
+        const worst = hits.some(h => h.sev === "red") ? "red" : "yellow";
+        const badge = worst === "red"
+          ? { icon: "🔴", cls: "bg-rose-100 hover:bg-rose-200 text-rose-950 border-rose-300", lbl: "高壓" }
+          : { icon: "🟡", cls: "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300", lbl: "觀察" };
+        const tip = exp !== "台灣" ? "相對台灣可能具轉單空間，報價前請人工覆核" : "點擊核對原始條目";
         return `<td class="py-1.5 px-1.5 text-center">
-          <button type="button" onclick="window.showC1BossCard(${pick.idx})" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold transition ${badge.cls}" title="${esc(pick.r.product || "")}｜${esc(pick.r.stage || "")}">
-            ${badge.icon} ${badge.lbl}${hits.length > 1 ? `(${hits.length})` : ""}
+          <button type="button" onclick="window.selectC1TpCell('${esc(imp)}','${esc(exp)}')" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold transition ${badge.cls} ${ringCls}" title="${tip}">
+            ${badge.icon} ${badge.lbl}(${hits.length})
           </button>
         </td>`;
       }).join("");
       return `<tr class="border-b border-slate-100 hover:bg-slate-50/70">
-        <td class="py-2 px-2.5 font-extrabold text-slate-900 whitespace-nowrap bg-slate-50/60">${esc(imp)}</td>
+        <td class="sticky left-0 z-10 py-2 px-2.5 font-extrabold text-slate-900 whitespace-nowrap bg-slate-50 border-r border-slate-200">${esc(imp)}</td>
         ${tds}
       </tr>`;
     }).join("");
 
-    const casePills = remedies.slice(0, 12).map((r, idx) => {
-      const icon = r.taiwan_signal === "green" ? "🟢" : (r.taiwan_signal === "red" ? "🔴" : "🟡");
-      return `<button type="button" onclick="window.showC1BossCard(${idx})" class="px-2.5 py-1 rounded-full border border-slate-300 bg-white hover:bg-blue-50 hover:border-blue-400 text-[11px] font-bold text-slate-800 transition">
-        ${icon} ${esc(r.importing_country)}｜${esc(r.product || "")}（${esc(r.stage || "")}）
-      </button>`;
-    }).join("");
+    const selectedEntries = (sel && cellMap[`${sel.imp}||${sel.exp}`]) || [];
+    const detailHtml = sel ? `
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-blue-200 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-extrabold text-blue-950">📋 匹配條目明細：${esc(sel.imp)} × ${esc(sel.exp)}（共 ${selectedEntries.length} 筆）</div>
+          <button type="button" onclick="window.__C1_TP_SELECTED_CELL__=null; window.renderC1OpportunityMatrix && window.renderC1OpportunityMatrix();" class="text-[11px] font-bold text-slate-600 hover:underline">清除選取 ✕</button>
+        </div>
+        <div class="space-y-2">
+          ${selectedEntries.map(en => {
+            const dTag = extractPolicyDateTag(en.tp.issue, en.tp.detail);
+            return `
+              <div class="p-3 rounded-lg bg-white border border-slate-200 flex flex-wrap items-start justify-between gap-2 text-xs">
+                <div class="space-y-1 flex-1 min-w-[220px]">
+                  <div class="font-extrabold text-slate-900">${esc(en.tp.market)}｜${esc(en.tp.issue)}</div>
+                  <div class="text-[11px] text-slate-600 leading-relaxed">${esc(String(en.tp.detail || "").slice(0, 220))}${String(en.tp.detail || "").length > 220 ? "…" : ""}</div>
+                  <div class="text-[10px] text-slate-400 font-mono">日期參考：${esc(dTag)}</div>
+                </div>
+                <button type="button" onclick="window.showC1TpBossCard(${en.idx}, '${esc(sel.exp)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-bold whitespace-nowrap shrink-0">📑 產出 30 秒老闆匯報卡</button>
+              </div>`;
+          }).join("")}
+        </div>
+      </div>` : `
+      <div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-[11px] text-slate-500 text-center">
+        👆 點擊上方任一有色格子，即時展開匹配的公開 <code>tradePolicies</code> 條目並產出「30 秒老闆匯報卡」。
+      </div>`;
 
     mount.innerHTML = `
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-indigo-200 space-y-4">
-        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2.5">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-indigo-200 space-y-3.5">
+        <div class="flex flex-wrap justify-between items-start gap-2 border-b border-slate-100 pb-2.5">
           <div>
-            <h3 class="text-sm font-extrabold text-slate-900">🚦 誰告誰 → 轉單機會速查矩陣（進口國 × 競爭國）</h3>
-            <p class="text-[11px] text-slate-500 mt-0.5">🟢 綠＝只告對手具轉單機會｜🟡 黃＝台灣也在調查中｜🔴 紅＝已確定高關稅或配額吃緊（點選任一格產出 30 秒老闆匯報卡）</p>
+            <h3 class="text-sm font-extrabold text-slate-900">🧭 誰告誰 → 轉單機會速查矩陣（公開 tradePolicies）</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">依現有公開貿易政策（<b>${allPolicies.length}</b> 筆，目前篩選顯示 <b>${indexed.length}</b> 筆）關鍵字自動歸納，對內匯報或對外報價前請點擊格子核對原始條目。</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-200">案件數：${remedies.length}</span>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <button type="button" onclick="window.setC1TpFilterMode('all')" class="px-2.5 py-1 rounded-full font-bold border ${filterMode === "all" ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-700 border-slate-300"}">全部法規</button>
+            <button type="button" onclick="window.setC1TpFilterMode('remedy')" class="px-2.5 py-1 rounded-full font-bold border ${filterMode === "remedy" ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-700 border-slate-300"}">僅看貿易救濟（AD/CVD/防衛/TRQ）</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-600">
+          <span>🔴 高關稅／終判／配額吃緊</span>
+          <span>🟡 調查／警戒／觀察／碳邊境</span>
+          <span>🟢 對手受限・台灣潛在空位（須覆核）</span>
+          <span>— 資料庫無對應紀錄</span>
         </div>
 
         <div class="overflow-x-auto rounded-xl border border-slate-200">
-          <table class="min-w-[560px] w-full border-collapse text-xs">
+          <table class="min-w-[600px] w-full border-collapse text-xs">
             <thead>
               <tr class="bg-slate-900 text-white text-[11px]">
-                <th class="py-2 px-2.5 text-left">進口國 \\ 競爭國</th>
-                ${MATRIX_EXPORTERS.map(e => `<th class="py-2 px-2 text-center">${esc(e)}</th>`).join("")}
+                <th class="sticky left-0 z-10 bg-slate-900 py-2 px-2.5 text-left border-r border-slate-700">進口市場 \\ 出口國</th>
+                ${TP_EXPORTERS.map(e => `<th class="py-2 px-2 text-center">${esc(e)}</th>`).join("")}
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
           </table>
         </div>
 
-        <div class="space-y-1.5">
-          <div class="text-[11px] font-bold text-slate-600">快速點選案件產生匯報卡：</div>
-          <div class="flex flex-wrap gap-1.5">${casePills || `<span class="text-[11px] text-slate-400">目前無最新貿易救濟案件資料</span>`}</div>
-        </div>
-
-        <div id="c1BossCardBox" class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">
-          👆 請點選上方矩陣任一色塊或案件膠囊，即時產出固定 4 格「30 秒老闆匯報卡」。
-        </div>
+        ${detailHtml}
       </div>
     `;
-    if (remedies.length > 0) window.showC1BossCard(0);
   }
+  window.renderC1OpportunityMatrix = renderC1OpportunityMatrix;
 
   // =========================================================================
   // 3. A-3 Win/Loss 復盤回寫 B-1
