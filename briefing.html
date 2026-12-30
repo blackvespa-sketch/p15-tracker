@@ -2,24 +2,28 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>P15 鋼市互動早報 | Telegram Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="./js/p15-shared-config.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f4f6f9;
       --card: #ffffff;
+      --navy: #0b192c;
+      --navy-2: #16325b;
       --ink: #0f172a;
-      --muted: #475569;
-      --line: #e2e8f0;
+      --muted: #64748b;
+      --line: #eef2f6;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.05);
       --primary: #0f172a;
       --accent: #0284c7;
-      --tw-bg: #e0f2fe;
+      --cyan: #38bdf8;
+      --tw-bg: #f0f9ff;
       --tw-border: #38bdf8;
-      --ok: #059669;
-      --warn: #d97706;
-      --bad: #dc2626;
+      --ok: #047857;
+      --warn: #b45309;
+      --bad: #b91c1c;
     }
     * { box-sizing: border-box; }
     body {
@@ -27,111 +31,334 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding-bottom: 84px;
+      padding-bottom: 92px;
       font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
     }
     .topbar {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      background: rgba(11, 25, 44, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #fff;
-      padding: 14px 16px 12px;
+      padding: 10px 16px;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .topbar-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #7dd3fc; font-weight: 700; }
-    .title { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .topbar-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 760px; margin: 0 auto; }
+    .brand { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); font-weight: 700; }
+    .title { font-size: 15px; font-weight: 700; margin-top: 1px; letter-spacing: -.01em; }
     .date-pill {
-      background: rgba(255,255,255,.14);
-      border: 1px solid rgba(255,255,255,.25);
-      border-radius: 10px;
-      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 5px 11px;
       text-align: right;
-      font-size: 12px;
+      font-size: 11px;
       line-height: 1.25;
       white-space: nowrap;
+      color: #e2e8f0;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 16px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(11, 25, 44, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+    .hero-kicker {
+      font-size: 10.5px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin: 4px 0 6px;
+      line-height: 1.25;
+    }
+    .hero-sub {
+      font-size: 12px;
+      color: rgba(226, 232, 240, 0.85);
+      line-height: 1.45;
+      margin-bottom: 12px;
     }
     .container { max-width: 760px; margin: 0 auto; padding: 12px; }
     .card {
       background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
       margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--shadow-card);
     }
-    .card h2 { font-size: 15px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+    .card h2 {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: .01em;
+      color: var(--ink);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
     .opp-banner {
-      background: linear-gradient(135deg, #fff1f2 0%, #fffbeb 100%);
-      border: 1px solid #fecaca;
-      border-left: 5px solid #dc2626;
+      background: var(--card);
+      border: none;
+      border-left: 3px solid #d97706;
     }
     .opp-item {
-      padding: 8px 10px;
-      background: rgba(255,255,255,.85);
-      border: 1px solid #fed7aa;
-      border-radius: 10px;
+      position: relative;
+      padding: 10px 12px 10px 22px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
       font-size: 12.5px;
-      margin-top: 7px;
-      line-height: 1.45;
+      margin-top: 8px;
+      line-height: 1.5;
+      color: #1e293b;
     }
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .opp-item::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 16px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #d97706;
+    }
+    .opp-item:first-child::before { background: #dc2626; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .kpi {
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px;
-      background: #f8fafc;
+      border-radius: 14px;
+      padding: 14px 12px 12px;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
     }
-    .kpi-name { font-size: 11.5px; font-weight: 700; color: #334155; }
-    .kpi-val { font-size: 22px; font-weight: 800; margin: 4px 0 2px; }
-    .kpi-sub { font-size: 11px; color: var(--muted); line-height: 1.3; }
+    .kpi-name { font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
+    .kpi-val {
+      font-size: clamp(20px, 5.5vw, 24px);
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      margin: 8px 0 4px;
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+    .kpi-stale-bar {
+      margin: -2px 0 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #b45309;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .toolbar-details {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 0;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .toolbar-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f8fafc;
+      user-select: none;
+    }
+    .toolbar-summary::-webkit-details-marker { display: none; }
+    .toolbar-summary-meta { font-size: 11px; color: var(--cyan); font-weight: 700; white-space: nowrap; }
+    .toolbar-body {
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      font-size: 13px;
+      background: rgba(11, 25, 44, 0.35);
+    }
+    @media (min-width: 520px) { .toolbar-body { grid-template-columns: repeat(2, 1fr); } }
+    .toolbar-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      min-width: 0;
+    }
+    #archiveToolbar select {
+      font-size: 16px;
+      min-height: 44px;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    .archive-status-badge {
+      font-size: 11px;
+      color: rgba(226, 232, 240, 0.85);
+      grid-column: 1 / -1;
+    }
+    .delta-card { padding: 14px 16px; border-left: 3px solid var(--accent); }
+    .delta-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .delta-head h2 { margin: 0; font-size: 13.5px; }
+    .delta-meta { font-size: 11.5px; color: var(--muted); }
+    .delta-body { margin-top: 8px; font-size: 12.5px; line-height: 1.55; color: #334155; }
+    .quota-topbar {
+      margin: 6px 0 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #1e293b;
+    }
+    .quota-topbar.is-critical { background: #fef2f2; border-color: #fecaca; }
+    .quota-topbar.is-stale { background: #fffbeb; border-color: #fde68a; }
+    .quota-topbar.is-fresh { background: #ecfdf5; border-color: #a7f3d0; }
+    .quota-stale-note {
+      margin-top: 5px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      color: #b45309;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+    .opp-more { margin-top: 8px; }
+    .opp-more summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 12px;
+      text-align: center;
+      user-select: none;
+      transition: background .15s ease;
+    }
+    .opp-more summary:hover { background: #eef2f6; }
+    .opp-more summary::-webkit-details-marker { display: none; }
+    .table-scroll-wrap {
+      position: relative;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .table-scroll-wrap.can-scroll-right::after {
+      content: "";
+      position: sticky;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      float: right;
+      width: 18px;
+      margin-left: -18px;
+      pointer-events: none;
+      background: linear-gradient(to left, rgba(255,255,255,0.92), rgba(255,255,255,0));
+    }
+    .table-scroll-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    @media (min-width: 600px) { .table-scroll-hint { display: none; } }
+    .col-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .col-date { white-space: nowrap; font-size: 11.5px; color: var(--muted); }
+    .col-desktop-only { display: none; }
+    @media (min-width: 600px) { .col-desktop-only { display: table-cell; } }
+    .cell-product-mobile { display: block; font-size: 11.5px; color: #334155; font-weight: 600; margin-top: 2px; }
+    @media (min-width: 600px) { .cell-product-mobile { display: none; } }
+    .price-expand-wrap { margin-top: 10px; text-align: center; }
     .pill {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 10.5px;
       font-weight: 700;
+      letter-spacing: .01em;
     }
-    .pill-red { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-    .pill-yellow { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
-    .pill-green { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-    .pill-blue { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
-    .pill-gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .pill-red { background: #fef2f2; color: #b91c1c; border: none; }
+    .pill-yellow { background: #fffbeb; color: #b45309; border: none; }
+    .pill-green { background: #ecfdf5; color: #047857; border: none; }
+    .pill-blue { background: #eff6ff; color: #1d4ed8; border: none; }
+    .pill-gray { background: #f1f5f9; color: #475569; border: none; }
     .action-item {
       border: 1px solid var(--line);
-      border-left: 5px solid var(--accent);
-      border-radius: 11px;
-      padding: 10px 12px;
+      border-left: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 13px;
       margin-bottom: 8px;
       background: #fff;
     }
     .action-item.high { border-left-color: #dc2626; }
-    .action-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 4px; }
-    .action-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
-    .action-desc { font-size: 12.5px; color: #475569; line-height: 1.45; }
+    .action-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 5px; }
+    .action-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .action-desc { font-size: 12.5px; color: #475569; line-height: 1.5; }
     .radar-item {
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 11px;
+      border-radius: 12px;
+      padding: 10px 12px;
       margin-bottom: 8px;
       background: #f8fafc;
       font-size: 12.5px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
-    .radar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; font-weight: 700; }
-    .price-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .price-table th, .price-table td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; }
-    .price-table th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .radar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; font-weight: 700; color: var(--ink); }
+    .price-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .price-table th, .price-table td { border-bottom: 1px solid #eef2f6; padding: 10px 6px; text-align: left; vertical-align: top; }
+    .price-table th { background: transparent; font-weight: 600; color: var(--muted); font-size: 11px; letter-spacing: .03em; border-bottom: 1px solid #e2e8f0; }
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .field { min-width: 0; }
     .field label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     .field input, .field select {
       width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      box-sizing: border-box;
       padding: 9px 10px;
       border-radius: 10px;
       border: 1px solid #cbd5e1;
-      font-size: 14px;
+      font-size: 16px;
       background: #fff;
     }
     .result-box {
@@ -149,29 +376,34 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: #fff;
-      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
       z-index: 30;
-      padding-bottom: env(safe-area-inset-bottom);
-      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
     }
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 10px 4px;
+      border-radius: 12px;
+      padding: 8px 4px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       color: #64748b;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
+      transition: background .15s ease, color .15s ease;
     }
     .tab-btn .ico { font-size: 17px; }
-    .tab-btn.active { color: #1e3a8a; background: #eff6ff; }
+    .tab-btn.active { color: #0284c7; background: #eff6ff; font-weight: 700; }
     .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .sub-btn {
       border: 1px solid #cbd5e1;
@@ -214,7 +446,14 @@
       color: #fff;
     }
     .btn-ghost { background: #e2e8f0; color: #1e293b; }
-    .muted-note { font-size: 11px; color: #64748b; line-height: 1.45; }
+    .btn:focus-visible, .tab-btn:focus-visible, .sub-btn:focus-visible, .toolbar-summary:focus-visible, .opp-more summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .btn:active, .tab-btn:active, .sub-btn:active {
+      transform: scale(0.97);
+    }
+    .muted-note { font-size: 11.5px; color: #64748b; line-height: 1.45; }
     .hidden { display: none !important; }
     .toast {
       position: fixed;
@@ -236,8 +475,8 @@
   <header class="topbar">
     <div class="topbar-row">
       <div>
-        <div class="brand">P15 Public Daily Briefing • Mini App</div>
-        <div class="title">📊 鋼市互動早報（公開免密版）</div>
+        <div class="brand">P15 Market Intelligence</div>
+        <div class="title">鋼市互動早報</div>
       </div>
       <div class="date-pill" id="headerDate">載入中...</div>
     </div>
@@ -246,39 +485,54 @@
   <main class="container">
     <!-- Tab 1: 今日快報 -->
     <section id="tab-brief">
-      <!-- 歷史日報回看與跨日 Delta 工具列（僅顯示於今日快報分頁） -->
-      <div id="archiveToolbar" class="card" style="padding:12px 14px; display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12px;">
-        <label style="font-weight:700; color:#0f172a; display:inline-flex; align-items:center; gap:6px;">
-          📅 檢視日期
-          <select id="viewDateSelect" onchange="onArchiveDateChange()" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:8px; font-weight:700; background:#fff;">
-            <option value="__LATEST__">最新日報</option>
-          </select>
-        </label>
-        <label style="font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:6px;">
-          對照基準日
-          <select id="baseDateSelect" onchange="onArchiveDateChange()" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:8px; background:#fff;">
-            <option value="__NONE__">不對照</option>
-          </select>
-        </label>
-        <span id="archiveStatusBadge" style="font-size:11px; color:#64748b; margin-left:auto;"></span>
+      <!-- 深海軍藍 Hero 結論頭卡 -->
+      <div class="hero-card">
+        <div class="hero-kicker">Executive Daily Brief · Public Edition</div>
+        <div class="hero-title">全球扁平材市況與貿易雷達</div>
+        <div class="hero-sub">整合公開報價基準、EU Cat.2 配額狀態與主要市場行動訊號，不含任何客戶報價或付費原文。</div>
+        <details id="archiveToolbar" class="toolbar-details">
+          <summary class="toolbar-summary">
+            <span id="archiveSummaryLabel">📅 載入中… · 對照：—</span>
+            <span class="toolbar-summary-meta">切換日期 ▾</span>
+          </summary>
+          <div class="toolbar-body">
+            <label class="toolbar-label">
+              檢視日期
+              <select id="viewDateSelect" onchange="onArchiveDateChange()">
+                <option value="__LATEST__">最新日報</option>
+              </select>
+            </label>
+            <label class="toolbar-label">
+              對照基準日
+              <select id="baseDateSelect" onchange="onArchiveDateChange()">
+                <option value="__NONE__">不對照</option>
+              </select>
+            </label>
+            <span id="archiveStatusBadge" class="archive-status-badge"></span>
+          </div>
+        </details>
       </div>
 
+      <!-- EU Cat.2 過期警示細條（獨立於 KPI 卡片外，維持 2×2 等高） -->
+      <div id="kpiStaleBar" class="kpi-stale-bar hidden"></div>
+
       <!-- 跨日異動摘要（Delta，只列有異動或新增項目） -->
-      <div id="deltaSummaryCard" class="card hidden" style="padding:12px 14px; border-left:4px solid #2563eb;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h2 style="margin:0; font-size:14px;">📊 跨日異動摘要（Delta）</h2>
-          <span id="deltaMetaLabel" style="font-size:11px; color:#64748b;"></span>
+      <div id="deltaSummaryCard" class="card delta-card hidden">
+        <div class="delta-head">
+          <h2>跨日異動摘要（Delta）</h2>
+          <span id="deltaMetaLabel" class="delta-meta"></span>
         </div>
-        <div id="deltaSummaryBody" style="margin-top:8px; font-size:12px;"></div>
-      </div>
-      <div class="card opp-banner">
-        <h2>🚨 轉單與銷售機會專區</h2>
-        <div id="oppZone">載入倒數與轉單訊號...</div>
+        <div id="deltaSummaryBody" class="delta-body"></div>
       </div>
 
       <div class="card">
-        <h2>📡 核心領先指標</h2>
+        <h2>核心領先指標</h2>
         <div class="kpi-grid" id="kpiGrid"></div>
+      </div>
+
+      <div class="card opp-banner">
+        <h2>轉單與銷售機會重點</h2>
+        <div id="oppZone">載入倒數與轉單訊號...</div>
       </div>
 
       <div class="card">
@@ -298,14 +552,22 @@
 
       <div class="card">
         <h2>💵 公開市場參考價（已濾除雜訊）</h2>
-        <div style="overflow-x:auto;">
+        <div class="table-scroll-hint">← 左右滑動檢視完整欄位 →</div>
+        <div id="priceScrollWrap" class="table-scroll-wrap can-scroll-right">
           <table class="price-table">
             <thead>
-              <tr><th>區域</th><th>品項</th><th>價格</th><th>變動 / FOB 壓力</th><th>日期</th></tr>
+              <tr>
+                <th>區域／品項</th>
+                <th class="col-desktop-only">品項</th>
+                <th class="col-num">價格</th>
+                <th class="col-num">變動 / FOB</th>
+                <th class="col-date">日期</th>
+              </tr>
             </thead>
             <tbody id="priceBody"></tbody>
           </table>
         </div>
+        <div id="priceExpandWrap" class="price-expand-wrap"></div>
         <div class="muted-note" style="margin-top:8px;">
           本頁僅呈現公開行情與通用稅務試算，不含任何客戶報價單、底價或付費原文。
         </div>
@@ -339,7 +601,7 @@
 
       <div class="card">
         <h2>🇪🇺 歐盟 20.7% AD + CBAM 落地試算（通用）</h2>
-        <div id="euQuotaTopBar" style="margin:6px 0 12px;padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-size:12px;line-height:1.5;color:#1e293b;"></div>
+        <div id="euQuotaTopBar" class="quota-topbar"></div>
         <div class="form-grid">
           <div class="field">
             <label>假設 FOB 報價（USD/MT）</label>
@@ -500,7 +762,12 @@
         `<b>📜 2026/10/01 Melt &amp; Pour MTC 查驗：</b>${mtcText} · 報價預先備齊可追溯熔鑄產地證明。`,
         `<b>🌿 2027/02/01 CBAM 憑證開賣：</b>倒數 <b>${dCbamSale}</b> 天 ｜ <b>2027/09/30 首次申報：</b>倒數 <b>${dCbamDecl}</b> 天。`
       ];
-      document.getElementById("oppZone").innerHTML = items.map(x => `<div class="opp-item">${x}</div>`).join("");
+      const topHtml = items.slice(0, 2).map(x => `<div class="opp-item">${x}</div>`).join("");
+      const rest = items.slice(2);
+      const restHtml = rest.length > 0
+        ? `<details class="opp-more"><summary>展開其餘 ${rest.length} 則 ▾</summary>${rest.map(x => `<div class="opp-item">${x}</div>`).join("")}</details>`
+        : "";
+      document.getElementById("oppZone").innerHTML = topHtml + restHtml;
     }
 
     function getEuTaricMeta(inds) {
@@ -562,27 +829,25 @@
       const box = document.getElementById("euQuotaTopBar");
       if (!box) return;
       const m = getEuTaricMeta(inds);
+      box.className = "quota-topbar";
       if (!m.eu || m.remainMtText === null) {
-        box.style.background = "#f8fafc";
-        box.style.borderColor = "#cbd5e1";
         box.innerHTML = `<b>🇪🇺 ${esc(m.scopeLabel)}</b>｜<span style="color:#b45309;font-weight:700;">⚠️ 配額資料暫時無法讀取</span>（來源：data/muse_indicators.json eu_taric_cat2；未改用舊值）`;
         return;
       }
       const critBadge = m.effectiveCritical
-        ? `<span style="padding:1px 6px;border-radius:999px;background:#fee2e2;color:#991b1b;font-weight:700;">🔴 Critical</span>`
+        ? `<span class="pill pill-red">🔴 Critical</span>`
         : "";
       const staleHtml = m.staleWarn
-        ? `<div style="margin-top:4px;padding:4px 8px;border-radius:6px;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-weight:700;">⚠️ ${esc(m.staleWarn)}</div>`
+        ? `<div class="quota-stale-note">⚠️ ${esc(m.staleWarn)}</div>`
         : "";
-      box.style.background = m.effectiveCritical ? "#fef2f2" : (m.ageDays !== null && m.ageDays > 7 ? "#fffbeb" : "#f0fdf4");
-      box.style.borderColor = m.effectiveCritical ? "#fca5a5" : (m.ageDays !== null && m.ageDays > 7 ? "#fcd34d" : "#86efac");
+      box.classList.add(m.effectiveCritical ? "is-critical" : (m.ageDays !== null && m.ageDays > 7 ? "is-stale" : "is-fresh"));
       box.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;">
           <b>🇪🇺 ${esc(m.scopeLabel)}</b>
           <span>剩餘：<b>${esc(m.remainMtText)} MT (${esc(m.remainPctText || "—")})</b> ${critBadge}</span>
           <span>${esc(m.rolloverText)}</span>
           <span style="font-family:monospace;">as_of ${esc(m.asOf || "—")}</span>
-          <span style="padding:1px 6px;border-radius:999px;background:${m.lampBg};color:${m.lampColor};font-weight:700;">${m.lampIcon} ${esc(m.lampText)}</span>
+          <span class="pill" style="background:${m.lampBg};color:${m.lampColor};">${m.lampIcon} ${esc(m.lampText)}</span>
         </div>
         ${staleHtml}
       `;
@@ -621,10 +886,20 @@
           name: `🇪🇺 ${esc(euMeta.scopeLabel)}`,
           val: euMeta.remainPctText || "—",
           sub: euMeta.staleWarn
-            ? `⚠️ ${esc(euMeta.staleWarn)} · as_of ${esc(euMeta.asOf || "—")}`
+            ? `<span class="pill pill-yellow">🟡 逾 7 天</span> · as_of ${esc(euMeta.asOf || "—")}`
             : `剩 ${euMeta.remainMtText || "—"} MT · ${euMeta.lampIcon} as_of ${esc(euMeta.asOf || "—")}`
         }
       ];
+      const staleBar = document.getElementById("kpiStaleBar");
+      if (staleBar) {
+        if (euMeta.staleWarn) {
+          staleBar.textContent = `⚠️ ${euMeta.staleWarn}`;
+          staleBar.classList.remove("hidden");
+        } else {
+          staleBar.textContent = "";
+          staleBar.classList.add("hidden");
+        }
+      }
       document.getElementById("kpiGrid").innerHTML = cards.map(c =>
         `<div class="kpi"><div class="kpi-name">${c.name}</div><div class="kpi-val">${c.val}</div><div class="kpi-sub">${c.sub}</div></div>`
       ).join("");
@@ -670,13 +945,23 @@
       ).join("") || "<div class='muted-note'>暫無競廠動態</div>";
     }
 
+    let __SHOW_ALL_PRICES__ = false;
+    let __LAST_DAILY_FOR_PRICES__ = null;
+
+    function toggleAllPrices() {
+      __SHOW_ALL_PRICES__ = !__SHOW_ALL_PRICES__;
+      if (__LAST_DAILY_FOR_PRICES__) renderPrices(__LAST_DAILY_FOR_PRICES__);
+    }
+
     function renderPrices(daily) {
+      __LAST_DAILY_FOR_PRICES__ = daily;
       const prices = (daily.steel_prices || []).filter(p => {
         if (p.price == null && p.price_min == null) return false;
         const txt = `${p.product || ""} ${p.region || ""} ${p.note || ""}`;
         return !NOISE_RE.test(txt);
       });
-      document.getElementById("priceBody").innerHTML = prices.slice(0, 14).map(p => {
+      const shown = __SHOW_ALL_PRICES__ ? prices : prices.slice(0, 14);
+      document.getElementById("priceBody").innerHTML = shown.map(p => {
         const val = p.price != null ? `${p.currency || ""} ${p.price}` : `${p.currency || ""} ${p.price_min}–${p.price_max}`;
         let chg = "→ 持平";
         let fobDir = "FOB 中性";
@@ -689,13 +974,37 @@
           fobDir = "🔴 FOB 承壓";
         }
         return `<tr>
-          <td>${flagOf(p.region)} ${esc(p.region)}</td>
-          <td>${esc(p.product)}</td>
-          <td><b>${esc(val)}</b><div class="muted-note">${esc(p.unit || "")} ${esc(p.basis || "")}</div></td>
-          <td>${chg}<div class="muted-note">${fobDir}</div></td>
-          <td class="muted-note">${esc(p.as_of || "")}</td>
+          <td>
+            <div>${flagOf(p.region)} ${esc(p.region)}</div>
+            <span class="cell-product-mobile">${esc(p.product)}</span>
+          </td>
+          <td class="col-desktop-only">${esc(p.product)}</td>
+          <td class="col-num"><b>${esc(val)}</b><div class="muted-note">${esc(p.unit || "")} ${esc(p.basis || "")}</div></td>
+          <td class="col-num">${chg}<div class="muted-note">${fobDir}</div></td>
+          <td class="col-date">${esc(p.as_of || "")}</td>
         </tr>`;
       }).join("");
+      const expWrap = document.getElementById("priceExpandWrap");
+      if (expWrap) {
+        if (prices.length > 14) {
+          expWrap.innerHTML = `<button type="button" class="btn btn-ghost" onclick="toggleAllPrices()">${__SHOW_ALL_PRICES__ ? "收合至前 14 筆 ▲" : `展開全部報價（共 ${prices.length} 筆） ▾`}</button>`;
+        } else {
+          expWrap.innerHTML = "";
+        }
+      }
+      const wrap = document.getElementById("priceScrollWrap");
+      if (wrap) {
+        const updateFade = () => {
+          const canRight = wrap.scrollWidth - wrap.clientWidth - wrap.scrollLeft > 4;
+          wrap.classList.toggle("can-scroll-right", canRight);
+        };
+        if (!wrap.dataset.fadeBound) {
+          wrap.dataset.fadeBound = "1";
+          wrap.addEventListener("scroll", updateFade, { passive: true });
+          window.addEventListener("resize", updateFade, { passive: true });
+        }
+        setTimeout(updateFade, 50);
+      }
     }
 
     function calcUs() {
@@ -997,6 +1306,10 @@
 
       const daily = curr.daily || {};
       const inds = curr.inds || {};
+      const displayDate = daily.date || (viewVal === "__LATEST__" ? "最新日報" : viewVal);
+      const baseDisp = baseVal === "__NONE__" ? "不對照" : baseVal;
+      const archSum = document.getElementById("archiveSummaryLabel");
+      if (archSum) archSum.textContent = `📅 ${displayDate} · 對照：${baseDisp}`;
       document.getElementById("headerDate").innerHTML = `<b>${esc(daily.date || (viewVal === "__LATEST__" ? "—" : viewVal))}</b><br/>資料至 ${esc(daily.data_through || "—")}`;
       renderOpps(daily);
       renderKpis(inds);
