@@ -1,11 +1,12 @@
 {
   "schemaVersion": "1.0",
-  "updatedAt": "2026-12-30T23:50:35.460162+00:00",
+  "updatedAt": "2026-12-30T23:56:37.512550+00:00",
   "dates": [
     {
       "date": "2026-12-31",
       "files": [
-        "muse_daily"
+        "muse_daily",
+        "daily_news"
       ],
       "summary": {
         "dataThrough": "2026-12-30",
