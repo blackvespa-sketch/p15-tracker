@@ -533,7 +533,7 @@
 
   function isBlanketOrOriginRule(tp) {
     const blob = `${tp?.issue || ""} ${tp?.detail || ""}`;
-    return /Section\s*232|\b232\b|US\s*Melt\s*&\s*Pour|Melt\s*&\s*Pour|所有來源|全球|所有國家/i.test(blob);
+    return /section\s*232|\b232\s*(?:關稅|國安|tariff|steel)|US\s*Melt\s*&\s*Pour|Melt\s*&\s*Pour|所有來源|全球|所有國家/i.test(blob);
   }
 
   function renderC1OpportunityMatrix() {
