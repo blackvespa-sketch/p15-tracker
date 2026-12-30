@@ -422,9 +422,9 @@
       "coordinates": [31.021, -29.858],
       "severity": "critical",
       "tags": ["congestion", "regulatory"],
-      "as_of": "2026-12-29",
-      "alert_banner": "嚴重塞港未解：8 月系統切換延誤約 20 天，12 月初遇資安事件宣告不可抗力",
-      "notes": "12/7 回報僅恢復約 70%；連動南非防衛稅與反傾銷調查。"
+      "as_of": "2026-12-30",
+      "alert_banner": "Transnet 已解除資安不可抗力；外錨地仍有船舶排隊等候",
+      "notes": "港況口徑對齊 muse_port_alerts.json（Transnet 已解除 12 月初資安不可抗力，外錨地排隊緩解中）；連動南非防衛稅與反傾銷調查。"
     },
     {
       "port_id": "ZACPT",
@@ -464,6 +464,32 @@
       "as_of": "2026-12-29",
       "alert_banner": "設施成熟，7–9 月留意颱風季",
       "notes": "Ulsan 具 Ro-Ro 鋼材專區。"
+    },
+    {
+      "port_id": "GTPRQ",
+      "name": "Puerto Quetzal",
+      "region": "中美洲",
+      "country": "瓜地馬拉",
+      "role": "port",
+      "coordinates": [-90.8, 13.9167],
+      "severity": "watch",
+      "tags": ["congestion", "regulatory"],
+      "as_of": "2026-12-30",
+      "alert_banner": "2026/12/31 12:00–2027/01/01 23:59 瓜國重車管制（Acuerdo Ministerial 1338-2026，往港指定通道可通行，1/2 恢復）；各平台擁塞統計分歧，訂艙前須複核",
+      "notes": "Yilport Quetzal 多用途碼頭（岸線 810 m、水深／吃水 13 m、5 台移動式起重機）；2026/10 壓港由逾 50 艘降至 6 艘；12 月下旬 Portcast 等候約 0.15 天／停留 2.8 天、GoComet 約 5 天、ShipsGo 12/29 標示高擁塞；留意非陸籍散裝船、排除 LSD 與出口報關費。"
+    },
+    {
+      "port_id": "EGALY",
+      "name": "Alexandria",
+      "region": "北非",
+      "country": "埃及",
+      "role": "port",
+      "coordinates": [29.8761, 31.1933],
+      "severity": "watch",
+      "tags": ["congestion"],
+      "as_of": "2026-12-30",
+      "alert_banner": "多用途商港常態等候約 1 天內，旺季／紅海繞道期留意泊位排隊與閘門擁塞",
+      "notes": "UN/LOCODE EGALY；與鄰近姐妹港 El Dekheila（EGEDK，約 7 km）常協同處理鋼材與件雜貨；一般鋼材預估裝卸基準約 3.5 天，訂艙前須複核即時港況；僅作公開基準參考，排除 LSD 與出口報關費。"
     }
   ],
   "mills_hidden_by_default": [

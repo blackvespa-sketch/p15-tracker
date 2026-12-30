@@ -1,8 +1,10 @@
 /*!
- * P15 單一智慧收件夾「萬能投遞箱」獨立模組 (V6.53-A updated)
- * - Gemini 模型統一為 gemini-3.8-flash（備援 gemini-3.5-flash-lite），3.x/lite 不帶採樣參數
- * - 完整保留兩階段暫存預覽、交易式回滾、Canvas 紅框標註／馬賽克遮罩、擷取螢幕、單筆重試、警示欄
- * - 新增「公開基準 / 本機私有」雙軌標籤、defaultTarget 預設歸戶、底部折疊手動貼上 JSON 備用區
+ * P15 單一智慧收件夾「萬能投遞箱」獨立模組 (V6.54 - 20261230-night1)
+ * - 修復全螢幕拖曳遮罩卡死：capture 階段 drop/dragend、Esc/blur/visibilitychange/點擊空白/逾時自動收合、子模組上傳區防誤觸發
+ * - 分階段動態進度條＋經過秒數計時器（讀取 15% → AI 解析中並顯示耗時 → 備援模型提示 → 100% 綠卡／失敗紅條）
+ * - 補強 as_of（YYYY-MM-DD）擷取（支援 YYYYMMDD 檔名推測並標註來源）與卡片內 <input type="date"> 補填
+ * - 解析失敗／無有效內容時防誤寫入（停用確認寫入鈕或二次確認）
+ * - 寫入完成摘要卡＋「前往對應分頁查看」快捷按鈕（保留復原快照）
  */
 (function () {
   "use strict";
@@ -10,6 +12,29 @@
   const SMART_INBOX_MODAL_ID = "smartInboxModal";
   const DROP_OVERLAY_ID = "smartInboxDropOverlay";
   const ANNOTATOR_MODAL_ID = "smartInboxAnnotatorModal";
+
+  const TAB_TO_VIEW = {
+    "B-1": "customers",
+    "B-2": "orders",
+    "B-3": "market",
+    "B-4": "trackers",
+    "B-5": "map",
+    "C-1": "policy",
+    "C-2": "policy"
+  };
+
+  const SUBMODULE_DROPZONE_SELECTORS = [
+    "#pdfDropZone",
+    "#b2ExcelDropZone",
+    "#c1ExcelDropZone",
+    "#batchExcelDropZone",
+    "#a3-smart-rfq-dropzone",
+    "#bizCardDropZone",
+    "#reportJsonDropZone",
+    "#omniRouterInput",
+    "#smartInboxModal",
+    "[data-dropzone]"
+  ].join(",");
 
   const TARGET_OPTIONS = [
     { id: "B3_STEEL_PDF", label: "B-3 鋼市日報 (FM / SBB PDF)", tabs: ["B-3"], lsKeys: ["p15_db_draft", "p15_market_prices_extra", "p15_market_summaries_extra", "p15_price_history_extra"], defaultScope: "public_benchmark" },
@@ -75,8 +100,10 @@
   const state = {
     items: [],
     undoSnapshot: null,
+    lastCommitSummary: null,
     isCommitting: false,
     dragDepth: 0,
+    dragWatchdogTimer: null,
     defaultTarget: null,
     annotator: {
       itemId: null,
@@ -88,6 +115,8 @@
       baseImage: null
     }
   };
+
+  const itemTimers = new Map();
 
   function esc(str) {
     if (typeof window.escapeHtml === "function") return window.escapeHtml(str);
@@ -126,9 +155,43 @@
     return Array.from(new Set(unmatched));
   }
 
+  function normalizeDateStr(y, m, d) {
+    const yr = Number(y), mo = Number(m), da = Number(d);
+    if (yr < 2000 || yr > 2099 || mo < 1 || mo > 12 || da < 1 || da > 31) return "";
+    return `${String(yr).padStart(4, "0")}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}`;
+  }
+
   function extractAsOfDateFromText(text) {
-    const m = String(text || "").match(/\b(202\d[-/.]\d{1,2}[-/.]\d{1,2})\b/);
-    return m ? m[1].replace(/[/.]/g, "-") : "";
+    const s = String(text || "");
+    const mSep = s.match(/\b(202\d)[-/.](\d{1,2})[-/.](\d{1,2})\b/);
+    if (mSep) {
+      const d = normalizeDateStr(mSep[1], mSep[2], mSep[3]);
+      if (d) return d;
+    }
+    const mCompact = s.match(/(?:^|[^0-9])(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:$|[^0-9])/);
+    if (mCompact) {
+      const d = normalizeDateStr(mCompact[1], mCompact[2], mCompact[3]);
+      if (d) return d;
+    }
+    const monthMap = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+    const mEn = s.match(/(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(202\d)/i);
+    if (mEn) {
+      const d = normalizeDateStr(mEn[3], monthMap[mEn[2].slice(0, 3).toLowerCase()], mEn[1]);
+      if (d) return d;
+    }
+    return "";
+  }
+
+  function resolveAsOfWithFallback(item, aiData, fileName, snippetText) {
+    const aiDate = extractAsOfDateFromText(aiData?.as_of || aiData?.asOf || "");
+    if (aiDate) return { asOf: aiDate, asOfSource: "ai" };
+    const fnDate = extractAsOfDateFromText(fileName || "");
+    if (fnDate) return { asOf: fnDate, asOfSource: "filename" };
+    const sumDate = extractAsOfDateFromText(aiData?.summary || "");
+    if (sumDate) return { asOf: sumDate, asOfSource: "text" };
+    const snipDate = extractAsOfDateFromText(snippetText || "");
+    if (snipDate) return { asOf: snipDate, asOfSource: "text" };
+    return { asOf: "", asOfSource: "" };
   }
 
   function fmtSize(bytes) {
@@ -137,6 +200,76 @@
     if (n < 1024) return `${n} B`;
     if (n < 1048576) return `${(n / 1024).toFixed(1)} KB`;
     return `${(n / 1048576).toFixed(2)} MB`;
+  }
+
+  function translateHttpErrorZh(err) {
+    const status = Number(err?.status || 0) || Number((String(err?.message || "").match(/\b(400|401|403|404|429|500|502|503|504)\b/) || [])[1] || 0);
+    if (status === 503) return "AI 暫時塞車，非金鑰失效，稍後再試（503）";
+    if (status === 429) return "呼叫太頻繁或額度已滿，請稍候再試（429）";
+    if (status === 401 || status === 403) return `金鑰無效或權限不足，請檢查 Key（${status}）`;
+    if (status === 404) return "找不到指定模型（404）";
+    if (status === 400) return "請求或檔案格式有誤（400）";
+    if (status === 500) return "Google 伺服器暫時異常（500）";
+    if (status === 504 || err?.name === "AbortError") return "等待 AI 回覆逾時（504）";
+    return err?.message || String(err || "未知錯誤");
+  }
+
+  function clearItemTimer(itemId) {
+    const t = itemTimers.get(itemId);
+    if (t) {
+      clearInterval(t);
+      itemTimers.delete(itemId);
+    }
+  }
+
+  function updateItemProgressDom(item) {
+    const bar = document.getElementById(`si-prog-bar-${item.id}`);
+    const lbl = document.getElementById(`si-prog-lbl-${item.id}`);
+    const pctEl = document.getElementById(`si-prog-pct-${item.id}`);
+    if (!item.progress) return;
+    const pct = Math.max(0, Math.min(100, Math.round(item.progress.pct || 0)));
+    const elapsed = item.progress.startedAt ? Math.max(0, Math.floor((Date.now() - item.progress.startedAt) / 1000)) : (item.progress.elapsedSec || 0);
+    item.progress.elapsedSec = elapsed;
+    if (bar) {
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full rounded-full transition-all duration-300 ${
+        item.progress.state === "error"
+          ? "bg-rose-600"
+          : (item.progress.state === "done" ? "bg-emerald-600" : "bg-blue-600")
+      }`;
+    }
+    if (lbl) {
+      const base = item.progress.stageText || "";
+      lbl.textContent = item.progress.state === "active" ? `${base}（已耗時 ${elapsed}s）` : base;
+    }
+    if (pctEl) pctEl.textContent = `${pct}%`;
+  }
+
+  function setItemProgress(item, pct, stageText, progressState = "active") {
+    const prev = item.progress || {};
+    item.progress = {
+      pct,
+      stageText,
+      state: progressState,
+      startedAt: prev.startedAt || Date.now(),
+      elapsedSec: prev.elapsedSec || 0
+    };
+    updateItemProgressDom(item);
+  }
+
+  function startItemTimer(item) {
+    clearItemTimer(item.id);
+    if (!item.progress) {
+      item.progress = { pct: 15, stageText: "讀取檔案中…", state: "active", startedAt: Date.now(), elapsedSec: 0 };
+    }
+    const timer = setInterval(() => {
+      if (item.status !== "analyzing") {
+        clearItemTimer(item.id);
+        return;
+      }
+      updateItemProgressDom(item);
+    }, 1000);
+    itemTimers.set(item.id, timer);
   }
 
   function takeSnapshot(lsKeys) {
@@ -178,16 +311,20 @@
     if (!Array.isArray(parsed) && parsed.crOrders && (parsed.customers || parsed.competitors || parsed.tariffMatrix)) {
       const cnt = `客戶 ${Array.isArray(parsed.customers) ? parsed.customers.length : 0}／CR接單 ${Array.isArray(parsed.crOrders) ? parsed.crOrders.length : 0}／關稅矩陣 ${Array.isArray(parsed.tariffMatrix) ? parsed.tariffMatrix.length : 0}`;
       const warnings = ["此為主資料庫備份格式，建議確認版本與日期後再決定是否匯入。"];
-      if (!parsed.lastUpdated) warnings.push("缺少 lastUpdated / as_of 基準日期。");
-      return { detectedType: "JSON_MASTER_DB", countSummary: cnt, warnings, dataScope: "private_local", extracted: { parsed, sourceLabel } };
+      const asOf = extractAsOfDateFromText(parsed.lastUpdated || parsed.as_of || "");
+      if (!asOf) warnings.push("未偵測到報告日期（as_of），請手動確認後寫入。");
+      return { detectedType: "JSON_MASTER_DB", countSummary: cnt, warnings, asOf, asOfSource: asOf ? "ai" : "", dataScope: "private_local", extracted: { parsed, sourceLabel, asOf } };
     }
     const reportKeys = ["macroPolicy", "steelDynamics", "marketPrices", "customers", "tradeBarriers", "tradePolicies", "competitors", "summary", "items"];
     const hasReportKey = Array.isArray(parsed) ? parsed.length > 0 : reportKeys.some(k => Object.prototype.hasOwnProperty.call(parsed, k));
     if (hasReportKey) {
       const warnings = [];
-      if (!Array.isArray(parsed) && !parsed.date && !parsed.as_of && !parsed.assessmentDate) warnings.push("缺少 as_of / date 評估日期，寫入時請留意時效性。");
+      const asOf = !Array.isArray(parsed) ? extractAsOfDateFromText(parsed.as_of || parsed.date || parsed.assessmentDate || "") : "";
+      const fnDate = !asOf ? extractAsOfDateFromText(sourceLabel || "") : "";
+      const finalAsOf = asOf || fnDate;
+      if (!finalAsOf) warnings.push("未偵測到報告日期（as_of），請手動確認後寫入。");
       const countText = Array.isArray(parsed) ? `陣列共 ${parsed.length} 筆` : Object.keys(parsed).slice(0, 6).join("、");
-      return { detectedType: "JSON_REPORT_PACK", countSummary: `欄位／筆數：${countText}`, warnings, dataScope: state.defaultTarget === "B1_C2_VISIT" ? "private_local" : "public_benchmark", extracted: { parsed, sourceLabel } };
+      return { detectedType: "JSON_REPORT_PACK", countSummary: `欄位／筆數：${countText}`, warnings, asOf: finalAsOf, asOfSource: asOf ? "ai" : (fnDate ? "filename" : ""), dataScope: state.defaultTarget === "B1_C2_VISIT" ? "private_local" : "public_benchmark", extracted: { parsed, sourceLabel, asOf: finalAsOf } };
     }
     return { detectedType: "JSON_INVALID", countSummary: "未符合任何 P15 JSON Schema", warnings: ["不合規 JSON：未偵測到 crOrders/customers/marketPrices/tradeBarriers 等已知欄位，已擋下寫入。"], blocked: true, extracted: null };
   }
@@ -207,18 +344,22 @@
     const hasQ1Sheet = sheets.some(n => n.trim().toUpperCase() === "Q1");
     const sampleRows = sheets.length > 0 ? XLSX.utils.sheet_to_json(wb.Sheets[sheets[0]], { header: 1, defval: "" }).slice(0, 12) : [];
     const headerBlob = sampleRows.map(r => (Array.isArray(r) ? r.join(" ") : "")).join(" ").toLowerCase();
+    const fnAsOf = extractAsOfDateFromText(fname);
+    const sheetAsOf = sheets.map(n => extractAsOfDateFromText(n)).find(Boolean) || "";
+    const resolvedAsOf = sheetAsOf || fnAsOf;
+    const asOfSource = sheetAsOf ? "text" : (fnAsOf ? "filename" : "");
 
     if (hasC54Sheet || (isBarrierByName && isCountryBarrierSheet)) {
       warnings.push("唯讀保護：已鎖定不覆寫 muse_indicators.json 之 EU Cat.2 配額唯讀指標。");
-      if (!hasC54Sheet) warnings.push("未偵測到 YYYY.MM.DD 日期工作表，請確認 as_of 基準日。");
-      return { detectedType: "C1_BARRIER_EXCEL", countSummary: `工作表 ${sheets.length} 張（偵測到貿易障礙格式）`, warnings, dataScope: "public_benchmark", extracted: { sheetNames: sheets, totalSheets: sheets.length } };
+      if (!resolvedAsOf) warnings.push("未偵測到報告日期（as_of），請手動確認後寫入。");
+      return { detectedType: "C1_BARRIER_EXCEL", countSummary: `工作表 ${sheets.length} 張（偵測到貿易障礙格式）`, warnings, asOf: resolvedAsOf, asOfSource, dataScope: "public_benchmark", extracted: { sheetNames: sheets, totalSheets: sheets.length, asOf: resolvedAsOf } };
     }
     if (isOrderByName || hasQ1Sheet || /region|subregion|27q1|26q4|planned|confirmed/.test(headerBlob)) {
       const approxRows = Math.max(0, (XLSX.utils.sheet_to_json(wb.Sheets[sheets[0]], { header: 1, defval: "" }).length || 1) - 1);
-      return { detectedType: "B2_ORDER_EXCEL", countSummary: `工作表 ${sheets.length} 張，約 ${approxRows} 列接單資料（寫入後自動過濾 PRICE/單價欄位）`, warnings, dataScope: "private_local", extracted: { sheetNames: sheets, approxRows } };
+      return { detectedType: "B2_ORDER_EXCEL", countSummary: `工作表 ${sheets.length} 張，約 ${approxRows} 列接單資料（寫入後自動過濾 PRICE/單價欄位）`, warnings, asOf: resolvedAsOf, asOfSource, dataScope: "private_local", extracted: { sheetNames: sheets, approxRows, asOf: resolvedAsOf } };
     }
     warnings.push("純本地規則無法明確判定此 Excel 屬 B-2 或 C-1，請於右側下拉選單手動指定。");
-    return { detectedType: "UNKNOWN", countSummary: `工作表：${sheets.slice(0, 5).join("、")}${sheets.length > 5 ? "…" : ""}`, warnings, dataScope: "private_local", extracted: { sheetNames: sheets } };
+    return { detectedType: "UNKNOWN", countSummary: `工作表：${sheets.slice(0, 5).join("、")}${sheets.length > 5 ? "…" : ""}`, warnings, asOf: resolvedAsOf, asOfSource, dataScope: "private_local", extracted: { sheetNames: sheets, asOf: resolvedAsOf } };
   }
 
   async function classifyJsonFile(file) {
@@ -234,13 +375,15 @@
     if (typeof window.parsePptxBriefingFile === "function") {
       const res = await window.parsePptxBriefingFile(file);
       const warnings = [];
-      if (!res.assessmentDate && !extractAsOfDateFromText(file.name)) warnings.push("未偵測到明確 as_of 簡報日期，請核對後再寫入。");
-      return { detectedType: "PPTX_BRIEFING", countSummary: `投影片 ${res.slideCount || 0} 頁（報價 ${res.priceItems?.length || 0}／壁壘 ${res.barrierBullets?.length || 0}／摘要 ${res.digestBullets?.length || 0}）`, warnings, dataScope: "public_benchmark", extracted: { pptxResult: res } };
+      const resolvedAsOf = extractAsOfDateFromText(res.assessmentDate || res.reportDate || "") || extractAsOfDateFromText(file.name);
+      const asOfSource = (res.assessmentDate || res.reportDate) ? "text" : (resolvedAsOf ? "filename" : "");
+      if (!resolvedAsOf) warnings.push("未偵測到報告日期（as_of），請手動確認後寫入。");
+      return { detectedType: "PPTX_BRIEFING", countSummary: `投影片 ${res.slideCount || 0} 頁（報價 ${res.priceItems?.length || 0}／壁壘 ${res.barrierBullets?.length || 0}／摘要 ${res.digestBullets?.length || 0}）`, warnings, asOf: resolvedAsOf, asOfSource, dataScope: "public_benchmark", extracted: { pptxResult: res, asOf: resolvedAsOf } };
     }
-    return { detectedType: "PPTX_BRIEFING", countSummary: "已偵測 .pptx 簡報（將於確認後呼叫既有解析器）", warnings: ["尚未偵測到 parsePptxBriefingFile，僅先保留預覽。"], dataScope: "public_benchmark", extracted: {} };
+    return { detectedType: "PPTX_BRIEFING", countSummary: "已偵測 .pptx 簡報（將於確認後呼叫既有解析器）", warnings: ["尚未偵測到 parsePptxBriefingFile，僅先保留預覽。"], asOf: extractAsOfDateFromText(file.name), asOfSource: extractAsOfDateFromText(file.name) ? "filename" : "", dataScope: "public_benchmark", extracted: {} };
   }
 
-  async function callAiClassifyUnstructured(kind, name, textSnippet, imageObj) {
+  async function callAiClassifyUnstructured(kind, name, textSnippet, imageObj, onStage) {
     const apiKey = typeof window.getLocalGeminiApiKey === "function" ? window.getLocalGeminiApiKey() : "";
     if (!apiKey) {
       return { ok: false, skipped: true, reason: "未設定 Gemini API Key（僅使用本地粗分）" };
@@ -257,6 +400,7 @@
       "- B1_BIZCARD（名片或聯絡人資訊）",
       "- UNKNOWN",
       `檔案名稱：${name}`,
+      "重要：請務必從檔名或內文辨識報告／評估／拜訪日期，並以 YYYY-MM-DD 格式填入結構化欄位 `as_of`（若完全無法辨識則填 \"\"）。",
       "請以台灣繁體中文填寫 summary 與 todos。",
       textSnippet ? `\n內容摘錄：\n${textSnippet.slice(0, 3500)}` : ""
     ].join("\n");
@@ -270,19 +414,22 @@
       type: "OBJECT",
       properties: {
         type: { type: "STRING" },
+        as_of: { type: "STRING" },
         asOf: { type: "STRING" },
         summary: { type: "STRING" },
         customers: { type: "ARRAY", items: { type: "STRING" } },
         todos: { type: "ARRAY", items: { type: "STRING" } }
       },
-      required: ["type", "summary"]
+      required: ["type", "as_of", "summary"]
     };
 
     let lastErr = null;
     for (let i = 0; i < models.length; i++) {
       const model = models[i];
+      if (typeof onStage === "function") {
+        onStage(i === 0 ? 45 : 72, i === 0 ? `送交 AI 解析中（${model}）…` : `主模型忙碌，切換備援模型 ${model}…`);
+      }
       try {
-        // 3.x / lite 模型一律不帶 temperature / topK / topP / penalty 採樣參數；maxOutputTokens 下限 8192
         const baseGenCfg = {
           responseMimeType: "application/json",
           responseSchema: flatSchema,
@@ -298,7 +445,16 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ contents: [{ parts }], generationConfig: genCfg })
           },
-          { retries: 1, baseDelayMs: 1500, timeoutMs: 25000 }
+          {
+            retries: 1,
+            baseDelayMs: 1500,
+            timeoutMs: 25000,
+            onRetry: ({ reason, attempt, maxRetries }) => {
+              if (typeof onStage === "function") {
+                onStage(68, `模型暫時忙碌（${reason}），重試中（${attempt}/${maxRetries}）…`);
+              }
+            }
+          }
         );
         if (!resp.ok) {
           const err = new Error(`HTTP ${resp.status}（${model}）`);
@@ -360,18 +516,25 @@
     item.error = "";
     item.warnings = [];
     item.blocked = false;
+    item.progress = { pct: 15, stageText: "讀取檔案中…", state: "active", startedAt: Date.now(), elapsedSec: 0 };
+    startItemTimer(item);
     renderModal();
+
+    const onStage = (pct, msg) => setItemProgress(item, pct, msg, "active");
+
     try {
       if (item.sourceKind === "raw_json") {
         let parsed;
         try { parsed = JSON.parse(item.rawText || ""); } catch (e) {
           Object.assign(item, { detectedType: "JSON_INVALID", countSummary: "JSON 解析失敗", warnings: [`格式錯誤：${e.message}`], blocked: true, status: "blocked" });
+          setItemProgress(item, 100, "JSON 格式錯誤", "error");
           return;
         }
         const blob = new Blob([item.rawText || ""], { type: "application/json" });
         item.file = new File([blob], item.name || "pasted_report.json", { type: "application/json" });
         const res = validateParsedJsonObject(parsed, item.name);
         Object.assign(item, res, { status: res.blocked ? "blocked" : "ready" });
+        setItemProgress(item, 100, res.blocked ? "格式不合規已攔截" : "本地 JSON 解析完成", res.blocked ? "error" : "done");
         return;
       }
 
@@ -381,10 +544,11 @@
         const fallbackType = state.defaultTarget || (isSteel ? "B3_STEEL_PDF" : "B1_C2_VISIT");
         item.detectedType = fallbackType;
         item.dataScope = item.dataScope || getTargetMeta(fallbackType).defaultScope;
-        const asOf = extractAsOfDateFromText(txt);
-        if (!asOf) item.warnings.push("未偵測到 as_of 評估／拜訪日期。");
         item.countSummary = `純文字共 ${txt.length} 字`;
-        const aiRes = await callAiClassifyUnstructured("text", item.name, txt, null);
+        const aiRes = await callAiClassifyUnstructured("text", item.name, txt, null, onStage);
+        const dateRes = resolveAsOfWithFallback(item, aiRes.ok ? aiRes.data : null, item.name, txt);
+        item.asOf = dateRes.asOf;
+        item.asOfSource = dateRes.asOfSource;
         if (aiRes.ok && aiRes.data) {
           if (!state.defaultTarget && aiRes.data.type && TARGET_OPTIONS.some(t => t.id === aiRes.data.type)) {
             item.detectedType = aiRes.data.type;
@@ -394,20 +558,38 @@
           if (aiRes.model) item.modelUsed = aiRes.model;
           const suspects = detectSuspectedNewCustomers(aiRes.data.customers);
           if (suspects.length > 0 && item.detectedType === "B1_C2_VISIT") item.warnings.push(`疑似新客戶（未自動建立）：${suspects.join("、")}`);
-          item.extracted = { ai: aiRes.data, asOf: aiRes.data.asOf || asOf };
+          item.extracted = { ai: aiRes.data, asOf: item.asOf };
         } else {
-          item.extracted = { asOf };
+          item.extracted = { asOf: item.asOf };
           if (aiRes.skipped) item.warnings.push(aiRes.reason);
         }
+        if (!item.asOf) item.warnings.push("未偵測到報告日期（as_of），請手動確認後寫入。");
         item.status = "ready";
+        setItemProgress(item, 100, `解析完成（共 ${Math.max(0, Math.floor((Date.now() - item.progress.startedAt) / 1000))}s）`, "done");
         return;
       }
 
       const file = item.file;
       const fname = String(file?.name || "").toLowerCase();
-      if (fname.endsWith(".xlsx") || fname.endsWith(".xls")) { Object.assign(item, await classifyExcelFile(file), { status: "ready" }); return; }
-      if (fname.endsWith(".json")) { const res = await classifyJsonFile(file); Object.assign(item, res, { status: res.blocked ? "blocked" : "ready" }); return; }
-      if (fname.endsWith(".pptx")) { Object.assign(item, await classifyPptxFile(file), { status: "ready" }); return; }
+      if (fname.endsWith(".xlsx") || fname.endsWith(".xls")) {
+        onStage(45, "解析 Excel 工作表結構中…");
+        Object.assign(item, await classifyExcelFile(file), { status: "ready" });
+        setItemProgress(item, 100, `Excel 解析完成（共 ${Math.max(0, Math.floor((Date.now() - item.progress.startedAt) / 1000))}s）`, "done");
+        return;
+      }
+      if (fname.endsWith(".json")) {
+        onStage(45, "檢查 JSON 結構中…");
+        const res = await classifyJsonFile(file);
+        Object.assign(item, res, { status: res.blocked ? "blocked" : "ready" });
+        setItemProgress(item, 100, res.blocked ? "格式不合規已攔截" : "JSON 驗證完成", res.blocked ? "error" : "done");
+        return;
+      }
+      if (fname.endsWith(".pptx")) {
+        onStage(45, "拆解 PPTX 投影片中…");
+        Object.assign(item, await classifyPptxFile(file), { status: "ready" });
+        setItemProgress(item, 100, "PPTX 解析完成", "done");
+        return;
+      }
       if (file?.type?.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(fname)) {
         const imgObj = await fileToImageObj(file);
         if (!item.originalImgUrl) item.originalImgUrl = imgObj.dataUrl;
@@ -421,9 +603,13 @@
           item.skipInitialAi = false;
           item.warnings.push("已擷取螢幕，請先點擊「🖍 標註／遮罩」遮蔽機密數值；套用後將以新圖片進行 AI 辨識。");
           item.status = "ready";
+          setItemProgress(item, 100, "已擷取圖片，等待標註", "done");
           return;
         }
-        const aiRes = await callAiClassifyUnstructured("image", file.name, "", imgObj);
+        const aiRes = await callAiClassifyUnstructured("image", file.name, "", imgObj, onStage);
+        const dateRes = resolveAsOfWithFallback(item, aiRes.ok ? aiRes.data : null, file.name, "");
+        item.asOf = dateRes.asOf;
+        item.asOfSource = dateRes.asOfSource;
         if (aiRes.ok && aiRes.data) {
           if (aiRes.data.type && TARGET_OPTIONS.some(t => t.id === aiRes.data.type)) {
             item.detectedType = aiRes.data.type;
@@ -431,22 +617,25 @@
           }
           if (aiRes.data.summary) item.countSummary += `｜${aiRes.data.summary}`;
           if (aiRes.model) item.modelUsed = aiRes.model;
-          item.extracted = { ai: aiRes.data, imgObj };
+          item.extracted = { ai: aiRes.data, imgObj, asOf: item.asOf };
         } else if (aiRes.skipped) {
           item.warnings.push(aiRes.reason);
         }
         item.status = "ready";
+        setItemProgress(item, 100, `圖片辨識完成（共 ${Math.max(0, Math.floor((Date.now() - item.progress.startedAt) / 1000))}s）`, "done");
         return;
       }
       if (fname.endsWith(".pdf")) {
         const isVisitByName = /拜訪|出差|會議|訪談|visit|trip|meeting|minutes/i.test(fname);
         item.detectedType = state.defaultTarget || (isVisitByName ? "B1_C2_VISIT" : "B3_STEEL_PDF");
         item.dataScope = getTargetMeta(item.detectedType).defaultScope;
+        onStage(28, "讀取 PDF 文字層…");
         const snippet = await extractPdfSnippet(file);
-        const asOf = extractAsOfDateFromText(file.name) || extractAsOfDateFromText(snippet);
-        if (!asOf) item.warnings.push("未偵測到 as_of 評估／拜訪日期。");
         item.countSummary = `PDF（${fmtSize(file.size)}）`;
-        const aiRes = await callAiClassifyUnstructured("pdf", file.name, snippet, null);
+        const aiRes = await callAiClassifyUnstructured("pdf", file.name, snippet, null, onStage);
+        const dateRes = resolveAsOfWithFallback(item, aiRes.ok ? aiRes.data : null, file.name, snippet);
+        item.asOf = dateRes.asOf;
+        item.asOfSource = dateRes.asOfSource;
         if (aiRes.ok && aiRes.data) {
           if (!state.defaultTarget && aiRes.data.type && TARGET_OPTIONS.some(t => t.id === aiRes.data.type)) {
             item.detectedType = aiRes.data.type;
@@ -454,11 +643,14 @@
           }
           if (aiRes.data.summary) item.countSummary += `｜${aiRes.data.summary}`;
           if (aiRes.model) item.modelUsed = aiRes.model;
-          item.extracted = { ai: aiRes.data, asOf: aiRes.data.asOf || asOf };
-        } else if (aiRes.skipped) {
-          item.warnings.push(aiRes.reason);
+          item.extracted = { ai: aiRes.data, asOf: item.asOf };
+        } else {
+          item.extracted = { asOf: item.asOf };
+          if (aiRes.skipped) item.warnings.push(aiRes.reason);
         }
+        if (!item.asOf) item.warnings.push("未偵測到報告日期（as_of），請手動確認後寫入。");
         item.status = "ready";
+        setItemProgress(item, 100, `PDF 解析完成（共 ${Math.max(0, Math.floor((Date.now() - item.progress.startedAt) / 1000))}s）`, "done");
         return;
       }
       item.detectedType = "UNKNOWN";
@@ -466,10 +658,14 @@
       item.countSummary = `未支援的副檔名（${fmtSize(file?.size)}）`;
       item.warnings.push("未支援自動解析此副檔名，請於右側下拉選單指定或移除。");
       item.status = "ready";
+      setItemProgress(item, 100, "等待人工指定類型", "done");
     } catch (err) {
       item.status = "error";
-      item.error = err.message || String(err);
+      item.error = translateHttpErrorZh(err);
+      const elapsed = Math.max(0, Math.floor((Date.now() - (item.progress?.startedAt || Date.now())) / 1000));
+      setItemProgress(item, item.progress?.pct || 50, `解析失敗（已耗時 ${elapsed}s）`, "error");
     } finally {
+      clearItemTimer(item.id);
       renderModal();
     }
   }
@@ -481,6 +677,7 @@
   }
 
   function removeItem(itemId) {
+    clearItemTimer(itemId);
     state.items = state.items.filter(x => x.id !== itemId);
     renderModal();
   }
@@ -735,7 +932,7 @@
         if (!Array.isArray(window.DB.inboxVisitNotes)) window.DB.inboxVisitNotes = [];
         window.DB.inboxVisitNotes.unshift({
           id: makeId(),
-          date: item.extracted?.asOf || nowIso,
+          date: item.asOf || item.extracted?.asOf || nowIso,
           source: item.name,
           dataScope: item.dataScope || "private_local",
           summary,
@@ -751,23 +948,41 @@
 
   async function commitAllReady() {
     if (state.isCommitting) return;
-    const readyItems = state.items.filter(it => it.status === "ready" && !it.blocked && !["IGNORE", "UNKNOWN", "JSON_INVALID"].includes(it.detectedType));
-    if (readyItems.length === 0) { alert("目前沒有可寫入的項目，請先新增檔案／文字並確認分類。"); return; }
+    const readyItems = state.items.filter(it => it.status === "ready" && !it.blocked && !it.error && !["IGNORE", "UNKNOWN", "JSON_INVALID"].includes(it.detectedType));
+    if (readyItems.length === 0) {
+      alert("目前沒有可寫入的項目（失敗或已攔截的項目不會被寫入）。請先重試解析或修正分類。");
+      return;
+    }
+    const missingDateItems = readyItems.filter(it => !it.asOf && !["B1_BIZCARD", "B2_ORDER_EXCEL"].includes(it.detectedType));
+    if (missingDateItems.length > 0) {
+      const ok = confirm(`⚠️ 以下項目尚未填寫報告日期（as_of）：\n- ${missingDateItems.map(i => i.name).join("\n- ")}\n\n確定要繼續寫入嗎？（建議先按取消並補填日期）`);
+      if (!ok) return;
+    }
+
     const touchedLsKeys = Array.from(new Set(readyItems.flatMap(it => (getTargetMeta(it.detectedType).lsKeys || []))));
     const snap = takeSnapshot(touchedLsKeys);
     state.isCommitting = true;
     const statusEl = document.getElementById("smartInboxFooterStatus");
     if (statusEl) statusEl.textContent = "⏳ 正在建立快照並安全寫入中...";
     const refreshedTargets = new Set();
+    const committedDetails = [];
     try {
       for (const item of readyItems) {
         const tgts = await commitSingleItem(item);
         tgts.forEach(t => refreshedTargets.add(t));
+        const meta = getTargetMeta(item.detectedType);
+        committedDetails.push({
+          title: item.name,
+          asOf: item.asOf || "未指定",
+          tabs: meta.tabs || [],
+          primaryTab: (meta.tabs && meta.tabs[0]) || ""
+        });
       }
       state.undoSnapshot = snap;
+      state.lastCommitSummary = { count: committedDetails.length, items: committedDetails, committedAt: new Date().toLocaleTimeString("zh-TW", { hour12: false }) };
       state.items = state.items.filter(it => !readyItems.includes(it));
       refreshDownstream(Array.from(refreshedTargets));
-      if (statusEl) statusEl.textContent = `✅ 已安全寫入 ${readyItems.length} 筆（可點擊上方「↩ 復原剛才匯入」退回快照）。`;
+      if (statusEl) statusEl.textContent = `✅ 已安全寫入 ${committedDetails.length} 筆（可點擊上方「↩ 復原剛才匯入」退回快照）。`;
     } catch (err) {
       restoreSnapshot(snap);
       refreshDownstream(["ALL"]);
@@ -784,9 +999,36 @@
     if (!state.undoSnapshot) return;
     if (restoreSnapshot(state.undoSnapshot)) {
       state.undoSnapshot = null;
+      state.lastCommitSummary = null;
       refreshDownstream(["ALL"]);
       renderModal();
     }
+  }
+
+  function hideDropOverlay() {
+    state.dragDepth = 0;
+    if (state.dragWatchdogTimer) {
+      clearTimeout(state.dragWatchdogTimer);
+      state.dragWatchdogTimer = null;
+    }
+    const ov = document.getElementById(DROP_OVERLAY_ID);
+    if (ov) {
+      ov.classList.add("hidden");
+      ov.classList.remove("flex");
+    }
+  }
+  window.hideSmartInboxDragOverlay = hideDropOverlay;
+
+  function scheduleDragWatchdog() {
+    if (state.dragWatchdogTimer) clearTimeout(state.dragWatchdogTimer);
+    state.dragWatchdogTimer = setTimeout(() => {
+      hideDropOverlay();
+    }, 650);
+  }
+
+  function isInsideSubmoduleDropZone(target) {
+    if (!target || typeof target.closest !== "function") return false;
+    return Boolean(target.closest(SUBMODULE_DROPZONE_SELECTORS));
   }
 
   function ensureDropOverlay() {
@@ -795,7 +1037,8 @@
     ov = document.createElement("div");
     ov.id = DROP_OVERLAY_ID;
     ov.className = "fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[2100] hidden items-center justify-center p-6 pointer-events-none";
-    ov.innerHTML = `<div class="border-4 border-dashed border-amber-400 bg-blue-950/90 rounded-3xl max-w-xl w-full p-10 text-center text-white shadow-2xl space-y-3"><div class="text-5xl">⚡📥</div><div class="text-xl font-extrabold tracking-wide text-amber-300">放開即可自動辨識分類（先預覽、不直接寫入）</div></div>`;
+    ov.innerHTML = `<div class="border-4 border-dashed border-amber-400 bg-blue-950/90 rounded-3xl max-w-xl w-full p-10 text-center text-white shadow-2xl space-y-3 pointer-events-none"><div class="text-5xl pointer-events-none">⚡📥</div><div class="text-xl font-extrabold tracking-wide text-amber-300 pointer-events-none">放開即可自動辨識分類（先預覽、不直接寫入）</div><div class="text-xs text-slate-300 pointer-events-none">若要解除遮罩，請按 Esc 鍵</div></div>`;
+    ov.addEventListener("click", hideDropOverlay);
     document.body.appendChild(ov);
     return ov;
   }
@@ -834,6 +1077,7 @@
               </div>
             </div>
           </div>
+          <div id="smartInboxCommitSummaryWrap"></div>
           <div id="smartInboxItemsWrap" class="space-y-2.5"></div>
           <details class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs">
             <summary class="cursor-pointer font-bold text-slate-600 select-none">🧰 備用區：舊版手動貼上 JSON 情報包（本機直吃、不呼叫 AI）</summary>
@@ -849,7 +1093,7 @@
           <div id="smartInboxFooterStatus" class="text-[11px] font-semibold text-slate-600">未按確認前絕不改動資料。</div>
           <div class="flex items-center gap-2">
             <button type="button" id="smartInboxClearBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">清空佇列</button>
-            <button type="button" id="smartInboxCommitBtn" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm">✅ 確認寫入</button>
+            <button type="button" id="smartInboxCommitBtn" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">✅ 確認寫入</button>
           </div>
         </div>
       </div>`;
@@ -858,12 +1102,30 @@
     modal.querySelector("#smartInboxCaptureBtn")?.addEventListener("click", captureScreen);
     modal.querySelector("#smartInboxUndoBtn")?.addEventListener("click", undoLastCommit);
     modal.querySelector("#smartInboxCommitBtn")?.addEventListener("click", commitAllReady);
-    modal.querySelector("#smartInboxClearBtn")?.addEventListener("click", () => { state.items = []; renderModal(); });
+    modal.querySelector("#smartInboxClearBtn")?.addEventListener("click", () => {
+      state.items.forEach(it => clearItemTimer(it.id));
+      state.items = [];
+      state.lastCommitSummary = null;
+      renderModal();
+    });
     modal.querySelector("#smartInboxFileInput")?.addEventListener("change", (e) => {
       const files = Array.from(e.target?.files || []);
       if (files.length > 0) addFiles(files);
       if (e.target) e.target.value = "";
     });
+    const dz = modal.querySelector("#smartInboxDropZone");
+    if (dz) {
+      dz.addEventListener("dragover", (e) => { e.preventDefault(); e.stopPropagation(); dz.classList.add("border-blue-600", "bg-blue-50"); });
+      dz.addEventListener("dragleave", (e) => { e.preventDefault(); e.stopPropagation(); dz.classList.remove("border-blue-600", "bg-blue-50"); });
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        hideDropOverlay();
+        dz.classList.remove("border-blue-600", "bg-blue-50");
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (files.length > 0) addFiles(files);
+      });
+    }
     modal.querySelector("#smartInboxAddTextBtn")?.addEventListener("click", () => {
       const ta = modal.querySelector("#smartInboxTextInput");
       const txt = String(ta?.value || "").trim();
@@ -881,6 +1143,48 @@
     return modal;
   }
 
+  function renderCommitSummaryCard(modal) {
+    const sumWrap = modal.querySelector("#smartInboxCommitSummaryWrap");
+    if (!sumWrap) return;
+    const cs = state.lastCommitSummary;
+    if (!cs || !Array.isArray(cs.items) || cs.items.length === 0) {
+      sumWrap.innerHTML = "";
+      return;
+    }
+    sumWrap.innerHTML = `
+      <div class="rounded-xl border border-emerald-300 bg-emerald-50 p-3.5 text-emerald-950 space-y-2 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-extrabold">✅ 已完成寫入 ${cs.count} 筆（${esc(cs.committedAt)}）</div>
+          <button type="button" id="siDismissSummaryBtn" class="text-[11px] font-bold text-emerald-800 hover:underline">收合提示 ✕</button>
+        </div>
+        <div class="space-y-1.5">
+          ${cs.items.map(it => {
+            const tabLabel = it.tabs.length ? it.tabs.join(" / ") : "—";
+            const viewKey = TAB_TO_VIEW[it.primaryTab] || "";
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-[11px]">
+                <div class="space-y-0.5">
+                  <div><b>目標分頁：</b>${esc(tabLabel)}｜<b>報告日期（as_of）：</b><span class="font-mono">${esc(it.asOf)}</span></div>
+                  <div class="text-slate-600 truncate max-w-[420px]"><b>標題／檔名：</b>${esc(it.title)}</div>
+                </div>
+                ${viewKey ? `<button type="button" class="si-jump-tab-btn px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold whitespace-nowrap" data-view="${esc(viewKey)}">前往 ${esc(it.primaryTab)} 查看 →</button>` : ""}
+              </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+    sumWrap.querySelector("#siDismissSummaryBtn")?.addEventListener("click", () => {
+      state.lastCommitSummary = null;
+      renderCommitSummaryCard(modal);
+    });
+    sumWrap.querySelectorAll(".si-jump-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const view = btn.dataset.view;
+        closeInbox();
+        if (view && typeof window.switchView === "function") window.switchView(view);
+      });
+    });
+  }
+
   function renderModal() {
     const modal = ensureModal();
     modal.querySelector("#smartInboxUndoBtn")?.classList.toggle("hidden", !state.undoSnapshot);
@@ -894,6 +1198,16 @@
         hint.classList.add("hidden");
       }
     }
+
+    renderCommitSummaryCard(modal);
+
+    const readyCount = state.items.filter(it => it.status === "ready" && !it.blocked && !it.error && !["IGNORE", "UNKNOWN", "JSON_INVALID"].includes(it.detectedType)).length;
+    const commitBtn = modal.querySelector("#smartInboxCommitBtn");
+    if (commitBtn) {
+      commitBtn.disabled = state.isCommitting || readyCount === 0;
+      commitBtn.textContent = readyCount > 0 ? `✅ 確認寫入（${readyCount} 筆）` : "✅ 確認寫入";
+    }
+
     const wrap = modal.querySelector("#smartInboxItemsWrap");
     if (!wrap) return;
     if (state.items.length === 0) {
@@ -909,8 +1223,34 @@
         ? `<div class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-[11px] text-amber-950 space-y-0.5">${item.warnings.map(w => `<div>⚠️ ${esc(w)}</div>`).join("")}</div>`
         : "";
       const errorHtml = item.error
-        ? `<div class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-[11px] text-rose-900 font-semibold">❌ 解析失敗：${esc(item.error)}</div>`
+        ? `<div class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-[11px] text-rose-900 font-semibold">❌ 解析失敗：${esc(item.error)}（此筆將不會被寫入，可點右上「🔄 重試」）</div>`
         : "";
+      const prog = item.progress || { pct: item.status === "ready" ? 100 : (item.status === "error" ? 60 : 15), stageText: item.status === "ready" ? "完成" : "處理中…", state: item.status === "error" ? "error" : (item.status === "ready" ? "done" : "active"), elapsedSec: 0 };
+      const barColor = prog.state === "error" ? "bg-rose-600" : (prog.state === "done" ? "bg-emerald-600" : "bg-blue-600");
+      const progLabel = prog.state === "active" ? `${prog.stageText}（已耗時 ${prog.elapsedSec || 0}s）` : prog.stageText;
+      const progressHtml = `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-semibold ${prog.state === "error" ? "text-rose-700" : (prog.state === "done" ? "text-emerald-700" : "text-blue-800")}">
+            <span id="si-prog-lbl-${esc(item.id)}">${esc(progLabel)}</span>
+            <span id="si-prog-pct-${esc(item.id)}" class="font-mono">${Math.round(prog.pct || 0)}%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="si-prog-bar-${esc(item.id)}" class="h-full rounded-full transition-all duration-300 ${barColor}" style="width:${Math.max(0, Math.min(100, Math.round(prog.pct || 0)))}%"></div>
+          </div>
+        </div>`;
+
+      const asOfNote = item.asOfSource === "filename"
+        ? `<span class="text-[10px] font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded">日期來源：檔名推測，請確認</span>`
+        : (item.asOfSource === "manual" ? `<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">已手動確認</span>` : "");
+
+      const asOfRowHtml = item.status !== "analyzing"
+        ? `<div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <label class="font-bold text-slate-700">報告日期（as_of）：</label>
+            <input type="date" class="smart-inbox-asof-input border border-slate-300 rounded px-1.5 py-0.5 text-[11px] font-mono bg-white" data-item-id="${esc(item.id)}" value="${esc(item.asOf || "")}" />
+            ${asOfNote}
+          </div>`
+        : "";
+
       const thumbHtml = item.previewImgUrl
         ? `<div class="flex items-center gap-2">
             <img src="${esc(item.previewImgUrl)}" alt="預覽圖" class="w-16 h-12 object-cover rounded border border-slate-300 bg-slate-100 shrink-0" />
@@ -929,7 +1269,7 @@
                 </button>
                 ${item.modelUsed ? `<span class="text-[10px] font-mono text-slate-400">${esc(item.modelUsed)}</span>` : ""}
               </div>
-              <div class="text-[11px] text-slate-600">${item.status === "analyzing" ? "⏳ 自動辨識分類中..." : esc(item.countSummary || "")}</div>
+              <div class="text-[11px] text-slate-600">${esc(item.countSummary || "")}</div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
               <select class="smart-inbox-type-sel text-[11px] font-bold border border-slate-300 rounded-lg px-2 py-1 bg-white" data-item-id="${esc(item.id)}">${optsHtml}</select>
@@ -937,6 +1277,8 @@
               <button type="button" class="smart-inbox-remove-btn px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-slate-500 hover:text-rose-700 text-[11px] font-bold" data-item-id="${esc(item.id)}" title="移除此筆">✕</button>
             </div>
           </div>
+          ${progressHtml}
+          ${asOfRowHtml}
           ${thumbHtml}
           ${warningsHtml}
           ${errorHtml}
@@ -954,6 +1296,20 @@
           it.detectedType = e.target.value;
           it.blocked = it.detectedType === "JSON_INVALID";
           it.dataScope = getTargetMeta(it.detectedType).defaultScope;
+          renderModal();
+        }
+      });
+    });
+    wrap.querySelectorAll(".smart-inbox-asof-input").forEach(inp => {
+      inp.addEventListener("change", (e) => {
+        const it = state.items.find(x => x.id === e.target.dataset.itemId);
+        if (it) {
+          it.asOf = e.target.value || "";
+          it.asOfSource = it.asOf ? "manual" : "";
+          if (it.extracted) it.extracted.asOf = it.asOf;
+          if (it.asOf && Array.isArray(it.warnings)) {
+            it.warnings = it.warnings.filter(w => !w.includes("未偵測到報告日期"));
+          }
           renderModal();
         }
       });
@@ -980,6 +1336,7 @@
   }
 
   function openInbox(options) {
+    hideDropOverlay();
     state.defaultTarget = options && options.defaultTarget ? options.defaultTarget : null;
     const modal = ensureModal();
     modal.classList.remove("hidden");
@@ -1016,15 +1373,71 @@
 
   function bindGlobalDragListeners() {
     const ov = ensureDropOverlay();
-    window.addEventListener("dragenter", (e) => { if (!Array.from(e?.dataTransfer?.types || []).includes("Files")) return; state.dragDepth++; ov.classList.remove("hidden"); ov.classList.add("flex"); });
-    window.addEventListener("dragover", (e) => { if (!Array.from(e?.dataTransfer?.types || []).includes("Files")) return; e.preventDefault(); });
-    window.addEventListener("dragleave", () => { state.dragDepth = Math.max(0, state.dragDepth - 1); if (state.dragDepth === 0) { ov.classList.add("hidden"); ov.classList.remove("flex"); } });
-    window.addEventListener("drop", (e) => { e.preventDefault(); state.dragDepth = 0; ov.classList.add("hidden"); ov.classList.remove("flex"); const files = Array.from(e.dataTransfer?.files || []); if (files.length > 0) addFiles(files); });
+
+    // 捕獲階段保險：無論哪個子模組攔截並 stopPropagation()，放開滑鼠或結束拖曳一律強制歸零並隱藏遮罩
+    window.addEventListener("drop", () => {
+      hideDropOverlay();
+    }, true);
+    window.addEventListener("dragend", () => {
+      hideDropOverlay();
+    }, true);
+
+    // 強制退出保險：Esc 鍵、視窗失焦、切換分頁
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        hideDropOverlay();
+      }
+    });
+    window.addEventListener("blur", hideDropOverlay);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) hideDropOverlay();
+    });
+
+    window.addEventListener("dragenter", (e) => {
+      if (!Array.from(e?.dataTransfer?.types || []).includes("Files")) return;
+      if (isInsideSubmoduleDropZone(e.target)) {
+        hideDropOverlay();
+        return;
+      }
+      state.dragDepth++;
+      ov.classList.remove("hidden");
+      ov.classList.add("flex");
+      scheduleDragWatchdog();
+    });
+
+    window.addEventListener("dragover", (e) => {
+      if (!Array.from(e?.dataTransfer?.types || []).includes("Files")) return;
+      e.preventDefault();
+      if (isInsideSubmoduleDropZone(e.target)) {
+        hideDropOverlay();
+        return;
+      }
+      scheduleDragWatchdog();
+    });
+
+    window.addEventListener("dragleave", () => {
+      state.dragDepth = Math.max(0, state.dragDepth - 1);
+      if (state.dragDepth === 0) {
+        hideDropOverlay();
+      }
+    });
+
+    window.addEventListener("drop", (e) => {
+      if (isInsideSubmoduleDropZone(e.target)) {
+        hideDropOverlay();
+        return;
+      }
+      e.preventDefault();
+      hideDropOverlay();
+      const files = Array.from(e.dataTransfer?.files || []);
+      if (files.length > 0) addFiles(files);
+    });
   }
 
   window.P15SmartInbox = {
     open: openInbox,
     close: closeInbox,
+    hideDragOverlay: hideDropOverlay,
     addFiles,
     addTextItem,
     addRawJsonItem,
