@@ -239,7 +239,7 @@
   // =========================================================================
   // 2. C-1「誰告誰 → 轉單機會速查矩陣」＆「30 秒老闆匯報卡」（直接讀取公開 tradePolicies）
   // =========================================================================
-  const TP_IMPORTERS = ["美國", "歐盟", "英國", "巴西", "加拿大", "台灣", "日本"];
+  const TP_IMPORTERS = ["美國", "歐盟", "英國", "巴西", "加拿大", "台灣", "日本", "韓國"];
   const TP_EXPORTERS = ["中國", "韓國", "日本", "越南", "印度", "台灣"];
   window.__C1_TP_FILTER_MODE__ = "all"; // "all" | "remedy"
   window.__C1_TP_SELECTED_CELL__ = null;
@@ -270,6 +270,7 @@
     if (/加拿大|\bCA\b/i.test(m)) found.push("加拿大");
     if (/台灣|\bTW\b/i.test(m)) found.push("台灣");
     if (/日本|\bJP\b/i.test(m)) found.push("日本");
+    if (/韓國|南韓|\bKR\b/i.test(m)) found.push("韓國");
     return found.length > 0 ? Array.from(new Set(found)) : ["其他市場"];
   }
 
