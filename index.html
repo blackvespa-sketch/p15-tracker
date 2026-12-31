@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3EP15%3C/text%3E%3C/svg%3E" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.55-A (S-0 Lean Cockpit)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.56-A (S-0 Lean Cockpit)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -37,7 +37,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.55-A (S-0 Lean Cockpit) 三端破快取同步＋S-0 4區實戰駕駛艙＋Spotlight搜尋</p>
+        <p class="text-xs text-slate-500">V6.56-A (S-0 Lean Cockpit) 三端破快取同步＋S-0 4區實戰駕駛艙＋Spotlight搜尋</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -66,7 +66,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div class="min-w-0">
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.55-A (S-0 Lean Cockpit)</span><span class="text-[11px] font-normal text-blue-200/90 whitespace-nowrap shrink-0 inline-block"><span class="hidden sm:inline">最後更新：2026-12-31</span><span class="sm:hidden">12-31</span></span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.56-A (S-0 Lean Cockpit)</span><span class="text-[11px] font-normal text-blue-200/90 whitespace-nowrap shrink-0 inline-block"><span class="hidden sm:inline">最後更新：2026-12-31</span><span class="sm:hidden">12-31</span></span></h1>
           <div class="flex flex-wrap items-center gap-2 mt-1">
             <div id="headerSyncStatusBadge" class="text-[11px] text-blue-100/90 flex flex-wrap items-center gap-1.5">☁️ 雲端：讀取中... ｜ 💻 本機：同步中...</div>
             <a href="./briefing.html" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 border border-white/25 text-[10px] font-bold text-blue-50 whitespace-nowrap transition">📜 日報歸檔／跨日對照</a>
@@ -2048,12 +2048,14 @@
                   <option value="ALL">全部產品</option>
                 </select>
               </label>
+              <button type="button" onclick="toggleC1MonitorPanel()" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 font-bold whitespace-nowrap cursor-pointer">⚙ 監控國家</button>
               <span class="inline-flex items-center gap-1.5 text-[10px] text-slate-600 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg">
                 <span>🔴 高壁壘</span><span>🟡 警戒/觀察</span><span>🟢 相對有利</span><span>— 無資料</span>
               </span>
             </div>
           </div>
 
+          <div id="c1MonitorConfigPanel" class="hidden rounded-xl border border-amber-300 bg-amber-50/40 p-3 space-y-2 text-xs"></div>
           <div id="c1TransferMatrixWrap" class="overflow-x-auto"></div>
           <div id="c1BossBriefCard" class="hidden"></div>
         </div>
@@ -10685,12 +10687,138 @@ function getC1MatchedPublicPolicies(market, expKey) {
   return matched;
 }
 
+const C1_MONITOR_LS_KEY = "p15_c1_monitor_markets";
+const C1_DEFAULT_MONITOR_MARKETS = ["🇰🇷 韓國"];
+
+function readC1MonitorMarkets() {
+  try {
+    const raw = localStorage.getItem(C1_MONITOR_LS_KEY);
+    if (!raw) return [...C1_DEFAULT_MONITOR_MARKETS];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [...C1_DEFAULT_MONITOR_MARKETS];
+    const allowed = new Set(C1_MATRIX_MARKETS);
+    const cleaned = [];
+    parsed.forEach(m => {
+      if (allowed.has(m) && !cleaned.includes(m)) cleaned.push(m);
+    });
+    return cleaned;
+  } catch (_) {
+    return [...C1_DEFAULT_MONITOR_MARKETS];
+  }
+}
+
+function writeC1MonitorMarkets(arr) {
+  try {
+    const allowed = new Set(C1_MATRIX_MARKETS);
+    const cleaned = Array.isArray(arr) ? Array.from(new Set(arr.filter(m => allowed.has(m)))) : [];
+    localStorage.setItem(C1_MONITOR_LS_KEY, JSON.stringify(cleaned));
+  } catch (_) {}
+}
+
+function getOrderedC1MatrixMarkets() {
+  const monitored = readC1MonitorMarkets();
+  const rest = C1_MATRIX_MARKETS.filter(m => !monitored.includes(m));
+  return [...monitored, ...rest];
+}
+
+window.toggleC1MonitorPanel = function () {
+  const panel = document.getElementById("c1MonitorConfigPanel");
+  if (!panel) return;
+  const willShow = panel.classList.contains("hidden");
+  panel.classList.toggle("hidden", !willShow);
+  if (willShow) renderC1MonitorConfigPanel();
+};
+
+window.toggleC1MonitorMarket = function (mkt) {
+  const cur = readC1MonitorMarkets();
+  const idx = cur.indexOf(mkt);
+  if (idx >= 0) cur.splice(idx, 1);
+  else cur.push(mkt);
+  writeC1MonitorMarkets(cur);
+  renderC1MonitorConfigPanel();
+  renderC1TransferMatrix();
+};
+
+window.moveC1MonitorMarket = function (mkt, dir) {
+  const cur = readC1MonitorMarkets();
+  const idx = cur.indexOf(mkt);
+  if (idx < 0) return;
+  if (dir === "top") {
+    cur.splice(idx, 1);
+    cur.unshift(mkt);
+  } else if (dir === "up" && idx > 0) {
+    const tmp = cur[idx - 1]; cur[idx - 1] = cur[idx]; cur[idx] = tmp;
+  } else if (dir === "down" && idx < cur.length - 1) {
+    const tmp = cur[idx + 1]; cur[idx + 1] = cur[idx]; cur[idx] = tmp;
+  }
+  writeC1MonitorMarkets(cur);
+  renderC1MonitorConfigPanel();
+  renderC1TransferMatrix();
+};
+
+window.resetC1MonitorMarkets = function () {
+  writeC1MonitorMarkets([...C1_DEFAULT_MONITOR_MARKETS]);
+  renderC1MonitorConfigPanel();
+  renderC1TransferMatrix();
+};
+
+function renderC1MonitorConfigPanel() {
+  const panel = document.getElementById("c1MonitorConfigPanel");
+  if (!panel) return;
+  const monitored = readC1MonitorMarkets();
+  const monitoredRows = monitored.map((m, i) => {
+    const sm = m.replace(/'/g, "\\'");
+    return `
+      <div class="flex flex-wrap items-center justify-between gap-1.5 bg-white border border-amber-300 rounded-lg px-2.5 py-1.5">
+        <label class="inline-flex items-center gap-1.5 font-bold text-slate-900 cursor-pointer min-w-0">
+          <input type="checkbox" checked onchange="toggleC1MonitorMarket('${sm}')" class="rounded border-slate-300 text-amber-600" />
+          <span class="truncate">${escapeHtml(m)}</span>
+          <span class="text-[10px] font-mono text-amber-800">#${i + 1}</span>
+        </label>
+        <div class="flex items-center gap-1 shrink-0 text-[10px] font-bold">
+          <button type="button" onclick="moveC1MonitorMarket('${sm}','top')" title="置頂" class="px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 cursor-pointer">⤒</button>
+          <button type="button" onclick="moveC1MonitorMarket('${sm}','up')" ${i === 0 ? "disabled" : ""} title="上移" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 border border-slate-300 cursor-pointer">▲</button>
+          <button type="button" onclick="moveC1MonitorMarket('${sm}','down')" ${i === monitored.length - 1 ? "disabled" : ""} title="下移" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 border border-slate-300 cursor-pointer">▼</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  const others = C1_MATRIX_MARKETS.filter(m => !monitored.includes(m));
+  const otherChips = others.map(m => {
+    const sm = m.replace(/'/g, "\\'");
+    return `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white border border-slate-300 hover:border-amber-400 text-[11px] font-semibold text-slate-700 cursor-pointer whitespace-nowrap">
+      <input type="checkbox" onchange="toggleC1MonitorMarket('${sm}')" class="rounded border-slate-300 text-amber-600" />
+      <span>${escapeHtml(m)}</span>
+    </label>`;
+  }).join("");
+
+  panel.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="font-extrabold text-amber-950">⚙ 自訂重點監控國家（儲存於本機 localStorage，預設僅韓國置頂）</span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="resetC1MonitorMarkets()" class="px-2 py-0.5 rounded bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700 cursor-pointer">重設預設</button>
+        <button type="button" onclick="toggleC1MonitorPanel()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold cursor-pointer">收合</button>
+      </div>
+    </div>
+    ${monitored.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">${monitoredRows}</div>` : `<div class="text-[11px] text-slate-500">目前未勾選任何重點監控國家，所有市場依預設順序排列。</div>`}
+    ${others.length ? `<div class="pt-1 flex flex-wrap items-center gap-1.5"><span class="text-[10.5px] font-bold text-slate-600">加入監控：</span>${otherChips}</div>` : ""}`;
+}
+
 function buildC1PolicyTagBadges(matchedPolicies, market, expKey) {
   if (!matchedPolicies || !matchedPolicies.length) return [];
+  const cleanMkt = String(market || "").replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
   const tags = [];
   const blob = matchedPolicies.map(m => `${m.tp?.market || ""} ${m.tp?.issue || ""} ${m.tp?.detail || ""}`).join(" ");
-  if (/UK\s*CBAM|英國碳邊境|2026\/802/i.test(blob)) tags.push({ txt: "UK CBAM", cls: "bg-slate-800 text-amber-300" });
-  else if (/CBAM|碳邊境/i.test(blob)) tags.push({ txt: "CBAM", cls: "bg-slate-800 text-amber-300" });
+  // 嚴格分離 EU CBAM 與 UK CBAM，絕不讓歐盟格誤植 UK CBAM 或英國格誤植 EU CBAM
+  if (cleanMkt === "英國") {
+    if (/UK\s*CBAM|英國碳邊境|2026\/802/i.test(blob)) tags.push({ txt: "UK CBAM", cls: "bg-slate-800 text-amber-300" });
+  } else if (cleanMkt === "歐盟") {
+    const hasEuCbam = matchedPolicies.some(m => {
+      const mi = `${m.tp?.issue || ""} ${m.tp?.detail || ""}`;
+      return (/CBAM|碳邊境/i.test(mi) && !/僅.*UK\s*CBAM/i.test(mi) && (/歐盟|EU\s*CBAM|2026\/2498/i.test(`${m.tp?.market || ""} ${mi}`)));
+    });
+    if (hasEuCbam) tags.push({ txt: "EU CBAM", cls: "bg-slate-800 text-sky-300" });
+  }
   if (/TRQ|配額/i.test(blob)) tags.push({ txt: "配額", cls: "bg-indigo-100 text-indigo-900" });
   if (/232/.test(blob)) tags.push({ txt: "232", cls: "bg-rose-100 text-rose-900" });
   if (/Melt\s*&\s*Pour/i.test(blob)) tags.push({ txt: "M&P", cls: "bg-amber-100 text-amber-900" });
@@ -10738,11 +10866,15 @@ function getC1MatrixCellData(market, expDef, prodFilter) {
     };
   }
 
-  let rows = cleanMkt === "其他市場" ? [] : tariffMatrix.filter(r =>
-    String(r?.market || "") === market &&
-    expDef.match(String(r?.exporter || "").trim()) &&
-    (prodFilter === "ALL" || String(r?.product || "").toUpperCase() === prodFilter.toUpperCase())
-  );
+  let rows = cleanMkt === "其他市場" ? [] : tariffMatrix.filter(r => {
+    if (String(r?.market || "") !== market || !expDef.match(String(r?.exporter || "").trim())) return false;
+    const rp = String(r?.product || "").toUpperCase();
+    const pf = String(prodFilter || "ALL").toUpperCase();
+    if (pf === "ALL") return true;
+    if (pf === "HR") return rp === "HR" || rp === "HR/PO" || rp === "PO";
+    if (pf === "GI/CG") return rp === "GI/CG" || rp === "GI" || rp === "EG/GI";
+    return rp === pf;
+  });
   // 若台灣有多家鋼廠，優先展示中鋼/中鴻
   const primaryRow = rows.find(r => /中鋼/.test(String(r?.mill || "")))
     || rows.find(r => /中鴻/.test(String(r?.mill || "")))
@@ -10758,44 +10890,47 @@ function getC1MatrixCellData(market, expDef, prodFilter) {
     return hitMkt && hitExp && hitProd;
   });
 
-  // 韓國重點監控列：優先反映公開 tradePolicies[20]（對中國 GI/PPGI 反傾銷案）與 [13]（熱軋 MIP）
-  if (cleanMkt === "韓國" && expDef.key === "中國") {
-    return {
-      empty: false, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
-      lamp: "🔴", cls: "bg-rose-50 text-rose-950 border-rose-300 hover:bg-rose-100",
-      shortText: "高壓｜AD建議+具結", subText: "2027/01/11 終判｜具結參考價 CIF $730 起",
-      policyBadges, matchedPolicies,
-      title: `${market} × 中國｜2027/01/11 終判／具結參考價 CIF $730 起（2026 Q4 提案參考價，非最終核定價）`,
-      primaryRow, allRows: rows, relCases, adPct: null, cvdPct: null
-    };
-  }
-  if (cleanMkt === "韓國" && expDef.key === "台灣") {
-    return {
-      empty: false, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
-      lamp: "🟢", cls: "bg-emerald-50 text-emerald-950 border-emerald-300 hover:bg-emerald-100",
-      shortText: "空位｜GI重點機會", subText: "非 AD 對象｜GI 重點機會",
-      policyBadges, matchedPolicies,
-      title: `${market} × 台灣｜非本次 AD 調查對象（tradePolicies[20] 2025/02/27–2027/01/11）`,
-      primaryRow, allRows: rows, relCases, adPct: 0, cvdPct: 0
-    };
-  }
-  if (cleanMkt === "韓國" && expDef.key === "越南" && matchedPolicies.length > 0) {
-    return {
-      empty: false, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
-      lamp: "🟡", cls: "bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100",
-      shortText: `留意(${matchedPolicies.length})`, subText: "非 AD 對象｜查產地與轉廠",
-      policyBadges, matchedPolicies,
-      title: `${market} × 越南｜非本次 AD 調查對象，須查驗原產地與轉遷廠規避（共 ${matchedPolicies.length} 筆）`,
-      primaryRow, allRows: rows, relCases, adPct: null, cvdPct: null
-    };
+  // 嚴格限制 GI 專屬強調：僅當選中 GI/CG 時才以 tradePolicies[20] 具結參考價與 GI 重點機會為主訊息
+  const isGiSelected = String(prodFilter || "").toUpperCase() === "GI/CG" || String(prodFilter || "").toUpperCase() === "GI";
+  if (cleanMkt === "韓國" && isGiSelected) {
+    if (expDef.key === "中國") {
+      return {
+        empty: false, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
+        lamp: "🔴", cls: "bg-rose-50 text-rose-950 border-rose-300 hover:bg-rose-100",
+        shortText: "高壓｜AD建議+具結", subText: "2027/01/11 終判｜提案參考價 CIF $730 起（非最終核定價）",
+        policyBadges, matchedPolicies,
+        title: `${market} × 中國（GI/CG）｜2027/01/11 終判／2026 Q4 具結提案參考價 CIF $730 起，非官方最終核定價`,
+        primaryRow, allRows: rows, relCases, adPct: null, cvdPct: null
+      };
+    }
+    if (expDef.key === "台灣") {
+      return {
+        empty: false, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
+        lamp: "🟢", cls: "bg-emerald-50 text-emerald-950 border-emerald-300 hover:bg-emerald-100",
+        shortText: "空位｜GI重點機會", subText: "非 AD 對象｜GI 重點機會",
+        policyBadges, matchedPolicies,
+        title: `${market} × 台灣（GI/CG）｜非本次 AD 調查對象（tradePolicies[20] 2025/02/27–2027/01/11）`,
+        primaryRow, allRows: rows, relCases, adPct: 0, cvdPct: 0
+      };
+    }
+    if (expDef.key === "越南" && matchedPolicies.length > 0) {
+      return {
+        empty: false, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
+        lamp: "🟡", cls: "bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100",
+        shortText: `留意(${matchedPolicies.length})`, subText: "非 AD 對象｜查產地與轉廠",
+        policyBadges, matchedPolicies,
+        title: `${market} × 越南（GI/CG）｜非本次 AD 調查對象，須查驗原產地與轉遷廠規避（共 ${matchedPolicies.length} 筆）`,
+        primaryRow, allRows: rows, relCases, adPct: null, cvdPct: null
+      };
+    }
   }
 
   if (!primaryRow && relCases.length === 0 && matchedPolicies.length === 0) {
     return {
       empty: true, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
       lamp: "—", cls: "bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100",
-      shortText: "—", subText: "", policyBadges: [], matchedPolicies: [],
-      title: `${market} × ${expDef.label}（${prodFilter}）：無對應紀錄`, primaryRow: null, relCases: [], allRows: []
+      shortText: "暫無此產品稅率", subText: "", policyBadges: [], matchedPolicies: [],
+      title: `${market} × ${expDef.label}（${prodFilter}）：暫無此產品對應稅率／紀錄`, primaryRow: null, relCases: [], allRows: []
     };
   }
 
@@ -10872,6 +11007,14 @@ function getC1MatrixCellData(market, expDef, prodFilter) {
 function setC1MatrixProduct(prodVal) {
   window.C1_STATE.matrixProduct = prodVal || "CR";
   renderC1TransferMatrix();
+  // 若右側／下方匯報卡正展開，切換產品時同步更新內容
+  const cardEl = document.getElementById("c1BossBriefCard");
+  if (cardEl && !cardEl.classList.contains("hidden") && window.__C1_ACTIVE_CELL_KEY__) {
+    const parts = String(window.__C1_ACTIVE_CELL_KEY__).split("||");
+    if (parts.length >= 2) {
+      openC1BossBriefCard(`${parts[0]}||${parts[1]}||${window.C1_STATE.matrixProduct}`);
+    }
+  }
 }
 
 function renderC1TransferMatrix() {
@@ -10881,15 +11024,17 @@ function renderC1TransferMatrix() {
   const sel = document.getElementById("c1MatrixProductSelect");
   if (sel && sel.value !== prod) sel.value = prod;
 
+  const monitoredSet = new Set(readC1MonitorMarkets());
+  const orderedMarkets = getOrderedC1MatrixMarkets();
   const activeKey = window.__C1_ACTIVE_CELL_KEY__ || "";
   const headerCols = C1_MATRIX_EXPORTERS.map(e =>
     `<th class="py-2 px-2 text-center text-[11px] font-extrabold ${e.key === "台灣" ? "bg-blue-900 text-amber-300" : "bg-slate-800 text-white"} whitespace-nowrap">${escapeHtml(e.label)}</th>`
   ).join("");
 
-  const bodyRows = C1_MATRIX_MARKETS.map(mkt => {
-    const isKorea = mkt.includes("韓國");
-    const rowBg = isKorea ? "bg-amber-50/40" : "bg-white";
-    const rowBorder = isKorea ? "border-l-4 border-l-amber-500" : "";
+  const bodyRows = orderedMarkets.map(mkt => {
+    const isMonitored = monitoredSet.has(mkt);
+    const rowBg = isMonitored ? "bg-amber-50/40" : "bg-white";
+    const rowBorder = isMonitored ? "border-l-4 border-l-amber-500" : "";
     const cellsHtml = C1_MATRIX_EXPORTERS.map(exp => {
       const c = getC1MatrixCellData(mkt, exp, prod);
       const cellKey = `${mkt}||${exp.key}||${prod}`;
@@ -10915,7 +11060,7 @@ function renderC1TransferMatrix() {
         <th class="sticky left-0 z-10 py-2 px-2.5 text-left text-xs font-black text-slate-900 border border-slate-200 whitespace-nowrap ${rowBg} ${rowBorder}">
           <div class="flex items-center gap-1">
             <span>${escapeHtml(mkt)}</span>
-            ${isKorea ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-extrabold shrink-0">★ 重點監控</span>` : ""}
+            ${isMonitored ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-extrabold shrink-0">★ 重點監控</span>` : ""}
           </div>
         </th>
         ${cellsHtml}
@@ -10923,10 +11068,13 @@ function renderC1TransferMatrix() {
   }).join("");
 
   const pubCount = getC1PublicTradePoliciesSafe().length;
+  const prodLabelMap = { CR: "冷軋 (CR)", HR: "熱軋 (HR)", "GI/CG": "熱浸鍍鋅 (GI/CG)", EG: "電鍍鋅 (EG)", ES: "電磁鋼 (ES)", PLT: "鋼板 (PLT)", ALL: "全部產品" };
+  const prodDisp = prodLabelMap[prod] || prod;
   wrap.innerHTML = `
     <div class="space-y-2">
       <div class="text-[10.5px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span class="font-extrabold text-slate-800">顏色判定規則（公開 tradePolicies 鎖定基準 ${pubCount} 筆）：</span>
+        <span class="px-1.5 py-0.5 rounded bg-blue-900 text-white font-extrabold">目前產品：${escapeHtml(prodDisp)}</span>
+        <span class="font-extrabold text-slate-800">顏色判定規則（公開 tradePolicies 基準 ${pubCount} 筆）：</span>
         <span>🔴 <b>高壁壘</b>：AD ≥ 20% 或 CVD ≥ 20% 或合計 ≥ 25%（例：歐盟×台灣 20.7% 紅燈）</span>
         <span>🟡 <b>警戒／觀察</b>：0% &lt; 稅率 &lt; 20%（例：歐盟×中國 19.7% 黃燈）、從量／具結／待查或有調查案</span>
         <span>🟢 <b>相對有利</b>：AD/CVD 皆 0% 且無調查案，或非 AD 調查對象</span>
@@ -10946,6 +11094,107 @@ function renderC1TransferMatrix() {
     </div>`;
 }
 window.renderC1TransferMatrix = renderC1TransferMatrix;
+
+// ==================== C-1 唯讀連動 OA 每日情報（快取一次、不寫入 JSON） ====================
+const C1_OA_INTEL_CACHE = { loaded: false, failed: false, loading: false, daily: null, ports: null };
+const C1_OA_COUNTRY_ALIASES = {
+  "美國": { codes: ["US", "USA"], portPrefixes: ["US"], re: /(美國|美加|Nucor|AISI|\bUS\b|\bUSA\b)/i },
+  "歐盟": { codes: ["EU", "EUR"], portPrefixes: ["BE", "NL", "DE", "IT", "ES", "FR"], re: /(歐盟|歐洲|北歐|義大利|德國|西班牙|法國|CBAM|TARIC|\bEU\b)/i },
+  "英國": { codes: ["UK", "GB"], portPrefixes: ["GB"], re: /(英國|UK\s*TRA|UK\s*CBAM|\bUK\b|\bGB\b)/i },
+  "加拿大": { codes: ["CA", "CAN"], portPrefixes: ["CA"], re: /(加拿大|對加|\bCanada\b|\bCA\b)/i },
+  "巴西": { codes: ["BR", "BRA"], portPrefixes: ["BR"], re: /(巴西|GECEX|SECEX|\bBrazil\b|\bBR\b)/i },
+  "韓國": { codes: ["KR", "KOR"], portPrefixes: ["KR"], re: /(韓國|POSCO|\bKorea\b|\bKR\b)/i },
+  "日本": { codes: ["JP", "JPN"], portPrefixes: ["JP"], re: /(日本|Nippon|JFE|東京製鐵|\bJapan\b|\bJP\b)/i },
+  "越南": { codes: ["VN", "VNM"], portPrefixes: ["VN"], re: /(越南|和發|河靜|\bVietnam\b|\bVN\b)/i },
+  "印度": { codes: ["IN", "IND"], portPrefixes: ["IN"], re: /(印度|孟買|Tata|JSW|\bIndia\b|\bIN\b)/i },
+  "中國": { codes: ["CN", "CHN"], portPrefixes: ["CN"], re: /(中國|寶武|Baosteel|Mysteel|\bChina\b|\bCN\b)/i },
+  "台灣": { codes: ["TW", "TWN"], portPrefixes: ["TW"], re: /(台灣|臺灣|中鋼|中鴻|\bTaiwan\b|\bTW\b)/i }
+};
+
+function matchesC1OaCountry(targetKey, rawRegion, textBlob, portId) {
+  const cfg = C1_OA_COUNTRY_ALIASES[targetKey];
+  if (!cfg) return false;
+  if (portId) {
+    const pid = String(portId).trim().toUpperCase();
+    return cfg.portPrefixes.some(p => pid.startsWith(p));
+  }
+  const reg = String(rawRegion || "").trim().toUpperCase();
+  if (reg && cfg.codes.includes(reg)) return true;
+  if (reg && cfg.re.test(reg)) return true;
+  return Boolean(textBlob && cfg.re.test(textBlob));
+}
+
+async function ensureC1OaIntelLoaded() {
+  if (C1_OA_INTEL_CACHE.loaded) return C1_OA_INTEL_CACHE;
+  if (C1_OA_INTEL_CACHE.loading) return C1_OA_INTEL_CACHE;
+  C1_OA_INTEL_CACHE.loading = true;
+  try {
+    const t = Date.now();
+    const [rDaily, rPorts] = await Promise.allSettled([
+      fetch(`./data/muse_daily.json?t=${t}`, { cache: "no-store" }),
+      fetch(`./data/muse_port_alerts.json?t=${t}`, { cache: "no-store" })
+    ]);
+    if (rDaily.status === "fulfilled" && rDaily.value.ok) {
+      C1_OA_INTEL_CACHE.daily = await rDaily.value.json();
+    }
+    if (rPorts.status === "fulfilled" && rPorts.value.ok) {
+      C1_OA_INTEL_CACHE.ports = await rPorts.value.json();
+    }
+    C1_OA_INTEL_CACHE.failed = !C1_OA_INTEL_CACHE.daily && !C1_OA_INTEL_CACHE.ports;
+    C1_OA_INTEL_CACHE.loaded = true;
+  } catch (_) {
+    C1_OA_INTEL_CACHE.failed = true;
+    C1_OA_INTEL_CACHE.loaded = true;
+  } finally {
+    C1_OA_INTEL_CACHE.loading = false;
+  }
+  return C1_OA_INTEL_CACHE;
+}
+
+function renderC1OaIntelSectionHtml(market, expKey) {
+  const cleanMkt = String(market || "").replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
+  if (!C1_OA_INTEL_CACHE.loaded) {
+    return `<div class="pt-2 border-t border-slate-200 text-[11px] text-slate-500">📰 OA 最新情報：正在讀取唯讀情報檔…</div>`;
+  }
+  if (C1_OA_INTEL_CACHE.failed) {
+    return `<div class="pt-2 border-t border-slate-200 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">⚠️ 暫無法讀取 OA 情報檔（請確認離線狀態或稍後重試）。</div>`;
+  }
+  const targets = Array.from(new Set([cleanMkt, expKey].filter(k => k && C1_OA_COUNTRY_ALIASES[k])));
+  const daily = C1_OA_INTEL_CACHE.daily || {};
+  const ports = C1_OA_INTEL_CACHE.ports || {};
+  const dailyDate = String(daily.date || daily.as_of || "").slice(0, 10);
+  const dailyThrough = String(daily.data_through || "").slice(0, 10);
+  const portUpdated = String(ports.updated_at || "").slice(0, 10);
+
+  const actHits = (Array.isArray(daily.action_cards) ? daily.action_cards : []).filter(a =>
+    targets.some(t => matchesC1OaCountry(t, a?.market, `${a?.headline || ""} ${a?.rationale || ""}`, ""))
+  );
+  const polHits = (Array.isArray(daily.policy_alerts) ? daily.policy_alerts : []).filter(p =>
+    targets.some(t => matchesC1OaCountry(t, p?.region, `${p?.topic || ""} ${p?.impact || ""}`, ""))
+  );
+  const portHits = (Array.isArray(ports.alerts) ? ports.alerts : []).filter(pa =>
+    String(pa?.status || "active").toLowerCase() === "active" &&
+    targets.some(t => matchesC1OaCountry(t, "", "", pa?.port_id))
+  );
+
+  const hasAny = actHits.length > 0 || polHits.length > 0 || portHits.length > 0;
+  return `
+    <div class="pt-2 border-t border-slate-200 space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+        <span class="font-extrabold text-slate-900">📰 OA 最新情報（唯讀連動）</span>
+        <span class="font-mono text-[10px] text-slate-500">
+          ${dailyDate ? `日報 as_of: ${escapeHtml(dailyDate)}${dailyThrough ? `（截至 ${escapeHtml(dailyThrough)}）` : ""}` : ""}
+          ${portUpdated ? `｜港況更新: ${escapeHtml(portUpdated)}` : ""}
+        </span>
+      </div>
+      ${!hasAny ? `<div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-lg px-2.5 py-2">今日無新情報</div>` : `
+        <div class="space-y-1.5 text-[11px]">
+          ${actHits.map(a => `<div class="p-2 rounded-lg bg-blue-50/70 border border-blue-200"><span class="font-bold text-blue-950">[行動卡・${escapeHtml(a.action_type || "建議")}] ${escapeHtml(a.headline || "")}</span><div class="text-slate-700 mt-0.5">${escapeHtml(a.rationale || "")}</div></div>`).join("")}
+          ${polHits.map(p => `<div class="p-2 rounded-lg bg-amber-50/70 border border-amber-200"><span class="font-bold text-amber-950">[政策警示・${escapeHtml(p.region || "")}] ${escapeHtml(p.topic || "")}</span><div class="text-slate-700 mt-0.5">${escapeHtml(p.impact || "")}</div></div>`).join("")}
+          ${portHits.map(pa => `<div class="p-2 rounded-lg ${String(pa.severity || "").toLowerCase() === "critical" ? "bg-rose-50 border-rose-200" : "bg-slate-50 border-slate-200"} border"><span class="font-bold text-slate-900">[港口通報・${escapeHtml(pa.port_id || "")}] ${escapeHtml(pa.title || "")}</span> <span class="text-[10px] font-mono text-slate-500">as_of: ${escapeHtml(String(pa.as_of || "").slice(0, 10))}</span><div class="text-slate-700 mt-0.5">${escapeHtml(pa.summary || "")}</div></div>`).join("")}
+        </div>`}
+    </div>`;
+}
 
 function buildBossBriefText(cellKey) {
   const [market, expKey, prod] = String(cellKey || "").split("||");
@@ -11062,7 +11311,16 @@ function openC1BossBriefCard(cellKey) {
         </div>
       </div>
       ${tpDetailHtml}
+      <div id="c1OaIntelBox">${renderC1OaIntelSectionHtml(info.market, info.cur.expKey)}</div>
     </div>`;
+  if (!C1_OA_INTEL_CACHE.loaded) {
+    ensureC1OaIntelLoaded().then(() => {
+      const box = document.getElementById("c1OaIntelBox");
+      if (box && window.__C1_ACTIVE_CELL_KEY__ === cellKey) {
+        box.innerHTML = renderC1OaIntelSectionHtml(info.market, info.cur.expKey);
+      }
+    });
+  }
 }
 
 function copyC1BossBrief(btnEl) {
@@ -11431,12 +11689,43 @@ function renderTradeBarriers() {
     const pFilter = window.C1_STATE.productFilter || "ALL";
     const eFilter = window.C1_STATE.exporterFilter || "ALL";
     const kw = (window.C1_STATE.keyword || "").trim().toLowerCase();
+    const C1_SYNONYMS = {
+      "冷軋": ["冷軋", "cr", "crc", "cold rolled"],
+      "熱軋": ["熱軋", "hr", "hrc", "hr/po", "hot rolled"],
+      "鍍鋅": ["鍍鋅", "gi", "gi/cg", "hdg", "galvanized"],
+      "電鍍鋅": ["電鍍鋅", "eg", "egi", "eg/gi"],
+      "電磁鋼": ["電磁鋼", "es", "ngo", "go", "goes", "electrical"],
+      "台灣": ["台灣", "臺灣", "tw", "taiwan", "中鋼", "中鴻"],
+      "美國": ["美國", "us", "usa", "united states"],
+      "中國": ["中國", "中國大陸", "大陸", "cn", "china", "prc"],
+      "韓國": ["韓國", "南韓", "kr", "korea"],
+      "歐盟": ["歐盟", "歐洲", "eu", "europe"],
+      "英國": ["英國", "uk", "gb", "britain"],
+      "巴西": ["巴西", "br", "brazil"],
+      "加拿大": ["加拿大", "ca", "canada"],
+      "日本": ["日本", "jp", "japan"],
+      "越南": ["越南", "vn", "vietnam"],
+      "印度": ["印度", "in", "india"]
+    };
 
     const matched = tariffMatrix.filter(r => {
       if (kw) {
-        const tokens = kw.split(/\s+/).filter(Boolean);
-        const blob = JSON.stringify(r).toLowerCase();
-        return tokens.every(t => blob.includes(t));
+        const tokens = kw.split(/[\s\u3000]+/).filter(Boolean);
+        const blob = [
+          r.market, r.region, r.product, r.productRaw, r.subType,
+          r.exporter, r.mill, r.mfnTariff, r.extraTariff,
+          r.adRate, r.cvdRate, r.safeguard, r.note
+        ].filter(Boolean).join(" ").toLowerCase();
+        return tokens.every(t => {
+          const alts = C1_SYNONYMS[t];
+          if (alts) return alts.some(a => blob.includes(a));
+          // 若輸入英文別名（如 crc / hdg），自動補查對應代碼或中文
+          if (t === "crc") return blob.includes("crc") || blob.includes("cr") || blob.includes("冷軋");
+          if (t === "hrc") return blob.includes("hrc") || blob.includes("hr") || blob.includes("熱軋");
+          if (t === "hdg") return blob.includes("hdg") || blob.includes("gi") || blob.includes("鍍鋅");
+          if (t === "egi") return blob.includes("egi") || blob.includes("eg") || blob.includes("電鍍鋅");
+          return blob.includes(t);
+        });
       }
       if (mFilter !== "ALL" && r.market !== mFilter) return false;
       if (pFilter !== "ALL") {
@@ -23079,7 +23368,7 @@ if (document.readyState === "loading") {
 })();
 
   </script>
-  <script src="./js/p15-wishlist-upgrades.js?v=20261231-c1merge1"></script>
+  <script src="./js/p15-wishlist-upgrades.js?v=20261231-c1v656"></script>
   <script>
     if (typeof processB2OrdersExcelFile === "function") window.processB2OrdersExcelFile = processB2OrdersExcelFile;
     if (typeof processC1TradeExcelFiles === "function") window.processC1TradeExcelFiles = processC1TradeExcelFiles;
