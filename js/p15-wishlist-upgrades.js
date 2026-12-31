@@ -270,7 +270,7 @@
     if (/加拿大|\bCA\b/i.test(m)) found.push("加拿大");
     if (/台灣|\bTW\b/i.test(m)) found.push("台灣");
     if (/日本|\bJP\b/i.test(m)) found.push("日本");
-    if (/韓國|南韓|\bKR\b/i.test(m)) found.push("韓國");
+    if (!/跨區/.test(m) && /韓國|南韓|\bKR\b/i.test(m)) found.push("韓國");
     return found.length > 0 ? Array.from(new Set(found)) : ["其他市場"];
   }
 
@@ -311,6 +311,7 @@
     if (twMentioned && /台灣.*(調查|課稅|反傾銷|終判|20\.7%|列管|被|涉案)/i.test(blob)) return "targeted";
     if (twMentioned && /(調查|立案|複查)/i.test(tp?.issue || "")) return "watch";
     if (!twMentioned && /反傾銷|AD|終判|終裁|GECEX|MIP/i.test(blob)) return "opportunity";
+    if (twMentioned && /(台灣|台廠|中鋼).{0,24}(補位|轉單|機會|切入|受惠|搶進|有利)/.test(blob)) return "opportunity";
     return twMentioned ? "watch" : "neutral";
   }
 
@@ -604,6 +605,19 @@
         }
 
         if (!hits.length) return `<td class="py-2 px-2 text-center text-slate-300">—</td>`;
+        if (imp === "韓國" && exp === "越南") {
+          const hasRealTarget = hits.some(h => {
+            const b = `${h.tp?.issue || ""} ${h.tp?.detail || ""}`;
+            return /越南.{0,6}(反傾銷|課稅|調查|涉案|終判|終裁|列管)/.test(b) && !/越南.{0,8}(非本次調查|未涉案)/.test(b);
+          });
+          if (!hasRealTarget) {
+            const originCheckHits = hits.filter(h => /中資轉遷|須確認原產地|底材來源/.test(`${h.tp?.issue || ""} ${h.tp?.detail || ""}`));
+            if (originCheckHits.length > 0) {
+              return `<td class="py-1.5 px-1.5 text-center"><button type="button" onclick="window.selectC1TpCell('${esc(imp)}','${esc(exp)}')" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300 ${ringCls}" title="非本次反傾銷調查對象，惟內文提醒留意原產地與轉遷廠規避風險">🟡 留意(${originCheckHits.length})</button></td>`;
+            }
+            return `<td class="py-1.5 px-1.5 text-center"><button type="button" onclick="window.selectC1TpCell('${esc(imp)}','${esc(exp)}')" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border-emerald-300 ${ringCls}" title="非本次反傾銷調查對象">🟢 空位(${hits.length})</button></td>`;
+          }
+        }
         const worst = hits.some(h => h.sev === "red") ? "red" : "yellow";
         const badge = worst === "red"
           ? { icon: "🔴", cls: "bg-rose-100 hover:bg-rose-200 text-rose-950 border-rose-300", lbl: "高壓" }

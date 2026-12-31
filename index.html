@@ -142,7 +142,7 @@
       <!-- S-0 實戰駕駛艙（V6.53-A 大瘦身：4 區實戰首頁） -->
       <section id="view-exec" class="space-y-4">
         <!-- OA (Muse) 每日互動日報：首屏最上方直顯，不藏選單 -->
-        <div id="s0MuseDailyTopSection" class="space-y-3 pb-1"></div>
+        <div id="s0MuseDailyTopSection" class="space-y-3 pb-1 min-w-0 max-w-full overflow-x-hidden"></div>
 
         <!-- 精簡頂部標題與膠囊快捷鍵列 -->
         <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white px-4 py-3.5 rounded-2xl shadow-md border border-blue-800/60 flex flex-wrap items-center justify-between gap-2.5">
@@ -13011,12 +13011,20 @@ function prefixS0WithCountryFlag(rawTitle, hints) {
   const meta = resolveS0CountryMeta(hints);
   if (!title) return `${meta.flag} ${meta.label}`;
   const prefix = `${meta.flag} ${meta.label}｜`;
-  // 避免重複疊加既有國旗或相同國別前綴
+  // 避免重複疊加既有國旗或相同國別前綴（含緊接英數字無分隔符號，如「中國CRC」）
   if (title.startsWith(meta.flag)) return title;
   const escapedLabel = meta.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const dupPrefixRe = new RegExp(`^(\\[\\s*${escapedLabel}\\s*\\]|${escapedLabel}\\s*[｜|：:])\\s*`);
-  const cleaned = title.replace(dupPrefixRe, "");
-  return `${prefix}${cleaned}`;
+  const dupSepRe = new RegExp(`^(\\[\\s*${escapedLabel}\\s*\\]|${escapedLabel}\\s*[｜|：:])\\s*`);
+  if (dupSepRe.test(title)) {
+    const cleaned = title.replace(dupSepRe, "").trim();
+    return cleaned.length >= 2 ? `${prefix}${cleaned}` : `${meta.flag} ${title}`;
+  }
+  const dupBareRe = new RegExp(`^${escapedLabel}\\s*`);
+  if (meta.code !== "GLOBAL" && dupBareRe.test(title)) {
+    const cleaned = title.replace(dupBareRe, "").trim();
+    return cleaned.length >= 2 ? `${prefix}${cleaned}` : `${meta.flag} ${title}`;
+  }
+  return `${prefix}${title}`;
 }
 
 function renderS0MuseDailyTopSection() {
@@ -13893,6 +13901,12 @@ function renderS0ActionCards() {
   }
 
   window.__S0_ACTION_AMMO__ = cards.map(c => String(c.en_ammo || "").trim());
+  const hasTopDailySection = Boolean(document.getElementById("s0MuseDailyTopSection"));
+  if (hasTopDailySection) {
+    // 頂部 #s0MuseDailyTopSection 已直顯今日行動卡，此處僅保留結算統計列，避免頁面出現兩排重複行動卡
+    box.innerHTML = renderS0SettlementBarHtml();
+    return;
+  }
   const fbStore = readP15ActionFeedbackStore();
   const fbStats = computeP15ActionFbStats(fbStore);
   const baseDate = String(museDaily.date || new Date().toISOString().slice(0, 10));
@@ -22848,7 +22862,7 @@ if (document.readyState === "loading") {
 })();
 
   </script>
-  <script src="./js/p15-wishlist-upgrades.js?v=20261231-krgi1"></script>
+  <script src="./js/p15-wishlist-upgrades.js?v=20261231-krgi2"></script>
   <script>
     if (typeof processB2OrdersExcelFile === "function") window.processB2OrdersExcelFile = processB2OrdersExcelFile;
     if (typeof processC1TradeExcelFiles === "function") window.processC1TradeExcelFiles = processC1TradeExcelFiles;
