@@ -245,13 +245,20 @@
   window.__C1_TP_SELECTED_CELL__ = null;
 
   function getPublicTradePolicies() {
-    if (Array.isArray(window.DB?.tradePolicies) && window.DB.tradePolicies.length > 0) {
-      return window.DB.tradePolicies;
+    const raw = (Array.isArray(window.__EMBEDDED_DB__?.tradePolicies) && window.__EMBEDDED_DB__.tradePolicies.length > 0)
+      ? window.__EMBEDDED_DB__.tradePolicies
+      : (Array.isArray(window.DB?.tradePolicies) ? window.DB.tradePolicies : []);
+    const seen = new Set();
+    const out = [];
+    for (let i = 0; i < raw.length; i++) {
+      const tp = raw[i];
+      if (!tp || typeof tp !== "object") continue;
+      const key = `${String(tp.market || "").trim()}||${String(tp.issue || "").trim()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(tp);
     }
-    if (Array.isArray(window.__EMBEDDED_DB__?.tradePolicies)) {
-      return window.__EMBEDDED_DB__.tradePolicies;
-    }
-    return [];
+    return out;
   }
 
   function extractPolicyDateTag(issue, detail) {
