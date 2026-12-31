@@ -1519,8 +1519,43 @@
   function bindSearchBox() {
     const input = document.getElementById("b5VectorSearchInput");
     const dd = document.getElementById("b5VectorSearchDropdown");
+    const shell = document.getElementById("b5VectorMapShell");
     if (!input || !dd || input._b5Bound) return;
     input._b5Bound = true;
+
+    // Portal：將下拉選單移至 #b5VectorMapShell 直接子層（排在工具列之後），徹底脫離 backdrop-blur 堆疊脈絡
+    const ensureDropdownPortal = () => {
+      if (shell && dd.parentElement !== shell) {
+        shell.appendChild(dd);
+      }
+      dd.style.position = "absolute";
+      dd.style.zIndex = "1200";
+      dd.style.backgroundColor = "#ffffff";
+      dd.style.maxHeight = "256px";
+      dd.style.overflowY = "auto";
+      dd.style.overflowX = "hidden";
+      dd.style.pointerEvents = "auto";
+      dd.style.right = "auto";
+    };
+
+    const positionDropdown = () => {
+      if (!shell) return;
+      ensureDropdownPortal();
+      const inputRect = input.getBoundingClientRect();
+      const shellRect = shell.getBoundingClientRect();
+      if (!shellRect.width || !inputRect.width) return;
+      const top = Math.round(inputRect.bottom - shellRect.top + 4);
+      const rawLeft = Math.round(inputRect.left - shellRect.left);
+      const maxAvail = Math.max(160, Math.round(shellRect.width - Math.max(0, rawLeft) - 8));
+      const desiredWidth = Math.max(Math.round(inputRect.width), Math.min(340, Math.round(shellRect.width - 16)));
+      const finalWidth = Math.max(160, Math.min(desiredWidth, maxAvail));
+      const left = Math.max(8, Math.min(rawLeft, Math.round(shellRect.width - finalWidth - 8)));
+      dd.style.top = `${top}px`;
+      dd.style.left = `${left}px`;
+      dd.style.width = `${finalWidth}px`;
+    };
+
+    ensureDropdownPortal();
 
     const renderResults = (qRaw) => {
       syncDbEntities();
@@ -1539,8 +1574,8 @@
         if (!arr.length) return "";
         return `<div class="px-2.5 pt-2 pb-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">${label}</div>` +
           arr.map(x => `<button type="button" data-search-uid="${safeEsc(uidFn(x))}" class="w-full text-left px-2.5 py-1.5 hover:bg-blue-50 flex items-center justify-between gap-2 text-xs">
-            <span class="truncate font-bold text-slate-900">${icon} ${safeEsc(x.name)}</span>
-            <span class="text-[10px] text-slate-500 shrink-0">${safeEsc(subFn(x))}</span>
+            <span class="min-w-0 truncate font-bold text-slate-900">${icon} ${safeEsc(x.name)}</span>
+            <span class="text-[10px] text-slate-500 shrink-0 whitespace-nowrap">${safeEsc(subFn(x))}</span>
           </button>`).join("");
       };
 
@@ -1551,8 +1586,10 @@
 
       dd.innerHTML = content || `<div class="p-3 text-xs text-slate-500 text-center">找不到符合「${safeEsc(qRaw)}」的港口／客戶／鋼廠</div>`;
       dd.classList.remove("hidden");
+      positionDropdown();
       dd.querySelectorAll("[data-search-uid]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
           const uid = btn.getAttribute("data-search-uid");
           const item = mergedLookup.get(uid) || findItemByUid(uid);
           dd.classList.add("hidden");
@@ -1566,6 +1603,12 @@
 
     input.addEventListener("input", () => renderResults(input.value));
     input.addEventListener("focus", () => { if (input.value.trim()) renderResults(input.value); });
+    window.addEventListener("resize", () => {
+      if (!dd.classList.contains("hidden")) positionDropdown();
+    });
+    window.addEventListener("scroll", () => {
+      if (!dd.classList.contains("hidden")) positionDropdown();
+    }, true);
     document.addEventListener("click", (e) => {
       if (!dd.contains(e.target) && e.target !== input) dd.classList.add("hidden");
     });
