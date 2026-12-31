@@ -1435,6 +1435,87 @@
     }
   }
 
+  function normalizeCustomerBaseKey(str) {
+    return String(str || "")
+      .split(/[（(]/)[0]
+      .replace(/\s+/g, " ")
+      .trim()
+      .toUpperCase();
+  }
+
+  function getCustomerMatchKeys(c) {
+    const keys = new Set();
+    const primary = normalizeCustomerBaseKey(c?.name);
+    if (primary) keys.add(primary);
+    const shortK = normalizeCustomerBaseKey(c?.shortName);
+    if (shortK) keys.add(shortK);
+    const rawIdK = String(c?.rawId || "").trim().toUpperCase();
+    if (rawIdK) keys.add(`ID:${rawIdK}`);
+    return keys;
+  }
+
+  function hasCountryConflict(a, b) {
+    const ca = String(a?.country || "").replace(/\s+/g, "").toUpperCase();
+    const cb = String(b?.country || "").replace(/\s+/g, "").toUpperCase();
+    if (!ca || !cb) return false;
+    return !(ca === cb || ca.includes(cb) || cb.includes(ca));
+  }
+
+  function mergeSearchCustomers(rawList) {
+    const list = Array.isArray(rawList) ? rawList : [];
+    const coordItems = list.filter(c => c && c.hasCoords && c.lat != null && c.lng != null).map(c => Object.assign({}, c));
+    const noCoordItems = list.filter(c => c && !c.hasCoords).map(c => Object.assign({}, c));
+    const mergedKeys = [];
+
+    // 僅將「缺座標 B-1 紀錄」安全合併到同主鍵且無國別衝突的「有座標地圖點」
+    // 防呆：兩筆都有座標且座標不同者一律分開保留，絕不誤併
+    const remainingNoCoord = [];
+    for (let i = 0; i < noCoordItems.length; i++) {
+      const nc = noCoordItems[i];
+      const ncKeys = getCustomerMatchKeys(nc);
+      const match = coordItems.find(cc => {
+        if (hasCountryConflict(cc, nc)) return false;
+        const ccKeys = getCustomerMatchKeys(cc);
+        for (const k of ncKeys) {
+          if (k && ccKeys.has(k)) return true;
+        }
+        return false;
+      });
+      if (match) {
+        match.search_text = `${match.search_text || ""} ${nc.search_text || ""}`.trim();
+        if (match.b1Index == null && nc.b1Index != null) match.b1Index = nc.b1Index;
+        if (!match.grades && nc.grades) match.grades = nc.grades;
+        if (!match.port && nc.port) match.port = nc.port;
+        if (!match.note && nc.note) match.note = nc.note;
+        if (!match.country && nc.country) match.country = nc.country;
+        if (!match.region && nc.region) match.region = nc.region;
+        const label = normalizeCustomerBaseKey(match.shortName || match.name);
+        if (label && !mergedKeys.includes(label)) mergedKeys.push(label);
+      } else {
+        remainingNoCoord.push(nc);
+      }
+    }
+
+    // 對同樣有座標的重複項做防呆：僅在座標幾乎完全相同時才不重複列出，座標不同則全部保留
+    const finalCoord = [];
+    for (let i = 0; i < coordItems.length; i++) {
+      const cc = coordItems[i];
+      const dupSameSpot = finalCoord.find(ex => {
+        const sameSpot = Math.abs(Number(ex.lat) - Number(cc.lat)) <= 0.0001 && Math.abs(Number(ex.lng) - Number(cc.lng)) <= 0.0001;
+        if (!sameSpot || hasCountryConflict(ex, cc)) return false;
+        const exKeys = getCustomerMatchKeys(ex);
+        for (const k of getCustomerMatchKeys(cc)) {
+          if (k && exKeys.has(k)) return true;
+        }
+        return false;
+      });
+      if (!dupSameSpot) finalCoord.push(cc);
+    }
+
+    window.__B5_LAST_MERGED_CUSTOMERS__ = mergedKeys;
+    return [...finalCoord, ...remainingNoCoord];
+  }
+
   function bindSearchBox() {
     const input = document.getElementById("b5VectorSearchInput");
     const dd = document.getElementById("b5VectorSearchDropdown");
@@ -1449,8 +1530,10 @@
         return;
       }
       const pHits = state.ports.filter(p => p.search_text.includes(q)).slice(0, 6);
-      const cHits = state.customers.filter(c => c.search_text.includes(q)).slice(0, 6);
+      const mergedCustomers = mergeSearchCustomers(state.customers);
+      const cHits = mergedCustomers.filter(c => c.search_text.includes(q)).slice(0, 6);
       const mHits = state.mills.filter(m => m.search_text.includes(q)).slice(0, 5);
+      const mergedLookup = new Map(cHits.map(x => [`customer:${x.id}`, x]));
 
       const groupHtml = (label, arr, icon, uidFn, subFn) => {
         if (!arr.length) return "";
@@ -1470,7 +1553,8 @@
       dd.classList.remove("hidden");
       dd.querySelectorAll("[data-search-uid]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const item = findItemByUid(btn.getAttribute("data-search-uid"));
+          const uid = btn.getAttribute("data-search-uid");
+          const item = mergedLookup.get(uid) || findItemByUid(uid);
           dd.classList.add("hidden");
           if (item) {
             input.value = item.name;
