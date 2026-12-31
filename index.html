@@ -141,6 +141,9 @@
 
       <!-- S-0 實戰駕駛艙（V6.53-A 大瘦身：4 區實戰首頁） -->
       <section id="view-exec" class="space-y-4">
+        <!-- OA (Muse) 每日互動日報：首屏最上方直顯，不藏選單 -->
+        <div id="s0MuseDailyTopSection" class="space-y-3 pb-1"></div>
+
         <!-- 精簡頂部標題與膠囊快捷鍵列 -->
         <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white px-4 py-3.5 rounded-2xl shadow-md border border-blue-800/60 flex flex-wrap items-center justify-between gap-2.5">
           <div class="min-w-0">
@@ -12955,7 +12958,243 @@ function renderS0ThreeIntelBaskets() {
 
 window.renderS0ThreeIntelBaskets = renderS0ThreeIntelBaskets;
 
+const S0_COUNTRY_FLAG_RULES = [
+  { code: "TW", flag: "🇹🇼", label: "台灣", codeRe: /^(TW|TWN)$/i, symRe: /^TW-/i, textRe: /(台灣|臺灣|中鋼|中鴻|\bTaiwan\b)/i },
+  { code: "US", flag: "🇺🇸", label: "美國", codeRe: /^(US|USA)$/i, symRe: /^US-/i, textRe: /(美國|美加|Nucor|AISI|\bU\.?S\.?A?\b|United States)/i },
+  { code: "EU", flag: "🇪🇺", label: "歐盟", codeRe: /^(EU|EUR|EUROPE)$/i, symRe: /^EU-/i, textRe: /(歐盟|歐洲|北歐|義大利|德國|法國|西班牙|荷蘭|比利時|TARIC|CBAM|\bEurope\b)/i },
+  { code: "GB", flag: "🇬🇧", label: "英國", codeRe: /^(UK|GB|GBR)$/i, symRe: /^(UK|GB)-/i, textRe: /(英國|UK\s*TRA|AD0098|\bBritain\b)/i },
+  { code: "CA", flag: "🇨🇦", label: "加拿大", codeRe: /^(CA|CAN)$/i, symRe: /^CA-/i, textRe: /(加拿大|對加|\bCanada\b|\bCanadian\b)/i },
+  { code: "BR", flag: "🇧🇷", label: "巴西", codeRe: /^(BR|BRA)$/i, symRe: /^BR-/i, textRe: /(巴西|GECEX|SECEX|\bBrazil\b)/i },
+  { code: "IN", flag: "🇮🇳", label: "印度", codeRe: /^(IN|IND)$/i, symRe: /^IN-/i, textRe: /(印度|孟買|Tata|JSW|\bIndia\b)/i },
+  { code: "VN", flag: "🇻🇳", label: "越南", codeRe: /^(VN|VNM)$/i, symRe: /^VN-/i, textRe: /(越南|和發|河靜|Hoa\s*Phat|\bVietnam\b)/i },
+  { code: "CN", flag: "🇨🇳", label: "中國", codeRe: /^(CN|CHN)$/i, symRe: /^CN-/i, textRe: /(中國|寶武|Baosteel|大連|青島|\bChina\b|\bPRC\b)/i },
+  { code: "KR", flag: "🇰🇷", label: "韓國", codeRe: /^(KR|KOR)$/i, symRe: /^KR-/i, textRe: /(韓國|POSCO|\bKorea\b)/i },
+  { code: "JP", flag: "🇯🇵", label: "日本", codeRe: /^(JP|JPN)$/i, symRe: /^JP-/i, textRe: /(日本|Nippon|JFE|東京製鐵|\bJapan\b)/i },
+  { code: "SA", flag: "🇸🇦", label: "沙烏地", codeRe: /^(SA|SAU)$/i, symRe: /^SA-/i, textRe: /(沙烏地|沙特|吉達|達曼|\bSaudi\b)/i },
+  { code: "AE", flag: "🇦🇪", label: "阿聯酋", codeRe: /^(AE|UAE)$/i, symRe: /^AE-/i, textRe: /(阿聯酋|阿聯|富查伊拉|杜拜|荷莫茲|\bUAE\b|\bDubai\b)/i },
+  { code: "GT", flag: "🇬🇹", label: "瓜地馬拉", codeRe: /^(GT|GTM)$/i, symRe: /^GT-/i, textRe: /(瓜地馬拉|\bGuatemala\b)/i },
+  { code: "EG", flag: "🇪🇬", label: "埃及", codeRe: /^(EG|EGY)$/i, symRe: /^EG-/i, textRe: /(埃及|\bEgypt\b)/i }
+];
+
+const S0_GLOBAL_COUNTRY_META = { code: "GLOBAL", flag: "🌐", label: "全球" };
+
+function resolveS0CountryMeta(hints) {
+  const { region = "", symbol = "", text = "", portId = "" } = hints || {};
+  const pid = String(portId || "").trim().toUpperCase();
+  if (/^[A-Z]{2}/.test(pid)) {
+    const p2 = pid.slice(0, 2);
+    const byPort = S0_COUNTRY_FLAG_RULES.find(r => r.code === p2);
+    if (byPort) return byPort;
+  }
+  const reg = String(region || "").trim();
+  if (reg) {
+    const byCode = S0_COUNTRY_FLAG_RULES.find(r => r.codeRe.test(reg));
+    if (byCode) return byCode;
+    const byRegText = S0_COUNTRY_FLAG_RULES.find(r => r.textRe.test(reg));
+    if (byRegText) return byRegText;
+  }
+  const sym = String(symbol || "").trim();
+  if (sym) {
+    const bySym = S0_COUNTRY_FLAG_RULES.find(r => r.symRe.test(sym));
+    if (bySym) return bySym;
+  }
+  const body = String(text || "").trim();
+  if (body) {
+    const byText = S0_COUNTRY_FLAG_RULES.find(r => r.textRe.test(body));
+    if (byText) return byText;
+  }
+  return S0_GLOBAL_COUNTRY_META;
+}
+
+function prefixS0WithCountryFlag(rawTitle, hints) {
+  const title = String(rawTitle || "").trim();
+  const meta = resolveS0CountryMeta(hints);
+  if (!title) return `${meta.flag} ${meta.label}`;
+  const prefix = `${meta.flag} ${meta.label}｜`;
+  // 避免重複疊加既有國旗或相同國別前綴
+  if (title.startsWith(meta.flag)) return title;
+  const escapedLabel = meta.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const dupPrefixRe = new RegExp(`^(\\[\\s*${escapedLabel}\\s*\\]|${escapedLabel}\\s*[｜|：:])\\s*`);
+  const cleaned = title.replace(dupPrefixRe, "");
+  return `${prefix}${cleaned}`;
+}
+
+function renderS0MuseDailyTopSection() {
+  const mount = document.getElementById("s0MuseDailyTopSection");
+  if (!mount) return;
+  const esc = (v) => (typeof escapeHtml === "function" ? escapeHtml(v) : String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"));
+  const daily = window.__MUSE_DAILY__ && typeof window.__MUSE_DAILY__ === "object" ? window.__MUSE_DAILY__ : null;
+  const loadFailed = Boolean(window.__MUSE_DAILY_LOAD_FAILED__) && !daily;
+
+  const rawDate = daily ? String(daily.as_of || daily.date || "").trim().slice(0, 10) : "";
+  const hasValidDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate);
+  const titleText = hasValidDate ? `今日日報 ${rawDate}` : "今日日報 待更新";
+  const dataThrough = daily?.data_through ? String(daily.data_through).slice(0, 10) : "";
+  const genTime = daily?.generated_at ? String(daily.generated_at).replace("T", " ").slice(11, 16) : "";
+
+  // EU Cat.2 配額防呆：單一真相來源 data/muse_indicators.json eu_taric_cat2，逾 7 天禁觸發 critical 紅燈
+  const taric = window.__MUSE_INDICATORS__?.indicators?.eu_taric_cat2 || null;
+  const taricMeta = typeof getEuTaricQuotaMeta === "function" ? getEuTaricQuotaMeta(taric) : null;
+  let quotaChipHtml = "";
+  if (taricMeta && taricMeta.taric) {
+    if (taricMeta.ageDays !== null && taricMeta.ageDays >= 7) {
+      quotaChipHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-bold">🇪🇺 EU Cat.2｜資料逾 ${esc(taricMeta.ageDays)} 天，請核對 TARIC</span>`;
+    } else if (taricMeta.effectiveCritical) {
+      quotaChipHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-[10px] font-extrabold">🇪🇺 EU Cat.2｜剩 ${esc(taricMeta.remainPctText || "—")}（警戒）</span>`;
+    } else if (taricMeta.remainPctText) {
+      quotaChipHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200 text-[10px] font-bold">🇪🇺 EU Cat.2｜餘 ${esc(taricMeta.remainPctText)}</span>`;
+    }
+  }
+
+  if (loadFailed) {
+    mount.innerHTML = `
+      <div class="bg-white rounded-2xl border border-amber-300 shadow-sm p-3.5 md:p-4 space-y-2 max-w-full overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 text-[10px] font-extrabold shrink-0">OA 每日日報</span>
+            <h2 class="text-sm md:text-base font-black text-slate-900 tracking-wide">${esc(titleText)}</h2>
+          </div>
+          ${quotaChipHtml}
+        </div>
+        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-xs text-amber-950 font-semibold leading-relaxed break-words">
+          ⚠️ 目前無法讀取 <code>data/muse_daily.json</code>（可能處於離線狀態、本機未啟動預覽伺服器，或檔案暫時無法存取）。S-0 其他模組仍可正常使用，請稍後重試或按 Ctrl+F5 重新整理。
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (!daily) {
+    mount.innerHTML = `
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 md:p-4 flex flex-wrap items-center justify-between gap-2 max-w-full overflow-hidden">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 text-[10px] font-extrabold shrink-0">OA 每日日報</span>
+          <h2 class="text-sm md:text-base font-black text-slate-900 tracking-wide">${esc(titleText)}</h2>
+          <span class="text-[11px] text-slate-500">正在讀取最新日報資料…</span>
+        </div>
+        ${quotaChipHtml}
+      </div>`;
+    return;
+  }
+
+  const cards = Array.isArray(daily.action_cards) ? daily.action_cards : [];
+  const levelRank = { red: 0, yellow: 1, blue: 2 };
+  const policyAlerts = (Array.isArray(daily.policy_alerts) ? daily.policy_alerts : [])
+    .slice()
+    .sort((a, b) => (levelRank[String(a?.level || "blue").toLowerCase()] ?? 9) - (levelRank[String(b?.level || "blue").toLowerCase()] ?? 9));
+
+  const portData = window.__MUSE_PORT_ALERTS__;
+  const rawPortAlerts = Array.isArray(portData?.alerts) ? portData.alerts : (Array.isArray(portData) ? portData : []);
+  const activePorts = rawPortAlerts.filter(a => String(a?.status || "active").toLowerCase() === "active");
+  const critPorts = activePorts.filter(a => {
+    const sev = String(a?.severity || "").toLowerCase();
+    return sev === "critical" || sev === "high";
+  });
+  const watchPortCount = activePorts.filter(a => String(a?.severity || "").toLowerCase() === "watch").length;
+
+  const actionCardsHtml = cards.length
+    ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        ${cards.map(c => {
+          const prio = String(c?.priority || "").toLowerCase();
+          const isHigh = prio === "high";
+          const actionCls = typeof getActionTypeBadgeClass === "function"
+            ? getActionTypeBadgeClass(c?.action_type)
+            : "bg-slate-100 text-slate-800 border-slate-300";
+          const flaggedTitle = prefixS0WithCountryFlag(c?.headline || "今日行動建議", {
+            region: c?.market,
+            symbol: c?.benchmark_symbol,
+            text: `${c?.headline || ""} ${c?.rationale || ""}`
+          });
+          return `
+            <div class="rounded-xl border ${isHigh ? "border-rose-300 bg-rose-50/20" : "border-slate-200 bg-slate-50/50"} p-3 flex flex-col gap-1.5 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded-full border text-[10px] font-extrabold shrink-0 ${actionCls}">${esc(c?.action_type || "建議")}</span>
+                  ${c?.benchmark_symbol ? `<span class="text-[10px] font-mono text-slate-500 break-all">${esc(c.benchmark_symbol)}</span>` : ""}
+                </div>
+                ${isHigh ? `<span class="text-[10px] font-extrabold text-rose-700 shrink-0">● 高優先</span>` : `<span class="text-[10px] font-semibold text-slate-500 shrink-0">${prio === "medium" ? "● 關注" : ""}</span>`}
+              </div>
+              <div class="text-xs md:text-[13px] font-black text-slate-950 leading-snug break-words">${esc(flaggedTitle)}</div>
+              ${c?.rationale ? `<p class="text-[11px] text-slate-700 leading-relaxed break-words">${esc(c.rationale)}</p>` : ""}
+              ${c?.falsification_rule ? `<div class="mt-auto pt-1 text-[10px] text-slate-500 border-t border-slate-200/70 break-words">失效條件：${esc(c.falsification_rule)}</div>` : ""}
+            </div>`;
+        }).join("")}
+      </div>`
+    : `<div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-500">本期日報暫無行動卡項目。</div>`;
+
+  const policyListHtml = policyAlerts.length
+    ? policyAlerts.map(p => {
+        const lv = String(p?.level || "blue").toLowerCase();
+        const isRed = lv === "red";
+        const isYellow = lv === "yellow";
+        const pillCls = isRed
+          ? "bg-rose-50 border-rose-200 text-rose-950"
+          : (isYellow ? "bg-amber-50 border-amber-200 text-amber-950" : "bg-emerald-50 border-emerald-200 text-emerald-950");
+        const lamp = isRed ? "🔴" : (isYellow ? "🟡" : "🟢");
+        const flaggedTopic = prefixS0WithCountryFlag(p?.topic || p?.impact || "政策提醒", {
+          region: p?.region,
+          text: `${p?.topic || ""} ${p?.impact || ""}`
+        });
+        return `
+          <div class="rounded-lg border ${pillCls} px-2.5 py-2 text-[11px] space-y-0.5 min-w-0">
+            <div class="font-bold leading-snug break-words">${lamp} ${esc(flaggedTopic)}</div>
+            ${p?.impact ? `<div class="text-[10.5px] opacity-90 leading-snug break-words">${esc(p.impact)}</div>` : ""}
+          </div>`;
+      }).join("")
+    : `<div class="text-[11px] text-slate-500 py-1">目前無新增政策／關稅警示。</div>`;
+
+  const portListHtml = critPorts.length
+    ? critPorts.map(a => {
+        const flaggedPort = prefixS0WithCountryFlag(`${a?.port_id ? a.port_id + " " : ""}${a?.title || "港口急訊"}`, {
+          portId: a?.port_id,
+          text: `${a?.title || ""} ${a?.summary || ""}`
+        });
+        return `
+          <div class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-[11px] text-rose-950 space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="font-bold leading-snug break-words">🔴 ${esc(flaggedPort)}</span>
+              ${a?.as_of ? `<span class="text-[10px] font-mono text-rose-800/80 shrink-0">${esc(String(a.as_of).slice(0, 10))}</span>` : ""}
+            </div>
+            ${a?.summary ? `<div class="text-[10.5px] opacity-90 leading-snug break-words">${esc(a.summary)}</div>` : ""}
+          </div>`;
+      }).join("")
+    : `<div class="text-[11px] text-slate-500 py-1">${window.__MUSE_PORT_ALERTS__ ? "目前無 critical／高優先港口急訊。" : "港口急訊資料暫未載入或離線。"}</div>`;
+
+  mount.innerHTML = `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 md:p-4 space-y-3 max-w-full overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 text-[10px] font-extrabold shrink-0">OA 每日日報</span>
+          <h2 class="text-sm md:text-base font-black text-slate-900 tracking-wide break-words">${esc(titleText)}</h2>
+          ${dataThrough ? `<span class="text-[10.5px] text-slate-500 font-mono">資料截至 ${esc(dataThrough)}${genTime ? `・${esc(genTime)} 產出` : ""}</span>` : ""}
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${quotaChipHtml}
+        </div>
+      </div>
+
+      ${actionCardsHtml}
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 pt-0.5">
+        <div class="rounded-xl border border-slate-200 bg-slate-50/40 p-2.5 space-y-1.5 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-slate-800">🏛️ 政策／關稅／配額警示</span>
+            <span class="text-[10px] font-mono text-slate-500">${policyAlerts.length} 則</span>
+          </div>
+          ${policyListHtml}
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50/40 p-2.5 space-y-1.5 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-slate-800">⚓ 港口急訊（Critical／高優先）</span>
+            <span class="text-[10px] font-mono text-slate-500">${critPorts.length} 則${watchPortCount ? `・另 ${watchPortCount} 則關注` : ""}</span>
+          </div>
+          ${portListHtml}
+        </div>
+      </div>
+    </div>`;
+}
+
 function renderExecutiveDashboard() {
+  renderS0MuseDailyTopSection();
   renderS0ActionCards();
   renderS0DualRadars();
   renderS0ThreeIntelBaskets();
@@ -13712,7 +13951,7 @@ function renderS0ActionCards() {
                 </div>
                 ${isHigh ? `<span class="text-[10px] font-extrabold text-rose-700">● 高優先</span>` : ""}
               </div>
-              <div class="text-xs font-black text-slate-950 leading-snug whitespace-normal break-words overflow-visible">${escapeHtml(card.headline || "")}</div>
+              <div class="text-xs font-black text-slate-950 leading-snug whitespace-normal break-words overflow-visible">${escapeHtml(prefixS0WithCountryFlag(card.headline || "", { region: card.market, symbol: card.benchmark_symbol, text: `${card.headline || ""} ${card.rationale || ""}` }))}</div>
               ${quotaConflictBadge}
               ${krSplitNote}
               <p class="text-[11px] text-slate-700 leading-relaxed whitespace-normal break-words overflow-visible">${escapeHtml(card.rationale || "")}</p>
@@ -14085,7 +14324,7 @@ function renderS0DualRadars() {
     return `
       <details class="rounded-xl border ${cls} px-3 py-2 text-xs overflow-visible" ${isRed ? "open" : ""}>
         <summary class="cursor-pointer font-bold flex items-center justify-between gap-2 select-none">
-          <span class="min-w-0 whitespace-normal break-words overflow-visible">${sigBadge}${lamp} [${escapeHtml(p.region || "全球")}] ${escapeHtml(p.topic || "")}</span>
+          <span class="min-w-0 whitespace-normal break-words overflow-visible">${sigBadge}${lamp} ${escapeHtml(prefixS0WithCountryFlag(p.topic || "", { region: p.region, text: `${p.topic || ""} ${p.impact || ""}` }))}</span>
         </summary>
         <div class="mt-1.5 text-[11px] leading-relaxed opacity-90 whitespace-normal break-words overflow-visible">${escapeHtml(p.impact || "")}</div>
         ${actionRespHtml}
@@ -15760,14 +15999,16 @@ async function fetchJsonSafe(url, label) {
 
 async function loadMuseIntelData() {
   try {
-    const [dailyRes, indRes, histRes] = await Promise.allSettled([
+    const [dailyRes, indRes, histRes, portRes] = await Promise.allSettled([
       fetchJsonSafe("./data/muse_daily.json", "讀取 Muse 每日鋼市戰情"),
       fetchJsonSafe("./data/muse_indicators.json", "讀取 Muse 國際領先指標"),
-      fetchJsonSafe("./data/muse_price_history.json", "讀取 Muse 價格歷史序列")
+      fetchJsonSafe("./data/muse_price_history.json", "讀取 Muse 價格歷史序列"),
+      fetchJsonSafe("./data/muse_port_alerts.json", "讀取 Muse 港口風險通報")
     ]);
 
     if (dailyRes.status === "fulfilled" && dailyRes.value && typeof dailyRes.value === "object") {
       window.__MUSE_DAILY__ = dailyRes.value;
+      window.__MUSE_DAILY_LOAD_FAILED__ = false;
       try {
         const dDate = String(dailyRes.value.date || "").slice(0, 10);
         const dTime = dailyRes.value.generated_at ? String(dailyRes.value.generated_at).replace("T", " ").slice(11, 16) : "";
@@ -15775,12 +16016,17 @@ async function loadMuseIntelData() {
           localStorage.setItem("p15_last_muse_freshness", JSON.stringify({ date: dDate, time: dTime }));
         }
       } catch (e) {}
+    } else {
+      window.__MUSE_DAILY_LOAD_FAILED__ = true;
     }
     if (indRes.status === "fulfilled" && indRes.value && typeof indRes.value === "object") {
       window.__MUSE_INDICATORS__ = indRes.value;
     }
     if (histRes.status === "fulfilled" && histRes.value && typeof histRes.value === "object") {
       window.__MUSE_PRICE_HISTORY__ = histRes.value;
+    }
+    if (portRes.status === "fulfilled" && portRes.value && typeof portRes.value === "object") {
+      window.__MUSE_PORT_ALERTS__ = portRes.value;
     }
 
     if (!window.__P15_EU_EXW_AUTO_SYNCED__ && typeof window.getCanonicalBenchmark === "function") {
