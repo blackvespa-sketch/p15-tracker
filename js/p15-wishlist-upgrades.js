@@ -620,7 +620,7 @@
           if (!hasRealTarget) {
             const originCheckHits = hits.filter(h => /中資轉遷|須確認原產地|底材來源/.test(`${h.tp?.issue || ""} ${h.tp?.detail || ""}`));
             if (originCheckHits.length > 0) {
-              return `<td class="py-1.5 px-1.5 text-center"><button type="button" onclick="window.selectC1TpCell('${esc(imp)}','${esc(exp)}')" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300 ${ringCls}" title="非本次反傾銷調查對象，惟內文提醒留意原產地與轉遷廠規避風險">🟡 留意(${originCheckHits.length})</button></td>`;
+              return `<td class="py-1.5 px-1.5 text-center"><button type="button" onclick="window.selectC1TpCell('${esc(imp)}','${esc(exp)}')" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300 ${ringCls}" title="非本次反傾銷調查對象，惟內文提醒留意原產地與轉遷廠規避風險">🟡 留意(${hits.length})</button></td>`;
             }
             return `<td class="py-1.5 px-1.5 text-center"><button type="button" onclick="window.selectC1TpCell('${esc(imp)}','${esc(exp)}')" class="w-full px-1.5 py-1 rounded-lg border text-[10.5px] font-extrabold bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border-emerald-300 ${ringCls}" title="非本次反傾銷調查對象">🟢 空位(${hits.length})</button></td>`;
           }
