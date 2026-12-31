@@ -1121,6 +1121,8 @@
 
   function computeDrawerAwarePadding() {
     const drawer = document.getElementById("b5DetailDrawer");
+    const shell = document.getElementById("b5VectorMapShell");
+    const shellRect = shell ? shell.getBoundingClientRect() : null;
     if (state.isMobile()) {
       const rectH = drawer ? drawer.getBoundingClientRect().height : 0;
       const bottomPad = Math.max(180, Math.min(340, Math.round(rectH || 240)));
@@ -1131,7 +1133,24 @@
       const w = drawer.getBoundingClientRect().width;
       if (w >= 260 && w <= 560) drawerW = w;
     }
-    return { top: 80, bottom: 40, left: 40, right: Math.round(drawerW + 24) };
+    // 桌機版精簡上方浮動列預留並對齊上下 padding，確保目標垂直落在可視地圖中央（約 45%–55% 高度）
+    let topBarH = 60;
+    if (shell) {
+      const topOverlay = shell.querySelector(".absolute.top-2\\.5");
+      if (topOverlay) {
+        const h = Math.round(topOverlay.getBoundingClientRect().height);
+        if (h >= 36 && h <= 140) topBarH = Math.min(96, Math.max(52, h - 16));
+      }
+    }
+    const maxVert = shellRect && shellRect.height > 240 ? Math.floor(shellRect.height * 0.22) : 96;
+    const topPad = Math.max(48, Math.min(maxVert, topBarH));
+    const bottomPad = topPad;
+    return {
+      top: Math.max(0, topPad),
+      bottom: Math.max(0, bottomPad),
+      left: 40,
+      right: Math.max(0, Math.round(drawerW + 24))
+    };
   }
 
   function openDetailDrawer(item) {
@@ -1329,6 +1348,14 @@
     refreshGeoJsonData();
 
     if (state.map && item.hasCoords !== false && item.lat != null && item.lng != null) {
+      const shell = document.getElementById("b5VectorMapShell");
+      if (shell && typeof shell.scrollIntoView === "function") {
+        const sr = shell.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+        if (sr.top < 12 || sr.bottom > vh - 12) {
+          shell.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
       const padding = computeDrawerAwarePadding();
       // clusterMaxZoom 為 6；優先放大至 7.2 以上自動拆開一般聚合圈
       const targetZoom = item.kind === "customer"
