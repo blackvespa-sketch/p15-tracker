@@ -913,10 +913,232 @@
     showReturnToMapBanner(label);
   }
 
+  // ==================== 4-Layer Focus Glow & Sticky Label ====================
+  let b5FocusMarker = null;
+  let b5FocusUid = null;
+  let b5FocusSeq = 0;
+
+  function ensureB5FocusStyles() {
+    if (document.querySelector('style[data-b5-focus-css="1"]')) return;
+    const style = document.createElement("style");
+    style.setAttribute("data-b5-focus-css", "1");
+    style.textContent = `
+      @keyframes b5FocusPulse {
+        0%   { transform: translate(-50%, -50%) scale(0.75); opacity: 0.92; }
+        70%  { transform: translate(-50%, -50%) scale(2.05); opacity: 0; }
+        100% { transform: translate(-50%, -50%) scale(2.05); opacity: 0; }
+      }
+      .b5-focus-marker {
+        position: relative;
+        width: 28px;
+        height: 28px;
+        pointer-events: none;
+        z-index: 450;
+      }
+      .b5-focus-ring {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 30px;
+        height: 30px;
+        border-radius: 9999px;
+        border: 3px solid #f59e0b;
+        background: rgba(245, 158, 11, 0.22);
+        transform: translate(-50%, -50%);
+        animation: b5FocusPulse 1.6s ease-out infinite;
+        pointer-events: none;
+      }
+      .b5-focus-ring--cluster {
+        width: 44px;
+        height: 44px;
+        border-width: 3.5px;
+      }
+      .b5-focus-core {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        background: #f59e0b;
+        border: 2.5px solid #ffffff;
+        box-shadow: 0 0 0 2px #0f172a, 0 2px 10px rgba(245, 158, 11, 0.75);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .b5-focus-core--cluster {
+        opacity: 0;
+      }
+      .b5-focus-label {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 4px);
+        transform: translateX(-50%);
+        background: #ffffff;
+        color: #0f172a;
+        border: 1.5px solid #0f172a;
+        border-radius: 9999px;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.25;
+        white-space: nowrap;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+        pointer-events: none;
+      }
+      .b5-focus-label--cluster {
+        border-color: #d97706;
+        background: #fffbeb;
+        color: #78350f;
+        bottom: calc(100% + 10px);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .b5-focus-ring {
+          animation: none;
+          opacity: 0.95;
+          box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.34), 0 0 0 9px rgba(245, 158, 11, 0.16);
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function getItemUid(item) {
+    if (!item) return null;
+    if (item.kind === "port") return `port:${item.port_id}`;
+    if (item.kind === "customer") return `customer:${item.id}`;
+    if (item.kind === "mill") return `mill:${item.id}`;
+    return null;
+  }
+
+  function getFocusShortLabel(item) {
+    if (!item) return "";
+    const raw = String(item.short_name || item.name || item.port_id || "").trim();
+    return raw.length > 20 ? `${raw.slice(0, 19)}…` : raw;
+  }
+
+  function applyFocusDimming(selectedUid) {
+    const map = state.map;
+    if (!map) return;
+    try {
+      if (map.getLayer("b5-customers")) {
+        map.setPaintProperty(
+          "b5-customers",
+          "icon-opacity",
+          selectedUid ? ["case", ["==", ["get", "uid"], selectedUid], 1, 0.35] : 1
+        );
+      }
+    } catch (_) {}
+  }
+
+  function clearFocusHighlight() {
+    b5FocusSeq++;
+    b5FocusUid = null;
+    if (b5FocusMarker) {
+      try { b5FocusMarker.remove(); } catch (_) {}
+      b5FocusMarker = null;
+    }
+    applyFocusDimming(null);
+  }
+
+  function renderFocusMarkerAt(coords, labelText, isCluster) {
+    const map = state.map;
+    if (!map || !window.maplibregl || !Array.isArray(coords) || coords.length < 2) return;
+    ensureB5FocusStyles();
+    if (b5FocusMarker) {
+      try { b5FocusMarker.remove(); } catch (_) {}
+      b5FocusMarker = null;
+    }
+    const el = document.createElement("div");
+    el.className = "b5-focus-marker";
+    el.innerHTML = `
+      <span class="b5-focus-ring${isCluster ? " b5-focus-ring--cluster" : ""}"></span>
+      <span class="b5-focus-core${isCluster ? " b5-focus-core--cluster" : ""}"></span>
+      <span class="b5-focus-label${isCluster ? " b5-focus-label--cluster" : ""}">${safeEsc(labelText)}</span>
+    `;
+    b5FocusMarker = new window.maplibregl.Marker({ element: el, anchor: "center" })
+      .setLngLat(coords)
+      .addTo(map);
+    const wrap = b5FocusMarker.getElement();
+    if (wrap && wrap.style) {
+      wrap.style.zIndex = "450";
+      wrap.style.pointerEvents = "none";
+    }
+  }
+
+  async function updateFocusHighlight(item) {
+    const map = state.map;
+    if (!map || !item || item.hasCoords === false || item.lat == null || item.lng == null) {
+      clearFocusHighlight();
+      return;
+    }
+    const uid = getItemUid(item);
+    const seq = ++b5FocusSeq;
+    b5FocusUid = uid;
+    applyFocusDimming(uid);
+
+    const shortLabel = getFocusShortLabel(item);
+    const directCoords = [item.lng, item.lat];
+
+    // Check if the item is currently swallowed inside a rendered cluster
+    let foundCluster = null;
+    try {
+      const layerExists = map.getLayer("b5-clusters");
+      const src = map.getSource("b5-points");
+      if (layerExists && src && typeof src.getClusterLeaves === "function") {
+        // First check whether the point itself is already unclustered & visible
+        const ownLayer = item.kind === "port" ? "b5-ports" : (item.kind === "mill" ? "b5-mills" : "b5-customers");
+        const unclusteredHits = map.getLayer(ownLayer)
+          ? map.queryRenderedFeatures({ layers: [ownLayer] }).filter(f => f.properties?.uid === uid)
+          : [];
+        if (unclusteredHits.length === 0) {
+          const clusters = map.queryRenderedFeatures({ layers: ["b5-clusters"] });
+          for (let i = 0; i < clusters.length; i++) {
+            const c = clusters[i];
+            const cid = c?.properties?.cluster_id;
+            if (cid == null) continue;
+            const leaves = await src.getClusterLeaves(cid, 120, 0);
+            if (seq !== b5FocusSeq) return;
+            if (Array.isArray(leaves) && leaves.some(lf => lf?.properties?.uid === uid)) {
+              foundCluster = c;
+              break;
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
+    if (seq !== b5FocusSeq) return;
+    if (foundCluster && Array.isArray(foundCluster.geometry?.coordinates)) {
+      renderFocusMarkerAt(foundCluster.geometry.coordinates, `含 ${shortLabel}`, true);
+    } else {
+      renderFocusMarkerAt(directCoords, shortLabel, false);
+    }
+  }
+
+  function computeDrawerAwarePadding() {
+    const drawer = document.getElementById("b5DetailDrawer");
+    if (state.isMobile()) {
+      const rectH = drawer ? drawer.getBoundingClientRect().height : 0;
+      const bottomPad = Math.max(180, Math.min(340, Math.round(rectH || 240)));
+      return { top: 60, bottom: bottomPad, left: 20, right: 20 };
+    }
+    let drawerW = 370;
+    if (drawer) {
+      const w = drawer.getBoundingClientRect().width;
+      if (w >= 260 && w <= 560) drawerW = w;
+    }
+    return { top: 80, bottom: 40, left: 40, right: Math.round(drawerW + 24) };
+  }
+
   function openDetailDrawer(item) {
     if (!item) return;
     state.selectedFeature = item;
     hideOverlapPicker();
+    updateFocusHighlight(item);
     const drawer = document.getElementById("b5DetailDrawer");
     const badge = document.getElementById("b5DrawerBadge");
     const title = document.getElementById("b5DrawerTitle");
@@ -1084,6 +1306,7 @@
 
   function closeDetailDrawer() {
     state.selectedFeature = null;
+    clearFocusHighlight();
     hideOverlapPicker();
     const drawer = document.getElementById("b5DetailDrawer");
     if (!drawer) return;
@@ -1106,12 +1329,14 @@
     refreshGeoJsonData();
 
     if (state.map && item.hasCoords !== false && item.lat != null && item.lng != null) {
-      const padding = state.isMobile()
-        ? { top: 60, bottom: 220, left: 20, right: 20 }
-        : { top: 80, bottom: 40, left: 40, right: 380 };
+      const padding = computeDrawerAwarePadding();
+      // clusterMaxZoom 為 6；優先放大至 7.2 以上自動拆開一般聚合圈
+      const targetZoom = item.kind === "customer"
+        ? Math.max(state.map.getZoom(), 7.2)
+        : Math.max(state.map.getZoom(), 5.5);
       state.map.easeTo({
         center: [item.lng, item.lat],
-        zoom: Math.max(state.map.getZoom(), 5.5),
+        zoom: targetZoom,
         padding,
         duration: 650
       });
@@ -1401,6 +1626,9 @@
       map.on("load", () => {
         attachCustomLayers(map);
         bindMapInteractions(map);
+        map.on("moveend", () => {
+          if (state.selectedFeature) updateFocusHighlight(state.selectedFeature);
+        });
         setTimeout(() => { try { map.resize(); } catch (_) {} }, 100);
       });
       map.on("error", (ev) => {
