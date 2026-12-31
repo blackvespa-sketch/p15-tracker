@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3EP15%3C/text%3E%3C/svg%3E" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.54-A (S-0 Lean Cockpit)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.55-A (S-0 Lean Cockpit)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -37,7 +37,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.54-A (S-0 Lean Cockpit) 三端破快取同步＋S-0 4區實戰駕駛艙＋Spotlight搜尋</p>
+        <p class="text-xs text-slate-500">V6.55-A (S-0 Lean Cockpit) 三端破快取同步＋S-0 4區實戰駕駛艙＋Spotlight搜尋</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -66,7 +66,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div class="min-w-0">
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.54-A (S-0 Lean Cockpit)</span><span class="text-[11px] font-normal text-blue-200/90 whitespace-nowrap shrink-0 inline-block"><span class="hidden sm:inline">最後更新：2026-12-31</span><span class="sm:hidden">12-31</span></span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.55-A (S-0 Lean Cockpit)</span><span class="text-[11px] font-normal text-blue-200/90 whitespace-nowrap shrink-0 inline-block"><span class="hidden sm:inline">最後更新：2026-12-31</span><span class="sm:hidden">12-31</span></span></h1>
           <div class="flex flex-wrap items-center gap-2 mt-1">
             <div id="headerSyncStatusBadge" class="text-[11px] text-blue-100/90 flex flex-wrap items-center gap-1.5">☁️ 雲端：讀取中... ｜ 💻 本機：同步中...</div>
             <a href="./briefing.html" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 border border-white/25 text-[10px] font-bold text-blue-50 whitespace-nowrap transition">📜 日報歸檔／跨日對照</a>
@@ -2027,8 +2027,37 @@
         </div>
 
         <!-- 第一區：哪個進口國 × 哪個產品 × 哪個出口國 → 多少稅率？快速查詢器 -->
-        <div id="c1OpportunityMatrixMount"></div>
+        <div id="c1OpportunityMatrixMount" class="hidden"></div>
+        <!-- 第一區半：誰告誰 → 轉單機會速查矩陣 ＆ 30 秒老闆匯報卡 -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">⚔️ 誰告誰 &rarr; 轉單機會速查矩陣（合併單一版｜9 進口市場 × 6 競爭國）</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">主底色統一依本機 <code>tariffMatrix</code> 紅黃綠燈判定（韓國列置頂監控）；<code>CBAM</code>／<code>配額</code>／<code>調查</code> 等定性訊號降級為精簡小標籤並鎖定公開 <code>tradePolicies</code>（21 筆）。點擊任一格展開明細與「30 秒老闆匯報卡」。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                <span>產品別：</span>
+                <select id="c1MatrixProductSelect" onchange="setC1MatrixProduct(this.value)" class="border border-slate-300 rounded-lg px-2 py-1 bg-white font-bold text-blue-950">
+                  <option value="CR" selected>冷軋 (CR)</option>
+                  <option value="HR">熱軋 (HR)</option>
+                  <option value="EG">電鍍鋅 (EG)</option>
+                  <option value="GI/CG">熱浸鍍鋅 (GI/CG)</option>
+                  <option value="ES">電磁鋼 (ES)</option>
+                  <option value="PLT">鋼板 (PLT)</option>
+                  <option value="ALL">全部產品</option>
+                </select>
+              </label>
+              <span class="inline-flex items-center gap-1.5 text-[10px] text-slate-600 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg">
+                <span>🔴 高壁壘</span><span>🟡 警戒/觀察</span><span>🟢 相對有利</span><span>— 無資料</span>
+              </span>
+            </div>
+          </div>
+
+          <div id="c1TransferMatrixWrap" class="overflow-x-auto"></div>
+          <div id="c1BossBriefCard" class="hidden"></div>
+        </div>
+
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
             <div>
               <h3 class="text-sm font-bold text-slate-900">🔍 各國進口關稅與反傾銷 (AD/CVD) 快速查詢器</h3>
@@ -2110,35 +2139,6 @@
           </div>
         </div>
 
-        <!-- 第一區半：誰告誰 → 轉單機會速查矩陣 ＆ 30 秒老闆匯報卡 -->
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
-          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">⚔️ 誰告誰 &rarr; 轉單機會速查矩陣（進口國 × 競爭國紅黃綠燈）</h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">直接讀取本機 <code>tariffMatrix</code> 與 <code>c54Cases</code>；無對應資料一律顯示「—」，絕不編造稅率。點擊任一格展開「30 秒老闆匯報卡」。</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
-                <span>產品別：</span>
-                <select id="c1MatrixProductSelect" onchange="setC1MatrixProduct(this.value)" class="border border-slate-300 rounded-lg px-2 py-1 bg-white font-bold text-blue-950">
-                  <option value="CR" selected>冷軋 (CR)</option>
-                  <option value="HR">熱軋 (HR)</option>
-                  <option value="EG">電鍍鋅 (EG)</option>
-                  <option value="GI/CG">熱浸鍍鋅 (GI/CG)</option>
-                  <option value="ES">電磁鋼 (ES)</option>
-                  <option value="PLT">鋼板 (PLT)</option>
-                  <option value="ALL">全部產品</option>
-                </select>
-              </label>
-              <span class="inline-flex items-center gap-1.5 text-[10px] text-slate-600 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg">
-                <span>🔴 高壁壘</span><span>🟡 警戒/觀察</span><span>🟢 相對有利</span><span>— 無資料</span>
-              </span>
-            </div>
-          </div>
-
-          <div id="c1TransferMatrixWrap" class="overflow-x-auto"></div>
-          <div id="c1BossBriefCard" class="hidden"></div>
-        </div>
 
         <!-- 第二區：全球外銷市場選點決策 & SWOT 戰情儀表板 -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
@@ -10596,16 +10596,108 @@ function matchB2CrOrderForSwotMarket(row, mName, prof) {
   return false;
 }
 
-// ==================== C-1 誰告誰 → 轉單機會速查矩陣 ＆ 30 秒老闆匯報卡 ====================
-const C1_MATRIX_MARKETS = ["🇺🇸 美國", "🇪🇺 歐盟", "🇬🇧 英國", "🇨🇦 加拿大", "🇧🇷 巴西"];
+// ==================== C-1 合併版：誰告誰 → 轉單機會速查矩陣（9 列 × 6 競爭國） ＆ 30 秒老闆匯報卡 ====================
+const C1_MATRIX_MARKETS = [
+  "🇰🇷 韓國",
+  "🇺🇸 美國",
+  "🇪🇺 歐盟",
+  "🇬🇧 英國",
+  "🇨🇦 加拿大",
+  "🇧🇷 巴西",
+  "🇯🇵 日本",
+  "🇹🇼 台灣",
+  "🌐 其他市場"
+];
 const C1_MATRIX_EXPORTERS = [
   { key: "中國", label: "中國", match: s => s === "中國大陸" || s === "中國" },
   { key: "韓國", label: "韓國", match: s => s === "韓國" || s === "南韓" },
   { key: "日本", label: "日本", match: s => s === "日本" },
-  { key: "印度", label: "印度", match: s => s === "印度" },
   { key: "越南", label: "越南", match: s => s === "越南" },
+  { key: "印度", label: "印度", match: s => s === "印度" },
   { key: "台灣", label: "台灣(中鋼/中鴻)", match: s => s === "台灣" }
 ];
+
+function getC1PublicTradePoliciesSafe() {
+  if (typeof window.getPublicTradePoliciesC1 === "function") {
+    return window.getPublicTradePoliciesC1();
+  }
+  const raw = (Array.isArray(window.__EMBEDDED_DB__?.tradePolicies) && window.__EMBEDDED_DB__.tradePolicies.length > 0)
+    ? window.__EMBEDDED_DB__.tradePolicies
+    : (Array.isArray(window.DB?.tradePolicies) ? window.DB.tradePolicies : []);
+  const seen = new Set();
+  const out = [];
+  for (let i = 0; i < raw.length; i++) {
+    const tp = raw[i];
+    if (!tp || typeof tp !== "object") continue;
+    const key = `${String(tp.market || "").trim()}||${String(tp.issue || "").trim()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(tp);
+  }
+  return out;
+}
+
+function getC1MatchedPublicPolicies(market, expKey) {
+  const cleanMkt = String(market || "").replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
+  const list = getC1PublicTradePoliciesSafe();
+  const classifyImp = typeof window.classifyC1PolicyImporters === "function"
+    ? window.classifyC1PolicyImporters
+    : (m) => {
+        const s = String(m || "");
+        const f = [];
+        if (/美國|\bUS\b|USA/i.test(s)) f.push("美國");
+        if (/歐盟|歐洲|\bEU\b|德國|\bDE\b/i.test(s)) f.push("歐盟");
+        if (/英國|\bUK\b/i.test(s)) f.push("英國");
+        if (/巴西|\bBR\b/i.test(s)) f.push("巴西");
+        if (/加拿大|\bCA\b/i.test(s)) f.push("加拿大");
+        if (/台灣|\bTW\b/i.test(s)) f.push("台灣");
+        if (/日本|\bJP\b/i.test(s)) f.push("日本");
+        if (!/跨區/.test(s) && /韓國|南韓|\bKR\b/i.test(s)) f.push("韓國");
+        return f.length ? Array.from(new Set(f)) : ["其他市場"];
+      };
+  const detectExp = typeof window.detectC1PolicyExporters === "function"
+    ? window.detectC1PolicyExporters
+    : (tp) => {
+        const b = `${tp?.issue || ""} ${tp?.detail || ""}`;
+        const r = [];
+        if (/中國|大陸|\bCN\b|寶武|中貨/i.test(b)) r.push("中國");
+        if (/韓國|\bKR\b|韓廠|POSCO/i.test(b)) r.push("韓國");
+        if (/日本|\bJP\b|日廠|日系/i.test(b)) r.push("日本");
+        if (/越南|\bVN\b|越廠/i.test(b)) r.push("越南");
+        if (/印度|\bIN\b|印廠/i.test(b)) r.push("印度");
+        if (/台灣|\bTW\b|台廠|中鋼/i.test(b)) r.push("台灣");
+        return Array.from(new Set(r));
+      };
+
+  const matched = [];
+  list.forEach((tp, idx) => {
+    const imps = classifyImp(tp.market);
+    if (!imps.includes(cleanMkt)) return;
+    const exps = detectExp(tp);
+    const targets = exps.length > 0 ? exps : ["台灣"];
+    if (targets.includes(expKey) || (expKey === "台灣" && exps.some(x => x !== "台灣") && cleanMkt !== "其他市場")) {
+      // 保留完整對應該市場與該國的公開條目（避免重複加入）
+      if (targets.includes(expKey) || expKey === "台灣") {
+        matched.push({ tp, idx, exps, imps });
+      }
+    }
+  });
+  return matched;
+}
+
+function buildC1PolicyTagBadges(matchedPolicies, market, expKey) {
+  if (!matchedPolicies || !matchedPolicies.length) return [];
+  const tags = [];
+  const blob = matchedPolicies.map(m => `${m.tp?.market || ""} ${m.tp?.issue || ""} ${m.tp?.detail || ""}`).join(" ");
+  if (/UK\s*CBAM|英國碳邊境|2026\/802/i.test(blob)) tags.push({ txt: "UK CBAM", cls: "bg-slate-800 text-amber-300" });
+  else if (/CBAM|碳邊境/i.test(blob)) tags.push({ txt: "CBAM", cls: "bg-slate-800 text-amber-300" });
+  if (/TRQ|配額/i.test(blob)) tags.push({ txt: "配額", cls: "bg-indigo-100 text-indigo-900" });
+  if (/232/.test(blob)) tags.push({ txt: "232", cls: "bg-rose-100 text-rose-900" });
+  if (/Melt\s*&\s*Pour/i.test(blob)) tags.push({ txt: "M&P", cls: "bg-amber-100 text-amber-900" });
+  if (/調查|立案|複查/.test(blob)) tags.push({ txt: "調查", cls: "bg-amber-100 text-amber-900" });
+  tags.push({ txt: `${matchedPolicies.length}筆`, cls: "bg-white/90 text-slate-700 border border-slate-300" });
+  return tags.slice(0, 3);
+}
 
 function parseMaxPctFromRateText(txt) {
   const s = String(txt || "");
@@ -10620,12 +10712,33 @@ function parseMaxPctFromRateText(txt) {
   return nums.length > 0 ? Math.max(...nums) : null;
 }
 
+function formatC1SpecificDutyShort(adText) {
+  const s = String(adText || "");
+  const mRange = s.match(/\$([\d,]+(?:\.\d+)?)\s*(?:至|~|-|–)\s*\$([\d,]+(?:\.\d+)?)/);
+  if (mRange) return `$${mRange[1]}–$${mRange[2]}/t`;
+  const mSingle = s.match(/每噸\s*\$([\d,]+(?:\.\d+)?)/);
+  if (mSingle) return `$${mSingle[1]}/t`;
+  return "";
+}
+
 function getC1MatrixCellData(market, expDef, prodFilter) {
   const tariffMatrix = typeof getC1TariffMatrix === "function" ? getC1TariffMatrix() : [];
   const c54Cases = typeof getC1WeeklyCases === "function" ? getC1WeeklyCases() : [];
   const cleanMkt = market.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
+  const matchedPolicies = getC1MatchedPublicPolicies(market, expDef.key);
+  const policyBadges = buildC1PolicyTagBadges(matchedPolicies, market, expDef.key);
 
-  let rows = tariffMatrix.filter(r =>
+  // 同國對同國顯示 —
+  if (cleanMkt === expDef.key) {
+    return {
+      empty: true, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
+      lamp: "—", cls: "bg-slate-50 text-slate-300 border-slate-200",
+      shortText: "—", subText: "", policyBadges: [], matchedPolicies: [],
+      title: `${market} × ${expDef.label}`, primaryRow: null, relCases: [], allRows: []
+    };
+  }
+
+  let rows = cleanMkt === "其他市場" ? [] : tariffMatrix.filter(r =>
     String(r?.market || "") === market &&
     expDef.match(String(r?.exporter || "").trim()) &&
     (prodFilter === "ALL" || String(r?.product || "").toUpperCase() === prodFilter.toUpperCase())
@@ -10636,7 +10749,7 @@ function getC1MatrixCellData(market, expDef, prodFilter) {
     || rows[0]
     || null;
 
-  const relCases = c54Cases.filter(c => {
+  const relCases = cleanMkt === "其他市場" ? [] : c54Cases.filter(c => {
     const cCountry = String(c?.country || "");
     const cTarget = String(c?.targetCountries || "");
     const hitMkt = cCountry.includes(cleanMkt) || (cleanMkt === "英國" && /\bUK\b/i.test(cCountry)) || (cleanMkt === "美國" && /\bUS\b/i.test(cCountry)) || (cleanMkt === "歐盟" && /\bEU\b/i.test(cCountry)) || (cleanMkt === "加拿大" && /\bCA\b/i.test(cCountry));
@@ -10645,8 +10758,45 @@ function getC1MatrixCellData(market, expDef, prodFilter) {
     return hitMkt && hitExp && hitProd;
   });
 
-  if (!primaryRow && relCases.length === 0) {
-    return { empty: true, market, expKey: expDef.key, expLabel: expDef.label, prodFilter, lamp: "—", cls: "bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100", shortText: "—", title: `${market} × ${expDef.label}（${prodFilter}）：無對應紀錄`, primaryRow: null, relCases: [] };
+  // 韓國重點監控列：優先反映公開 tradePolicies[20]（對中國 GI/PPGI 反傾銷案）與 [13]（熱軋 MIP）
+  if (cleanMkt === "韓國" && expDef.key === "中國") {
+    return {
+      empty: false, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
+      lamp: "🔴", cls: "bg-rose-50 text-rose-950 border-rose-300 hover:bg-rose-100",
+      shortText: "高壓｜AD建議+具結", subText: "2027/01/11 終判｜具結參考價 CIF $730 起",
+      policyBadges, matchedPolicies,
+      title: `${market} × 中國｜2027/01/11 終判／具結參考價 CIF $730 起（2026 Q4 提案參考價，非最終核定價）`,
+      primaryRow, allRows: rows, relCases, adPct: null, cvdPct: null
+    };
+  }
+  if (cleanMkt === "韓國" && expDef.key === "台灣") {
+    return {
+      empty: false, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
+      lamp: "🟢", cls: "bg-emerald-50 text-emerald-950 border-emerald-300 hover:bg-emerald-100",
+      shortText: "空位｜GI重點機會", subText: "非 AD 對象｜GI 重點機會",
+      policyBadges, matchedPolicies,
+      title: `${market} × 台灣｜非本次 AD 調查對象（tradePolicies[20] 2025/02/27–2027/01/11）`,
+      primaryRow, allRows: rows, relCases, adPct: 0, cvdPct: 0
+    };
+  }
+  if (cleanMkt === "韓國" && expDef.key === "越南" && matchedPolicies.length > 0) {
+    return {
+      empty: false, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
+      lamp: "🟡", cls: "bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100",
+      shortText: `留意(${matchedPolicies.length})`, subText: "非 AD 對象｜查產地與轉廠",
+      policyBadges, matchedPolicies,
+      title: `${market} × 越南｜非本次 AD 調查對象，須查驗原產地與轉遷廠規避（共 ${matchedPolicies.length} 筆）`,
+      primaryRow, allRows: rows, relCases, adPct: null, cvdPct: null
+    };
+  }
+
+  if (!primaryRow && relCases.length === 0 && matchedPolicies.length === 0) {
+    return {
+      empty: true, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
+      lamp: "—", cls: "bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100",
+      shortText: "—", subText: "", policyBadges: [], matchedPolicies: [],
+      title: `${market} × ${expDef.label}（${prodFilter}）：無對應紀錄`, primaryRow: null, relCases: [], allRows: []
+    };
   }
 
   const adText = String(primaryRow?.adRate || "");
@@ -10658,44 +10808,63 @@ function getC1MatrixCellData(market, expDef, prodFilter) {
 
   const adPct = primaryRow ? parseMaxPctFromRateText(adText) : null;
   const cvdPct = primaryRow ? parseMaxPctFromRateText(cvdText) : null;
-  const maxAdCvd = Math.max(adPct || 0, cvdPct || 0);
   const caseTextBlob = relCases.map(c => `${c.measureType || ""} ${c.status || ""} ${c.description || ""}`).join(" ");
 
+  // 單一真相顏色規則（消除上／下兩表矛盾）
   let lamp = "🟡";
   let cls = "bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100";
   if ((adPct !== null && adPct >= 20) || (cvdPct !== null && cvdPct >= 20) || (adPct || 0) + (cvdPct || 0) >= 25 || /禁止|反傾銷重稅|blocked/i.test(`${noteText} ${caseTextBlob}`)) {
     lamp = "🔴";
     cls = "bg-rose-50 text-rose-950 border-rose-300 hover:bg-rose-100";
-  } else if (primaryRow && (adPct === 0 || adText.includes("0%")) && (cvdPct === null || cvdPct === 0) && !/調查|50%/.test(`${caseTextBlob}`)) {
+  } else if (primaryRow && (adPct === 0 || /^\s*0%/.test(adText)) && (cvdPct === null || cvdPct === 0) && !/調查|50%/.test(`${caseTextBlob}`)) {
     lamp = "🟢";
     cls = "bg-emerald-50 text-emerald-950 border-emerald-300 hover:bg-emerald-100";
-  } else if (primaryRow && (adPct === 0 || adText.includes("0%")) && (cvdPct === null || cvdPct === 0)) {
+  } else if (primaryRow && (adPct === 0 || /^\s*0%/.test(adText)) && (cvdPct === null || cvdPct === 0)) {
     lamp = "🟡";
     cls = "bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100";
   }
 
+  // 順修 AD/CVD 標籤與巴西日期誤截問題
   let shortText = "";
   if (primaryRow) {
-    if (maxAdCvd > 0) shortText = `AD ${adPct > 0 ? adPct + "%" : cvdPct + "%"}`;
-    else if (/配額|TRQ|SG|50%/i.test(`${sgText} ${extraText}`)) shortText = "0%/配額";
-    else shortText = adText ? adText.slice(0, 8) : (mfnText ? mfnText.slice(0, 8) : "有紀錄");
-  } else {
+    if (adPct > 0 && cvdPct > 0) {
+      shortText = `AD ${adPct}%+CVD ${cvdPct}%`;
+    } else if (adPct > 0) {
+      shortText = `AD ${adPct}%`;
+    } else if (cvdPct > 0) {
+      shortText = `CVD ${cvdPct}%`;
+    } else if (/配額|TRQ|SG|50%/i.test(`${sgText} ${extraText}`) && (adPct === 0 || /^\s*0%/.test(adText) || !adText)) {
+      shortText = "0%/配額";
+    } else if (adPct === 0 && (cvdPct === null || cvdPct === 0)) {
+      shortText = "0%";
+    } else {
+      const specDuty = formatC1SpecificDutyShort(adText);
+      const startsWithDate = /^\s*20\d{2}[\/\-\.]/.test(adText);
+      if (specDuty) shortText = `從量 ${specDuty}`;
+      else if (startsWithDate || !adText) shortText = "詳明細";
+      else shortText = adText.length > 10 ? "詳明細" : adText;
+    }
+  } else if (relCases.length > 0) {
     shortText = `${relCases.length} 案`;
+  } else {
+    shortText = cleanMkt === "其他市場" ? "逐國核對" : `動態 ${matchedPolicies.length}筆`;
   }
 
   const titleParts = [`${market} × ${expDef.label}（${prodFilter}）`];
   if (primaryRow) {
     if (primaryRow.mill) titleParts.push(`鋼廠：${primaryRow.mill}`);
     if (mfnText) titleParts.push(`MFN：${mfnText}`);
-    if (adText) titleParts.push(`AD：${adText}`);
+    if (adText) titleParts.push(`AD：${adText.slice(0, 80)}`);
     if (cvdText) titleParts.push(`CVD：${cvdText}`);
     if (sgText) titleParts.push(`SG/配額：${sgText.slice(0, 60)}`);
   }
   if (relCases.length > 0) titleParts.push(`C54 相關動態：${relCases.length} 筆`);
+  if (matchedPolicies.length > 0) titleParts.push(`公開 tradePolicies：${matchedPolicies.length} 筆`);
 
   return {
     empty: false, market, expKey: expDef.key, expLabel: expDef.label, prodFilter,
-    lamp, cls, shortText, title: titleParts.join("｜"),
+    lamp, cls, shortText, subText: "", policyBadges, matchedPolicies,
+    title: titleParts.join("｜"),
     primaryRow, allRows: rows, relCases, adPct, cvdPct
   };
 }
@@ -10714,40 +10883,69 @@ function renderC1TransferMatrix() {
 
   const activeKey = window.__C1_ACTIVE_CELL_KEY__ || "";
   const headerCols = C1_MATRIX_EXPORTERS.map(e =>
-    `<th class="py-2 px-2.5 text-center text-[11px] font-extrabold ${e.key === "台灣" ? "bg-blue-900 text-amber-300" : "bg-slate-800 text-white"} whitespace-nowrap">${escapeHtml(e.label)}</th>`
+    `<th class="py-2 px-2 text-center text-[11px] font-extrabold ${e.key === "台灣" ? "bg-blue-900 text-amber-300" : "bg-slate-800 text-white"} whitespace-nowrap">${escapeHtml(e.label)}</th>`
   ).join("");
 
   const bodyRows = C1_MATRIX_MARKETS.map(mkt => {
+    const isKorea = mkt.includes("韓國");
+    const rowBg = isKorea ? "bg-amber-50/40" : "bg-white";
+    const rowBorder = isKorea ? "border-l-4 border-l-amber-500" : "";
     const cellsHtml = C1_MATRIX_EXPORTERS.map(exp => {
       const c = getC1MatrixCellData(mkt, exp, prod);
       const cellKey = `${mkt}||${exp.key}||${prod}`;
       const isActive = cellKey === activeKey;
       const safeKey = cellKey.replace(/'/g, "\\'");
+      const badgesHtml = (c.policyBadges && c.policyBadges.length > 0 && !c.empty)
+        ? `<div class="mt-0.5 flex flex-wrap justify-center gap-0.5">${c.policyBadges.map(b => `<span class="px-1 py-[1px] rounded text-[9px] font-bold leading-tight ${b.cls}">${escapeHtml(b.txt)}</span>`).join("")}</div>`
+        : "";
+      const subHtml = c.subText
+        ? `<div class="mt-0.5 text-[9.5px] font-semibold leading-tight opacity-90 whitespace-normal">${escapeHtml(c.subText)}</div>`
+        : "";
       return `
-        <td class="p-1.5 text-center align-middle border border-slate-200">
-          <button type="button" onclick="openC1BossBriefCard('${safeKey}')" title="${escapeHtml(c.title)}" class="w-full px-2 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${c.cls} ${isActive ? "ring-2 ring-blue-600 shadow-sm" : ""}">
-            ${c.empty ? "—" : `${c.lamp} ${escapeHtml(c.shortText)}`}
+        <td class="p-1 text-center align-middle border border-slate-200 ${rowBg}">
+          <button type="button" ${c.empty ? "disabled" : `onclick="openC1BossBriefCard('${safeKey}')"`} title="${escapeHtml(c.title)}" class="w-full min-h-[38px] px-1.5 py-1 rounded-lg border text-[11px] font-bold transition ${c.empty ? "cursor-default" : "cursor-pointer"} ${c.cls} ${isActive ? "ring-2 ring-blue-600 shadow-sm" : ""}">
+            <div class="whitespace-nowrap">${c.empty ? "—" : `${c.lamp} ${escapeHtml(c.shortText)}`}</div>
+            ${subHtml}
+            ${badgesHtml}
           </button>
         </td>`;
     }).join("");
     return `
       <tr>
-        <th class="py-2 px-2.5 text-left text-xs font-black text-slate-900 bg-slate-50 border border-slate-200 whitespace-nowrap">${escapeHtml(mkt)}</th>
+        <th class="sticky left-0 z-10 py-2 px-2.5 text-left text-xs font-black text-slate-900 border border-slate-200 whitespace-nowrap ${rowBg} ${rowBorder}">
+          <div class="flex items-center gap-1">
+            <span>${escapeHtml(mkt)}</span>
+            ${isKorea ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-extrabold shrink-0">★ 重點監控</span>` : ""}
+          </div>
+        </th>
         ${cellsHtml}
       </tr>`;
   }).join("");
 
+  const pubCount = getC1PublicTradePoliciesSafe().length;
   wrap.innerHTML = `
-    <table class="w-full border-collapse text-xs">
-      <thead>
-        <tr>
-          <th class="py-2 px-2.5 text-left text-[11px] font-extrabold bg-slate-900 text-white whitespace-nowrap">進口國 \\ 競爭國</th>
-          ${headerCols}
-        </tr>
-      </thead>
-      <tbody>${bodyRows}</tbody>
-    </table>`;
+    <div class="space-y-2">
+      <div class="text-[10.5px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="font-extrabold text-slate-800">顏色判定規則（公開 tradePolicies 鎖定基準 ${pubCount} 筆）：</span>
+        <span>🔴 <b>高壁壘</b>：AD ≥ 20% 或 CVD ≥ 20% 或合計 ≥ 25%（例：歐盟×台灣 20.7% 紅燈）</span>
+        <span>🟡 <b>警戒／觀察</b>：0% &lt; 稅率 &lt; 20%（例：歐盟×中國 19.7% 黃燈）、從量／具結／待查或有調查案</span>
+        <span>🟢 <b>相對有利</b>：AD/CVD 皆 0% 且無調查案，或非 AD 調查對象</span>
+        <span>— 無對應資料</span>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="min-w-[680px] w-full border-collapse text-xs">
+          <thead>
+            <tr>
+              <th class="sticky left-0 z-20 py-2 px-2.5 text-left text-[11px] font-extrabold bg-slate-900 text-white whitespace-nowrap border-r border-slate-700">進口國 \\ 競爭國</th>
+              ${headerCols}
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      </div>
+    </div>`;
 }
+window.renderC1TransferMatrix = renderC1TransferMatrix;
 
 function buildBossBriefText(cellKey) {
   const [market, expKey, prod] = String(cellKey || "").split("||");
@@ -10813,6 +11011,24 @@ function openC1BossBriefCard(cellKey) {
   if (!info) return;
   window.__C1_LAST_BOSS_BRIEF__ = info;
 
+  const matchedTp = Array.isArray(info.cur.matchedPolicies) ? info.cur.matchedPolicies : [];
+  const tpDetailHtml = matchedTp.length > 0 ? `
+    <div class="pt-2 border-t border-slate-200 space-y-1.5">
+      <div class="text-[11px] font-extrabold text-indigo-950">📜 關聯公開 <code>tradePolicies</code> 條目（共 ${matchedTp.length} 筆｜鎖定公開基準）</div>
+      ${matchedTp.map(m => {
+        const dTxt = String(m.tp?.detail || "");
+        const dShort = dTxt.length > 260 ? `${dTxt.slice(0, 260)}…` : dTxt;
+        return `
+          <div class="p-2.5 rounded-lg bg-white border border-indigo-200 flex flex-wrap items-start justify-between gap-2 text-xs">
+            <div class="space-y-0.5 flex-1 min-w-[200px]">
+              <div class="font-extrabold text-slate-900">${escapeHtml(m.tp?.market || "")}｜${escapeHtml(m.tp?.issue || "")}</div>
+              <div class="text-[11px] text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(dShort)}</div>
+            </div>
+            <button type="button" onclick="window.showC1TpBossCard && window.showC1TpBossCard(${m.idx}, '${escapeHtml(info.cur.expKey)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer">📑 產出 30 秒老闆匯報卡</button>
+          </div>`;
+      }).join("")}
+    </div>` : "";
+
   cardEl.classList.remove("hidden");
   cardEl.innerHTML = `
     <div class="rounded-xl border-2 border-blue-900/20 bg-gradient-to-br from-slate-50 to-blue-50/40 p-4 space-y-3">
@@ -10845,6 +11061,7 @@ function openC1BossBriefCard(cellKey) {
           <p class="text-slate-700 leading-relaxed">${escapeHtml(info.box4)}</p>
         </div>
       </div>
+      ${tpDetailHtml}
     </div>`;
 }
 
@@ -22862,7 +23079,7 @@ if (document.readyState === "loading") {
 })();
 
   </script>
-  <script src="./js/p15-wishlist-upgrades.js?v=20261231-krgi4"></script>
+  <script src="./js/p15-wishlist-upgrades.js?v=20261231-c1merge1"></script>
   <script>
     if (typeof processB2OrdersExcelFile === "function") window.processB2OrdersExcelFile = processB2OrdersExcelFile;
     if (typeof processC1TradeExcelFiles === "function") window.processC1TradeExcelFiles = processC1TradeExcelFiles;

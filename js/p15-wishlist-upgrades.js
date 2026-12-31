@@ -547,6 +547,17 @@
 
   function renderC1OpportunityMatrix() {
     const mount = document.getElementById("c1OpportunityMatrixMount");
+    // 若已存在合併後的單一矩陣 #c1TransferMatrixWrap，不再另外渲染重複的上表
+    if (document.getElementById("c1TransferMatrixWrap")) {
+      if (mount) {
+        mount.innerHTML = "";
+        mount.classList.add("hidden");
+      }
+      if (typeof window.renderC1TransferMatrix === "function") {
+        try { window.renderC1TransferMatrix(); } catch (_) {}
+      }
+      return;
+    }
     if (!mount) return;
     const allPolicies = getPublicTradePolicies();
     const filterMode = window.__C1_TP_FILTER_MODE__ || "all";
@@ -705,6 +716,13 @@
     `;
   }
   window.renderC1OpportunityMatrix = renderC1OpportunityMatrix;
+  window.getPublicTradePoliciesC1 = getPublicTradePolicies;
+  window.classifyC1PolicyImporters = classifyPolicyImporters;
+  window.detectC1PolicyExporters = detectMentionedExporters;
+  window.classifyC1PolicySeverity = classifyPolicySeverity;
+  window.detectC1TaiwanRole = detectTaiwanRole;
+  window.isC1CbamPolicy = isCbamPolicy;
+  window.isC1BlanketOrOriginRule = isBlanketOrOriginRule;
 
   // =========================================================================
   // 3. A-3 Win/Loss 復盤回寫 B-1
