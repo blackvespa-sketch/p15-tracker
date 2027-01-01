@@ -618,6 +618,41 @@
     return "$" + n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
 
+  function buildTariffTop5Summary(rows) {
+    if (!Array.isArray(rows) || rows.length === 0) return [];
+    const scoreRow = (r) => {
+      const blob = `${r.adRate || ""} ${r.cvdRate || ""} ${r.safeguard || ""} ${r.extraTariff || ""}`;
+      const pcts = (blob.match(/\d+(\.\d+)?(?=%)/g) || []).map(Number).filter(Number.isFinite);
+      const maxPct = pcts.length ? Math.max(...pcts) : 0;
+      const prodBonus = /\b(CR|GI|HR|EG|CG)\b/i.test(`${r.product || ""} ${r.productRaw || ""}`) ? 20 : 0;
+      const sgBonus = /50%|232|配額|TRQ|具結|終判/.test(blob) ? 25 : 0;
+      const specificBonus = r.mill && !/^(ALL|OTHERS?|其他|其他廠商)$/i.test(String(r.mill).trim()) ? 15 : 0;
+      return maxPct + prodBonus + sgBonus + specificBonus;
+    };
+    const byMarket = new Map();
+    rows.forEach(r => {
+      const mkt = String(r.market || "其他").trim();
+      const sc = scoreRow(r);
+      const prev = byMarket.get(mkt);
+      if (!prev || sc > prev.score) {
+        byMarket.set(mkt, { row: r, score: sc });
+      }
+    });
+    return Array.from(byMarket.values())
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5)
+      .map(x => x.row);
+  }
+
+  function formatTariffRateBrief(r) {
+    const parts = [
+      r.adRate ? `AD ${r.adRate}` : "",
+      r.cvdRate ? `CVD ${r.cvdRate}` : "",
+      r.safeguard ? `SG ${String(r.safeguard).slice(0, 26)}` : ""
+    ].filter(Boolean);
+    return parts.length ? parts.join(" / ") : "—";
+  }
+
   function renderMillWallHtml() {
     const allPolicies = getPublicTradePolicies();
     const matrix = getPublicTariffMatrix();
@@ -673,36 +708,41 @@
                 </div>`;
               }).join("")}${policies.length > 4 ? `<div class="text-[10px] text-slate-500">另有 ${policies.length - 4} 筆相關條目，可前往 C-1 檢視全文。</div>` : ""}</div>`;
 
+          const top5Tariffs = buildTariffTop5Summary(combinedTariffs);
           const tariffHtml = combinedTariffs.length === 0
             ? `<div class="text-[11px] text-slate-500">本機公開稅率表無對應出口稅率列（${mill.id === "nucor" ? "美國本土鋼廠，非他國出口被課稅對象" : "待核對"}）。</div>`
-            : `<div class="overflow-x-auto rounded-lg border border-slate-200">
-                <table class="min-w-[380px] w-full text-left border-collapse text-[10.5px]">
-                  <thead class="bg-slate-100 text-slate-700">
-                    <tr>
-                      <th class="py-1 px-2">市場</th>
-                      <th class="py-1 px-2">品項</th>
-                      <th class="py-1 px-2">廠別</th>
-                      <th class="py-1 px-2">AD / CVD / SG</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-200 bg-white">
-                    ${shownTariffs.map(r => {
-                      const rates = [
-                        r.adRate ? `AD ${r.adRate}` : "",
-                        r.cvdRate ? `CVD ${r.cvdRate}` : "",
-                        r.safeguard ? `SG ${String(r.safeguard).slice(0, 26)}` : ""
-                      ].filter(Boolean).join(" / ") || "—";
-                      return `<tr>
-                        <td class="py-1 px-2 whitespace-nowrap">${esc(r.market || "")}</td>
-                        <td class="py-1 px-2 whitespace-nowrap font-mono">${esc(r.product || r.productRaw || "")}</td>
-                        <td class="py-1 px-2">${esc(r.mill || "ALL")}</td>
-                        <td class="py-1 px-2 text-slate-800">${esc(rates)}</td>
-                      </tr>`;
-                    }).join("")}
-                  </tbody>
-                </table>
-              </div>
-              ${combinedTariffs.length > 5 ? `<button type="button" data-d1-toggle-tariff="${esc(mill.id)}" class="mt-1 text-[10.5px] font-bold text-blue-800 hover:underline">${showAllTariffs ? "收合部分稅率列 ▲" : `展開全部 ${combinedTariffs.length} 筆稅率列 ▼`}</button>` : ""}`;
+            : `<div class="space-y-1.5">
+                <div class="space-y-1">
+                  ${top5Tariffs.map(r => `
+                    <div class="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-1 text-[10.5px]">
+                      <span class="font-bold text-slate-900 whitespace-nowrap">${esc(r.market || "")} <span class="font-mono text-slate-600 font-normal">｜${esc(r.product || r.productRaw || "扁鋼")}</span></span>
+                      <span class="text-rose-900 font-semibold">${esc(formatTariffRateBrief(r))}</span>
+                    </div>`).join("")}
+                </div>
+                <details class="rounded-lg border border-slate-200 bg-white overflow-hidden">
+                  <summary class="cursor-pointer px-2.5 py-1.5 text-[10.5px] font-bold text-blue-900 hover:bg-slate-50 select-none">▸ 展開完整 ${combinedTariffs.length} 列原始明細（查證用）</summary>
+                  <div class="overflow-x-auto border-t border-slate-200 max-h-72 overflow-y-auto">
+                    <table class="min-w-[380px] w-full text-left border-collapse text-[10.5px]">
+                      <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                        <tr>
+                          <th class="py-1 px-2">市場</th>
+                          <th class="py-1 px-2">品項</th>
+                          <th class="py-1 px-2">廠別</th>
+                          <th class="py-1 px-2">AD / CVD / SG</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-200 bg-white">
+                        ${combinedTariffs.map(r => `<tr>
+                          <td class="py-1 px-2 whitespace-nowrap">${esc(r.market || "")}</td>
+                          <td class="py-1 px-2 whitespace-nowrap font-mono">${esc(r.product || r.productRaw || "")}</td>
+                          <td class="py-1 px-2">${esc(r.mill || "ALL")}</td>
+                          <td class="py-1 px-2 text-slate-800">${esc(formatTariffRateBrief(r))}</td>
+                        </tr>`).join("")}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              </div>`;
 
           const dailyHtml = !state.dailyLoaded
             ? `<div class="text-[11px] text-slate-400">載入中…</div>`

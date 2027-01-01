@@ -47,8 +47,8 @@
   ];
 
   const uiState = {
-    a3Open: true,
-    b2Open: true,
+    a3Open: false,
+    b2Open: false,
     editingWlId: null,
     wlFormStatus: "議價中",
     wlFormReasons: [],
@@ -258,11 +258,14 @@
     mount.innerHTML = `
       <details id="p15WlfA3Details" ${uiState.a3Open ? "open" : ""} class="bg-white rounded-2xl shadow-sm border border-indigo-200 overflow-hidden">
         <summary class="cursor-pointer px-4 py-3 bg-indigo-50/60 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2 select-none">
-          <div class="flex flex-wrap items-center gap-2 min-w-0">
-            <span class="text-sm font-black text-indigo-950">🎯 贏單／丟單復盤追蹤（僅存本機）</span>
-            <span class="px-2 py-0.5 rounded-full bg-white border border-indigo-200 text-[10.5px] font-bold text-indigo-900">p15_winloss_records_v1</span>
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-black text-indigo-950">🎯 贏單／丟單復盤追蹤（僅存本機）</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-indigo-200 text-[10.5px] font-bold text-indigo-900">${stats.total} 筆</span>
+            </div>
+            <div class="text-[11px] text-slate-600">選填筆記：只記「輸給對手很痛的單」，累積客戶歷史底牌</div>
           </div>
-          <span class="text-[11px] text-indigo-700 font-bold">展開／收合 ▼</span>
+          <span class="text-[11px] text-indigo-700 font-bold shrink-0">點擊展開／收合 ▼</span>
         </summary>
         <div class="p-4 space-y-4 text-xs">
           <!-- 極簡統計條 -->
@@ -693,11 +696,14 @@
     mount.innerHTML = `
       <details id="p15WlfB2Details" ${uiState.b2Open ? "open" : ""} class="bg-white rounded-2xl shadow-sm border border-teal-200 overflow-hidden">
         <summary class="cursor-pointer px-4 py-3 bg-teal-50/60 border-b border-teal-100 flex flex-wrap items-center justify-between gap-2 select-none">
-          <div class="flex flex-wrap items-center gap-2 min-w-0">
-            <span class="text-sm font-black text-teal-950">🔽 訂單卡關漏斗視角（本機追蹤）</span>
-            <span class="px-2 py-0.5 rounded-full bg-white border border-teal-200 text-[10.5px] font-bold text-teal-900">共 ${cards.length} 張卡片｜合計 ${Math.round(totalMt).toLocaleString()} MT</span>
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-black text-teal-950">🔽 訂單卡關漏斗視角（本機追蹤）</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-teal-200 text-[10.5px] font-bold text-teal-900">共 ${cards.length} 張卡片｜合計 ${Math.round(totalMt).toLocaleString()} MT</span>
+            </div>
+            <div class="text-[11px] text-slate-600">選填便利貼：僅記最怕漏的幾張卡關大單（等 PSR／待 L/C），免逐筆建檔</div>
           </div>
-          <span class="text-[11px] text-teal-700 font-bold">展開／收合 ▼</span>
+          <span class="text-[11px] text-teal-700 font-bold shrink-0">點擊展開／收合 ▼</span>
         </summary>
         <div class="p-4 space-y-3 text-xs">
           <!-- 新增漏斗卡片列 -->
