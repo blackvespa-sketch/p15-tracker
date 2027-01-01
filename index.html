@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3EP15%3C/text%3E%3C/svg%3E" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.57.2-A (S-0 Lean Cockpit)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.58-A (S-0 Lean Cockpit)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -37,7 +37,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.57.2-A (S-0 Lean Cockpit) 三端破快取同步＋S-0 4區實戰駕駛艙＋Spotlight搜尋</p>
+        <p class="text-xs text-slate-500">V6.58-A (S-0 Lean Cockpit) 三端破快取同步＋S-0 4區實戰駕駛艙＋Spotlight搜尋</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -66,7 +66,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div class="min-w-0">
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.57.2-A (S-0 Lean Cockpit)</span><span class="text-[11px] font-normal text-blue-200/90 whitespace-nowrap shrink-0 inline-block"><span class="hidden sm:inline">最後更新：2027-01-01</span><span class="sm:hidden">01-01</span></span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.58-A (S-0 Lean Cockpit)</span><span class="text-[11px] font-normal text-blue-200/90 whitespace-nowrap shrink-0 inline-block"><span class="hidden sm:inline">最後更新：2027-01-01</span><span class="sm:hidden">01-01</span></span></h1>
           <div class="flex flex-wrap items-center gap-2 mt-1">
             <div id="headerSyncStatusBadge" class="text-[11px] text-blue-100/90 flex flex-wrap items-center gap-1.5">☁️ 雲端：讀取中... ｜ 💻 本機：同步中...</div>
             <a href="./briefing.html" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 border border-white/25 text-[10px] font-bold text-blue-50 whitespace-nowrap transition">📜 日報歸檔／跨日對照</a>
@@ -1853,72 +1853,118 @@
           </div>
         </div>
 
-        <!-- Tab 1（預設顯示）：MapLibre GL JS v5.24.2 純點位向量戰情地圖 -->
-        <div id="b5MapSubPanel" class="space-y-2.5">
-          <div id="b5VectorMapShell" class="relative w-full h-[540px] lg:h-[650px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
-            <!-- 頂部兩列浮動控制列 -->
-            <div class="absolute top-2.5 left-2.5 right-2.5 z-[400] flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-              <!-- 左上：單一搜尋框 ＋ 區域快切 ＋ 圖層開關 -->
-              <div class="pointer-events-auto flex flex-col gap-1.5 max-w-full sm:max-w-[66%] relative z-[50] overflow-visible">
-                <div class="relative z-[50] overflow-visible flex flex-wrap items-center gap-1.5 bg-white/95 backdrop-blur rounded-xl p-1.5 shadow-lg border border-slate-200" style="position: relative; z-index: 60; overflow: visible;">
-                  <div class="relative z-[60] w-full sm:w-64 overflow-visible" style="position: relative; z-index: 70; overflow: visible;">
-                    <input id="b5VectorSearchInput" type="text" autocomplete="off" placeholder="🔎 搜尋港口/簡稱/客戶/鋼種/鋼廠..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
-                    <div id="b5VectorSearchDropdown" class="hidden absolute bg-white border border-slate-300 rounded-xl shadow-2xl z-[900] max-h-64 overflow-y-auto overflow-x-hidden" style="position: absolute; top: calc(100% + 4px); left: 0; right: 0;"></div>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1">
-                    <button type="button" data-b5-region="ALL" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white">全部</button>
-                    <button type="button" data-b5-region="EU" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">歐英</button>
-                    <button type="button" data-b5-region="NA" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">北美</button>
-                    <button type="button" data-b5-region="SA" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">巴西</button>
-                    <button type="button" data-b5-region="ME" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">中東</button>
-                    <button type="button" data-b5-region="ASIA" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">韓印</button>
-                  </div>
-                </div>
-                <div class="relative z-[10] flex flex-wrap items-center gap-1 bg-white/90 backdrop-blur rounded-xl px-2 py-1 shadow border border-slate-200" style="position: relative; z-index: 10;">
-                  <button type="button" data-b5-layer="ports" class="px-2 py-1 rounded-full text-[11px] font-bold bg-blue-900 text-white border border-blue-900">⚓ 港口</button>
-                  <button type="button" data-b5-layer="activeCustomers" class="px-2 py-1 rounded-full text-[11px] font-bold bg-blue-900 text-white border border-blue-900">■ 進行中客戶</button>
-                  <button type="button" data-b5-layer="dormantCustomers" class="px-2 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-slate-600 border border-slate-300">□ 休眠客戶</button>
-                  <button type="button" data-b5-layer="mills" class="px-2 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-slate-600 border border-slate-300">▲ 鋼廠</button>
-                  <button type="button" data-b5-layer="rail" class="px-2 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-slate-600 border border-slate-300">🚆 鐵路網</button>
-                </div>
-              </div>
-
-              <!-- 右上：海運｜陸運｜雷達、地球儀、! 通用規則 -->
-              <div class="pointer-events-auto relative flex items-center gap-1 bg-white/95 backdrop-blur rounded-xl p-1.5 shadow-lg border border-slate-200">
-                <button type="button" data-b5-style="sea" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white">海運</button>
-                <button type="button" data-b5-style="land" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 hover:bg-slate-100">陸運</button>
-                <button type="button" data-b5-style="radar" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 hover:bg-slate-100">雷達</button>
-                <span class="mx-0.5 text-slate-300">|</span>
-                <button type="button" id="b5GlobeToggleBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">🗺 平面</button>
-                <button type="button" id="b5RulesBtn" title="通用規則" class="w-7 h-7 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold text-xs flex items-center justify-center">!</button>
-                <div id="b5RulesPopover" class="hidden absolute right-0 top-full mt-1.5 w-72 p-3 rounded-xl bg-white border border-amber-300 shadow-2xl text-[11px] text-slate-800 space-y-1.5 z-[600]">
-                  <div class="font-extrabold text-amber-950">⚠️ 通用規則與費用邊界</div>
-                  <div>• <b>高雄／台中港</b>：中國籍散船禁靠，排船前須確認船籍。</div>
-                  <div>• <b>報價邊界</b>：鋼捲只到櫃場，不含目的港拆櫃雜費（LSD）與出口報關費。</div>
-                  <div>• <b>公私隔離</b>：私有客戶／自有碼頭備註僅存本機 <code>localStorage</code>，絕不寫入公開 JSON。</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 地圖容器 -->
-            <div id="map" style="height: 100%; width: 100%;"></div>
-
-            <!-- 詳情抽屜：桌機右側滑出／手機底部二段式 -->
-            <aside id="b5DetailDrawer" class="absolute bottom-0 md:top-0 right-0 w-full md:w-[370px] h-[58%] md:h-full bg-white shadow-2xl z-[900] pointer-events-none transform translate-y-full md:translate-y-0 md:translate-x-full transition-transform duration-200 flex flex-col border-t md:border-t-0 md:border-l border-slate-200 rounded-t-2xl md:rounded-t-none">
-              <div class="px-4 py-3 bg-slate-900 text-white flex items-start justify-between gap-2 shrink-0">
+        <!-- Tab 1（預設顯示）：V6.58-A 左右雙欄聯動戰情沙盤（桌機左右雙欄／手機 360px 上下堆疊） -->
+        <div id="b5MapSubPanel" class="space-y-2.5 w-full max-w-full min-w-0">
+          <div id="b5DualPaneWrap" class="flex flex-col-reverse md:flex-row gap-2.5 items-stretch w-full max-w-full min-w-0">
+            <!-- 左側常駐可排序清單與視野統計條（桌機 296px 可收合；手機 360px 置於地圖下方預設收合） -->
+            <aside id="b5LeftRadarPanel" class="w-full md:w-[296px] shrink-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-w-0 md:h-[650px]">
+              <div class="px-3 py-2.5 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
                 <div class="min-w-0">
-                  <div id="b5DrawerBadge" class="text-[11px] font-bold text-emerald-300"></div>
-                  <h3 id="b5DrawerTitle" class="text-base font-extrabold truncate"></h3>
+                  <div class="text-xs font-extrabold truncate">📋 視野戰情清單</div>
+                  <div class="text-[10px] text-slate-300 truncate">隨地圖視野即時連動統計與排序</div>
                 </div>
-                <button type="button" onclick="closeB5DetailDrawer()" class="text-slate-300 hover:text-white text-xl leading-none px-1">&times;</button>
+                <button type="button" id="b5LeftPanelCollapseBtn" title="收合／展開清單" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10.5px] font-bold whitespace-nowrap shrink-0">收合</button>
               </div>
-              <div id="b5DrawerBody" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs"></div>
+              <div id="b5LeftPanelBody" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+                <!-- 視野統計條 -->
+                <div id="b5ViewportStatsBar" class="p-2.5 bg-slate-50 border-b border-slate-200 grid grid-cols-3 gap-1.5 text-center shrink-0">
+                  <div class="bg-white rounded-lg border border-slate-200 px-1.5 py-1">
+                    <div class="text-[9.5px] text-slate-500">視野點位</div>
+                    <div class="text-xs font-black text-slate-900 font-mono">—</div>
+                  </div>
+                  <div class="bg-white rounded-lg border border-slate-200 px-1.5 py-1">
+                    <div class="text-[9.5px] text-slate-500">近四季接單</div>
+                    <div class="text-xs font-black text-blue-900 font-mono">—</div>
+                  </div>
+                  <div class="bg-white rounded-lg border border-slate-200 px-1.5 py-1">
+                    <div class="text-[9.5px] text-slate-500">警示/高風險</div>
+                    <div class="text-xs font-black text-rose-700 font-mono">—</div>
+                  </div>
+                </div>
+                <!-- 排序切換膠囊 -->
+                <div class="px-2.5 py-2 border-b border-slate-200 bg-white flex flex-nowrap overflow-x-auto gap-1 shrink-0">
+                  <button type="button" data-b5-sort="tonnage" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[10.5px] font-bold bg-blue-900 text-white border border-blue-900">接單噸數</button>
+                  <button type="button" data-b5-sort="uncontacted" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[10.5px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">未聯絡天數</button>
+                  <button type="button" data-b5-sort="name" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[10.5px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">名稱/國別</button>
+                </div>
+                <!-- 點位清單 -->
+                <div id="b5SidebarList" class="flex-1 overflow-y-auto divide-y divide-slate-100 text-xs max-h-[300px] md:max-h-none"></div>
+                <div class="px-2.5 py-1.5 bg-slate-50 border-t border-slate-200 text-[10px] text-slate-500 leading-tight shrink-0">
+                  外框色依切換模式：<span id="b5EncodingLegendInline">貿易壁壘紅黃綠燈</span>；無資料顯示灰／<code>—</code>。
+                </div>
+              </div>
             </aside>
+
+            <!-- 右側地圖容器 -->
+            <div id="b5VectorMapShell" class="relative flex-1 min-w-0 w-full h-[500px] md:h-[650px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+              <!-- 頂部兩列浮動控制列 -->
+              <div class="absolute top-2.5 left-2.5 right-2.5 z-[400] flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+                <!-- 左上：單一搜尋框 ＋ 區域快切 ＋ 圖層開關 -->
+                <div class="pointer-events-auto flex flex-col gap-1.5 max-w-full sm:max-w-[70%] relative z-[50] overflow-visible">
+                  <div class="relative z-[50] overflow-visible flex flex-wrap items-center gap-1.5 bg-white/95 backdrop-blur rounded-xl p-1.5 shadow-lg border border-slate-200" style="position: relative; z-index: 60; overflow: visible;">
+                    <div class="relative z-[60] w-full sm:w-60 overflow-visible" style="position: relative; z-index: 70; overflow: visible;">
+                      <input id="b5VectorSearchInput" type="text" autocomplete="off" placeholder="🔎 搜尋港口/簡稱/客戶/鋼種/鋼廠..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                      <div id="b5VectorSearchDropdown" class="hidden absolute bg-white border border-slate-300 rounded-xl shadow-2xl z-[900] max-h-64 overflow-y-auto overflow-x-hidden" style="position: absolute; top: calc(100% + 4px); left: 0; right: 0;"></div>
+                    </div>
+                    <div class="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1 max-w-full">
+                      <button type="button" data-b5-region="ALL" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white">全部</button>
+                      <button type="button" data-b5-region="EU" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">歐英</button>
+                      <button type="button" data-b5-region="NA" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">北美</button>
+                      <button type="button" data-b5-region="SA" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">巴西</button>
+                      <button type="button" data-b5-region="ME" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">中東</button>
+                      <button type="button" data-b5-region="ASIA" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">韓印</button>
+                    </div>
+                  </div>
+                  <div class="relative z-[10] flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1 bg-white/90 backdrop-blur rounded-xl px-2 py-1 shadow border border-slate-200 max-w-full" style="position: relative; z-index: 10;">
+                    <button type="button" id="b5LeftPanelExpandBtn" class="hidden whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[11px] font-extrabold bg-slate-900 text-amber-300 border border-slate-900">☰ 清單</button>
+                    <button type="button" data-b5-layer="ports" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[11px] font-bold bg-blue-900 text-white border border-blue-900">⚓ 港口</button>
+                    <button type="button" data-b5-layer="activeCustomers" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[11px] font-bold bg-blue-900 text-white border border-blue-900">■ 進行中客戶</button>
+                    <button type="button" data-b5-layer="dormantCustomers" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-slate-600 border border-slate-300">□ 休眠客戶</button>
+                    <button type="button" data-b5-layer="mills" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-slate-600 border border-slate-300">▲ 鋼廠</button>
+                    <button type="button" data-b5-layer="rail" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-slate-600 border border-slate-300">🚆 鐵路網</button>
+                    <button type="button" id="b5ArcsToggleBtn" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-slate-600 border border-slate-300 hover:bg-slate-100">〰 航線弧線</button>
+                    <span class="text-slate-300 shrink-0">|</span>
+                    <button type="button" data-b5-color-mode="barrier" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[10.5px] font-bold bg-emerald-700 text-white border border-emerald-700">外框：壁壘</button>
+                    <button type="button" data-b5-color-mode="uncontacted" class="whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[10.5px] font-semibold bg-white/90 text-slate-600 border border-slate-300 hover:bg-slate-100">外框：未聯絡</button>
+                  </div>
+                </div>
+
+                <!-- 右上：海運｜陸運｜雷達、地球儀、! 通用規則 -->
+                <div class="pointer-events-auto relative flex items-center gap-1 bg-white/95 backdrop-blur rounded-xl p-1.5 shadow-lg border border-slate-200 max-w-full overflow-x-auto">
+                  <button type="button" data-b5-style="sea" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white">海運</button>
+                  <button type="button" data-b5-style="land" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 hover:bg-slate-100">陸運</button>
+                  <button type="button" data-b5-style="radar" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 hover:bg-slate-100">雷達</button>
+                  <span class="mx-0.5 text-slate-300 shrink-0">|</span>
+                  <button type="button" id="b5GlobeToggleBtn" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/90 text-slate-700 border border-slate-300 hover:bg-slate-100">🗺 平面</button>
+                  <button type="button" id="b5RulesBtn" title="通用規則" class="w-7 h-7 shrink-0 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold text-xs flex items-center justify-center">!</button>
+                  <div id="b5RulesPopover" class="hidden absolute right-0 top-full mt-1.5 w-72 p-3 rounded-xl bg-white border border-amber-300 shadow-2xl text-[11px] text-slate-800 space-y-1.5 z-[600]">
+                    <div class="font-extrabold text-amber-950">⚠️ 通用規則與費用邊界</div>
+                    <div>• <b>高雄／台中港</b>：中國籍散船禁靠，排船前須確認船籍。</div>
+                    <div>• <b>報價邊界</b>：鋼捲只到櫃場，不含目的港拆櫃雜費（LSD）與出口報關費。</div>
+                    <div>• <b>航線弧線</b>：直線球面距離估算（Haversine），非實際航線；無本機私有運費紀錄時顯示「運費待查」。</div>
+                    <div>• <b>公私隔離</b>：私有客戶／自有碼頭備註僅存本機 <code>localStorage</code>，絕不寫入公開 JSON。</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 地圖容器 -->
+              <div id="map" style="height: 100%; width: 100%;"></div>
+
+              <!-- 詳情抽屜：桌機右側滑出／手機底部二段式 -->
+              <aside id="b5DetailDrawer" class="absolute bottom-0 md:top-0 right-0 w-full md:w-[370px] h-[58%] md:h-full bg-white shadow-2xl z-[900] pointer-events-none transform translate-y-full md:translate-y-0 md:translate-x-full transition-transform duration-200 flex flex-col border-t md:border-t-0 md:border-l border-slate-200 rounded-t-2xl md:rounded-t-none">
+                <div class="px-4 py-3 bg-slate-900 text-white flex items-start justify-between gap-2 shrink-0">
+                  <div class="min-w-0">
+                    <div id="b5DrawerBadge" class="text-[11px] font-bold text-emerald-300"></div>
+                    <h3 id="b5DrawerTitle" class="text-base font-extrabold truncate"></h3>
+                  </div>
+                  <button type="button" onclick="closeB5DetailDrawer()" class="text-slate-300 hover:text-white text-xl leading-none px-1">&times;</button>
+                </div>
+                <div id="b5DrawerBody" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs"></div>
+              </aside>
+            </div>
           </div>
           <!-- 保留舊版隱藏相容元素避免外部查詢噴 null -->
           <div class="hidden">
-            <div id="b5ViewportStatsBar"></div>
-            <div id="b5SidebarList"></div>
             <input id="b5SidebarSearch" type="text" />
             <div id="b5AutocompleteDropdown"></div>
           </div>
@@ -23647,7 +23693,7 @@ if (document.readyState === "loading") {
   })();
   </script>
   <script src="./js/smart-inbox.js?v=20261230-cbam1"></script>
-  <script src="./js/b5-vector-map.js?v=20261231-b5fix2"></script>
+  <script src="./js/b5-vector-map.js?v=20270101-b5v658"></script>
   <script src="js/d1-competitor-radar.js?v=20270101-d1v2"></script>
 </body>
 </html>

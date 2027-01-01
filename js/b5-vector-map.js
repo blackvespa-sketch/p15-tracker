@@ -73,6 +73,8 @@
   };
 
   const PRIVATE_NOTES_KEY = "p15_b5_private_port_notes_v1";
+  const PRIVATE_FREIGHT_KEY = "p15_b5_bulk_freight_v1";
+  const KAOHSIUNG_COORDS = [120.28, 22.61];
   const BENCH_STALE_DAYS = 90;
   const ALERT_STALE_DAYS = 14;
 
@@ -95,10 +97,15 @@
       dormantCustomers: false,
       mills: false,
       rail: false,
-      watchlist: false
+      watchlist: false,
+      arcs: false
     },
+    colorMode: "barrier", // "barrier" | "uncontacted"
+    sortMode: "tonnage",  // "tonnage" | "uncontacted" | "name"
+    leftPanelCollapsed: null,
     selectedFeature: null,
     hoveredPopup: null,
+    arcHoverPopup: null,
     pickerEl: null,
     returnState: null,
     isMobile: () => window.matchMedia && window.matchMedia("(max-width: 767px)").matches
@@ -169,6 +176,186 @@
     }
     const ok = lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng) && isFinite(lat) && isFinite(lng);
     return { lat: ok ? lat : null, lng: ok ? lng : null, hasCoords: ok };
+  }
+
+  function numValSafe(v) {
+    const n = Number(String(v == null ? "" : v).replace(/,/g, "").trim());
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function haversineKm(lng1, lat1, lng2, lat2) {
+    const R = 6371;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+  }
+
+  function buildGreatCircleArcLines(startLngLat, endLngLat, segments = 48) {
+    const toRad = d => (d * Math.PI) / 180;
+    const toDeg = r => (r * 180) / Math.PI;
+    const [lon1, lat1] = [toRad(startLngLat[0]), toRad(startLngLat[1])];
+    const [lon2, lat2] = [toRad(endLngLat[0]), toRad(endLngLat[1])];
+    const v1 = [Math.cos(lat1) * Math.cos(lon1), Math.cos(lat1) * Math.sin(lon1), Math.sin(lat1)];
+    const v2 = [Math.cos(lat2) * Math.cos(lon2), Math.cos(lat2) * Math.sin(lon2), Math.sin(lat2)];
+    const dot = Math.max(-1, Math.min(1, v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2]));
+    const omega = Math.acos(dot);
+    if (!Number.isFinite(omega) || omega < 1e-5) {
+      return [[startLngLat, endLngLat]];
+    }
+    const sinO = Math.sin(omega);
+    const pts = [];
+    for (let i = 0; i <= segments; i++) {
+      const f = i / segments;
+      const a = Math.sin((1 - f) * omega) / sinO;
+      const b = Math.sin(f * omega) / sinO;
+      const x = a * v1[0] + b * v2[0];
+      const y = a * v1[1] + b * v2[1];
+      const z = a * v1[2] + b * v2[2];
+      const lat = Math.atan2(z, Math.sqrt(x * x + y * y));
+      const lon = Math.atan2(y, x);
+      pts.push([toDeg(lon), toDeg(lat)]);
+    }
+    // 防換日線橫切整張地圖：跨 ±180° 經線處切分線段
+    const lines = [];
+    let cur = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const prev = pts[i - 1];
+      const next = pts[i];
+      if (Math.abs(next[0] - prev[0]) > 180) {
+        if (cur.length >= 2) lines.push(cur);
+        cur = [next];
+      } else {
+        cur.push(next);
+      }
+    }
+    if (cur.length >= 2) lines.push(cur);
+    return lines;
+  }
+
+  function readLocalPrivateFreightStore() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PRIVATE_FREIGHT_KEY) || "null");
+      if (raw && typeof raw === "object") return raw;
+    } catch (_) {}
+    return null;
+  }
+
+  function lookupLocalPrivateFreightText(item) {
+    const store = readLocalPrivateFreightStore();
+    if (!store) return "運費待查／本機私有層補登";
+    const pid = String(item?.port_id || item?.port || "").toUpperCase().trim();
+    const nameLow = String(item?.name || "").toLowerCase().trim();
+    const overrides = store.overridesById && typeof store.overridesById === "object" ? store.overridesById : {};
+    const customRows = Array.isArray(store.customRows) ? store.customRows : [];
+
+    let hit = null;
+    if (pid) {
+      for (const k of Object.keys(overrides)) {
+        if (k.toUpperCase().includes(pid) && overrides[k]?.latestRate != null && overrides[k]?.latestRate !== "") {
+          hit = overrides[k];
+          break;
+        }
+      }
+    }
+    if (!hit) {
+      hit = customRows.find(r => {
+        if (!r || r.latestRate == null || r.latestRate === "") return false;
+        const rp = String(r.port || r.id || "").toUpperCase();
+        const rl = String(r.port || r.country || "").toLowerCase();
+        return (pid && rp.includes(pid)) || (nameLow && rl && (rl.includes(nameLow) || nameLow.includes(rl)));
+      }) || null;
+    }
+    if (hit && hit.latestRate != null && hit.latestRate !== "") {
+      return `本機自記約 USD ${hit.latestRate}/MT${hit.quoteDate ? `（${hit.quoteDate}）` : ""}`;
+    }
+    return "運費待查／本機私有層補登";
+  }
+
+  function getPublicTariffMatrixSafe() {
+    if (Array.isArray(window.__EMBEDDED_DB__?.tariffMatrix) && window.__EMBEDDED_DB__.tariffMatrix.length > 0) {
+      return window.__EMBEDDED_DB__.tariffMatrix;
+    }
+    if (Array.isArray(window.DB?.tariffMatrix)) return window.DB.tariffMatrix;
+    return [];
+  }
+
+  function computeBarrierLevelForPlace(country, region) {
+    const matrix = getPublicTariffMatrixSafe();
+    if (!matrix.length) return "neutral";
+    const cStr = String(country || "").trim();
+    const rStr = String(region || "").trim();
+    if (!cStr && !rStr) return "neutral";
+    const matchKey = (mStr) => {
+      const m = String(mStr || "").replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
+      if (!m) return false;
+      if (cStr && (m.includes(cStr) || cStr.includes(m))) return true;
+      if (/歐盟|歐洲|德|荷|比|義|法|西/.test(cStr + " " + rStr) && /歐盟|EU/i.test(m)) return true;
+      if (/英國|UK|GB/i.test(cStr + " " + rStr) && /英國|UK/i.test(m)) return true;
+      if (/美國|US/i.test(cStr + " " + rStr) && /美國|US/i.test(m)) return true;
+      return false;
+    };
+    const rows = matrix.filter(row => {
+      if (!row || typeof row !== "object") return false;
+      const exp = String(row.exporter || "").trim();
+      return exp === "台灣" && matchKey(row.market);
+    });
+    if (!rows.length) return "neutral";
+    let hasWarn = false;
+    for (const r of rows) {
+      const blob = `${r.extraTariff || ""} ${r.adRate || ""} ${r.cvdRate || ""} ${r.safeguard || ""}`;
+      if (/50%|232/.test(blob)) return "red";
+      const nums = (String(r.adRate || "") + " " + String(r.cvdRate || "")).match(/\d+(\.\d+)?(?=%)/g) || [];
+      if (nums.some(n => Number(n) >= 25)) return "red";
+      if (nums.some(n => Number(n) > 0) || /配額|TRQ|SG|防衛|調查|AD/i.test(blob)) hasWarn = true;
+    }
+    return hasWarn ? "yellow" : "green";
+  }
+
+  function computeCustomerRecent4qMt(customerName) {
+    const cNameLow = String(customerName || "").toLowerCase().split(/[（(]/)[0].trim();
+    if (!cNameLow) return null;
+    const allOrders = []
+      .concat(Array.isArray(window.DB?.crOrders) ? window.DB.crOrders : [])
+      .concat(Array.isArray(window.DB?.esOrders) ? window.DB.esOrders : [])
+      .concat(Array.isArray(window.DB?.egOrders) ? window.DB.egOrders : []);
+    if (!allOrders.length) return null;
+    const matched = allOrders.filter(r => {
+      const oc = String(r?.customer || "").toLowerCase().trim();
+      return oc && (oc.includes(cNameLow) || cNameLow.includes(oc));
+    });
+    if (!matched.length) return null;
+    const sum = matched.reduce((s, r) =>
+      s + numValSafe(r.q1_2027) + numValSafe(r.q4_2026) + numValSafe(r.q3_2026) + numValSafe(r.q2_2026), 0);
+    return Number.isFinite(sum) ? sum : null;
+  }
+
+  function getStrokeColorForItem(item) {
+    if (state.colorMode === "uncontacted") {
+      const d = item?.uncontactedDays;
+      if (d == null || !Number.isFinite(d)) return "#64748b";
+      if (d > 60) return "#dc2626";
+      if (d >= 30) return "#d97706";
+      return "#059669";
+    }
+    const bl = item?.barrierLevel || "neutral";
+    if (bl === "red") return "#dc2626";
+    if (bl === "yellow") return "#d97706";
+    if (bl === "green") return "#059669";
+    return "#64748b";
+  }
+
+  function getCustomerRingRadius(recent4qMt) {
+    if (recent4qMt == null || !Number.isFinite(recent4qMt) || recent4qMt <= 0) return 9;
+    return Math.min(20, Math.max(9, Math.round(7.5 + Math.sqrt(recent4qMt) * 0.22)));
+  }
+
+  function getBarrierLabel(bl) {
+    if (bl === "red") return { txt: "高壁壘", cls: "bg-rose-100 text-rose-900 border-rose-300" };
+    if (bl === "yellow") return { txt: "警戒/配額", cls: "bg-amber-100 text-amber-950 border-amber-300" };
+    if (bl === "green") return { txt: "低壁壘", cls: "bg-emerald-100 text-emerald-900 border-emerald-300" };
+    return { txt: "無資料", cls: "bg-slate-100 text-slate-600 border-slate-300" };
   }
 
   function rebuildItemIndex() {
@@ -246,6 +433,9 @@
       const latestLog = logs.length > 0 ? logs[0] : null;
       const summary = c.latestSummary || (latestLog && latestLog.summary) || c.note || c.summary || "";
       const visitDate = c.visitDate || (latestLog && latestLog.date) || "";
+      const uncontactedDays = visitDate ? daysSince(visitDate) : null;
+      const recent4qMt = computeCustomerRecent4qMt(name);
+      const barrierLevel = computeBarrierLevelForPlace(c.country || "", c.region || "");
       return {
         kind: "customer",
         id: `CUST-${c.id || i}`,
@@ -264,6 +454,9 @@
         status: c.status || c.stage || (isDormant ? "休眠" : "進行中"),
         is_dormant: isDormant,
         visitDate,
+        uncontactedDays: (uncontactedDays !== null && Number.isFinite(uncontactedDays) && uncontactedDays >= 0) ? uncontactedDays : null,
+        recent4qMt,
+        barrierLevel,
         note: summary,
         lng,
         lat,
@@ -383,6 +576,9 @@
         dynamic_alerts: portAlerts,
         stale_alerts: staleAlerts,
         is_watchlist: false,
+        barrierLevel: computeBarrierLevelForPlace(p.country || "", p.region || ""),
+        uncontactedDays: null,
+        recent4qMt: null,
         search_text: [
           pid, p.name, p.region, p.country, p.notes, p.alert_banner,
           ...(SEARCH_ALIASES[pid] || [])
@@ -419,6 +615,9 @@
           dynamic_alerts: alertsByPort.get(pid) || [],
           stale_alerts: [],
           is_watchlist: true,
+          barrierLevel: computeBarrierLevelForPlace(m.country || "", m.region || ""),
+          uncontactedDays: null,
+          recent4qMt: null,
           search_text: [pid, m.name, m.country, m.region, "watchlist", "觀察港"].join(" ").toLowerCase()
         };
       })
@@ -550,7 +749,9 @@
             subtitle: `${p.country}｜${p.port_id}`,
             severity: p.severity,
             is_watchlist: p.is_watchlist ? 1 : 0,
-            banner: p.alert_banner || ""
+            banner: p.alert_banner || "",
+            stroke_color: getStrokeColorForItem(p),
+            barrier_level: p.barrierLevel || "neutral"
           }
         });
       });
@@ -569,7 +770,12 @@
           id: c.id,
           name: c.name,
           subtitle: `${c.country}｜${c.status}`,
-          is_dormant: c.is_dormant ? 1 : 0
+          is_dormant: c.is_dormant ? 1 : 0,
+          stroke_color: getStrokeColorForItem(c),
+          ring_radius: getCustomerRingRadius(c.recent4qMt),
+          recent4q_mt: c.recent4qMt != null ? c.recent4qMt : -1,
+          uncontacted_days: c.uncontactedDays != null ? c.uncontactedDays : -1,
+          barrier_level: c.barrierLevel || "neutral"
         }
       });
     });
@@ -728,7 +934,35 @@
       });
     }
 
-    // Ports circle layer
+    // Kaohsiung (TWKHH) great-circle radial arcs layer (default OFF)
+    const arcsData = buildArcsGeoJson();
+    if (!map.getSource("b5-kaohsiung-arcs-src")) {
+      map.addSource("b5-kaohsiung-arcs-src", { type: "geojson", data: arcsData });
+    } else {
+      map.getSource("b5-kaohsiung-arcs-src").setData(arcsData);
+    }
+    if (!map.getLayer("b5-kaohsiung-arcs")) {
+      map.addLayer({
+        id: "b5-kaohsiung-arcs",
+        type: "line",
+        source: "b5-kaohsiung-arcs-src",
+        layout: {
+          visibility: state.layers.arcs ? "visible" : "none",
+          "line-cap": "round",
+          "line-join": "round"
+        },
+        paint: {
+          "line-color": ["case", ["==", ["get", "kind"], "customer"], "#0284c7", "#f59e0b"],
+          "line-width": ["case", ["==", ["get", "kind"], "customer"], 2.1, 1.7],
+          "line-opacity": 0.72,
+          "line-dasharray": [2.2, 1.6]
+        }
+      });
+    } else {
+      map.setLayoutProperty("b5-kaohsiung-arcs", "visibility", state.layers.arcs ? "visible" : "none");
+    }
+
+    // Ports circle layer (outer stroke encoded by barrier lamp / uncontacted mode)
     if (!map.getLayer("b5-ports")) {
       map.addLayer({
         id: "b5-ports",
@@ -743,9 +977,25 @@
             "stale", "#64748b",
             "#059669"
           ],
-          "circle-radius": ["case", ["==", ["get", "severity"], "critical"], 8, 6.5],
-          "circle-stroke-width": 2,
-          "circle-stroke-color": "#ffffff"
+          "circle-radius": ["case", ["==", ["get", "severity"], "critical"], 8.5, 6.5],
+          "circle-stroke-width": 2.6,
+          "circle-stroke-color": ["coalesce", ["get", "stroke_color"], "#ffffff"]
+        }
+      });
+    }
+
+    // Customer data-encoded outer ring (radius = 4Q tonnage, stroke = barrier/uncontacted mode)
+    if (!map.getLayer("b5-customer-rings")) {
+      map.addLayer({
+        id: "b5-customer-rings",
+        type: "circle",
+        source: "b5-points",
+        filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "kind"], "customer"]],
+        paint: {
+          "circle-color": "rgba(255,255,255,0.22)",
+          "circle-radius": ["coalesce", ["get", "ring_radius"], 9],
+          "circle-stroke-width": 2.6,
+          "circle-stroke-color": ["coalesce", ["get", "stroke_color"], "#64748b"]
         }
       });
     }
@@ -807,17 +1057,221 @@
     updateLayerSummaryBadge();
   }
 
+  function getVisibleItemsInBounds(requireBounds) {
+    const map = state.map;
+    let bounds = null;
+    if (map && typeof map.getBounds === "function") {
+      try { bounds = map.getBounds(); } catch (_) { bounds = null; }
+    }
+    const inBounds = (item) => {
+      if (!item || item.lat == null || item.lng == null) return false;
+      if (!bounds) return !requireBounds;
+      try { return bounds.contains([item.lng, item.lat]); } catch (_) { return true; }
+    };
+    const out = [];
+    if (state.layers.ports) {
+      state.ports.forEach(p => {
+        if (p.is_watchlist && !state.layers.watchlist) return;
+        if (inBounds(p)) out.push(p);
+      });
+    }
+    state.customers.forEach(c => {
+      if (!c.hasCoords) return;
+      if (c.is_dormant && !state.layers.dormantCustomers) return;
+      if (!c.is_dormant && !state.layers.activeCustomers) return;
+      if (inBounds(c)) out.push(c);
+    });
+    return out;
+  }
+
+  function buildArcsGeoJson() {
+    if (!state.layers.arcs) return { type: "FeatureCollection", features: [] };
+    const targets = getVisibleItemsInBounds(false).filter(it => {
+      if (it.port_id === "TWKHH") return false;
+      return haversineKm(KAOHSIUNG_COORDS[0], KAOHSIUNG_COORDS[1], it.lng, it.lat) >= 20;
+    });
+    const features = [];
+    targets.forEach(it => {
+      const distKm = Math.round(haversineKm(KAOHSIUNG_COORDS[0], KAOHSIUNG_COORDS[1], it.lng, it.lat));
+      const lines = buildGreatCircleArcLines(KAOHSIUNG_COORDS, [it.lng, it.lat], 48);
+      const freightText = lookupLocalPrivateFreightText(it);
+      features.push({
+        type: "Feature",
+        geometry: lines.length === 1
+          ? { type: "LineString", coordinates: lines[0] }
+          : { type: "MultiLineString", coordinates: lines },
+        properties: {
+          uid: getItemUid(it) || "",
+          kind: it.kind,
+          target_name: it.name || it.port_id || "",
+          dist_km: distKm,
+          freight_text: freightText
+        }
+      });
+    });
+    return { type: "FeatureCollection", features };
+  }
+
+  function refreshArcsLayer() {
+    const map = state.map;
+    if (!map) return;
+    const src = map.getSource("b5-kaohsiung-arcs-src");
+    if (src && typeof src.setData === "function") {
+      src.setData(buildArcsGeoJson());
+    }
+    if (map.getLayer("b5-kaohsiung-arcs")) {
+      map.setLayoutProperty("b5-kaohsiung-arcs", "visibility", state.layers.arcs ? "visible" : "none");
+    }
+  }
+
+  function renderLeftRadarPanel() {
+    const statsBar = document.getElementById("b5ViewportStatsBar");
+    const listEl = document.getElementById("b5SidebarList");
+    const legendEl = document.getElementById("b5EncodingLegendInline");
+    if (legendEl) {
+      legendEl.textContent = state.colorMode === "uncontacted"
+        ? "未聯絡天數（>60紅／30–60黃／<30綠）"
+        : "貿易壁壘紅黃綠燈（公開基準）";
+    }
+    if (!statsBar || !listEl) return;
+
+    const items = getVisibleItemsInBounds(false);
+    const custCount = items.filter(x => x.kind === "customer").length;
+    const portCount = items.filter(x => x.kind === "port").length;
+    const tonValues = items.map(x => x.recent4qMt).filter(v => v != null && Number.isFinite(v) && v > 0);
+    const totalTon = tonValues.length ? tonValues.reduce((a, b) => a + b, 0) : null;
+    const riskCount = items.filter(x =>
+      (x.kind === "port" && x.severity === "critical")
+      || x.barrierLevel === "red"
+      || (x.uncontactedDays != null && x.uncontactedDays > 60)
+    ).length;
+
+    statsBar.innerHTML = `
+      <div class="bg-white rounded-lg border border-slate-200 px-1.5 py-1 min-w-0">
+        <div class="text-[9.5px] text-slate-500">視野點位</div>
+        <div class="text-[11px] font-black text-slate-900 font-mono truncate">${custCount}客/${portCount}港</div>
+      </div>
+      <div class="bg-white rounded-lg border border-slate-200 px-1.5 py-1 min-w-0">
+        <div class="text-[9.5px] text-slate-500">近四季接單</div>
+        <div class="text-[11px] font-black text-blue-900 font-mono truncate">${totalTon !== null ? `${Math.round(totalTon).toLocaleString()} MT` : "—"}</div>
+      </div>
+      <div class="bg-white rounded-lg border border-slate-200 px-1.5 py-1 min-w-0">
+        <div class="text-[9.5px] text-slate-500">高風險/警示</div>
+        <div class="text-[11px] font-black ${riskCount > 0 ? "text-rose-700" : "text-emerald-700"} font-mono truncate">${riskCount}</div>
+      </div>
+    `;
+
+    const sorted = items.slice().sort((a, b) => {
+      if (state.sortMode === "tonnage") {
+        const av = a.recent4qMt != null ? a.recent4qMt : -1;
+        const bv = b.recent4qMt != null ? b.recent4qMt : -1;
+        if (bv !== av) return bv - av;
+      } else if (state.sortMode === "uncontacted") {
+        const av = a.uncontactedDays != null ? a.uncontactedDays : -1;
+        const bv = b.uncontactedDays != null ? b.uncontactedDays : -1;
+        if (bv !== av) return bv - av;
+      }
+      const na = `${a.country || ""} ${a.name || ""}`;
+      const nb = `${b.country || ""} ${b.name || ""}`;
+      return na.localeCompare(nb, "zh-Hant");
+    });
+
+    if (!sorted.length) {
+      listEl.innerHTML = `<div class="p-4 text-center text-[11px] text-slate-500">目前視野內無開啟圖層的點位。</div>`;
+      return;
+    }
+
+    listEl.innerHTML = sorted.slice(0, 120).map(it => {
+      const uid = getItemUid(it) || "";
+      const isSelected = state.selectedFeature && getItemUid(state.selectedFeature) === uid;
+      const strokeHex = getStrokeColorForItem(it);
+      const blMeta = getBarrierLabel(it.barrierLevel);
+      const icon = it.kind === "port" ? "⚓" : "🏢";
+      const tonTxt = it.recent4qMt != null ? `${Math.round(it.recent4qMt).toLocaleString()} MT` : "—";
+      const daysTxt = it.uncontactedDays != null ? `${it.uncontactedDays} 天` : "—";
+      return `
+        <button type="button" data-b5-list-uid="${safeEsc(uid)}" class="w-full text-left px-2.5 py-2 hover:bg-blue-50 transition flex items-start gap-2 ${isSelected ? "bg-amber-50/80" : "bg-white"}">
+          <span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0" style="background:${strokeHex};box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px ${strokeHex}55;"></span>
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-slate-900 truncate text-[11.5px]">${icon} ${safeEsc(it.name)}</span>
+              <span class="text-[9.5px] px-1.5 py-0.2 rounded border shrink-0 ${blMeta.cls}">${blMeta.txt}</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-500">
+              <span class="truncate">${safeEsc(it.country || it.region || "")}${it.port_id ? ` · ${safeEsc(it.port_id)}` : ""}</span>
+              <span class="font-mono shrink-0">單:${tonTxt} · 未聯:${daysTxt}</span>
+            </div>
+          </div>
+        </button>`;
+    }).join("");
+
+    listEl.querySelectorAll("[data-b5-list-uid]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = findItemByUid(btn.getAttribute("data-b5-list-uid"));
+        if (target) focusAndOpenItem(target);
+      });
+    });
+  }
+
+  function syncLeftPanelUI() {
+    if (state.leftPanelCollapsed === null) {
+      state.leftPanelCollapsed = Boolean(state.isMobile());
+    }
+    const panel = document.getElementById("b5LeftRadarPanel");
+    const body = document.getElementById("b5LeftPanelBody");
+    const collapseBtn = document.getElementById("b5LeftPanelCollapseBtn");
+    const expandBtn = document.getElementById("b5LeftPanelExpandBtn");
+    if (!panel || !body) return;
+    if (state.isMobile()) {
+      panel.classList.remove("hidden");
+      body.classList.toggle("hidden", state.leftPanelCollapsed);
+      if (collapseBtn) collapseBtn.textContent = state.leftPanelCollapsed ? "展開" : "收合";
+      if (expandBtn) expandBtn.classList.add("hidden");
+    } else {
+      panel.classList.toggle("hidden", state.leftPanelCollapsed);
+      body.classList.remove("hidden");
+      if (collapseBtn) collapseBtn.textContent = "收合";
+      if (expandBtn) expandBtn.classList.toggle("hidden", !state.leftPanelCollapsed);
+    }
+    if (state.map) setTimeout(() => { try { state.map.resize(); } catch (_) {} }, 60);
+  }
+
+  function syncEncodingAndArcButtons() {
+    const arcsBtn = document.getElementById("b5ArcsToggleBtn");
+    if (arcsBtn) {
+      const on = Boolean(state.layers.arcs);
+      arcsBtn.className = on
+        ? "whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[11px] font-extrabold bg-amber-500 text-slate-950 border border-amber-600 shadow-sm"
+        : "whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-slate-600 border border-slate-300 hover:bg-slate-100";
+    }
+    document.querySelectorAll("[data-b5-color-mode]").forEach(btn => {
+      const active = btn.getAttribute("data-b5-color-mode") === state.colorMode;
+      btn.className = active
+        ? "whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[10.5px] font-bold bg-emerald-700 text-white border border-emerald-700"
+        : "whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[10.5px] font-semibold bg-white/90 text-slate-600 border border-slate-300 hover:bg-slate-100";
+    });
+    document.querySelectorAll("[data-b5-sort]").forEach(btn => {
+      const active = btn.getAttribute("data-b5-sort") === state.sortMode;
+      btn.className = active
+        ? "whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[10.5px] font-bold bg-blue-900 text-white border border-blue-900"
+        : "whitespace-nowrap shrink-0 px-2 py-1 rounded-full text-[10.5px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100";
+    });
+  }
+
   function refreshGeoJsonData() {
     syncDbEntities();
-    if (!state.map) return;
-    const src = state.map.getSource("b5-points");
-    if (src && typeof src.setData === "function") {
-      src.setData(buildGeoJson());
-    }
-    if (state.map.getLayer("b5-railway-layer")) {
-      state.map.setLayoutProperty("b5-railway-layer", "visibility", state.layers.rail ? "visible" : "none");
+    if (state.map) {
+      const src = state.map.getSource("b5-points");
+      if (src && typeof src.setData === "function") {
+        src.setData(buildGeoJson());
+      }
+      if (state.map.getLayer("b5-railway-layer")) {
+        state.map.setLayoutProperty("b5-railway-layer", "visibility", state.layers.rail ? "visible" : "none");
+      }
+      refreshArcsLayer();
     }
     updateLayerSummaryBadge();
+    renderLeftRadarPanel();
   }
 
   function updateLayerSummaryBadge() {
@@ -1640,6 +2094,49 @@
       globeBtn._b5Bound = true;
       globeBtn.addEventListener("click", toggleProjection);
     }
+    const arcsBtn = document.getElementById("b5ArcsToggleBtn");
+    if (arcsBtn && !arcsBtn._b5Bound) {
+      arcsBtn._b5Bound = true;
+      arcsBtn.addEventListener("click", () => {
+        state.layers.arcs = !state.layers.arcs;
+        syncEncodingAndArcButtons();
+        refreshArcsLayer();
+      });
+    }
+    document.querySelectorAll("[data-b5-color-mode]").forEach(btn => {
+      if (btn._b5Bound) return;
+      btn._b5Bound = true;
+      btn.addEventListener("click", () => {
+        state.colorMode = btn.getAttribute("data-b5-color-mode") === "uncontacted" ? "uncontacted" : "barrier";
+        syncEncodingAndArcButtons();
+        refreshGeoJsonData();
+      });
+    });
+    document.querySelectorAll("[data-b5-sort]").forEach(btn => {
+      if (btn._b5Bound) return;
+      btn._b5Bound = true;
+      btn.addEventListener("click", () => {
+        state.sortMode = btn.getAttribute("data-b5-sort") || "tonnage";
+        syncEncodingAndArcButtons();
+        renderLeftRadarPanel();
+      });
+    });
+    const collapseBtn = document.getElementById("b5LeftPanelCollapseBtn");
+    if (collapseBtn && !collapseBtn._b5Bound) {
+      collapseBtn._b5Bound = true;
+      collapseBtn.addEventListener("click", () => {
+        state.leftPanelCollapsed = !state.leftPanelCollapsed;
+        syncLeftPanelUI();
+      });
+    }
+    const expandBtn = document.getElementById("b5LeftPanelExpandBtn");
+    if (expandBtn && !expandBtn._b5Bound) {
+      expandBtn._b5Bound = true;
+      expandBtn.addEventListener("click", () => {
+        state.leftPanelCollapsed = false;
+        syncLeftPanelUI();
+      });
+    }
     const rulesBtn = document.getElementById("b5RulesBtn");
     const rulesPop = document.getElementById("b5RulesPopover");
     if (rulesBtn && rulesPop && !rulesBtn._b5Bound) {
@@ -1661,6 +2158,8 @@
     bindSearchBox();
     syncLayerToggleButtons();
     syncStyleAndProjButtons();
+    syncEncodingAndArcButtons();
+    syncLeftPanelUI();
   }
 
   function bindMapInteractions(map) {
@@ -1714,6 +2213,30 @@
         map.getCanvas().style.cursor = "";
         if (state.hoveredPopup) state.hoveredPopup.remove();
       });
+    });
+
+    // Hover tooltip on Kaohsiung (TWKHH) great-circle radial arcs
+    map.on("mousemove", "b5-kaohsiung-arcs", (e) => {
+      map.getCanvas().style.cursor = "pointer";
+      const f = e.features?.[0];
+      if (!f || !window.maplibregl) return;
+      const p = f.properties || {};
+      if (!state.arcHoverPopup) {
+        state.arcHoverPopup = new window.maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+      }
+      const distStr = p.dist_km != null ? Number(p.dist_km).toLocaleString("en-US") : "—";
+      state.arcHoverPopup
+        .setLngLat(e.lngLat)
+        .setHTML(`<div style="font-size:11px;line-height:1.4;color:#0f172a;max-width:240px;">
+          <div style="font-weight:800;">高雄（TWKHH）→ ${safeEsc(p.target_name || "目標點")}</div>
+          <div>直線距離：<b>${distStr} km</b> <span style="color:#64748b;">（直線估算，非實際航線）</span></div>
+          <div style="color:#475569;">${safeEsc(p.freight_text || "運費待查／本機私有層補登")}</div>
+        </div>`)
+        .addTo(map);
+    });
+    map.on("mouseleave", "b5-kaohsiung-arcs", () => {
+      map.getCanvas().style.cursor = "";
+      if (state.arcHoverPopup) state.arcHoverPopup.remove();
     });
 
     // Single authoritative click handler to avoid same-tick close race condition
@@ -1780,8 +2303,11 @@
       map.on("load", () => {
         attachCustomLayers(map);
         bindMapInteractions(map);
+        renderLeftRadarPanel();
         map.on("moveend", () => {
           if (state.selectedFeature) updateFocusHighlight(state.selectedFeature);
+          renderLeftRadarPanel();
+          if (state.layers.arcs) refreshArcsLayer();
         });
         setTimeout(() => { try { map.resize(); } catch (_) {} }, 100);
       });
@@ -1860,9 +2386,13 @@
   window.b5ReturnToMap = b5ReturnToMap;
   window.getB5ActiveCriticalPortAlerts = getActiveCriticalPortAlerts;
   window.clearMapRadiusRings = () => {};
-  window.toggleB5KaohsiungRoutes = () => {};
+  window.toggleB5KaohsiungRoutes = () => {
+    state.layers.arcs = !state.layers.arcs;
+    syncEncodingAndArcButtons();
+    refreshArcsLayer();
+  };
   window.toggleB5TripRouteLayer = () => {};
-  window.renderB5KaohsiungRoutes = () => {};
+  window.renderB5KaohsiungRoutes = refreshArcsLayer;
 
   // Preload port data quietly for S-0 urgent bar without loading MapLibre CDN
   if (document.readyState === "loading") {
