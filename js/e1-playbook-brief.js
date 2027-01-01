@@ -1,6 +1,6 @@
 /**
  * E-1 談判匯報：這一單的談判桌（Negotiation Desk & Executive Brief）
- * 版本：V6.63-A (?v=20270101-e1v2)
+ * 版本：V6.63.1-A (?v=20270101-e1v3)
  * 原則：
  *  1. 唯讀讀取公開資料（./data/muse_indicators.json、./data/muse_daily.json，cache: "no-store"）
  *     與既有本機紀錄（p15_winloss_records_v1 / fallback p15_winloss_v1、p15_b2_funnel_cards_v1）。
@@ -978,14 +978,32 @@
       });
     });
 
-    mount.querySelector("#e1ClearObjectionsBtn")?.addEventListener("click", () => {
-      if (!window.confirm("確定清空所有本機異議測試紀錄（p15_e1_objections_v1）？此操作無法復原。")) return;
-      if (saveObjections([])) {
-        state.briefDraft = buildExecutiveBrief();
-        toast("🧹 已清空異議紀錄");
-        render();
-      }
-    });
+    const clearObjBtn = mount.querySelector("#e1ClearObjectionsBtn");
+    if (clearObjBtn) {
+      let armed = false;
+      let resetTimer = null;
+      const disarm = () => {
+        armed = false;
+        if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+        clearObjBtn.textContent = "清空測試紀錄";
+        clearObjBtn.className = "px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-800 hover:bg-rose-50 font-bold text-[11px]";
+      };
+      clearObjBtn.addEventListener("click", () => {
+        if (!armed) {
+          armed = true;
+          clearObjBtn.textContent = "確認清空？（再點一次）";
+          clearObjBtn.className = "px-2.5 py-1 rounded-lg bg-rose-600 border border-rose-700 text-white hover:bg-rose-700 font-bold text-[11px] shadow-sm";
+          resetTimer = setTimeout(disarm, 3000);
+          return;
+        }
+        disarm();
+        if (saveObjections([])) {
+          state.briefDraft = buildExecutiveBrief();
+          toast("已清空所有異議紀錄");
+          render();
+        }
+      });
+    }
 
     // 主管簡報
     mount.querySelectorAll("[data-e1-brief-mode]").forEach(btn => {
