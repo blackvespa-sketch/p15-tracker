@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3EP15%3C/text%3E%3C/svg%3E" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.56-A (S-0 Lean Cockpit)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.56.1-A (S-0 Lean Cockpit)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -37,7 +37,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.56-A (S-0 Lean Cockpit) 三端破快取同步＋S-0 4區實戰駕駛艙＋Spotlight搜尋</p>
+        <p class="text-xs text-slate-500">V6.56.1-A (S-0 Lean Cockpit) 三端破快取同步＋S-0 4區實戰駕駛艙＋Spotlight搜尋</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -66,7 +66,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div class="min-w-0">
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.56-A (S-0 Lean Cockpit)</span><span class="text-[11px] font-normal text-blue-200/90 whitespace-nowrap shrink-0 inline-block"><span class="hidden sm:inline">最後更新：2026-12-31</span><span class="sm:hidden">12-31</span></span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.56.1-A (S-0 Lean Cockpit)</span><span class="text-[11px] font-normal text-blue-200/90 whitespace-nowrap shrink-0 inline-block"><span class="hidden sm:inline">最後更新：2027-01-01</span><span class="sm:hidden">01-01</span></span></h1>
           <div class="flex flex-wrap items-center gap-2 mt-1">
             <div id="headerSyncStatusBadge" class="text-[11px] text-blue-100/90 flex flex-wrap items-center gap-1.5">☁️ 雲端：讀取中... ｜ 💻 本機：同步中...</div>
             <a href="./briefing.html" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 border border-white/25 text-[10px] font-bold text-blue-50 whitespace-nowrap transition">📜 日報歸檔／跨日對照</a>
@@ -11099,8 +11099,8 @@ window.renderC1TransferMatrix = renderC1TransferMatrix;
 const C1_OA_INTEL_CACHE = { loaded: false, failed: false, loading: false, daily: null, ports: null };
 const C1_OA_COUNTRY_ALIASES = {
   "美國": { codes: ["US", "USA"], portPrefixes: ["US"], re: /(美國|美加|Nucor|AISI|\bUS\b|\bUSA\b)/i },
-  "歐盟": { codes: ["EU", "EUR"], portPrefixes: ["BE", "NL", "DE", "IT", "ES", "FR"], re: /(歐盟|歐洲|北歐|義大利|德國|西班牙|法國|CBAM|TARIC|\bEU\b)/i },
-  "英國": { codes: ["UK", "GB"], portPrefixes: ["GB"], re: /(英國|UK\s*TRA|UK\s*CBAM|\bUK\b|\bGB\b)/i },
+  "歐盟": { codes: ["EU", "EUR"], portPrefixes: ["DE", "NL", "BE", "ES", "IT", "FR", "PL", "SE", "FI", "GR", "PT", "RO", "BG", "HR", "SI", "DK", "EE", "LV", "LT", "IE", "CY", "MT"], re: /(歐盟|歐洲|北歐|義大利|德國|西班牙|法國|CBAM|TARIC|\bEU\b|\bEurope\b)/i },
+  "英國": { codes: ["UK", "GB"], portPrefixes: ["GB"], re: /(英國|UK\s*TRA|UK\s*CBAM|\bUK\b|\bGB\b|\bBritain\b|\bUnited\s+Kingdom\b)/i },
   "加拿大": { codes: ["CA", "CAN"], portPrefixes: ["CA"], re: /(加拿大|對加|\bCanada\b|\bCA\b)/i },
   "巴西": { codes: ["BR", "BRA"], portPrefixes: ["BR"], re: /(巴西|GECEX|SECEX|\bBrazil\b|\bBR\b)/i },
   "韓國": { codes: ["KR", "KOR"], portPrefixes: ["KR"], re: /(韓國|POSCO|\bKorea\b|\bKR\b)/i },
@@ -11116,7 +11116,8 @@ function matchesC1OaCountry(targetKey, rawRegion, textBlob, portId) {
   if (!cfg) return false;
   if (portId) {
     const pid = String(portId).trim().toUpperCase();
-    return cfg.portPrefixes.some(p => pid.startsWith(p));
+    // 嚴格比對 ISO 兩碼港口前綴，避免英/歐/其他區域混用或誤吃通用清單
+    return /^[A-Z]{2}/.test(pid) && cfg.portPrefixes.includes(pid.slice(0, 2));
   }
   const reg = String(rawRegion || "").trim().toUpperCase();
   if (reg && cfg.codes.includes(reg)) return true;
@@ -11177,7 +11178,8 @@ function renderC1OaIntelSectionHtml(market, expKey) {
     targets.some(t => matchesC1OaCountry(t, "", "", pa?.port_id))
   );
 
-  const hasAny = actHits.length > 0 || polHits.length > 0 || portHits.length > 0;
+  const hasDailyHits = actHits.length > 0 || polHits.length > 0;
+  const hasPortHits = portHits.length > 0;
   return `
     <div class="pt-2 border-t border-slate-200 space-y-1.5">
       <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
@@ -11187,12 +11189,15 @@ function renderC1OaIntelSectionHtml(market, expKey) {
           ${portUpdated ? `｜港況更新: ${escapeHtml(portUpdated)}` : ""}
         </span>
       </div>
-      ${!hasAny ? `<div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-lg px-2.5 py-2">今日無新情報</div>` : `
-        <div class="space-y-1.5 text-[11px]">
-          ${actHits.map(a => `<div class="p-2 rounded-lg bg-blue-50/70 border border-blue-200"><span class="font-bold text-blue-950">[行動卡・${escapeHtml(a.action_type || "建議")}] ${escapeHtml(a.headline || "")}</span><div class="text-slate-700 mt-0.5">${escapeHtml(a.rationale || "")}</div></div>`).join("")}
-          ${polHits.map(p => `<div class="p-2 rounded-lg bg-amber-50/70 border border-amber-200"><span class="font-bold text-amber-950">[政策警示・${escapeHtml(p.region || "")}] ${escapeHtml(p.topic || "")}</span><div class="text-slate-700 mt-0.5">${escapeHtml(p.impact || "")}</div></div>`).join("")}
-          ${portHits.map(pa => `<div class="p-2 rounded-lg ${String(pa.severity || "").toLowerCase() === "critical" ? "bg-rose-50 border-rose-200" : "bg-slate-50 border-slate-200"} border"><span class="font-bold text-slate-900">[港口通報・${escapeHtml(pa.port_id || "")}] ${escapeHtml(pa.title || "")}</span> <span class="text-[10px] font-mono text-slate-500">as_of: ${escapeHtml(String(pa.as_of || "").slice(0, 10))}</span><div class="text-slate-700 mt-0.5">${escapeHtml(pa.summary || "")}</div></div>`).join("")}
-        </div>`}
+      <div class="space-y-1.5 text-[11px]">
+        ${hasDailyHits
+          ? `${actHits.map(a => `<div class="p-2 rounded-lg bg-blue-50/70 border border-blue-200"><span class="font-bold text-blue-950">[行動卡・${escapeHtml(a.action_type || "建議")}] ${escapeHtml(a.headline || "")}</span><div class="text-slate-700 mt-0.5">${escapeHtml(a.rationale || "")}</div></div>`).join("")}
+             ${polHits.map(p => `<div class="p-2 rounded-lg bg-amber-50/70 border border-amber-200"><span class="font-bold text-amber-950">[政策警示・${escapeHtml(p.region || "")}] ${escapeHtml(p.topic || "")}</span><div class="text-slate-700 mt-0.5">${escapeHtml(p.impact || "")}</div></div>`).join("")}`
+          : `<div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-lg px-2.5 py-2">今日無新行動卡／政策警訊</div>`}
+        ${hasPortHits
+          ? portHits.map(pa => `<div class="p-2 rounded-lg ${String(pa.severity || "").toLowerCase() === "critical" ? "bg-rose-50 border-rose-200" : "bg-slate-50 border-slate-200"} border"><span class="font-bold text-slate-900">[港口通報・${escapeHtml(pa.port_id || "")}] ${escapeHtml(pa.title || "")}</span> <span class="text-[10px] font-mono text-slate-500">as_of: ${escapeHtml(String(pa.as_of || "").slice(0, 10))}</span><div class="text-slate-700 mt-0.5">${escapeHtml(pa.summary || "")}</div></div>`).join("")
+          : `<div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-lg px-2.5 py-2">今日無新港口警訊</div>`}
+      </div>
     </div>`;
 }
 
