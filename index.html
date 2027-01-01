@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3EP15%3C/text%3E%3C/svg%3E" />
-  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.57-A (S-0 Lean Cockpit)</title>
+  <title>中貿國際 P15 | 業務外銷決策與市調平台 V6.57.2-A (S-0 Lean Cockpit)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -37,7 +37,7 @@
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-900 font-bold text-lg mb-1">P15</div>
         <h2 class="text-lg font-bold text-slate-900">中貿國際外銷決策與市調平台</h2>
-        <p class="text-xs text-slate-500">V6.57-A (S-0 Lean Cockpit) 三端破快取同步＋S-0 4區實戰駕駛艙＋Spotlight搜尋</p>
+        <p class="text-xs text-slate-500">V6.57.2-A (S-0 Lean Cockpit) 三端破快取同步＋S-0 4區實戰駕駛艙＋Spotlight搜尋</p>
       </div>
       <div class="space-y-3">
         <input id="loginPasswordInput" type="password" placeholder="請輸入登入密碼" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
@@ -66,7 +66,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div class="min-w-0">
           <div class="text-xs text-blue-300 tracking-wider uppercase">CSGT International Sales Dept. • P15 Unit</div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.57-A (S-0 Lean Cockpit)</span><span class="text-[11px] font-normal text-blue-200/90 whitespace-nowrap shrink-0 inline-block"><span class="hidden sm:inline">最後更新：2027-01-01</span><span class="sm:hidden">01-01</span></span></h1>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide flex flex-wrap items-center gap-1.5"><span>外銷決策與市調戰情平台</span><span class="text-xs font-normal bg-emerald-600 px-2 py-0.5 rounded whitespace-nowrap shrink-0 inline-block">V6.57.2-A (S-0 Lean Cockpit)</span><span class="text-[11px] font-normal text-blue-200/90 whitespace-nowrap shrink-0 inline-block"><span class="hidden sm:inline">最後更新：2027-01-01</span><span class="sm:hidden">01-01</span></span></h1>
           <div class="flex flex-wrap items-center gap-2 mt-1">
             <div id="headerSyncStatusBadge" class="text-[11px] text-blue-100/90 flex flex-wrap items-center gap-1.5">☁️ 雲端：讀取中... ｜ 💻 本機：同步中...</div>
             <a href="./briefing.html" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 border border-white/25 text-[10px] font-bold text-blue-50 whitespace-nowrap transition">📜 日報歸檔／跨日對照</a>
@@ -1974,7 +1974,8 @@
             <div>
               <div class="font-extrabold text-emerald-900 mb-1.5">🌐 公開層：歐盟 EU CBAM ／ 英國 UK CBAM 公開法規死線與例行公報（兩者獨立）</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
-                <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200"><b>🇬🇧 2027/01/01</b><br/>英國 UK CBAM 正式生效（與 EU 獨立）</div>
+                <div id="c1UkCbamDeadlineCard" class="p-2.5 rounded-lg bg-sky-50 border border-sky-200"><b>🇬🇧 2027/01/01 已生效</b><br/>英國 UK CBAM 正式上路（2027 Q1 £10.33/tCO2e，買方自理；與 EU 獨立）</div>
+                <script>(function(){try{var el=document.getElementById("c1UkCbamDeadlineCard");if(!el)return;var now=new Date();now.setHours(0,0,0,0);var eff=new Date("2027-01-01T00:00:00");var diff=Math.ceil((eff-now)/86400000);if(diff<=0){el.innerHTML="<b>🇬🇧 2027/01/01 已生效</b><br/>英國 UK CBAM 正式上路（2027 Q1 £10.33/tCO2e，買方自理；與 EU 獨立）";}else{el.innerHTML="<b>🇬🇧 2027/01/01（倒數 "+diff+" 天）</b><br/>英國 UK CBAM 正式生效（與 EU 獨立）";}}catch(_){}})();</script>
                 <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200"><b>📅 2027/01/04</b><br/>EU 預計公布 2026 Q4 季均憑證價格</div>
                 <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200"><b>🌿 2027/02/01</b><br/>歐盟 EU CBAM 憑證正式開賣</div>
                 <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200"><b>📑 2027/09/30</b><br/>歐盟 EU CBAM 首次年度申報與繳交截止</div>
@@ -2061,6 +2062,7 @@
           <div id="c1BossBriefCard" class="hidden"></div>
         </div>
 
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
             <div>
               <h3 class="text-sm font-bold text-slate-900">🔍 各國進口關稅與反傾銷 (AD/CVD) 快速查詢器</h3>
@@ -10238,7 +10240,7 @@ const C1_MARKET_PROFILES = {
     region: "英國",
     baseTariff: "冷軋 (CR) 無配額限制、AD 0%",
     twAdvantage: "英國自 2025 年起取消冷軋防衛配額限制且對台 AD 0%（比歐盟省下 20.7% 稅負）；Tata Steel UK 轉型單軋廠後進口依賴度高達 99%。",
-    weakness: "中國冷軋 AD 屆期後重返英國市場形成一般級低價比價壓力；2027 年起實施 UK CBAM。",
+    weakness: "中國冷軋 AD 屆期後重返英國市場形成一般級低價比價壓力；2027-01-01 起 UK CBAM 已正式生效（與 EU 獨立）。",
     opportunity: "AI 資料中心機櫃（Upton Steel 每月 500 噸 DC01）與 3.0mm 厚規冷軋（日韓供應受限）為台灣最強利基切入點。",
     threat: "英國公共工程採購提高本土鋼材比重，且加工後再轉銷歐盟須留意原產地規則。",
     priority: "HIGH"
@@ -13397,10 +13399,12 @@ function renderS0ThreeIntelBaskets() {
   if (euTaric && euTaric.remaining_mt != null) {
     const remMt = Number(euTaric.remaining_mt).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const remPct = euTaric.remaining_pct != null ? `${Number(euTaric.remaining_pct).toFixed(2)}%` : "—";
-    const endDateMatch = String(euTaric.period || "").match(/_(\d{4}-\d{2}-\d{2})/);
-    const endDate = endDateMatch ? endDateMatch[1] : "2026-12-31";
+    const meta3 = typeof getEuTaricQuotaMeta === "function" ? getEuTaricQuotaMeta(euTaric) : null;
+    const label3 = meta3 ? meta3.scopeLabel : "EU Cat.2｜依 EU TARIC 最新季別";
+    const endTxt3 = meta3 && meta3.endDate ? `，${meta3.endDate} 到期結轉` : "";
+    const orderNo3 = String(euTaric.order_number || "09.9817");
     b3.push({
-      text: `EU Cat.2 台灣配額 (09.9817｜2026/27 Q2 10/1–12/31)：剩 ${remMt} MT（${remPct}），${endDate} 到期結轉`,
+      text: `${label3} (${orderNo3})：剩 ${remMt} MT（${remPct}）${endTxt3}`,
       asOf: fmtDateShort(euTaric.as_of)
     });
   }
@@ -14537,33 +14541,65 @@ function setP15SavedQuotes(arr) {
   } catch (e) {}
 }
 
+function deriveEuTaricPeriodInfo(periodRaw) {
+  const periodStr = String(periodRaw || "").trim();
+  const m = periodStr.match(/^(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})$/);
+  if (!m) {
+    return {
+      periodStr: "",
+      startDate: "",
+      endDate: "",
+      scopeLabel: "EU Cat.2｜依 EU TARIC 最新季別"
+    };
+  }
+  const startDate = m[1];
+  const endDate = m[2];
+  const sy = Number(startDate.slice(0, 4));
+  const sm = Number(startDate.slice(5, 7));
+  const fmtMd = (iso) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
+  let qLabel = "";
+  if (sm >= 7 && sm <= 9) qLabel = `${sy}/${String((sy + 1) % 100).padStart(2, "0")} Q1`;
+  else if (sm >= 10 && sm <= 12) qLabel = `${sy}/${String((sy + 1) % 100).padStart(2, "0")} Q2`;
+  else if (sm >= 1 && sm <= 3) qLabel = `${sy - 1}/${String(sy % 100).padStart(2, "0")} Q3`;
+  else if (sm >= 4 && sm <= 6) qLabel = `${sy - 1}/${String(sy % 100).padStart(2, "0")} Q4`;
+  const rangeTxt = `${fmtMd(startDate)}–${fmtMd(endDate)}`;
+  return {
+    periodStr,
+    startDate,
+    endDate,
+    scopeLabel: qLabel ? `EU Cat.2｜${qLabel}（${rangeTxt}）` : `EU Cat.2｜${rangeTxt}`
+  };
+}
+
 function getEuTaricQuotaMeta(taric) {
-  const scopeLabel = "EU Cat.2｜2026/27 Q2（10/1–12/31）";
   if (!taric) {
     return {
-      taric: null, scopeLabel, remainMtNum: null, remainPctNum: null,
+      taric: null, scopeLabel: "EU Cat.2｜依 EU TARIC 最新季別", remainMtNum: null, remainPctNum: null,
       remainMtText: null, remainPctText: null, asOf: "", ageDays: null,
       isFresh: false, lampIcon: "⚪", lampText: "未載入",
-      lampCls: "bg-slate-200 text-slate-700", endDate: "2026-12-31",
+      lampCls: "bg-slate-200 text-slate-700", endDate: "",
       rolloverText: "", effectiveCritical: false, staleWarn: ""
     };
   }
+  const pInfo = deriveEuTaricPeriodInfo(taric.period);
+  const scopeLabel = pInfo.scopeLabel;
   const remainMtNum = taric.remaining_mt != null && Number.isFinite(Number(taric.remaining_mt)) ? Number(taric.remaining_mt) : null;
   const remainPctNum = taric.remaining_pct != null && Number.isFinite(Number(taric.remaining_pct)) ? Number(taric.remaining_pct) : null;
   const remainMtText = remainMtNum !== null ? remainMtNum.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : null;
   const remainPctText = remainPctNum !== null ? `${remainPctNum.toFixed(2)}%` : null;
 
-  const periodStr = String(taric.period || "2026-10-01_2026-12-31");
-  const mEnd = periodStr.match(/_(\d{4}-\d{2}-\d{2})/);
-  const endDate = mEnd ? mEnd[1] : "2026-12-31";
-  const endMmDd = endDate.slice(5).replace("-", "/").replace(/^0/, "");
+  const endDate = pInfo.endDate;
   const now = new Date();
   now.setHours(0, 0, 0, 0);
-  const endDt = new Date(`${endDate}T00:00:00`);
-  const rollDays = Math.ceil((endDt - now) / 86400000);
-  const rolloverText = rollDays > 0
-    ? `距 ${endMmDd} 結轉剩 ${rollDays} 天`
-    : (rollDays === 0 ? `今日 ${endMmDd} 本季到期結轉` : `${endMmDd} 已到期結轉`);
+  let rolloverText = "";
+  if (endDate) {
+    const endMmDd = `${Number(endDate.slice(5, 7))}/${Number(endDate.slice(8, 10))}`;
+    const endDt = new Date(`${endDate}T00:00:00`);
+    const rollDays = Math.ceil((endDt - now) / 86400000);
+    rolloverText = rollDays > 0
+      ? `距 ${endMmDd} 結轉剩 ${rollDays} 天`
+      : (rollDays === 0 ? `今日 ${endMmDd} 本季到期結轉` : `${endMmDd} 已到期結轉`);
+  }
 
   const asOf = String(taric.as_of || "").trim();
   const mAsOf = asOf.match(/^(\d{4}-\d{2}-\d{2})/);
@@ -14994,9 +15030,9 @@ function renderS0Zone1UrgentBar() {
   if (euResetDays !== null && euResetDays <= 14) {
     alerts.push(`<button type="button" onclick="switchView('policy')" class="px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold whitespace-nowrap">⏳ 歐盟配額切換日 (${nextEuReset}) 倒數 ${euResetDays} 天</button>`);
   }
-  const millLockDate = localStorage.getItem("p15_s0_mill_lock_date_v1") || "2026-12-25";
-  const millDays = daysUntilDateStr(millLockDate);
-  if (millDays !== null && millDays >= 0 && millDays <= 14) {
+  const millLockDate = String(localStorage.getItem("p15_s0_mill_lock_date_v1") || "").trim();
+  const millDays = millLockDate ? daysUntilDateStr(millLockDate) : null;
+  if (millLockDate && millDays !== null && millDays >= 0 && millDays <= 14) {
     alerts.push(`<button type="button" onclick="switchView('orders')" class="px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 font-extrabold whitespace-nowrap">🏭 廠內鎖單日 (${millLockDate}) 倒數 ${millDays} 天</button>`);
   }
 
@@ -23612,6 +23648,6 @@ if (document.readyState === "loading") {
   </script>
   <script src="./js/smart-inbox.js?v=20261230-cbam1"></script>
   <script src="./js/b5-vector-map.js?v=20261231-b5fix2"></script>
-  <script src="js/d1-competitor-radar.js?v=20270101-d1v1"></script>
+  <script src="js/d1-competitor-radar.js?v=20270101-d1v2"></script>
 </body>
 </html>

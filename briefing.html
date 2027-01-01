@@ -770,30 +770,56 @@
       document.getElementById("oppZone").innerHTML = topHtml + restHtml;
     }
 
+    function deriveEuPeriodInfo(periodRaw) {
+      const periodStr = String(periodRaw || "").trim();
+      const m = periodStr.match(/^(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})$/);
+      if (!m) {
+        return { startDate: "", endDate: "", scopeLabel: "EU Cat.2｜依 EU TARIC 最新季別" };
+      }
+      const startDate = m[1];
+      const endDate = m[2];
+      const sy = Number(startDate.slice(0, 4));
+      const sm = Number(startDate.slice(5, 7));
+      const fmtMd = (iso) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
+      let qLabel = "";
+      if (sm >= 7 && sm <= 9) qLabel = `${sy}/${String((sy + 1) % 100).padStart(2, "0")} Q1`;
+      else if (sm >= 10 && sm <= 12) qLabel = `${sy}/${String((sy + 1) % 100).padStart(2, "0")} Q2`;
+      else if (sm >= 1 && sm <= 3) qLabel = `${sy - 1}/${String(sy % 100).padStart(2, "0")} Q3`;
+      else if (sm >= 4 && sm <= 6) qLabel = `${sy - 1}/${String(sy % 100).padStart(2, "0")} Q4`;
+      const rangeTxt = `${fmtMd(startDate)}–${fmtMd(endDate)}`;
+      return {
+        startDate,
+        endDate,
+        scopeLabel: qLabel ? `EU Cat.2｜${qLabel}（${rangeTxt}）` : `EU Cat.2｜${rangeTxt}`
+      };
+    }
+
     function getEuTaricMeta(inds) {
       const eu = (inds && inds.indicators && inds.indicators.eu_taric_cat2) || null;
-      const scopeLabel = "EU Cat.2｜2026/27 Q2（10/1–12/31）";
       if (!eu) {
         return {
-          eu: null, scopeLabel, remainMtText: null, remainPctText: null,
+          eu: null, scopeLabel: "EU Cat.2｜依 EU TARIC 最新季別", remainMtText: null, remainPctText: null,
           asOf: "", ageDays: null, isFresh: false, lampIcon: "⚪",
           lampText: "資料未載入", lampColor: "#64748b", lampBg: "#f1f5f9",
-          endDate: "2026-12-31", rolloverText: "", effectiveCritical: false, staleWarn: ""
+          endDate: "", rolloverText: "", effectiveCritical: false, staleWarn: ""
         };
       }
+      const pInfo = deriveEuPeriodInfo(eu.period);
+      const scopeLabel = pInfo.scopeLabel;
       const remainMtNum = eu.remaining_mt != null && Number.isFinite(Number(eu.remaining_mt)) ? Number(eu.remaining_mt) : null;
       const remainPctNum = eu.remaining_pct != null && Number.isFinite(Number(eu.remaining_pct)) ? Number(eu.remaining_pct) : null;
       const remainMtText = remainMtNum !== null ? remainMtNum.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : null;
       const remainPctText = remainPctNum !== null ? remainPctNum.toFixed(2) + "%" : null;
 
-      const periodStr = String(eu.period || "2026-10-01_2026-12-31");
-      const mEnd = periodStr.match(/_(\d{4}-\d{2}-\d{2})/);
-      const endDate = mEnd ? mEnd[1] : "2026-12-31";
-      const endMmDd = endDate.slice(5).replace("-", "/").replace(/^0/, "");
-      const rollDays = daysUntil(endDate);
-      const rolloverText = rollDays > 0
-        ? `距 ${endMmDd} 結轉剩 ${rollDays} 天`
-        : (rollDays === 0 ? `今日 ${endMmDd} 本季到期結轉` : `${endMmDd} 已到期結轉`);
+      const endDate = pInfo.endDate;
+      let rolloverText = "";
+      if (endDate) {
+        const endMmDd = `${Number(endDate.slice(5, 7))}/${Number(endDate.slice(8, 10))}`;
+        const rollDays = daysUntil(endDate);
+        rolloverText = rollDays > 0
+          ? `距 ${endMmDd} 結轉剩 ${rollDays} 天`
+          : (rollDays === 0 ? `今日 ${endMmDd} 本季到期結轉` : `${endMmDd} 已到期結轉`);
+      }
 
       const asOf = String(eu.as_of || "").trim();
       const mAsOf = asOf.match(/^(\d{4}-\d{2}-\d{2})/);

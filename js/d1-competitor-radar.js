@@ -402,9 +402,20 @@
       tags.push({ txt: "配額/TRQ", cls: "bg-blue-100 text-blue-900 border-blue-300" });
     }
     if (idx === 20 || (/韓國/.test(mkt) && /中國/.test(issue) && /具結|2027\/01\/11/.test(blob))) {
-      tags.push({ txt: "提案參考價，非最終核定價；2027/01/11 終判", cls: "bg-amber-100 text-amber-950 border-amber-400" });
+      tags.push({ txt: "CIF US$730 起（提案參考價，非最終核定；2027/01/11 終判）", cls: "bg-amber-100 text-amber-950 border-amber-400" });
     }
     return tags;
+  }
+
+  function extractKrChinaRefPriceNote(tp, idx) {
+    const mkt = String(tp?.market || "");
+    const issue = String(tp?.issue || "");
+    const detail = String(tp?.detail || "");
+    const isKrCn = idx === 20 || (/韓國/.test(mkt) && /中國/.test(issue) && /具結|2027\/01\/11/.test(issue + " " + detail));
+    if (!isKrCn) return "";
+    const tierMatch = detail.match(/t\s*>=?\s*1\.0\s*為\s*(730\/760\/805|\d+\/\d+\/\d+)/);
+    const tierInfo = tierMatch ? `｜原檔參考區間 ${tierMatch[1]} USD/MT CIF` : "";
+    return `具結提案參考價 CIF US$730 起（GI t≥1.0、≤Z120${tierInfo}；非最終核定價，2027/01/11 終判）`;
   }
 
   function matchMillPolicies(mill, allPolicies) {
@@ -432,10 +443,13 @@
       }
       if (hit) matched.push(item);
     }
-    // 確保中國廠必帶入索引 20（韓國對中國鍍鋅／彩塗案）以便明確標註「提案參考價，非最終核定價；2027/01/11 終判」
-    if (mill.regionKey === "CN") {
+    // 確保中國廠與韓國廠（POSCO/Hyundai Steel）必帶入索引 20，並置頂顯示 CIF US$730 起提案參考價
+    if (mill.regionKey === "CN" || mill.regionKey === "KR") {
       const p20 = allPolicies.find(x => x.idx === 20);
-      if (p20 && !matched.some(m => m.idx === 20)) matched.unshift(p20);
+      if (p20) {
+        const rest = matched.filter(m => m.idx !== 20);
+        return [p20].concat(rest);
+      }
     }
     return matched;
   }
@@ -550,27 +564,34 @@
   }
 
   function computeTco(t) {
-    const parseNum = (v, fallback) => {
-      if (v === "" || v == null) return fallback;
+    const parseQuote = (v) => {
+      if (v === "" || v == null || String(v).trim() === "") return NaN;
       const n = Number(v);
       return Number.isFinite(n) ? n : NaN;
     };
-    const compPrice = parseNum(t.compPrice, 0);
-    const compScrap = parseNum(t.compScrap, 0);
-    const compExtra = parseNum(t.compExtra, 0);
-    const compOther = parseNum(t.compOther, 0);
-    const p15Price = parseNum(t.p15Price, 0);
-    const p15Scrap = parseNum(t.p15Scrap, 0);
-    const p15Extra = parseNum(t.p15Extra, 0);
-    const p15Other = parseNum(t.p15Other, 0);
-    const qtyMt = parseNum(t.qtyMt, 0);
+    const parseOptionalNum = (v, fallback) => {
+      if (v === "" || v == null || String(v).trim() === "") return fallback;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : NaN;
+    };
+    const compPrice = parseQuote(t.compPrice);
+    const compScrap = parseOptionalNum(t.compScrap, 0);
+    const compExtra = parseOptionalNum(t.compExtra, 0);
+    const compOther = parseOptionalNum(t.compOther, 0);
+    const p15Price = parseQuote(t.p15Price);
+    const p15Scrap = parseOptionalNum(t.p15Scrap, 0);
+    const p15Extra = parseOptionalNum(t.p15Extra, 0);
+    const p15Other = parseOptionalNum(t.p15Other, 0);
+    const qtyMt = parseOptionalNum(t.qtyMt, 0);
 
     const errors = [];
+    if (!Number.isFinite(compPrice) || compPrice <= 0) errors.push("對手方案：請輸入大於 0 的有效報價");
+    if (!Number.isFinite(p15Price) || p15Price <= 0) errors.push("中鋼方案（P15）：請輸入大於 0 的有效報價");
     if (!Number.isFinite(compScrap) || compScrap < 0 || compScrap >= 100) errors.push("對手損耗率須符合 0 ≤ r < 100");
     if (!Number.isFinite(p15Scrap) || p15Scrap < 0 || p15Scrap >= 100) errors.push("中鋼損耗率須符合 0 ≤ r < 100");
     if (!Number.isFinite(qtyMt) || qtyMt < 0) errors.push("整單比較噸數須 ≥ 0");
-    if ([compPrice, compExtra, compOther, p15Price, p15Extra, p15Other].some(x => !Number.isFinite(x) || x < 0)) {
-      errors.push("報價與附加費用請輸入有效非負數字");
+    if ([compExtra, compOther, p15Extra, p15Other].some(x => !Number.isFinite(x) || x < 0)) {
+      errors.push("附加與其他費用請輸入有效非負數字");
     }
     if (errors.length > 0) {
       return { valid: false, errors };
@@ -641,12 +662,14 @@
             ? `<div class="text-[11px] text-slate-500">暫無直接對應公開政策條目</div>`
             : `<div class="space-y-1.5">${policies.slice(0, 4).map(({ tp, idx }) => {
                 const tags = classifyPolicyTags(tp, idx);
+                const refPriceNote = extractKrChinaRefPriceNote(tp, idx);
                 return `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] space-y-1">
                   <div class="flex flex-wrap items-center gap-1">
                     ${tags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${t.cls}">${esc(t.txt)}</span>`).join("")}
                     <span class="text-[10px] font-mono text-slate-500">[#${idx}] ${esc(tp.market || "")}</span>
                   </div>
                   <div class="font-bold text-slate-900 leading-snug">${esc(tp.issue || "")}</div>
+                  ${refPriceNote ? `<div class="text-[10.5px] font-bold text-amber-950 bg-amber-50 border border-amber-300 rounded px-2 py-1 leading-snug">📌 ${esc(refPriceNote)}</div>` : ""}
                 </div>`;
               }).join("")}${policies.length > 4 ? `<div class="text-[10px] text-slate-500">另有 ${policies.length - 4} 筆相關條目，可前往 C-1 檢視全文。</div>` : ""}</div>`;
 
@@ -789,7 +812,10 @@
   function renderTcoResultHtml() {
     const res = computeTco(state.tco);
     if (!res.valid) {
-      return `<div class="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900 font-bold">⚠️ 輸入防呆：${esc(res.errors.join("；"))}</div>`;
+      return `<div class="rounded-xl border border-amber-400 bg-amber-50 px-3.5 py-3 text-xs text-amber-950 space-y-1">
+        <div class="font-extrabold">⚠️ 請輸入大於 0 的有效報價</div>
+        <div class="text-[11px] text-amber-900">${esc(res.errors.join("；"))}（已阻擋假單位成本、假差額與話術複製）</div>
+      </div>`;
     }
     const p15Cheaper = res.diffPerMt > 0.004;
     const compCheaper = res.diffPerMt < -0.004;
@@ -1050,11 +1076,25 @@
     }
 
     // TCO 輸入即時計算（不整頁重繪，避免失焦）
+    const syncTcoCopyButtons = () => {
+      const ok = computeTco(state.tco).valid;
+      ["d1CopyTcoZhBtn", "d1CopyTcoEnBtn"].forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.disabled = !ok;
+        b.classList.toggle("opacity-50", !ok);
+        b.classList.toggle("cursor-not-allowed", !ok);
+        b.title = ok ? "" : "請先輸入大於 0 的有效報價後再複製話術";
+      });
+    };
+    syncTcoCopyButtons();
+
     root.querySelectorAll("[data-d1-tco]").forEach(el => {
       el.addEventListener("input", () => {
         state.tco[el.dataset.d1Tco] = el.value;
         const box = document.getElementById("d1TcoResultBox");
         if (box) box.innerHTML = renderTcoResultHtml();
+        syncTcoCopyButtons();
       });
     });
 
@@ -1075,7 +1115,7 @@
     if (copyZhBtn) {
       copyZhBtn.addEventListener("click", () => {
         const res = computeTco(state.tco);
-        if (!res.valid) { showToast("⚠️ 請先修正 TCO 輸入數值"); return; }
+        if (!res.valid) { showToast("⚠️ 請輸入大於 0 的有效報價後再複製中文論述"); return; }
         const winner = res.diffPerMt > 0.004
           ? `中鋼方案（P15）整體有效成本每噸低約 ${fmtUsd(Math.abs(res.diffPerMt), 2)}，以 ${res.qtyMt.toLocaleString("en-US")} MT 計算整單差異約 ${fmtUsd(Math.abs(res.totalDiff), 0)}。`
           : (res.diffPerMt < -0.004
@@ -1096,7 +1136,7 @@
     if (copyEnBtn) {
       copyEnBtn.addEventListener("click", () => {
         const res = computeTco(state.tco);
-        if (!res.valid) { showToast("⚠️ 請先修正 TCO 輸入數值"); return; }
+        if (!res.valid) { showToast("⚠️ 請輸入大於 0 的有效報價後再複製英文話術"); return; }
         const diffAbs = fmtUsd(Math.abs(res.diffPerMt), 2);
         const totAbs = fmtUsd(Math.abs(res.totalDiff), 0);
         const summary = res.diffPerMt > 0.004
