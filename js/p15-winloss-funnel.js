@@ -1,10 +1,10 @@
 /**
  * P15 Win/Loss 復盤追蹤 ＋ B-1 客戶 360° 帳戶記憶 ＋ B-2 訂單卡關漏斗視角
- * 版本：V6.59-A (?v=20270101-wlf1)
+ * 版本：V6.59.1-A (?v=20270101-wlf2)
  * 原則：
  *  1. 全本機私有 localStorage 儲存（try/catch）：
- *     - p15_winloss_records_v1 : A-3 贏單／丟單復盤紀錄（Array）
- *     - p15_b2_funnel_v1       : B-2 訂單卡關漏斗（相容舊版 { rfq..ship } 統計，新增 cards[] 卡片明細）
+ *     - p15_winloss_records_v1  : A-3 贏單／丟單復盤紀錄（Array）
+ *     - p15_b2_funnel_cards_v1  : B-2 訂單卡關漏斗卡片看板（{ cards: [...] }，與舊版手動統計 p15_b2_funnel_v1 完全獨立）
  *  2. 公開倉脫敏原則：嚴禁寫死任何真實客戶名稱、歷史成交價或內部備註。
  *  3. 空值防呆：未填報價／目標價存 null（絕不轉 0）；無結案顯示贏單率「—」；無雙價顯示平均價差「—」。
  *  4. 響應式：漏斗看板與所有表單外層包覆 overflow-x-auto，相容 360px 手機窄版。
@@ -13,7 +13,8 @@
   "use strict";
 
   const WINLOSS_KEY = "p15_winloss_records_v1";
-  const FUNNEL_KEY = "p15_b2_funnel_v1";
+  const FUNNEL_CARDS_KEY = "p15_b2_funnel_cards_v1";
+  const LEGACY_FUNNEL_KEY = "p15_b2_funnel_v1"; // 僅供單次唯讀遷移，絕不寫入或覆蓋
 
   const PRODUCTS = ["CR", "HR", "GI", "EG", "ES", "SPP"];
   const STATUSES = ["議價中", "贏單", "丟單"];
@@ -132,29 +133,26 @@
     return writeJsonLs(WINLOSS_KEY, Array.isArray(list) ? list : []);
   }
 
-  function readFunnelStore() {
-    const raw = readJsonLs(FUNNEL_KEY, {});
-    const store = raw && typeof raw === "object" && !Array.isArray(raw) ? Object.assign({}, raw) : {};
-    FUNNEL_STAGES.forEach(s => {
-      if (!store[s.key] || typeof store[s.key] !== "object") {
-        store[s.key] = { count: 0, mt: 0 };
+  function migrateLegacyFunnelCardsOnce() {
+    try {
+      if (localStorage.getItem(FUNNEL_CARDS_KEY) !== null) return;
+      const legacy = readJsonLs(LEGACY_FUNNEL_KEY, null);
+      if (legacy && typeof legacy === "object" && !Array.isArray(legacy) && Array.isArray(legacy.cards) && legacy.cards.length > 0) {
+        writeJsonLs(FUNNEL_CARDS_KEY, { cards: legacy.cards.slice() });
       }
-    });
-    if (!Array.isArray(store.cards)) store.cards = [];
-    return store;
+    } catch (_) {}
   }
 
-  function saveFunnelStore(store, syncLegacyAggregates) {
-    const safe = store && typeof store === "object" ? Object.assign({}, store) : readFunnelStore();
-    if (!Array.isArray(safe.cards)) safe.cards = [];
-    if (syncLegacyAggregates) {
-      FUNNEL_STAGES.forEach(s => {
-        const sc = safe.cards.filter(c => c.stage === s.key);
-        const mt = sc.reduce((acc, c) => acc + (c.mt != null && Number.isFinite(Number(c.mt)) ? Number(c.mt) : 0), 0);
-        safe[s.key] = { count: sc.length, mt: Math.round(mt * 100) / 100 };
-      });
-    }
-    return writeJsonLs(FUNNEL_KEY, safe);
+  function readFunnelStore() {
+    const raw = readJsonLs(FUNNEL_CARDS_KEY, { cards: [] });
+    if (Array.isArray(raw)) return { cards: raw };
+    const cards = raw && typeof raw === "object" && Array.isArray(raw.cards) ? raw.cards : [];
+    return { cards };
+  }
+
+  function saveFunnelStore(store) {
+    const cards = store && typeof store === "object" && Array.isArray(store.cards) ? store.cards : [];
+    return writeJsonLs(FUNNEL_CARDS_KEY, { cards });
   }
 
   function getB1CustomerNameSuggestions() {
@@ -738,7 +736,7 @@
           <div class="w-full overflow-x-auto pb-1">
             <div class="flex flex-nowrap gap-2.5 min-w-max">${colsHtml}</div>
           </div>
-          <div class="text-[10.5px] text-slate-500">資料存於本機 <code>p15_b2_funnel_v1</code>（相容既有統計欄位），絕不寫入公開 <code>data/*.json</code>。</div>
+          <div class="text-[10.5px] text-slate-500">資料存於本機 <code>p15_b2_funnel_cards_v1</code>（與上方既有手動漏斗獨立運作，互不覆蓋），絕不寫入公開 <code>data/*.json</code>。</div>
         </div>
       </details>
     `;
@@ -773,12 +771,9 @@
           note,
           updatedAt: new Date().toISOString().slice(0, 16).replace("T", " ")
         });
-        if (saveFunnelStore(store, true)) {
+        if (saveFunnelStore(store)) {
           toast("✅ 已新增漏斗卡片");
           renderB2FunnelMount();
-          if (typeof window.renderB2FunnelPanel === "function") {
-            try { window.renderB2FunnelPanel(); } catch (_) {}
-          }
         }
       });
     }
@@ -794,7 +789,7 @@
         if (nextIdx === curIdx) return;
         card.stage = FUNNEL_STAGES[nextIdx].key;
         card.updatedAt = new Date().toISOString().slice(0, 16).replace("T", " ");
-        if (saveFunnelStore(store, true)) {
+        if (saveFunnelStore(store)) {
           renderB2FunnelMount();
         }
       });
@@ -804,7 +799,7 @@
         const id = btn.dataset.fnDel;
         const store = readFunnelStore();
         store.cards = store.cards.filter(c => c.id !== id);
-        if (saveFunnelStore(store, true)) {
+        if (saveFunnelStore(store)) {
           toast("🗑️ 已刪除漏斗卡片");
           renderB2FunnelMount();
         }
@@ -813,6 +808,7 @@
   }
 
   function initAll() {
+    migrateLegacyFunnelCardsOnce();
     wrapB1DrawerFunctions();
     renderA3WinLossMount();
     renderB2FunnelMount();
@@ -823,7 +819,7 @@
     renderA3: renderA3WinLossMount,
     renderB1Memory: renderB1AccountMemoryInDrawer,
     renderB2: renderB2FunnelMount,
-    getKeys: () => ({ winloss: WINLOSS_KEY, funnel: FUNNEL_KEY })
+    getKeys: () => ({ winloss: WINLOSS_KEY, funnelCards: FUNNEL_CARDS_KEY, legacyFunnelReadOnly: LEGACY_FUNNEL_KEY })
   };
 
   if (document.readyState === "loading") {
