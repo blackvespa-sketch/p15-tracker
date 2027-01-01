@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2027-01-01T07:26:57+08:00",
+  "updated_at": "2027-01-02T07:28:31+08:00",
   "note": "公開鋼價與匯率每日歷史。每日追加當日紀錄，同日期覆寫當日，歷史不刪除。price_mt 為公噸價：短噸（ST）以 raw_price × 1.10231 換算（小數點後一位）；區間報價取中點、raw_price 保留區間；匯率等非重量指標 price_mt 為 null。鋼價紀錄 symbol 為穩定代碼（如 CN-CRC-SPOT、US-CRC、EU-N-CRC），前端依 symbol 畫時間序列；種子紀錄（MB-STE-*）為 p15 db.json priceHistory 匯入。 2026-12-20 新增 US-HRC-SPOT。2026-12-21 新增 EU-N-HDG、EU-IT-HDG、VN-FHS-HRC、VN-HDG-EXP-ES、IN-HDG-EXP、BR-HRC-IMP。",
   "records": [
     {
@@ -5734,6 +5734,22 @@
       "change": null,
       "change_pct": null,
       "source": "公開匯率參考"
+    },
+    {
+      "date": "2026-12-31",
+      "as_of": "2026-12-31",
+      "symbol": "VN-HRC-IMP",
+      "product": "熱軋評估價",
+      "region": "越南進口",
+      "country": "VN",
+      "label": "越南進口 HRC CFR",
+      "price_mt": 545.0,
+      "currency": "USD",
+      "raw_price": 545,
+      "raw_unit": "t",
+      "change": 3,
+      "change_pct": null,
+      "source": "SMM"
     }
   ]
 }
